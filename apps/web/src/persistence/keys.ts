@@ -10,6 +10,7 @@ export const KEYS = {
   installedLevels: 'hsk-installed-levels',
   /** This device's random id, made once. Stamps every progress write so two devices can be told apart. */
   deviceId: 'jiayou-device-id',
+  hanziScript: 'jiayou-hanzi-script',
   theme: 'jiayou-theme',
   voiceMode: 'hsk-voice-mode',
   /** Older builds stored a single speaker id here. Read once, then removed. */

@@ -1,11 +1,14 @@
-import { Component, createEffect, createSignal, For, JSX, onCleanup, Show } from 'solid-js';
+import { Component, createContext, createEffect, createMemo, createSignal, For, JSX, onCleanup, Show, useContext } from 'solid-js';
 import Icon from '../Icon';
 import Pinyin from '../Pinyin';
+import type { HanziForms } from '../ScriptSwitch';
 import RiceGrid from '../RiceGrid';
 import SpeakButton from '../SpeakButton';
 import type { Hint, Rating, RevealedAnswer, SpeechAudio } from '@jiayou/learning/types';
 import type { LearningSessionView } from './types';
 import { RATING_CAPTION, RATING_KEY, RATING_LABEL, feedbackLabel, feedbackTone, scheduleNote } from './present';
+
+export const CardForms = createContext<HanziForms>();
 
 /**
  * The word written large, one rice-grid square per character, as the review card draws it. Each
@@ -15,14 +18,17 @@ import { RATING_CAPTION, RATING_KEY, RATING_LABEL, feedbackLabel, feedbackTone, 
  * character opens its sheet.
  */
 export const HanziBlock: Component<{ characters: string; compact?: boolean; onCharacter?: (char: string) => void }> = (props) => {
-  const chars = () => Array.from(props.characters);
+  const forms = useContext(CardForms);
+  const openCharacter = createMemo(() => props.onCharacter);
+  const chars = createMemo(() => Array.from(props.characters));
+  const shown = (index: number) => forms?.at(index) ?? chars()[index];
   // Answered, the card no longer holds the question, so the word may take more of the height.
   const tallest = () => (props.compact ? 'max(5rem, min(30dvh, 100dvh - 26rem))' : 'max(5rem, min(38dvh, 100dvh - 30rem))');
   const side = () => `min(calc(100cqw / ${chars().length}), ${tallest()})`;
-  const glyph = (char: string) => (
+  const glyph = (index: () => number) => (
     <>
       <RiceGrid class="absolute inset-0 h-full w-full" frame={false} />
-      <span aria-hidden="true" class="relative font-hanzi leading-none" style={{ 'font-size': 'calc(var(--side) * 0.88)' }}>{char}</span>
+      <span ref={forms?.animate} aria-hidden="true" class="relative font-hanzi leading-none" style={{ 'font-size': 'calc(var(--side) * 0.88)' }}>{shown(index())}</span>
     </>
   );
   const cell = 'relative flex shrink-0 items-center justify-center';
@@ -32,19 +38,19 @@ export const HanziBlock: Component<{ characters: string; compact?: boolean; onCh
       <div
         class="flex w-full items-center justify-center"
         style={{ '--side': side() }}
-        role={props.onCharacter ? 'group' : 'img'}
-        aria-label={props.characters}
-        lang="zh-CN"
+        role={openCharacter() ? 'group' : 'img'}
+        aria-label={forms?.text() || props.characters}
+        lang={forms?.lang() ?? 'zh-CN'}
       >
-        <For each={chars()}>{(char) => (
-          <Show when={props.onCharacter} fallback={<span class={cell} style={{ width: 'var(--side)', height: 'var(--side)' }}>{glyph(char)}</span>}>
+        <For each={chars()}>{(char, index) => (
+          <Show when={openCharacter()} fallback={<span class={cell} style={{ width: 'var(--side)', height: 'var(--side)' }}>{glyph(index)}</span>}>
             <button
               type="button"
               class={`${cell} rounded-tile transition-transform active:scale-[0.96] hover:bg-line/20`}
               style={{ width: 'var(--side)', height: 'var(--side)' }}
-              aria-label={`Ver el carácter ${char}: trazos y palabras`}
-              onClick={() => props.onCharacter?.(char)}
-            >{glyph(char)}</button>
+              aria-label={`Ver el carácter ${shown(index())}: trazos y palabras`}
+              onClick={() => openCharacter()?.(char)}
+            >{glyph(index)}</button>
           </Show>
         )}</For>
       </div>

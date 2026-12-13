@@ -2,6 +2,8 @@ import { Component, createMemo, createSignal, For, onCleanup, Show } from 'solid
 import TopBar from '../components/TopBar';
 import Pinyin from '../components/Pinyin';
 import RiceGrid from '../components/RiceGrid';
+import ScriptSwitch, { createHanziForms } from '../components/ScriptSwitch';
+import { CardForms } from '../components/learning/parts';
 import CharacterDetailSheet from '../components/CharacterDetailSheet';
 import WordExample from '../components/WordExample';
 import WordPeekSheet from '../components/WordPeekSheet';
@@ -59,9 +61,6 @@ const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: strin
   const count = () => props.entry.characters.length;
   return (
     <div class="mx-auto w-full max-w-[34rem] pt-2 text-left" data-testid="word-details">
-      <Show when={props.entry.traditional !== props.entry.simplified}>
-        <p class="mb-3 text-center text-xs text-ink-faint">Tradicional <span lang="zh-TW" class="font-hanzi text-base text-ink-soft">{props.entry.traditional}</span></p>
-      </Show>
       {/* The whole meaning first: every use by part of speech, with how it is used. */}
       <WordSenses word={props.entry} compact heading="Significado" class="border-t border-line pt-4" />
       <WordExample word={props.entry} onCharacter={props.onCharacter} class="mt-4 border-t border-line pt-4" />
@@ -146,6 +145,11 @@ const VocabularyReview: Component<Props> = (props) => {
     const selection = session.view.selection;
     return selection ? entryOf(selection.itemId) : undefined;
   });
+  const parentWord = () => {
+    const parent = stack().at(-2);
+    return parent?.kind === 'word' ? peekWord(parent.id) : currentEntry();
+  };
+  const forms = createHanziForms(() => currentEntry()?.simplified ?? '', () => currentEntry()?.traditional);
   const note = () => {
     // The card's own eyebrow says "Palabra nueva"; the progress line only names a topic.
     return target.mode === 'topic' ? target.heading : undefined;
@@ -257,12 +261,19 @@ const VocabularyReview: Component<Props> = (props) => {
             />
           }
         >
-          <LearningCard
-            view={session.view}
-            actions={session.actions}
-            onCharacter={openChar}
-            details={<Show when={currentEntry()}>{(entry) => <WordDetails entry={entry()} onCharacter={openChar} onWord={openWord} />}</Show>}
-          />
+          <CardForms.Provider value={forms}>
+            <LearningCard
+              view={session.view}
+              actions={session.actions}
+              onCharacter={openChar}
+              details={<Show when={currentEntry()}>{(entry) => (
+                <>
+                  <div class="text-center"><ScriptSwitch forms={forms} /></div>
+                  <WordDetails entry={entry()} onCharacter={openChar} onWord={openWord} />
+                </>
+              )}</Show>}
+            />
+          </CardForms.Provider>
         </LearningSessionShell>
       </Show>
       <Show when={peek()} keyed>{(open) => (
@@ -276,7 +287,7 @@ const VocabularyReview: Component<Props> = (props) => {
           <CharacterDetailSheet
             character={record()}
             installed={charInstalled(record().character)}
-            currentWordId={currentEntry()?.id}
+            currentWord={parentWord()}
             quietStrokes
             status={charStatus(record().character)}
             onOpenCharacter={openChar}

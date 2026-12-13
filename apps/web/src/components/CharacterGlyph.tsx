@@ -1,4 +1,4 @@
-import { Component, type JSX, createResource, createSignal, createUniqueId, For, Show } from 'solid-js';
+import { Component, type JSX, createEffect, createResource, createSignal, createUniqueId, For, Show } from 'solid-js';
 import RiceGrid from './RiceGrid';
 import { loadStrokeData } from '../utils/strokeData';
 
@@ -21,6 +21,7 @@ const strokeMs = (length: number) => Math.round(180 + length * 0.7);
  */
 const CharacterGlyph: Component<{
   char: string;
+  lang?: string;
   class?: string;
   style?: JSX.CSSProperties;
   /** Colour the radical. Off where the character should read as one shape. */
@@ -31,23 +32,15 @@ const CharacterGlyph: Component<{
   const id = createUniqueId();
   /** Bumped on tap; a new value re-mounts the strokes, which restarts their animation. */
   const [run, setRun] = createSignal(0);
-  const [data] = createResource(
-    () => props.char,
-    (char) =>
-      loadStrokeData(char).then(
-        (loaded) => {
-          props.onStrokeCount?.(loaded.strokes.length);
-          return loaded;
-        },
-        () => undefined,
-      ),
-  );
-  const radical = () => new Set(props.showRadical === false ? [] : data()?.radStrokes ?? []);
+  const [data] = createResource(() => props.char, (char) => loadStrokeData(char).catch(() => undefined));
+  const current = () => data.loading ? undefined : data();
+  createEffect(() => props.onStrokeCount?.(current()?.strokes.length ?? 0));
+  const radical = () => new Set(props.showRadical === false ? [] : current()?.radStrokes ?? []);
   const colour = (index: number) => (radical().has(index) ? 'rgb(var(--jade))' : 'rgb(var(--ink))');
   /** When each stroke starts and how long it takes. */
   const timing = () => {
     let at = 0;
-    return (data()?.medians ?? []).map((points) => {
+    return (current()?.medians ?? []).map((points) => {
       const median = medianOf(points);
       const start = at;
       at += strokeMs(median.length) + STROKE_GAP_MS;
@@ -57,11 +50,11 @@ const CharacterGlyph: Component<{
 
   const glyph = () => (
     <Show
-      when={data()}
+      when={current()}
       fallback={
         // Drawn in a viewBox so the font scales with the box, whatever its size.
         <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" role="img" aria-label={props.char}>
-          <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="72" fill="currentColor" class="font-hanzi" lang="zh-CN">
+          <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="72" fill="currentColor" class="font-hanzi" lang={props.lang ?? 'zh-CN'}>
             {props.char}
           </text>
         </svg>

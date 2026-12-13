@@ -10,6 +10,7 @@ describe('storage keys', () => {
       characterDeck: 'hsk-flashcards-progress',
       installedLevels: 'hsk-installed-levels',
       deviceId: 'jiayou-device-id',
+      hanziScript: 'jiayou-hanzi-script',
       theme: 'jiayou-theme',
       voiceMode: 'hsk-voice-mode',
       legacyVoice: 'hsk-voice',

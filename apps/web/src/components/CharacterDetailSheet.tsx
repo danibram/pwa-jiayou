@@ -1,5 +1,6 @@
 import { Component, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import CharacterGlyph from './CharacterGlyph';
+import ScriptSwitch, { createHanziForms } from './ScriptSwitch';
 import Drawer from './Drawer';
 import SpeakButton from './SpeakButton';
 import Icon from './Icon';
@@ -32,7 +33,7 @@ interface CharacterDetailSheetProps {
   onOpenWord?: (wordId: string) => void;
   onOpenCharacter?: (character: string) => void;
   /** The word page the sheet opened from, left out of its word list. */
-  currentWordId?: string;
+  currentWord?: VocabularyEntry;
   /** Draws "Ver trazos" as a quiet button, for a sheet over a session whose own action is Continuar. */
   quietStrokes?: boolean;
   /** Back to the sheet this one was opened from. */
@@ -57,8 +58,13 @@ const wordsWith = (char: string, currentWordId?: string) =>
 /** One look at a character, the same from search, a word page or anywhere else. Nothing here changes what you study. */
 const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   const char = () => props.character;
+  const forms = createHanziForms(() => char().character, () => {
+    const word = props.currentWord;
+    const index = word?.characters.indexOf(char().character) ?? -1;
+    return word && index >= 0 ? Array.from(word.traditional)[index] : char().traditional;
+  });
   const [loadedStrokes, setLoadedStrokes] = createSignal(0);
-  const words = createMemo(() => wordsWith(char().character, props.currentWordId));
+  const words = createMemo(() => wordsWith(char().character, props.currentWord?.id));
   const headline = () => glossHead(mainMeaning(char()));
   const fold = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
   /** The extra senses, minus any the headline already says. */
@@ -89,7 +95,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
     if (info) observer.observe(info);
     onCleanup(() => observer.disconnect());
   });
-  const strokes = () => char().stroke_count || loadedStrokes();
+  const strokes = () => forms.swapped() ? loadedStrokes() : char().stroke_count || loadedStrokes();
   /** Outside HSK there is no list to download, and the strokes come from the network fallback. */
   const strokesReady = () => props.installed || char().hsk_level === undefined;
   const radical = () => {
@@ -111,7 +117,8 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
       {/* The glyph is as tall as everything beside it, so the sheet has no empty corner. */}
       <div ref={(element) => (header = element)} class="mt-1 flex items-center gap-4">
         <CharacterGlyph
-          char={char().character}
+          char={forms.text()}
+          lang={forms.lang()}
           class="shrink-0"
           style={{ width: `${glyphSize()}px`, height: `${glyphSize()}px` }}
           animate
@@ -138,11 +145,8 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
               <dt class="text-ink-soft">Trazos</dt>
               <dd class="tabular-nums">{strokes()}</dd>
             </Show>
-            <Show when={char().traditional && char().traditional !== char().character}>
-              <dt class="text-ink-soft">Tradicional</dt>
-              <dd class="font-hanzi text-lg leading-none" lang="zh-TW">{char().traditional}</dd>
-            </Show>
           </dl>
+          <ScriptSwitch forms={forms} class="-ml-3" />
         </div>
       </div>
 
@@ -158,7 +162,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
                   <Show when={r().pinyin}>{(p) => <Pinyin text={p()} class="text-sm" />}</Show>
                   <Show when={r().gloss}>{(g) => <span class="min-w-0 truncate text-sm text-ink-soft">{g()}</span>}</Show>
                 </span>
-                <span class="block text-xs text-ink-faint">En verde dentro del carácter.</span>
+                <span class="block text-xs text-ink-faint">{forms.swapped() ? `Radical de ${char().character} en simplificado` : 'En verde dentro del carácter.'}</span>
               </span>
             </div>
             <Show when={r().siblings.length > 0}>
@@ -242,7 +246,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
         <Show when={props.onStrokes}>
           <button type="button" class={`${props.quietStrokes ? 'btn-quiet' : 'btn-ink'} mt-5 h-12 w-full text-sm`} onClick={() => props.onStrokes?.()}>
             <Icon name="brush" size={16} />
-            Ver trazos y escribirlo
+            {forms.swapped() ? `Ver trazos y escribir ${char().character} en simplificado` : 'Ver trazos y escribirlo'}
           </button>
         </Show>
       </Show>
