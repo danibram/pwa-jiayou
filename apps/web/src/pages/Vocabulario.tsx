@@ -4,6 +4,7 @@ import SpeakButton from '../components/SpeakButton';
 import TopBar from '../components/TopBar';
 import Pinyin from '../components/Pinyin';
 import Icon from '../components/Icon';
+import ScriptSwitch, { createHanziForms } from '../components/ScriptSwitch';
 import RiceGrid from '../components/RiceGrid';
 import ResultRow from '../components/ResultRow';
 import { statusWord, TopicBar, topicCountsLine, type StudyStatus, type TopicCounts } from '../components/TopicProgress';
@@ -440,6 +441,7 @@ const Vocabulario: Component<Props> = (props) => {
         </Show>
       }>
         {(word) => {
+          const forms = createHanziForms(() => word().simplified, () => word().traditional);
           const sounds = createMemo(() => wordSoundAlikes(word(), words(), findWord));
           /** Words shown in Palabras cercanas or Suena parecido stay out of the family below. */
           const shown = createMemo(() => new Set([...linkedIds(word(), findWord, words()), ...sounds().map((item) => item.word.id)]));
@@ -461,26 +463,24 @@ const Vocabulario: Component<Props> = (props) => {
                 />
               </div>
               {/* Each character opens its own detail: meaning, radical, strokes. */}
-              <div class="flex w-full flex-1 items-center justify-center py-3 min-[400px]:py-6" lang="zh-CN" role="group" aria-label={word().simplified}>
+              <div class="flex w-full flex-1 items-center justify-center py-3 min-[400px]:py-6" lang={forms.lang()} role="group" aria-label={forms.text()}>
                 <For each={word().characters}>{(char, index) => (
                   <button
                     type="button"
                     class="relative aspect-square min-w-0 flex-1 max-w-[min(15rem,28svh)] rounded-tile transition-transform duration-150 active:scale-[0.97] hover:bg-line/20"
                     onClick={() => setCharOpen(char)}
-                    aria-label={`Ver el carácter ${char}${word().characters.length > 1 ? `, ${index() + 1} de ${word().characters.length}` : ''}`}
+                    aria-label={`Ver el carácter ${forms.at(index())}${word().characters.length > 1 ? `, ${index() + 1} de ${word().characters.length}` : ''}`}
                   >
                     <RiceGrid class="absolute inset-0 h-full w-full" frame={false} />
-                    <svg viewBox="0 0 100 100" class="relative h-full w-full">
-                      <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="90" font-weight="400" fill="currentColor" font-family='"WenKai HSK", "Kaiti SC", STKaiti, KaiTi, serif'>{char}</text>
+                    <svg ref={forms.animate} viewBox="0 0 100 100" class="relative h-full w-full">
+                      <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="90" font-weight="400" fill="currentColor" font-family='"WenKai HSK", "Kaiti SC", STKaiti, KaiTi, serif'>{forms.at(index())}</text>
                     </svg>
                   </button>
                 )}</For>
               </div>
               {/* The card is the word itself: glyphs and sound. What it means is right below. */}
               <Pinyin word text={word().pinyin} class="text-[1.75rem] font-medium" />
-              <Show when={word().traditional !== word().simplified}>
-                <p class="mt-2 text-xs text-ink-faint">Tradicional <span lang="zh-TW" class="font-hanzi text-base text-ink-soft">{word().traditional}</span></p>
-              </Show>
+              <ScriptSwitch forms={forms} class="mt-1" />
             </div>
             {/* Every use, right under the card: the first one leads, as on the review cards. */}
             <WordSenses word={word()} class="mt-5" />
@@ -594,7 +594,7 @@ const Vocabulario: Component<Props> = (props) => {
           <CharacterDetailSheet
             character={record()}
             installed={charInstalled(record().character)}
-            currentWordId={props.wordId}
+            currentWord={selected()}
             onOpenCharacter={setCharOpen}
             status={charStatus(record().character)}
             onStrokes={() => {
