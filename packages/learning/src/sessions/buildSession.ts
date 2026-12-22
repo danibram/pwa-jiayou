@@ -307,6 +307,8 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     const freely = (c: Candidate) => (c.item.outsidePlan ? {} : { outsidePlan: true as const });
     const unseen = inOrder.filter((c) => !c.seen);
     for (const c of unseen) {
+      // One waiting for its first rating is already in with the due reviews.
+      if (!c.item.outsidePlan && !unrated.includes(c)) continue;
       if (planTeaches(c)) teach(c);
       else if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
       else {

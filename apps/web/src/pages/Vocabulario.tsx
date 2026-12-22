@@ -485,7 +485,7 @@ const Vocabulario: Component<Props> = (props) => {
               </Show>
             </div>
             <Show when={plan().free}>
-              <p class="mt-1.5 text-center text-xs text-ink-soft">Hoy no caben más palabras nuevas en tu plan. Estas salen como práctica libre y tu plan te las enseñará más adelante.</p>
+              <p class="mt-1.5 text-center text-xs text-ink-soft">{plan().free === 1 ? '1 palabra sale' : `${plan().free} palabras salen`} como práctica libre, porque hoy no caben más nuevas en tu plan. Hoy las enseñará más adelante.</p>
             </Show>
           </Show>
         </Show>

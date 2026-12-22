@@ -243,6 +243,12 @@ describe('priority', () => {
       expect(plan.round).toEqual({ unseen: 6, teaches: 6, free: 2 });
     });
 
+    it('asks a word waiting for its first rating once, even without a record of its teaching', () => {
+      const [waiting] = words(1, 1);
+      const states = statesOf(fresh(waiting, TODAY));
+      expect(round({ pool: list([waiting], false), states }).cards).toEqual([expect.objectContaining({ itemId: waiting, intent: 'scheduled' })]);
+    });
+
     it('repeats a word met as free practice for free while the plan is full, and teaches it when it has room', () => {
       const [met] = words(1, 1);
       const shown = exposure({ id: 'met', itemId: met, occurredAt: on(8) });
