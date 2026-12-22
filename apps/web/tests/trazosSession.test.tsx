@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '../src/pages/Home';
 import Trazos from '../src/pages/Trazos';
+import SectionMenu from '../src/components/SectionMenu';
 import Vocabulario from '../src/pages/Vocabulario';
 import { characterStore } from '../src/stores/characterStore';
 import { type LearningStore } from '../src/stores/learningStore';
@@ -152,7 +153,7 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
 });
 
 describe('character status from the learning log', { timeout: 20_000 }, () => {
-  it('Home shows the characters due in Trazos, and the word list their status', async () => {
+  it('the menu counts the characters due in Trazos, and the word list their status', async () => {
     const mine = store();
     const session = renderWithStore(() => <Trazos focus={{ kind: 'level' }} onBack={() => {}} />, mine);
     await runSession();
@@ -161,15 +162,15 @@ describe('character status from the learning log', { timeout: 20_000 }, () => {
     expect(taught).toBeGreaterThan(0);
     const traced = mine.events().find((event) => event.type === 'practice')!;
 
-    const home = renderWithStore(() => <Home onNavigate={() => {}} />, mine);
-    // Today's eight new characters are spent, so Trazos has nothing more to offer today.
-    expect(await screen.findByText('Al día')).toBeTruthy();
+    const today = () => <><Home onNavigate={() => {}} /><SectionMenu active="hoy" onOpen={() => {}} /></>;
+    const home = renderWithStore(today, mine);
+    expect(await screen.findByRole('button', { name: 'Trazos' })).toBeTruthy();
     expect(screen.getByText('Esta semana has practicado 1 día')).toBeTruthy();
     home.unmount();
 
     now += DAY;
-    renderWithStore(() => <Home onNavigate={() => {}} />, mine);
-    expect(await screen.findByText(`${taught} por repasar`)).toBeTruthy();
+    renderWithStore(today, mine);
+    expect(await screen.findByRole('button', { name: `Trazos, ${taught} por repasar` })).toBeTruthy();
     expect(mine.status(traced.itemId)).toBe('learning');
   });
 

@@ -45,15 +45,15 @@ const LevelChips: Component<LevelChipsProps> = (props) => {
               aria-checked={selected()}
               aria-label={missing() ? `HSK ${level}, ${props.count(level)} ${props.unit}, sin descargar` : `HSK ${level}, ${detail()} ${props.unit}`}
               onClick={() => props.onToggle(level)}
-              class="relative flex min-h-[3.5rem] min-w-0 items-center gap-2 overflow-hidden rounded-tile border-2 px-3 py-2 text-left transition-colors duration-200 ease-out active:scale-[0.97]"
+              class="relative flex min-h-[3.5rem] min-w-0 items-center gap-2 overflow-hidden rounded-tile border-2 px-3 py-2 text-left max-[359px]:gap-1 max-[359px]:px-2 transition-colors duration-200 ease-out active:scale-[0.97]"
               classList={{
                 'border-ink bg-surface text-ink': selected(),
                 'border-line bg-surface/60 text-ink-soft': !selected(),
               }}
             >
               <span class="min-w-0 flex-1">
-                <span class="flex items-baseline gap-1">
-                  <span class="text-[0.625rem] font-semibold tracking-wider text-ink-faint">HSK</span>
+                <span class="flex items-baseline gap-1 max-[359px]:gap-0.5">
+                  <span class="text-[0.625rem] font-semibold tracking-wider text-ink-faint max-[359px]:tracking-normal">HSK</span>
                   <span class="font-display text-xl font-semibold leading-none">{level}</span>
                 </span>
                 <span class="mt-1 block truncate text-[0.6875rem] leading-tight tabular-nums text-ink-soft lg:text-xs">{detail()}</span>

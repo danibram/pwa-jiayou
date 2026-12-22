@@ -16,6 +16,13 @@ export function practiceOrigin(practiceId?: string): Screen {
   return groupScreen(practiceId.slice('topic:'.length).split(',')[0]) ?? { page: 'vocabulario', topic: true };
 }
 
+const readDepth = (state: { depth?: unknown; previous?: unknown }) => {
+  const { depth } = state;
+  if (typeof depth === 'number' && Number.isInteger(depth) && depth > 0) return depth;
+  // Entries saved before `depth` existed still say when Home is right below.
+  return state.previous === 'home' ? 1 : undefined;
+};
+
 /**
  * A reload keeps history.state and the URL, so the saved screen wins when both agree: it still knows
  * `from` and `returnTo`. A typed or shared URL arrives without state and is read from the path alone.
@@ -24,9 +31,9 @@ const startScreen = () => {
   const fromUrl = urlToScreen(location.href);
   const saved = history.state?.jiayou ? parseScreen(history.state.screen) : undefined;
   if (saved && fromUrl && screenToUrl(saved) === screenToUrl(fromUrl)) {
-    return { screen: reviewOrFallback(saved), previous: history.state.previous };
+    return { screen: reviewOrFallback(saved), previous: history.state.previous, depth: readDepth(history.state) };
   }
-  return { screen: reviewOrFallback(fromUrl ?? homeScreen), previous: undefined };
+  return { screen: reviewOrFallback(fromUrl ?? homeScreen), previous: undefined, depth: undefined };
 };
 
 /** Keeps the browser history and URL in step with the screen. Call it from the app setup. */
@@ -34,10 +41,14 @@ export function createScreenHistory() {
   const start = startScreen();
   const [screen, setScreen] = createSignal<Screen>(start.screen);
   let previous: Screen['page'] | undefined = start.previous;
+  /** Entries between this one and the Home below it. Undefined when a link opened the app elsewhere. */
+  let depth: number | undefined = start.screen.page === 'home' ? 0 : start.depth;
+  /** The screen that takes the place of the entry a jump back lands on. */
+  let landing: Screen | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let returning = false;
 
-  const entry = () => ({ jiayou: true, screen: screen(), previous });
+  const entry = () => ({ jiayou: true, screen: screen(), previous, depth });
   const cancelSave = () => {
     clearTimeout(timer);
     timer = undefined;
@@ -50,11 +61,14 @@ export function createScreenHistory() {
     if (returning) return;
     if (timer !== undefined) save();
     previous = screen().page;
-    history.pushState({ jiayou: true, screen: next, previous }, '', screenToUrl(next));
+    depth = next.page === 'home' ? 0 : depth === undefined ? undefined : depth + 1;
     setScreen(next);
+    history.pushState(entry(), '', screenToUrl(next));
   };
   const replace = (next: Screen, defer = false) => {
     if (returning) return;
+    if (next.page === 'home') depth = 0;
+    else if (depth === 0) depth = undefined;
     setScreen(next);
     // Browsers throttle history writes during continuous scrolling and typing.
     if (defer) {
@@ -69,6 +83,26 @@ export function createScreenHistory() {
     returning = true;
     history.back();
   };
+  /** Browsers drop old entries. A jump past the first one never fires popstate and would block navigation. */
+  const canJump = (steps: number) => steps < history.length;
+  const jump = (steps: number, next?: Screen) => {
+    if (timer !== undefined) save();
+    returning = true;
+    landing = next;
+    history.go(-steps);
+  };
+  const goHome = () => {
+    if (returning) return;
+    if (depth && canJump(depth)) jump(depth);
+    else replace(homeScreen);
+  };
+  /** Opens a section right above Home, so Back from it goes to Home and not through what was open. */
+  const openSection = (next: Screen) => {
+    if (returning) return;
+    if (depth === 0) push(next);
+    else if (depth && depth > 1 && canJump(depth - 1)) jump(depth - 1, next);
+    else replace(next);
+  };
 
   onMount(() => {
     save();
@@ -77,12 +111,19 @@ export function createScreenHistory() {
       returning = false;
       const saved = event.state?.jiayou;
       previous = saved ? event.state.previous : undefined;
+      depth = saved ? readDepth(event.state) : undefined;
       let next = saved ? parseScreen(event.state.screen) : urlToScreen(location.href);
+      if (landing) {
+        const target = landing;
+        landing = undefined;
+        return replace(target);
+      }
       const current = screen();
       if (next?.page === 'vocabulario' && next.topic && !next.browse && !next.wordId &&
           current.page === 'vocabulary-review' && current.practiceId?.startsWith('topic:')) {
         next = practiceOrigin(current.practiceId);
       }
+      if (!next || next.page === 'home') depth = 0;
       setScreen(reviewOrFallback(next ?? homeScreen));
     };
     const flush = () => { if (timer !== undefined) save(); };
@@ -94,5 +135,5 @@ export function createScreenHistory() {
       window.removeEventListener('pagehide', flush);
     });
   });
-  return { screen, push, replace, back, goHome: () => back(homeScreen) };
+  return { screen, push, replace, back, goHome, openSection };
 }

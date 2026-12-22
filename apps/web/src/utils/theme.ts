@@ -7,7 +7,7 @@ export type ThemePreference = 'system' | 'dark' | 'light';
 
 const ORDER: ThemePreference[] = ['system', 'dark', 'light'];
 
-const THEME_COLOR = { light: '#f4efe6', dark: '#14110f' } as const;
+const THEME_COLOR = { light: '#ecdcb8', dark: '#10333a' } as const;
 
 const isPreference = (value: unknown): value is ThemePreference =>
   value === 'system' || value === 'dark' || value === 'light';

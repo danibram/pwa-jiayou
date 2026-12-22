@@ -135,7 +135,7 @@ const Acerca: Component<AcercaProps> = (props) => {
         <TopBar title="Acerca de" onBack={props.onBack} backLabel="Volver" />
       </div>
       <div
-        class="-mx-4 -mb-[max(env(safe-area-inset-bottom),1rem)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8"
+        class="-mx-4 -mb-[var(--edge)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
       >
         <div class="animate-rise flex items-center gap-3 [animation-delay:60ms]">

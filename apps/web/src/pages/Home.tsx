@@ -1,8 +1,7 @@
 import { leadSense } from '@jiayou/content';
-import { Component, createMemo, createResource, createSignal, For, Show, untrack } from 'solid-js';
+import { Component, createMemo, createResource, createSignal, Show, untrack } from 'solid-js';
 import Icon from '../components/Icon';
 import RiceGrid from '../components/RiceGrid';
-import ThemeToggle from '../components/ThemeToggle';
 import HomeProgress from '../components/HomeProgress';
 import LevelChips from '../components/LevelChips';
 import { summarizeLearning } from '../utils/progressSummary';
@@ -185,53 +184,6 @@ const Home: Component<HomeProps> = (props) => {
     return `Repasar ${due} y aprender ${fresh}`;
   };
 
-  /** The Trazos row says what a strokes session would do now, from the same plan the session builds. */
-  const strokesPlan = createMemo(() => store.previewPlan('strokes'));
-  const strokesBody = () => {
-    const plan = strokesPlan();
-    if (!plan) return 'Escribe caracteres';
-    const due = plan.counts.scheduled;
-    const fresh = plan.counts.newItems;
-    if (due > 0) return `${due} por repasar`;
-    if (fresh > 0) return `${fresh} ${fresh === 1 ? 'carácter nuevo' : 'caracteres nuevos'}`;
-    return 'Al día';
-  };
-
-  const wordModes = [
-    {
-      glyph: '搜',
-      title: 'Buscar',
-      body: 'Palabra, pinyin o significado',
-      go: () => props.onNavigate({ page: 'vocabulario' }),
-    },
-    {
-      glyph: '类',
-      title: 'Temas',
-      body: 'Favoritas, listas y niveles HSK',
-      go: () => props.onNavigate({ page: 'vocabulario', topic: true }),
-    },
-    {
-      glyph: '练',
-      title: 'Repasar todo',
-      body: 'Las palabras elegidas',
-      go: () => props.onNavigate({ page: 'vocabulary-review', resume: false, practiceId: ALL_ID }),
-    },
-    {
-      glyph: '写',
-      title: 'Trazos',
-      get body() {
-        return strokesBody();
-      },
-      go: () => props.onNavigate({ page: 'trazos', focus: { kind: 'level' } }),
-    },
-    {
-      glyph: '设',
-      title: 'Opciones',
-      body: 'Niveles, voz, copia',
-      go: () => props.onNavigate({ page: 'opciones' }),
-    },
-  ];
-
   const masteredWordsIn = (lvl: (typeof wordLevels)[number]) =>
     levelWords(lvl).filter((word) => statusOf(word.id) === 'mastered').length;
 
@@ -284,7 +236,7 @@ const Home: Component<HomeProps> = (props) => {
         onAll={() => wordPractice(ALL_ID)}
       />}
     >
-      <button type="button" class="btn-ink h-14 w-full text-base" onClick={() => wordPractice()}>
+      <button type="button" class="btn-ink h-14 w-full" onClick={() => wordPractice()}>
         {wordTodayAction()}
         <Icon name="next" size={18} />
       </button>
@@ -292,33 +244,38 @@ const Home: Component<HomeProps> = (props) => {
   );
 
   return (
-    <div class="h-[100dvh] w-full overflow-y-auto overscroll-contain">
+    <div class="h-[calc(100dvh-var(--menu))] w-full overflow-y-auto overscroll-contain">
     <div
-      class="mx-auto flex min-h-full w-full max-w-[40rem] min-w-0 flex-col px-4"
+      class="relative mx-auto flex min-h-full w-full max-w-[40rem] min-w-0 flex-col px-4"
       style={{ 'padding-top': 'max(env(safe-area-inset-top), 1.25rem)' }}
     >
-      {/* Wordmark, streak, and the Palabras / Caracteres switch */}
-      <div>
+      <div class="landscape pointer-events-none absolute inset-x-0 top-0 h-[clamp(14rem,46dvh,25rem)]" aria-hidden="true">
+        <div class="h-36 bg-gradient-to-b from-paper from-35% to-paper/0" />
+      </div>
+      {/* Wordmark, streak and settings, over the sky */}
+      <div class="relative">
       <header class="flex items-center gap-3 animate-rise">
         <img src="/icon.svg" alt="" class="h-10 w-10 shrink-0 rounded-[0.7rem] shadow-lift rotate-[-3deg]" />
         <div class="min-w-0 flex-1 leading-tight">
           <div class="font-sans text-[1.375rem] font-semibold tracking-tight">Jiāyóu</div>
-          <div class="truncate text-xs text-ink-faint">Vocabulario chino HSK</div>
+          <div class="truncate text-xs text-ink-soft">Vocabulario chino HSK</div>
         </div>
         <Show when={streak().days > 0}>
           <div
-            class="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 text-sm font-medium tabular-nums text-ink-soft"
+            class="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface/80 px-3 text-sm font-medium tabular-nums text-ink-soft"
             aria-label={`Racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}`}
           >
             <Icon name="flame" size={16} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />
             <span class="text-ink">{streak().days} {streak().days === 1 ? 'día' : 'días'}</span>
           </div>
         </Show>
-        <ThemeToggle />
+        <button type="button" class="btn-quiet h-11 w-11 shrink-0 p-0 text-ink-soft hover:text-ink" aria-label="Opciones" onClick={() => props.onNavigate({ page: 'opciones' })}>
+          <Icon name="sliders" size={20} />
+        </button>
       </header>
       </div>
 
-        <section class="sheet mt-4 p-5 animate-rise [animation-delay:60ms]">
+        <section class="sheet relative mt-[clamp(4rem,42dvh-8rem,15rem)] p-5 animate-rise max-[359px]:p-4 [animation-delay:60ms]">
           <p class="font-display text-[1.65rem] font-semibold leading-snug text-balance">
             {wordTodayLine()}
           </p>
@@ -419,21 +376,15 @@ const Home: Component<HomeProps> = (props) => {
           <Icon name="next" size={18} class="flex-shrink-0 text-ink-faint" />
         </button>
 
-        <nav class="mt-4 border-t border-line/80 animate-rise [animation-delay:90ms]">
-          <For each={wordModes}>
-            {(item) => (
-              <button
-                type="button"
-                onClick={item.go}
-                class="flex h-11 w-full items-center border-b border-line/80 text-left text-[0.9375rem] text-ink"
-              >
-                <span class="flex-1">{item.title}</span>
-                <span class="mr-2 max-w-[11rem] truncate text-sm text-ink-soft">{item.body}</span>
-                <Icon name="next" size={16} class="text-ink-faint" />
-              </button>
-            )}
-          </For>
-        </nav>
+        <button
+          type="button"
+          onClick={() => props.onNavigate({ page: 'vocabulary-review', resume: false, practiceId: ALL_ID })}
+          class="mt-4 flex h-12 w-full items-center border-y border-line/80 text-left text-[0.9375rem] text-ink animate-rise [animation-delay:90ms]"
+        >
+          <span class="flex-1">Repasar todo</span>
+          <span class="mr-2 max-w-[11rem] truncate text-sm text-ink-soft">Las palabras elegidas</span>
+          <Icon name="next" size={16} class="text-ink-faint" />
+        </button>
 
         <button
           type="button"
@@ -443,13 +394,13 @@ const Home: Component<HomeProps> = (props) => {
           Acerca de
         </button>
 
-        <div class={wordClosed() ? 'mt-auto pt-2' : 'pointer-events-none sticky bottom-0 z-10 -mx-4 mt-auto bg-gradient-to-t from-paper from-70% to-paper/0 px-4 pt-6 lg:static lg:mx-0 lg:bg-none lg:px-0 lg:pt-4 [&>*]:pointer-events-auto'} style={{ 'padding-bottom': 'max(env(safe-area-inset-bottom), 1rem)' }}>
+        <div class={wordClosed() ? 'mt-auto pt-2' : 'pointer-events-none sticky bottom-0 z-10 -mx-4 mt-auto bg-gradient-to-t from-paper from-70% to-paper/0 px-4 pt-6 lg:static lg:mx-0 lg:bg-none lg:px-0 lg:pt-4 [&>*]:pointer-events-auto'} style={{ 'padding-bottom': 'var(--edge)' }}>
           <Show when={pausedWord()} fallback={wordStart()}>
             {(session) => (
               <>
                 <button
                   type="button"
-                  class="btn-ink h-14 w-full text-base"
+                  class="btn-ink h-14 w-full"
                   onClick={() => props.onNavigate({ page: 'vocabulary-review', resume: true, ...(session().practiceId ? { practiceId: session().practiceId } : {}) })}
                 >
                   Continuar sesión · {session().title}

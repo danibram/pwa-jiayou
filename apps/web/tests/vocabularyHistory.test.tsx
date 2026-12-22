@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { vocabulary } from './fixtures/levelWords';
@@ -72,7 +72,7 @@ describe('Temas on mobile', () => {
     history.back();
     await title('Temas');
     await click('Volver');
-    expect(await screen.findByRole('button', { name: /^Temas/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
   });
 
   it('dismisses the list picker before leaving a level and keeps the index in history', async () => {
@@ -101,5 +101,93 @@ describe('Temas on mobile', () => {
     await click('Volver');
     await title('Temas');
     expect(history.length).toBe(depth);
+  });
+});
+
+describe('the section menu', () => {
+  const title = (text: string) => screen.findByText(text, { selector: 'header div' });
+  const menu = () => screen.queryByRole('navigation', { name: 'Secciones' });
+  const open = async (name: RegExp) => fireEvent.click(within(await screen.findByRole('navigation', { name: 'Secciones' })).getByRole('button', { name }));
+
+  it('goes back to Hoy from any section, however many were opened', async () => {
+    renderWithStore(() => <App />);
+    await open(/^Temas/);
+    await title('Temas');
+    const depth = history.length;
+    await open(/^Buscar/);
+    await title('Buscar');
+    await open(/^Temas/);
+    await title('Temas');
+    expect(history.length).toBe(depth);
+    expect(within(menu()!).getByRole('button', { current: 'page' })).toHaveTextContent('Temas');
+    history.back();
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+    expect(within(menu()!).getByRole('button', { current: 'page' })).toHaveTextContent('Hoy');
+  });
+
+  it('goes back to Hoy from a section opened above a topic', async () => {
+    renderWithStore(() => <App />);
+    await open(/^Temas/);
+    fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
+    await title('Comida y bebida');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
+    await title('Buscar');
+    await open(/^Temas/);
+    await title('Temas');
+    history.back();
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+    expect(location.pathname).toBe('/');
+  });
+
+  it('leaves nothing under Hoy after Volver from a search opened above a topic', async () => {
+    renderWithStore(() => <App />);
+    const start = history.state;
+    await open(/^Temas/);
+    fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
+    await title('Comida y bebida');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
+    await title('Buscar');
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+    expect(history.state).toEqual(start);
+  });
+
+  it('still opens Hoy when the browser has dropped the entries below', async () => {
+    history.replaceState({ jiayou: true, screen: { page: 'progreso' }, previous: 'vocabulary-review', depth: 9999 }, '', '/progreso');
+    renderWithStore(() => <App />);
+    await title('Mi progreso');
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+  });
+
+  it('loads every level when Temas opens from Buscar', async () => {
+    history.replaceState(null, '', '/palabras');
+    renderWithStore(() => <App />);
+    await title('Buscar');
+    await open(/^Temas/);
+    expect(await screen.findByRole('button', { name: /^HSK 6/ })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /^HSK 6/ }));
+    expect(await screen.findByText(/^2500 palabras/)).toBeTruthy();
+  });
+
+  it('leaves the screen to a topic, a session and the settings', async () => {
+    renderWithStore(() => <App />);
+    await open(/^Temas/);
+    fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
+    await title('Comida y bebida');
+    expect(menu()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    await title('Temas');
+    await open(/^Trazos/);
+    await waitFor(() => expect(menu()).toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
+    await title('Temas');
+    await open(/^Hoy/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Opciones' }));
+    await title('Opciones');
+    expect(menu()).toBeNull();
+    expect(screen.getByRole('button', { name: /Cambiar tema/ })).toBeTruthy();
   });
 });

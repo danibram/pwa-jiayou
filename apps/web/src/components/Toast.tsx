@@ -28,7 +28,7 @@ const Toast: Component<ToastProps> = (props) => {
       <div
         role="status"
         aria-live="polite"
-        class="pointer-events-auto fixed inset-x-4 bottom-4 z-[100] mx-auto w-auto max-w-[22rem] animate-rise sm:inset-x-auto sm:right-4 sm:left-auto"
+        class="pointer-events-auto fixed inset-x-4 bottom-[calc(var(--menu)+1rem)] z-[100] mx-auto w-auto max-w-[22rem] animate-rise sm:inset-x-auto sm:right-4 sm:left-auto"
       >
         <div class="relative flex w-full items-start gap-3 overflow-hidden rounded-tile border border-line bg-surface p-4 pr-10 shadow-card">
           <Show when={(props.type ?? 'default') === 'success'}>

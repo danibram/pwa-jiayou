@@ -17,8 +17,10 @@ import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
   initialBrowse,
+  sectionOf,
   trazosScreen,
   type HomeTarget,
+  type Section,
   type VocabularyBrowseState,
   type VocabularyPanel,
   type VocabularyScreen,
@@ -27,6 +29,7 @@ import { createScreenHistory, practiceOrigin } from './createScreenHistory';
 import { BUNDLED_LEVEL } from './data/catalog';
 import { hasUsedApp, loadInstalledPacks, readInstalledLevels, saveStudyMedia, writeInstalledLevels } from './utils/levelPacks';
 import RiceGrid from './components/RiceGrid';
+import SectionMenu from './components/SectionMenu';
 import { useLearningStore } from './components/LearningStoreContext';
 
 /**
@@ -79,7 +82,7 @@ const initialGate = (): 'welcome' | 'choose' | 'app' => {
 const App: Component = () => {
   const store = useLearningStore();
   onMount(() => recordBetaDay(store.today()));
-  const { screen, push, replace, back, goHome } = createScreenHistory();
+  const { screen, push, replace, back, goHome, openSection } = createScreenHistory();
   const vocabulary = createMemo(() => {
     const current = screen();
     return current.page === 'vocabulario' ? current : undefined;
@@ -130,11 +133,15 @@ const App: Component = () => {
   };
 
   const navigate = (target: HomeTarget) => {
-    if (target.page === 'trazos') {
-      push({ page: 'trazos', focus: target.focus, from: homeScreen });
-      return;
-    }
     push(target.page === 'vocabulario' && target.wordId ? { ...target, returnTo: 'home' } : target);
+  };
+
+  const section = createMemo(() => sectionOf(screen()));
+  const chooseSection = (next: Section) => {
+    if (next === section()) return;
+    if (next === 'hoy') return goHome();
+    if (next === 'trazos') return push({ page: 'trazos', focus: { kind: 'level' }, from: screen() });
+    openSection({ page: 'vocabulario', topic: next === 'temas' });
   };
 
   const openLists = () => {
@@ -207,7 +214,7 @@ const App: Component = () => {
         </Match>
         <Match when={screen().page === 'vocabulario'}>
           <Vocabulario
-            onBack={parent => back(parent ? { page: 'vocabulario', browse: parent } : homeScreen)}
+            onBack={parent => parent ? back({ page: 'vocabulario', browse: parent }) : goHome()}
             onStrokes={openStrokes}
             browse={browse()}
             onBrowse={changeBrowse}
@@ -232,7 +239,9 @@ const App: Component = () => {
             resume={review.resume}
             onBack={() => {
               // Home owns __all__, __more__ and __weak__. A topic session returns to its saved list.
-              back(practiceOrigin(review.practiceId));
+              const origin = practiceOrigin(review.practiceId);
+              if (origin.page === 'home') goHome();
+              else back(origin);
             }}
             onStrokes={openStrokes}
           />}
@@ -242,6 +251,8 @@ const App: Component = () => {
         </LearningGate>
         </Match>
       </Switch>
+      {/* A session opened before the log is ready would show the error of an answer nobody gave. */}
+      <Show when={store.ready() && section()}><SectionMenu active={section()} onOpen={chooseSection} /></Show>
       </Show>
     </div>
   );
