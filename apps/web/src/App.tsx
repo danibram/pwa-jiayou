@@ -82,7 +82,7 @@ const initialGate = (): 'welcome' | 'choose' | 'app' => {
 const App: Component = () => {
   const store = useLearningStore();
   onMount(() => recordBetaDay(store.today()));
-  const { screen, push, replace, back, isBelow, goBack, goHome, openSection } = createScreenHistory();
+  const { screen, push, replace, back, isBelow, goHome, openSection } = createScreenHistory();
   const vocabulary = createMemo(() => {
     const current = screen();
     return current.page === 'vocabulario' ? current : undefined;
@@ -217,7 +217,7 @@ const App: Component = () => {
         </Match>
         <Match when={screen().page === 'vocabulario'}>
           <Vocabulario
-            onBack={parent => parent ? back({ page: 'vocabulario', browse: parent }) : goBack()}
+            onBack={parent => back({ page: 'vocabulario', browse: parent })}
             onStrokes={openStrokes}
             browse={browse()}
             onBrowse={changeBrowse}

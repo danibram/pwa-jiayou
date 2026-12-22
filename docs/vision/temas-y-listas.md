@@ -33,7 +33,7 @@ Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho l
 
 ## Volver en móvil
 
-La flecha de la app y el gesto Atrás del navegador recorren el mismo historial. Desde la ficha de 菜单 se vuelve a Restaurante, luego a Comida y bebida, después a Temas y por último a Inicio. Si está abierto el selector de listas o la ficha de un carácter, Atrás lo cierra primero.
+Temas y Buscar no llevan cabecera, porque el menú de abajo ya dice dónde estás y permite salir. Las pantallas que tapan el menú sí llevan título y flecha. La flecha de la app y el gesto Atrás del navegador recorren el mismo historial. Desde la ficha de 菜单 se vuelve a Restaurante, luego a Comida y bebida, después a Temas y por último a Inicio. Si está abierto el selector de listas o la ficha de un carácter, Atrás lo cierra primero.
 
 Cada pantalla conserva la búsqueda, los niveles seleccionados y la posición de la lista. Cambiar esos filtros no añade pasos al volver. Cambiar entre subtemas del mismo tema tampoco los añade. Si el tema se abrió primero, Atrás vuelve a él. Desde una lección se vuelve a su libro. Si el subtema o la lección se abrió desde la portada de Temas, Atrás y la flecha vuelven a la portada, con la misma parte y la misma fila desplegada. Si abres directamente `/temas/restaurante`, la flecha de la app permite subir a Comida y bebida aunque no hayas pasado por allí.
 
