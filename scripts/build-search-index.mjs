@@ -59,12 +59,14 @@ for (const path of sources) {
   }
   for (const entry of JSON.parse(readFileSync(path, 'utf8'))) {
     const example = exampleFor(entry);
+    const gloss = glossFor(entry);
     rows.push({
       character: entry.character,
       traditional: entry.traditional ?? entry.character,
       pinyin: entry.pinyin ?? '',
       hsk_level: entry.hsk_level,
-      gloss: glossFor(entry),
+      gloss,
+      ...(entry.definition && entry.definition !== gloss ? { definition: entry.definition } : {}),
       radical: entry.radical ?? '',
       ...(example ? { example } : {}),
     });

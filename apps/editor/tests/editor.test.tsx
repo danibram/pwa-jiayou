@@ -35,6 +35,49 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clea
 const openWord = async (pinyin = 'hǎo') => fireEvent.click(await screen.findByRole('button', { name: new RegExp(`好.*${pinyin}`) }));
 
 describe('content editor', () => {
+  it('creates a public list from topic and level filters, then edits the selection by hand', async () => {
+    const data = structuredClone(base);
+    data.vocabulary[0].topicIds = ['saludos'];
+    data.vocabulary.push({ ...data.vocabulary[0], id: 'word-2', level: 2, simplified: '佳', characters: ['佳'] });
+    data.vocabulary.push({ ...data.vocabulary[0], id: 'word-3', topicIds: [], simplified: '妙', characters: ['妙'] });
+    vi.stubGlobal('fetch', mockFetch(false, data));
+    render(() => <Editor />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
+    fireEvent.click(screen.getByText('Nueva lista'));
+    fireEvent.input(screen.getByLabelText('Nombre de la lista'), { target: { value: 'Viaje a China' } });
+    fireEvent.click(screen.getByLabelText('HSK 1'));
+    fireEvent.click(screen.getByLabelText('Personas'));
+    expect(screen.getByText('1 resultado')).toBeTruthy();
+    fireEvent.click(screen.getByText('Añadir resultados'));
+    fireEvent.click(screen.getByText('Limpiar filtros'));
+    fireEvent.click(screen.getByText('佳'));
+    fireEvent.click(screen.getByText('好'));
+    fireEvent.click(screen.getByLabelText('Solo asignadas'));
+    expect(screen.getByText('佳')).toBeTruthy();
+    expect(screen.queryByText('好')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+    expect(screen.getByText('Lista nueva')).toBeTruthy();
+    expect(screen.getByText('1 elemento modificado.')).toBeTruthy();
+  });
+
+  it('puts a list inside another and offers no list that would close a circle', async () => {
+    const data = structuredClone(base);
+    const list = (id: string, title: string) => ({ id, title, glyph: '集', kind: 'collection' as const, characters: [], wordIds: ['word-1'] });
+    data.topics.push(list('libro', 'Libro'), list('leccion', 'Lección'), list('viaje', 'Viaje'));
+    vi.stubGlobal('fetch', mockFetch(false, data));
+    render(() => <Editor />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
+    fireEvent.click(screen.getByRole('button', { name: /Lección/ }));
+    fireEvent.change(screen.getByLabelText('Lista que la contiene'), { target: { value: 'libro' } });
+    fireEvent.click(screen.getByRole('button', { name: /Libro/ }));
+    const options = within(screen.getByLabelText('Lista que la contiene')).getAllByRole('option').map((option) => option.textContent);
+    expect(options).toEqual(['Ninguna lista', 'Viaje']);
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    const saved = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot.topics;
+    expect(saved.find((t: { id: string }) => t.id === 'leccion').parentId).toBe('libro');
+    expect(saved.find((t: { id: string }) => t.id === 'viaje').parentId).toBeUndefined();
+  });
+
   it('filters the review by proposed level, entry kind and old or new text', async () => {
     const published = structuredClone(base);
     published.vocabulary.push({ ...published.vocabulary[0], id: 'word-2', simplified: '佳', traditional: '佳', characters: ['佳'], pinyin: 'jiā', level: 4, senses: [{ text: 'excelente' }] });

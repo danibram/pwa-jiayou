@@ -131,6 +131,7 @@ const topicsSource = async (root, topics) => {
       `    glyph: ${quote(topic.glyph)}`,
       `    kind: ${quote(topic.kind ?? 'theme')}`,
     ];
+    if (topic.wordIds) lines.push(`    wordIds: ${characters(topic.wordIds)}`);
     if (topic.parentId) lines.push(`    parentId: ${quote(topic.parentId)}`);
     if (topic.listed === false) lines.push('    listed: false');
     lines.push(`    characters: ${characters(topic.characters)}`);

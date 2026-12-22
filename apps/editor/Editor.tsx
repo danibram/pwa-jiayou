@@ -2,6 +2,7 @@ import { Component, For, Match, Show, Switch, onCleanup, onMount } from 'solid-j
 import { EditorContext, createEditorStore, type Section } from './lib/store';
 import WordsSection from './components/WordsSection';
 import CharactersSection from './components/CharactersSection';
+import CollectionsSection from './components/CollectionsSection';
 import TopicsSection from './components/TopicsSection';
 import ReviewSection from './components/ReviewSection';
 import './content-editor.css';
@@ -10,6 +11,7 @@ const SECTIONS: { id: Section; label: string; glyph: string }[] = [
   { id: 'words', label: 'Palabras', glyph: '词' },
   { id: 'characters', label: 'Caracteres', glyph: '字' },
   { id: 'topics', label: 'Temas', glyph: '题' },
+  { id: 'collections', label: 'Listas', glyph: '集' },
   { id: 'review', label: 'Revisar', glyph: '审' },
 ];
 
@@ -29,7 +31,17 @@ const ContentEditor: Component<{ onBack?: () => void }> = (props) => {
   window.addEventListener('keydown', onKey);
   onCleanup(() => { window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('keydown', onKey); });
   onMount(() => void editor.load());
-  const counts = () => ({ words: editor.snapshot()?.vocabulary.length ?? 0, characters: editor.snapshot()?.characters.length ?? 0, topics: editor.snapshot()?.topics.length ?? 0, review: editor.changesDeferred().length });
+  const counts = () => {
+    const snapshot = editor.snapshot();
+    const collections = snapshot.topics.filter(t => t.kind === 'collection').length;
+    return {
+      words: snapshot.vocabulary.length,
+      characters: snapshot.characters.length,
+      topics: snapshot.topics.length - collections,
+      collections,
+      review: editor.changesDeferred().length,
+    };
+  };
 
   return (
     <EditorContext.Provider value={editor}>
@@ -70,13 +82,14 @@ const ContentEditor: Component<{ onBack?: () => void }> = (props) => {
                   <span class="rail-count" aria-hidden="true" classList={{ 'rail-changes': item.id === 'review' && counts().review > 0 }}>{counts()[item.id].toLocaleString('es')}</span>
                 </button>
               )}</For>
-              <p class="rail-help">El borrador vive en este navegador. Promover escribe en el repo; git y el despliegue hacen el resto.</p>
+              <p class="rail-help">{editor.hosted ? 'El borrador se guarda en este navegador. Publicar actualiza el diccionario de Jiāyóu.' : 'El borrador se guarda en este navegador. Promover escribe los archivos del repositorio.'}</p>
             </nav>
             <main class="main">
               <Switch>
                 <Match when={editor.section() === 'words'}><WordsSection /></Match>
                 <Match when={editor.section() === 'characters'}><CharactersSection /></Match>
                 <Match when={editor.section() === 'topics'}><TopicsSection /></Match>
+                <Match when={editor.section() === 'collections'}><CollectionsSection /></Match>
                 <Match when={editor.section() === 'review'}><ReviewSection /></Match>
               </Switch>
             </main>

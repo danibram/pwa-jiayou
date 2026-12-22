@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "actions": {
+    "dictionary.current": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT revision, version, date, notes, manifest FROM dictionary_releases ORDER BY version DESC LIMIT 1",
+      "bindings": []
+    },
+    "dictionary.read": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT position, payload FROM dictionary_parts WHERE revision = ?1 AND list = ?2 AND EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?1) ORDER BY position LIMIT 64",
+      "bindings": [
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "list",
+          "type": "string",
+          "maxLength": 12
+        }
+      ]
+    },
+    "dictionary.stage": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO dictionary_parts (revision, list, position, payload)\nSELECT ?3, ?4, ?5, ?6\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3)\nON CONFLICT (revision, list, position) DO UPDATE SET payload = excluded.payload",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "list",
+          "type": "string",
+          "maxLength": 12
+        },
+        {
+          "source": "input",
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ],
+      "guard": "El borrador parte de otra versión o tu cuenta no puede publicar."
+    },
+    "dictionary.publish": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO dictionary_releases (revision, version, date, notes, manifest)\nSELECT ?3, version + 1, strftime('%Y-%m-%d', 'now'), ?4, ?5\nFROM dictionary_releases\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND revision = ?2 AND version = (SELECT MAX(version) FROM dictionary_releases)\n  AND json_type(?5) = 'object'\n  AND (SELECT COUNT(DISTINCT key) FROM json_each(?5)) = 9\n  AND (SELECT COUNT(*) FROM json_each(?5)) = 9\n  AND NOT EXISTS (\n    SELECT 1 FROM json_each(?5) AS entry\n    WHERE entry.key NOT IN ('characters', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')\n      OR json_type(entry.value, '$.parts') IS NOT 'integer'\n      OR json_type(entry.value, '$.count') IS NOT 'integer'\n      OR json_type(entry.value, '$.active') IS NOT 'integer'\n      OR json_extract(entry.value, '$.active') NOT BETWEEN 0 AND json_extract(entry.value, '$.count')\n      OR json_extract(entry.value, '$.parts') NOT BETWEEN 1 AND 64\n      OR json_extract(entry.value, '$.count') < 0\n      OR NOT EXISTS (\n        SELECT 1 FROM dictionary_parts\n        WHERE revision = ?3 AND list = entry.key\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(entry.value, '$.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(entry.value, '$.count')\n      )\n  )",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "notes",
+          "type": "string",
+          "maxLength": 1500
+        },
+        {
+          "source": "input",
+          "key": "manifest",
+          "type": "string",
+          "maxLength": 2000
+        }
+      ],
+      "guard": "Cambió la versión publicada, faltan datos o tu cuenta no puede publicar."
+    },
+    "dictionary.prune": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "DELETE FROM dictionary_parts\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND (\n  revision IN (\n    SELECT revision FROM dictionary_releases\n    WHERE version < (SELECT MAX(version) - 1 FROM dictionary_releases)\n  )\n  OR (staged_at < unixepoch() - 86400 AND NOT EXISTS (\n    SELECT 1 FROM dictionary_releases WHERE revision = dictionary_parts.revision\n  ))\n)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        }
+      ]
+    },
+    "dictionary.editor": {
+      "kind": "query",
+      "access": "authenticated",
+      "statement": "SELECT user_id FROM dictionary_editors WHERE user_id = ?1 LIMIT 1",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        }
+      ]
+    },
+    "dictionary.release": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT revision, version, date, notes, manifest FROM dictionary_releases WHERE revision = ?1 LIMIT 1",
+      "bindings": [
+        {
+          "source": "input",
+          "type": "string",
+          "key": "revision",
+          "maxLength": 64
+        }
+      ]
+    }
+  }
+}

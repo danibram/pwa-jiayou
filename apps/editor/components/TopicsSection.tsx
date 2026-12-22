@@ -12,14 +12,30 @@ const TopicsSection: Component = () => {
   const [onlyAssigned, setOnlyAssigned] = createSignal(false);
   const [limit, setLimit] = createSignal(PAGE);
   const [charInput, setCharInput] = createSignal('');
-  const topics = () => editor.snapshot().topics ?? [];
+  const topics = createMemo(() => editor.snapshot().topics.filter(t => t.kind !== 'collection'));
+  const counts = createMemo(() => {
+    const direct = new Map<string, number>();
+    const total = new Map<string, number>();
+    const parents = new Map(topics().map(t => [t.id, t.parentId]));
+    for (const word of editor.snapshot().vocabulary) {
+      if (word.retired) continue;
+      const groups = new Set(word.topicIds);
+      for (const id of word.topicIds) {
+        direct.set(id, (direct.get(id) ?? 0) + 1);
+        const parent = parents.get(id);
+        if (parent) groups.add(parent);
+      }
+      for (const id of groups) total.set(id, (total.get(id) ?? 0) + 1);
+    }
+    return { direct, total };
+  });
   const known = createMemo(() => new Map((editor.snapshot().characters ?? []).map((c) => [c.character, c])));
-  const assignedCount = (id: string) => (editor.snapshot().vocabulary ?? []).filter((w) => w.topicIds.includes(id)).length;
+  const assignedCount = (id: string) => counts().direct.get(id) ?? 0;
   const topicWords = createMemo(() => {
     const t = editor.topic();
     if (!t) return [];
     const q = wordQuery();
-    return (editor.snapshot().vocabulary ?? []).filter((w) => (!onlyAssigned() || w.topicIds.includes(t.id)) && matches(`${w.simplified} ${w.pinyin} ${sensesText(w.senses)}`, q));
+    return (editor.snapshot().vocabulary ?? []).filter((w) => !w.retired && (!onlyAssigned() || w.topicIds.includes(t.id)) && matches(`${w.simplified} ${w.pinyin} ${sensesText(w.senses)}`, q));
   });
   const changed = createMemo(() => new Set(editor.changesDeferred().filter((change) => change.kind === 'topic').map((change) => change.id)));
   const unknownChars = () => editor.topic()?.characters.filter((char) => !known().has(char)) ?? [];
@@ -45,7 +61,7 @@ const TopicsSection: Component = () => {
               <Hanzi text={t.glyph || '·'} size="md" class="row-glyph" />
               <span class="row-text">
                 <span class="row-title">{t.kind === 'subtopic' ? `↳ ${t.title || 'Subtema'}` : t.title || 'Tema nuevo'}</span>
-                <span class="row-sub">{t.kind === 'tag' ? 'Etiqueta' : t.kind === 'subtopic' ? `Subtema de ${topics().find((p) => p.id === t.parentId)?.title ?? t.parentId}` : t.listed === false ? 'Tema oculto' : 'Tema'} · {t.characters.length} caracteres · {assignedCount(t.id)} palabras</span>
+                <span class="row-sub">{t.kind === 'tag' ? 'Etiqueta' : t.kind === 'subtopic' ? `Subtema de ${topics().find((p) => p.id === t.parentId)?.title ?? t.parentId}` : t.listed === false ? 'Tema oculto' : 'Tema'} · {t.characters.length} caracteres · {counts().total.get(t.id) ?? 0} palabras</span>
               </span>
               <span class="row-meta"><Show when={changed().has(t.id)}><span class="dot dot-changed" title="Modificado" /></Show></span>
             </button>
@@ -108,7 +124,7 @@ const TopicsSection: Component = () => {
                 </Show>
               </div>
               <fieldset class="chars-field">
-                <legend>Caracteres del tema <span class="muted">({t().characters.length}, mínimo 5)</span></legend>
+                <legend>Caracteres del tema <span class="muted">({t().characters.length}{t().kind === 'tag' ? ', mínimo 5' : ', opcionales'})</span></legend>
                 <div class="char-chips">
                   <For each={t().characters}>{(char) => (
                     <span class="char-chip" classList={{ unknown: !known().has(char) }} title={known().get(char)?.gloss ?? known().get(char)?.definition ?? 'No está en las listas HSK'}>
@@ -124,7 +140,10 @@ const TopicsSection: Component = () => {
                 <Show when={unknownChars().length}><p class="warn">Fuera de las listas HSK: {unknownChars().join(' ')}. La publicación los rechaza.</p></Show>
               </fieldset>
               <fieldset class="words-field">
-                <legend>Palabras del tema <span class="muted">({assignedCount(t().id)} asignadas)</span></legend>
+                <legend>Palabras del tema <span class="muted">({assignedCount(t().id)} asignadas directamente)</span></legend>
+                <Show when={t().kind === 'theme'}>
+                  <p class="hint mb-3">El explorador incluye también las palabras de los subtemas. Abre cada subtema para cambiar sus asignaciones.</p>
+                </Show>
                 <div class="list-tools">
                   <div class="search">
                     <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateDraft, validateSnapshot, type ContentSnapshot } from '../src/index.ts';
+import { topicMembers, validateDraft, validateSnapshot, type ContentSnapshot } from '../src/index.ts';
 
 const base: ContentSnapshot = {
   schemaVersion: 1,
@@ -10,6 +10,35 @@ const base: ContentSnapshot = {
 const copy = () => structuredClone(base);
 
 describe('content validation', () => {
+  it('validates public list members independently from topic assignments', () => {
+    const snapshot = copy();
+    const list = { id: 'lista', title: 'Números', kind: 'collection' as const, glyph: '集', characters: [], wordIds: ['one'] };
+    snapshot.topics.push(list);
+    expect(() => validateSnapshot(snapshot)).not.toThrow();
+    list.wordIds.push('one');
+    expect(() => validateSnapshot(snapshot)).toThrow(/duplicado/);
+    list.wordIds = ['missing'];
+    expect(() => validateSnapshot(snapshot)).toThrow(/Palabra desconocida/);
+    list.wordIds = ['one'];
+    snapshot.vocabulary[0].topicIds = [list.id];
+    expect(() => validateSnapshot(snapshot)).toThrow(/Tema desconocido/);
+  });
+  it('lets a list hold other lists, at any depth and never in a circle', () => {
+    const snapshot = copy();
+    const list = (id: string, parentId?: string) => ({ id, title: id, kind: 'collection' as const, glyph: '集', characters: [], wordIds: ['one'], parentId });
+    const [course, book, lesson] = [list('course'), list('book', 'course'), list('lesson', 'book')];
+    snapshot.topics.push(course, book, lesson, list('alone'));
+    expect(() => validateSnapshot(snapshot)).not.toThrow();
+    expect([...topicMembers(snapshot.topics, 'course')]).toEqual(['course', 'book', 'lesson']);
+    course.parentId = 'lesson';
+    expect(() => validateSnapshot(snapshot)).toThrow(/dentro de sí misma/);
+    course.parentId = 'course';
+    expect(() => validateSnapshot(snapshot)).toThrow(/dentro de sí misma/);
+    course.parentId = 'numbers';
+    expect(() => validateSnapshot(snapshot)).toThrow(/otra lista pública/);
+    course.parentId = 'missing';
+    expect(() => validateSnapshot(snapshot)).toThrow(/otra lista pública/);
+  });
   it('validates authored examples and rejects malformed or unsafe references', () => {
     const snapshot = copy();
     snapshot.vocabulary[0].example = { chinese: '我有一个。', spanish: '' };

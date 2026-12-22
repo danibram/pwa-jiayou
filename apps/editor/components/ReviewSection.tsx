@@ -5,7 +5,7 @@ import { formatWordRelations } from '@jiayou/content';
 import { EntryList } from './EntryList';
 import { Hanzi, LevelTag } from './text';
 
-const KIND: Record<Change['kind'], string> = { word: 'Palabra', character: 'Carácter', topic: 'Tema', order: 'Orden' };
+const KIND: Record<Change['kind'], string> = { word: 'Palabra', character: 'Carácter', topic: 'Tema', collection: 'Lista', order: 'Orden' };
 const changeKey = (change: Change) => `${change.kind}:${change.id}`;
 const searchable = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -61,7 +61,7 @@ const ReviewSection: Component = () => {
   const editCurrent = () => {
     const change = current();
     if (!change || change.kind === 'order') return;
-    editor.switchSection(change.kind === 'word' ? 'words' : change.kind === 'character' ? 'characters' : 'topics');
+    editor.switchSection(change.kind === 'word' ? 'words' : change.kind === 'character' ? 'characters' : change.kind === 'collection' ? 'collections' : 'topics');
     editor.setSelected(change.id);
   };
   const [plan] = createResource(
@@ -76,7 +76,8 @@ const ReviewSection: Component = () => {
   const promote = async () => {
     if (busy()) return;
     const count = editor.changes().length;
-    if (!window.confirm(`Promover ${count} ${count === 1 ? 'cambio' : 'cambios'} a la versión ${next()} del contenido. Los archivos del repo se sobrescriben; git conserva la versión anterior.`)) return;
+    const target = editor.hosted ? 'en Jiāyóu' : 'en los archivos del repositorio';
+    if (!window.confirm(`¿Publicar ${count} ${count === 1 ? 'cambio' : 'cambios'} ${target} como versión ${next()}?`)) return;
     setBusy(true);
     try { await editor.promote(notes()); setNotes(''); }
     catch (err) { editor.setError(`No se pudo promover. ${message(err)}`); }
@@ -93,6 +94,7 @@ const ReviewSection: Component = () => {
             <option value="word">Palabras</option>
             <option value="character">Caracteres</option>
             <option value="topic">Temas</option>
+            <option value="collection">Listas</option>
             <option value="order">Orden de temas</option>
           </select>
         </div>
@@ -123,7 +125,7 @@ const ReviewSection: Component = () => {
         </header>
         <Show when={editor.promotion()}>{(result) => (
           <div class="done">
-            <p><strong>Contenido v{result().version.version} escrito en el repo.</strong> {result().files.length} archivos. Revisa el diff con git, haz commit y despliega: la app ofrecerá la actualización a quien la tenga instalada.</p>
+            <p><strong>Contenido v{result().version.version} {editor.hosted ? 'publicado en Jiāyóu.' : 'escrito en el repositorio.'}</strong></p>
             <ul class="files"><For each={result().files}>{(file) => <li><code>{file}</code></li>}</For></ul>
           </div>
         )}</Show>
@@ -143,7 +145,7 @@ const ReviewSection: Component = () => {
             </nav>
             <header class="review-entry-head">
               <div>
-                <p class="eyebrow"><span>{KIND[change().kind]}{change().isNew ? ' nuevo' : ''}</span>
+                <p class="eyebrow"><span>{KIND[change().kind]}{change().isNew ? change().kind === 'collection' ? ' nueva' : ' nuevo' : ''}</span>
                   <Show when={change().kind === 'word' || change().kind === 'character'}><LevelTag level={change().level} /></Show>
                 </p>
                 <h3><Show when={change().kind === 'word' || change().kind === 'character'} fallback={change().title}>
@@ -202,20 +204,20 @@ const ReviewSection: Component = () => {
         }>
           <div class="field">
             <label for="promote-notes">Qué cambia en esta versión</label>
-            <textarea id="promote-notes" rows={3} value={notes()} placeholder="Corrige la glosa de 的 y renombra el tema Familia." onInput={(event) => setNotes(event.currentTarget.value)} />
-            <p class="hint">Queda en content/version.json. Si lo dejas vacío, se escribe un texto genérico.</p>
+            <textarea id="promote-notes" maxLength={editor.hosted ? 1500 : undefined} rows={3} value={notes()} placeholder="Corrige la glosa de 的 y renombra el tema Familia." onInput={(event) => setNotes(event.currentTarget.value)} />
+            <p class="hint">Las notas se guardan con la publicación.</p>
           </div>
-          <Show when={plan.loading}><p class="muted">Calculando los archivos…</p></Show>
+          <Show when={plan.loading}><p class="muted">Comprobando el borrador…</p></Show>
           <Show when={plan()}>{(result) => (
             <Show when={result().ok} fallback={<p class="warn" role="alert">{(result() as { error: string }).error}</p>}>
-              <p class="muted">Se escribirán {(result() as { files: string[] }).files.length} archivos:</p>
+              <Show when={!editor.hosted}><p class="muted">Se escribirán {(result() as { files: string[] }).files.length} archivos.</p></Show>
               <ul class="files"><For each={(result() as { files: string[] }).files}>{(file) => <li><code>{file}</code></li>}</For></ul>
             </Show>
           )}</Show>
           <button type="button" class="btn btn-seal promote-btn" disabled={busy() || editor.changes().length === 0 || !(plan()?.ok ?? false)} onClick={() => void promote()}>
-            {busy() ? 'Promoviendo…' : `Promover a la versión ${next()}`}
+            {editor.hosted ? (busy() ? 'Publicando…' : `Publicar versión ${next()}`) : (busy() ? 'Promoviendo…' : `Promover a la versión ${next()}`)}
           </button>
-          <p class="hint">Escribe los archivos en el repo, sube la versión del contenido y regenera el índice de búsqueda. El borrador local se vacía al terminar.</p>
+          <p class="hint">{editor.hosted ? 'Quien estudie verá los cambios al volver a abrir la app con conexión.' : 'El borrador local se vacía después de escribir los archivos.'}</p>
           <details class="alt">
             <summary>Prefiero descargar el archivo</summary>
             <button type="button" class="btn btn-quiet" disabled={editor.changes().length === 0} onClick={() => editor.publication()}>Descargar para publicar</button>

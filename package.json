@@ -17,7 +17,8 @@
     "test": "npm run test -w @jiayou/web",
     "editor": "npm run dev -w @jiayou/editor",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "check": "npm run check -w @jiayou/web && npm test -w @jiayou/editor && npm test -w @jiayou/chinese -w @jiayou/content -w @jiayou/learning && npm run typecheck",
+    "check:beta": "node --test scripts/test-beta-access.test.mjs scripts/test-beta-media.test.mjs",
+    "check": "npm run check:beta && npm run check -w @jiayou/web && npm test -w @jiayou/editor && npm test -w @jiayou/chinese -w @jiayou/content -w @jiayou/learning && npm run typecheck",
     "strokes": "node scripts/copy-strokes.mjs",
     "search-index": "node scripts/build-search-index.mjs",
     "fetch-hsk": "node scripts/fetch-hsk-from-hanzidb.mjs",
@@ -25,7 +26,10 @@
     "localize-hsk": "node scripts/localize-hsk456.mjs",
     "build-vocabulary": "node scripts/build-vocabulary.mjs",
     "localize-vocabulary": "node scripts/localize-vocabulary.mjs",
-    "published-ids": "node scripts/published-ids.mjs"
+    "published-ids": "node scripts/published-ids.mjs",
+    "build:konae": "node scripts/build-konae.mjs",
+    "deploy:konae": "npm run build:konae && konae publish --dir konae",
+    "seed:konae": "node scripts/seed-konae-dictionary.mjs"
   },
   "devDependencies": {
     "@jiayou/content": "*",

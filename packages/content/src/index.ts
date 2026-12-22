@@ -10,3 +10,5 @@ export * from './revision.ts';
 export * from './manifest.ts';
 export * from './caches.ts';
 export * from './snapshot.ts';
+export * from './dictionary.ts';
+export * from './konae.ts';

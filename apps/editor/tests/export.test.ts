@@ -135,6 +135,8 @@ describe('standalone content export', () => {
     entry.gloss = 'partícula de posesión';
     const topic = snapshot.topics.find((item: { id: string }) => item.id === 'familia');
     topic.title = 'Familia y amigos';
+    const wordIds = snapshot.vocabulary.slice(0, 2).map((w: { id: string }) => w.id);
+    snapshot.topics.push({ id: 'viaje', title: 'Viaje', kind: 'collection', glyph: '集', characters: [], wordIds });
     const draftPath = join(dir, 'draft.json');
     writeFileSync(draftPath, json({ schemaVersion: 1, baseRevision: hash(json(baseSnapshot)), snapshot }));
     const output = run(dir, 'promote', draftPath, '--notes', 'Glosa de 的 y título de familia.').toString();
@@ -147,7 +149,10 @@ describe('standalone content export', () => {
     expect(rows.find((item: { character: string }) => item.character === '的').gloss).toBe('partícula de posesión');
     const index = JSON.parse(readFileSync(join(dir, 'apps/web/src/data/searchIndex.json'), 'utf8'));
     expect(index.find((item: { character: string }) => item.character === '的').gloss).toBe('partícula de posesión');
-    expect(readFileSync(join(dir, 'apps/web/src/data/topics.ts'), 'utf8')).toContain("title: 'Familia y amigos'");
+    const topics = readFileSync(join(dir, 'apps/web/src/data/topics.ts'), 'utf8');
+    expect(topics).toContain("title: 'Familia y amigos'");
+    expect(topics).toContain("kind: 'collection'");
+    expect(topics).toContain("wordIds: ['" + wordIds.join("', '") + "']");
     const base = readFileSync(join(dir, 'apps/editor/public/base/snapshot.json'));
     expect(JSON.parse(base.toString())).toEqual(snapshot);
     expect(JSON.parse(readFileSync(join(dir, 'apps/editor/public/base/revision.json'), 'utf8')).revision).toBe(hash(base.toString()));
@@ -193,7 +198,8 @@ describe('standalone content export', () => {
     expect(ai.pinyin).toBe('ǎi');
     expect(registry.words['word-7231-ai4']).toEqual({ status: 'available', list: 'hsk1', revisions: [...before.words['word-7231-ai4'].revisions, wordRevision(ai as never)] });
     const extra = out('apps/web/src/data/vocabulary/extra.json') as Row[];
-    expect(extra.map((item) => item.id)).toEqual(['word-8fd8-hai2']);
+    const already = (baseSnapshot.vocabulary as Row[]).filter((item) => item.level === undefined).map((item) => item.id);
+    expect(new Set(extra.map((item) => item.id))).toEqual(new Set([...already, 'word-8fd8-hai2']));
     expect(registry.words['word-8fd8-hai2']).toEqual({ ...before.words['word-8fd8-hai2'], list: 'extra' });
     expect(registry.words['word-8fd8-huan2']).toEqual({ ...before.words['word-8fd8-huan2'], status: 'retired' });
     const huanList = `apps/web/src/data/vocabulary/${before.words['word-8fd8-huan2'].list}.json`;
