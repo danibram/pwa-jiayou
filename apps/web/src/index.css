@@ -171,7 +171,7 @@
   }
 
   .btn-ink {
-    @apply btn bg-action font-display text-[1.25rem] font-normal text-on-action shadow-lift hover:bg-action/90;
+    @apply btn bg-action font-display text-[1.25rem] max-[359px]:text-[1.125rem] font-normal text-on-action shadow-lift hover:bg-action/90;
   }
 
   .btn-seal {
