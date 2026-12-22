@@ -58,7 +58,7 @@ export default function UpdateNotice() {
 
   return (<>
     <Show when={(ready() || dictionaryReady()) && !dismissed()}>
-      <aside role="status" class="sheet fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-wrap items-center gap-3 p-4 text-ink">
+      <aside role="status" class="sheet fixed inset-x-4 bottom-[calc(var(--menu)+1rem)] z-50 mx-auto flex max-w-md flex-wrap items-center gap-3 p-4 text-ink">
         <div class="min-w-0 flex-1 basis-48">
           <p class="font-semibold">{ready() ? 'Hay una nueva versión' : 'Hay correcciones del diccionario'}</p>
           <p class="mt-1 text-sm text-ink-soft">La app se reiniciará. Termina tu sesión antes de actualizar.</p>
@@ -73,7 +73,7 @@ export default function UpdateNotice() {
       </aside>
     </Show>
     <Show when={(ready() || dictionaryReady()) && dismissed()}>
-      <button type="button" class="btn-quiet fixed bottom-4 right-4 z-50 h-11 px-4 text-sm" onClick={() => setDismissed(false)}>
+      <button type="button" class="btn-quiet fixed bottom-[calc(var(--menu)+1rem)] right-4 z-50 h-11 px-4 text-sm" onClick={() => setDismissed(false)}>
         Actualización disponible
       </button>
     </Show>

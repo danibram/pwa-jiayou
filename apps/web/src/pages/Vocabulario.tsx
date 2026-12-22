@@ -1,4 +1,4 @@
-import { Component, onMount, createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { Component, createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from 'solid-js';
 import { formatPinyinWord } from '@jiayou/chinese';
 import SpeakButton from '../components/SpeakButton';
 import TopBar from '../components/TopBar';
@@ -128,9 +128,11 @@ const Vocabulario: Component<Props> = (props) => {
     catch { setLoadError(true); }
     finally { setLoading(false); }
   };
-  onMount(() => {
-    if (!props.browse.choosingTopic && !props.browse.topic && (!props.wordId || findWord(props.wordId))) return;
-    void loadCatalog();
+  /** Buscar looks only in the plan. The menu goes from there to Temas without leaving this page. */
+  const needsCatalog = createMemo(() => props.browse.choosingTopic || !!props.browse.topic || (!!props.wordId && !findWord(props.wordId)));
+  createEffect(() => {
+    if (!needsCatalog()) return;
+    untrack(() => void loadCatalog());
     window.addEventListener('online', loadCatalog);
     onCleanup(() => window.removeEventListener('online', loadCatalog));
   });
@@ -301,13 +303,13 @@ const Vocabulario: Component<Props> = (props) => {
     <div class="screen">
       <div class="animate-rise">
         <TopBar
-          title={selected() ? 'Palabra' : props.browse.choosingTopic ? 'Temas' : props.browse.topic ? topicTitle(props.browse.topic) : 'Palabras'}
+          title={selected() ? 'Palabra' : props.browse.choosingTopic ? 'Temas' : props.browse.topic ? topicTitle(props.browse.topic) : 'Buscar'}
           onBack={back}
           backLabel="Volver"
         />
       </div>
       <Show when={loading() && props.browse.choosingTopic}><p role="status" class="text-sm text-ink-soft">Cargando catálogo…</p></Show>
-      <Show when={loadError()}><button class="text-sm text-seal min-h-11" onClick={loadCatalog}>Faltan niveles. Reintentar descarga</button></Show>
+      <Show when={loadError() && needsCatalog()}><button class="text-sm text-seal min-h-11" onClick={loadCatalog}>Faltan niveles. Reintentar descarga</button></Show>
       <Show when={picking()} keyed>{word => <ListPicker word={word} close={() => showPanel()} />}</Show>
       <Show when={selected()} fallback={
         <Show when={!props.browse.choosingTopic} fallback={
@@ -372,7 +374,7 @@ const Vocabulario: Component<Props> = (props) => {
                 onCompositionEnd={(e) => setQuery(e.currentTarget.value)}
                 ref={(el) => {
                   searchInput = el;
-                  // Buscar from home has no topic; focus so the keyboard is ready.
+                  // Buscar has no topic; focus so the keyboard is ready.
                   if (el && !props.browse.topic) queueMicrotask(() => el.focus());
                 }}
                 placeholder="Palabra, pinyin o significado" class="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-11 text-base text-ink shadow-lift placeholder:text-ink-faint" />

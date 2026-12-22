@@ -26,7 +26,10 @@ export default {
           DEFAULT: token('jade'),
           soft: token('jade-soft'),
         },
-        gold: token('gold'),
+        gold: {
+          DEFAULT: token('gold'),
+          deep: token('gold-deep'),
+        },
         tone: {
           1: token('tone-1'),
           2: token('tone-2'),

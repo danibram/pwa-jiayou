@@ -16,7 +16,7 @@ export const CardForms = createContext<HanziForms>();
  * square takes the card's width divided by the characters (container units, so any phone and any
  * word length fill the card), capped by a height that leaves room for the rest: on a 568 px screen
  * the question and its options keep their space. From 700 px of height the word sits on a porcelain
- * plate instead (`.word-row`). Once the answer is shown (`onCharacter`), each
+ * plate instead (`.word-row`), unless it has four characters, which would be tiny there. Once the answer is shown (`onCharacter`), each
  * character opens its sheet.
  */
 export const HanziBlock: Component<{ characters: string; compact?: boolean; onCharacter?: (char: string) => void }> = (props) => {
@@ -38,6 +38,7 @@ export const HanziBlock: Component<{ characters: string; compact?: boolean; onCh
     <div class="w-full shrink-0 [container-type:inline-size]">
       <div
         class="word-row flex items-center justify-center"
+        data-long={chars().length > 3 ? '' : undefined}
         style={{ '--n': chars().length, '--tallest': tallest() }}
         role={openCharacter() ? 'group' : 'img'}
         aria-label={forms?.text() || props.characters}

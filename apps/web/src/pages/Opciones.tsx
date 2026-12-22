@@ -3,6 +3,7 @@ import { listLabel } from '../data/lists';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { personalLists } from '../stores/personalLists';
 import BetaFeedback from '../components/BetaFeedback';
+import ThemeToggle from '../components/ThemeToggle';
 import TopBar from '../components/TopBar';
 import VoicePicker from '../components/VoicePicker';
 import OfflineStatus from '../components/OfflineStatus';
@@ -23,10 +24,10 @@ const Opciones: Component<OpcionesProps> = (props) => {
   return (
     <div class="screen">
       <div class="animate-rise -mx-4 px-4" classList={{ 'border-b border-line': scrolled() }}>
-        <TopBar title="Opciones" onBack={props.onBack} backLabel="Volver" />
+        <TopBar title="Opciones" onBack={props.onBack} backLabel="Volver" right={<ThemeToggle />} />
       </div>
       <div
-        class="-mx-4 -mb-[max(env(safe-area-inset-bottom),1rem)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8"
+        class="-mx-4 -mb-[var(--edge)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
       >
         <section aria-labelledby="plan-heading" class="sheet p-4 animate-rise [animation-delay:60ms]">

@@ -26,6 +26,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 - [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners save personal lists locally and can practise words outside their plan without scheduling reviews.
 - Every word opens its characters. A character sheet shows the gloss HSK uses, the dictionary definition, radical, stroke count, an example word, and the other words that use it.
 - Home shows a word of the day.
+- A bottom menu opens Hoy, Temas, Trazos and Buscar. It hides in sessions, topics, words and settings. Trazos shows how many characters are due.
 
 ### Escribir (stroke order)
 
@@ -49,7 +50,7 @@ Opciones exports a JSON file with word progress, character progress and daily co
 
 ### Look and feel
 
-- Blue and green on silk, painted by day (light theme) and by night (dark theme). New words sit on a porcelain plate on screens at least 700 px tall. A header button cycles system, dark and light.
+- Blue and green on silk, painted by day (light theme) and by night (dark theme). Words of up to three characters sit on a porcelain plate on screens at least 700 px tall. A button in Opciones cycles system, dark and light.
 - Pinyin is coloured by tone.
 - Characters render in LXGW WenKai, subset to the app's characters, so printed shapes match handwritten strokes.
 - Installable PWA, portrait first, judged at a 390px viewport.

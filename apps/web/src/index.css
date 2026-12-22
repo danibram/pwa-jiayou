@@ -83,6 +83,17 @@
     color-scheme: dark;
   }
 
+  /* The bottom menu takes its height off every page, and the page then keeps a smaller bottom edge. */
+  :root {
+    --menu: 0px;
+    --edge: max(env(safe-area-inset-bottom), 1rem);
+  }
+
+  :root:has(.section-menu) {
+    --menu: calc(4rem + max(env(safe-area-inset-bottom), 0.75rem));
+    --edge: 0.625rem;
+  }
+
   html,
   body {
     @apply bg-paper text-ink font-sans;
@@ -205,7 +216,7 @@
   }
 
   @media (min-height: 700px) {
-    .word-row {
+    .word-row:not([data-long]) {
       --plate: min(92cqw, var(--tallest));
       /* The well is 63% of the plate, and the row has to fit across it. */
       --side: calc(var(--plate) * min(0.4, 0.56 / var(--n)));
@@ -217,15 +228,19 @@
       color: rgb(var(--cobalt));
     }
 
-    .word-row .word-grid {
+    .word-row:not([data-long]) .word-grid {
       display: none;
     }
 
-    .word-row .word-cell {
+    .word-row:not([data-long]) .word-cell {
       min-height: 2.75rem;
     }
 
-    .word-glyph {
+    .word-row:not([data-long]) :focus-visible {
+      outline-color: rgb(var(--cobalt));
+    }
+
+    .word-row:not([data-long]) .word-glyph {
       font-size: var(--side);
     }
   }
@@ -236,8 +251,14 @@
 
   .screen {
     @apply flex flex-col w-full mx-auto max-w-[40rem];
-    height: 100dvh;
-    padding: max(env(safe-area-inset-top), 0.75rem) 1rem max(env(safe-area-inset-bottom), 1rem);
+    height: calc(100dvh - var(--menu));
+    padding: max(env(safe-area-inset-top), 0.75rem) 1rem var(--edge);
+  }
+
+  .section-menu {
+    @apply mx-auto w-full max-w-[40rem] px-4;
+    height: var(--menu);
+    padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
   }
 
 

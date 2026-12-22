@@ -38,14 +38,25 @@ export type Screen =
   | { page: 'trazos'; focus: StrokeFocus; from: Screen };
 
 export type HomeTarget =
-  | { page: 'vocabulario'; topic?: boolean; wordId?: string }
+  | { page: 'vocabulario'; wordId: string }
   | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
   | { page: 'progreso' }
   | { page: 'acerca' }
-  | { page: 'opciones' }
-  | { page: 'trazos'; focus: Exclude<StrokeFocus, { kind: 'group' }> };
+  | { page: 'opciones' };
 
 export const homeScreen = { page: 'home' } satisfies Screen;
+
+/** The bottom menu. Trazos opens a session, which covers the menu, so it is never the active one. */
+export type Section = 'hoy' | 'temas' | 'trazos' | 'buscar';
+
+/** The section a screen is the front page of. Words, topics, sessions and settings have none and hide the menu. */
+export const sectionOf = (screen: Screen): Section | undefined => {
+  if (screen.page === 'home') return 'hoy';
+  if (screen.page !== 'vocabulario' || screen.wordId) return undefined;
+  const browse = screen.browse ?? initialBrowse(screen.topic);
+  if (browse.choosingTopic) return 'temas';
+  return browse.topic ? undefined : 'buscar';
+};
 
 /** The page of a group, from its practice key. */
 export const groupScreen = (key: string): VocabularyScreen | undefined => {
