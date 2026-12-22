@@ -82,7 +82,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | Lección `ask` (`view.lesson.mode`) | «Ya la sé» y «Enséñamela» | Nada que responder |
 | Lección `open` | Continuar | Nada. Una reenseñanza (`view.lesson.again`) dice «Otra vez» y que ya la has visto |
-| Comprobación tras «Ya la sé» (`view.claimedCheck`) | Opciones y «No lo sé» | Acierto: destello y sigue. Fallo: para, y la palabra vuelve como lección |
+| Comprobación tras «Ya la sé» (`view.claimedCheck`) | Opciones y «No lo sé» | Acierto: destello y sigue, y entra otra palabra nueva en su lugar. Fallo: para, y la palabra vuelve como lección |
 | Recuerdo, antes de mostrar | Mostrar respuesta | |
 | Recuerdo, Bien o Fácil | Notas | Sin paso de resultado: la tarjeta siguiente sale ya |
 | Recuerdo, Olvidada o Difícil | Notas, luego Continuar | Para con la respuesta y la ficha |
