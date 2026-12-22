@@ -8,6 +8,7 @@ import characterLevels from '../src/data/characterLevels.json';
 import { currentTopics, setTopics, topicById, topics } from '../src/data/topics';
 import { allWords } from '../src/data/vocabulary';
 import Trazos from '../src/pages/Trazos';
+import { readRecentGroups } from '../src/stores/recentGroups';
 import Vocabulario, { type VocabularyBrowseState } from '../src/pages/Vocabulario';
 import { initialBrowse } from '../src/screen';
 import { characterStore } from '../src/stores/characterStore';
@@ -171,9 +172,11 @@ it('opens the book as a folder: lessons first, each with its two exercises, and 
   renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={back} onStrokes={() => {}}
     browse={browse()} onBrowse={setBrowse} onPractice={practice} onWrite={write} />, store);
   await store.init();
+  fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
   const lists = within(screen.getByRole('list', { name: 'Listas públicas' }));
-  expect(lists.getAllByRole('button').map((row) => row.getAttribute('aria-label'))).toEqual([expect.stringMatching(/^Chino práctico 1, \d+ palabras/)]);
-  fireEvent.click(lists.getByRole('button'));
+  fireEvent.click(lists.getByRole('button', { name: 'Ver lo que hay en Chino práctico 1' }));
+  expect(lists.getAllByRole('button', { name: /^Lección/ })).toHaveLength(8);
+  fireEvent.click(lists.getByRole('button', { name: /^Chino práctico 1, \d+ palabras/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Lección 1\. Hola, 10 palabras/ }));
   expect(browse().topic).toBe(LESSON);
   expect(screen.queryByRole('button', { name: /^Lección/ })).toBeNull();
@@ -181,10 +184,11 @@ it('opens the book as a folder: lessons first, each with its two exercises, and 
   expect(practice).toHaveBeenCalledWith(`topic:${LESSON}`);
   fireEvent.click(screen.getByRole('button', { name: /^Escribir caracteres/ }));
   expect(write).toHaveBeenCalledWith(LESSON);
+  expect(readRecentGroups()).toEqual([LESSON]);
   fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
   expect(browse().topic).toBe('chinopractico');
   fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
-  expect(browse()).toMatchObject({ topic: '', choosingTopic: true });
+  expect(browse()).toMatchObject({ topic: '', choosingTopic: true, pane: 'listas' });
 });
 
 it('opens a lesson of a hidden book from Temas, and goes back to Temas', async () => {
@@ -193,9 +197,10 @@ it('opens a lesson of a hidden book from Temas, and goes back to Temas', async (
   renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={(parent) => { if (parent) setBrowse(parent); }} onStrokes={() => {}}
     browse={browse()} onBrowse={setBrowse} onPractice={() => {}} onWrite={() => {}} />, store);
   await store.init();
+  fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
   expect(screen.queryByRole('button', { name: /^Chino práctico 1/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /^Lección 1\. Hola, 10 palabras/ }));
   expect(browse().topic).toBe(LESSON);
   fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
-  expect(browse()).toMatchObject({ topic: '', choosingTopic: true });
+  expect(browse()).toMatchObject({ topic: '', choosingTopic: true, pane: 'listas' });
 });

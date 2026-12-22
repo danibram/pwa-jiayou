@@ -10,6 +10,7 @@ describe('storage keys', () => {
       personalLists: 'jiayou-personal-lists-v1',
       myWords: 'jiayou-my-words',
       studyLists: 'jiayou-study-lists',
+      recentGroups: 'jiayou-recent-groups',
       characterDeck: 'hsk-flashcards-progress',
       installedLevels: 'hsk-installed-levels',
       deviceId: 'jiayou-device-id',

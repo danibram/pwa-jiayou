@@ -78,7 +78,8 @@ describe('Temas on mobile', () => {
   it('dismisses the list picker before leaving a level and keeps the index in history', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);
-    await click('HSK 1');
+    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
+    await click(/^HSK 1,/);
     await click('Guardar 爱 en listas');
     expect(screen.getByRole('dialog')).toBeTruthy();
     history.back();
@@ -86,9 +87,50 @@ describe('Temas on mobile', () => {
     await title('HSK 1');
     history.back();
     await title('Temas');
+    // The index comes back on the part it was left on.
+    expect(screen.getByRole('radio', { name: 'HSK' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
     await click(/^Favoritas,/);
     history.back();
     await title('Temas');
+  });
+
+  it('opens a subtopic from its theme in the index, and Volver finds the theme still open', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    await click(/^Restaurante,/);
+    await title('Restaurante');
+    expect(screen.getByText('En Comida y bebida')).toBeTruthy();
+    await click('Volver');
+    await title('Temas');
+    expect(screen.getByRole('button', { name: 'Ver lo que hay en Comida y bebida' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Restaurante,/ })).toBeTruthy();
+  });
+
+  it('finds a subtopic by name, and takes the text to the word search', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    fireEvent.input(await screen.findByRole('searchbox'), { target: { value: 'clasif' } });
+    expect(await screen.findByRole('button', { name: /^Clasificadores, Gramática y uso,/ })).toBeTruthy();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'amar' } });
+    await click('Buscar "amar" en las palabras');
+    await title('Buscar');
+    expect(screen.getByRole('searchbox')).toHaveValue('amar');
+    history.back();
+    await title('Temas');
+    expect(screen.getByRole('searchbox')).toHaveValue('amar');
+  });
+
+  it('offers what was practised last, with its level filter', async () => {
+    localStorage.setItem('jiayou-recent-groups', JSON.stringify(['comida~23', 'un-tema-borrado']));
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    const recent = within(await screen.findByRole('group', { name: 'Practicado hace poco' }));
+    expect(recent.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(recent.getByRole('button', { name: 'Comida y bebida · HSK 2, 3' }));
+    await title('Comida y bebida');
+    expect(screen.getByRole('button', { name: 'HSK 3', pressed: true })).toBeTruthy();
   });
 
   it('walks up the topic hierarchy when a direct link has no in-app predecessor', async () => {
@@ -167,8 +209,8 @@ describe('the section menu', () => {
     renderWithStore(() => <App />);
     await title('Buscar');
     await open(/^Temas/);
-    expect(await screen.findByRole('button', { name: /^HSK 6/ })).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: /^HSK 6/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^HSK 6,/ }));
     expect(await screen.findByText(/^2500 palabras/)).toBeTruthy();
   });
 
