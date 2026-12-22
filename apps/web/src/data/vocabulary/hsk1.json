@@ -26,7 +26,6 @@
     "topicIds": [
       "verbos",
       "sentimientos",
-      "personas",
       "familia"
     ],
     "sourceId": "hsk-2-0",
@@ -92,8 +91,7 @@
       "爸"
     ],
     "topicIds": [
-      "familia",
-      "personas"
+      "familia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -130,7 +128,6 @@
       "子"
     ],
     "topicIds": [
-      "comida",
       "cocina"
     ],
     "sourceId": "hsk-2-0",
@@ -164,8 +161,7 @@
       "京"
     ],
     "topicIds": [
-      "lugares",
-      "direcciones"
+      "lugares"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -198,7 +194,6 @@
     ],
     "topicIds": [
       "gramatica",
-      "compras",
       "clasificadores"
     ],
     "sourceId": "hsk-2-0",
@@ -265,9 +260,7 @@
       "气"
     ],
     "topicIds": [
-      "sentimientos",
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -303,7 +296,6 @@
       "菜"
     ],
     "topicIds": [
-      "comida",
       "alimentos"
     ],
     "sourceId": "hsk-2-0",
@@ -336,7 +328,6 @@
       "茶"
     ],
     "topicIds": [
-      "comida",
       "bebidas"
     ],
     "sourceId": "hsk-2-0",
@@ -370,7 +361,6 @@
     ],
     "topicIds": [
       "verbos",
-      "comida",
       "alimentos"
     ],
     "sourceId": "hsk-2-0",
@@ -405,7 +395,6 @@
       "车"
     ],
     "topicIds": [
-      "transporte",
       "vehiculos"
     ],
     "sourceId": "hsk-2-0",
@@ -440,6 +429,8 @@
       "话"
     ],
     "topicIds": [
+      "tecnologia",
+      "conversacion",
       "verbos"
     ],
     "sourceId": "hsk-2-0",
@@ -471,7 +462,9 @@
     "characters": [
       "大"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "formas"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -542,8 +535,8 @@
       "点"
     ],
     "topicIds": [
-      "tiempo",
-      "clasificadores"
+      "clasificadores",
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -580,7 +573,7 @@
       "脑"
     ],
     "topicIds": [
-      "casa"
+      "tecnologia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -613,7 +606,7 @@
       "视"
     ],
     "topicIds": [
-      "casa"
+      "tecnologia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -645,7 +638,9 @@
       "电",
       "影"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "arte"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -680,7 +675,9 @@
       "东",
       "西"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "objetos"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -715,7 +712,7 @@
       "都"
     ],
     "topicIds": [
-      "gramatica"
+      "adverbios"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -786,9 +783,7 @@
       "起"
     ],
     "topicIds": [
-      "sentimientos",
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -824,7 +819,9 @@
     "characters": [
       "多"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "cantidades"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -894,8 +891,7 @@
       "子"
     ],
     "topicIds": [
-      "familia",
-      "personas"
+      "familia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -960,7 +956,6 @@
       "馆"
     ],
     "topicIds": [
-      "comida",
       "lugares",
       "restaurante"
     ],
@@ -995,7 +990,6 @@
       "机"
     ],
     "topicIds": [
-      "transporte",
       "vehiculos"
     ],
     "sourceId": "hsk-2-0",
@@ -1028,7 +1022,7 @@
       "钟"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1065,8 +1059,7 @@
       "兴"
     ],
     "topicIds": [
-      "sentimientos",
-      "personas"
+      "sentimientos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1102,7 +1095,6 @@
       "个"
     ],
     "topicIds": [
-      "compras",
       "gramatica",
       "clasificadores"
     ],
@@ -1249,8 +1241,7 @@
       "好"
     ],
     "topicIds": [
-      "sentimientos",
-      "personas"
+      "cualidades"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1283,7 +1274,6 @@
     ],
     "topicIds": [
       "verbos",
-      "comida",
       "bebidas"
     ],
     "sourceId": "hsk-2-0",
@@ -1324,7 +1314,7 @@
       "和"
     ],
     "topicIds": [
-      "gramatica"
+      "conectores"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1356,7 +1346,7 @@
       "很"
     ],
     "topicIds": [
-      "gramatica"
+      "adverbios"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1393,8 +1383,7 @@
       "面"
     ],
     "topicIds": [
-      "direcciones",
-      "transporte"
+      "direcciones"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1467,7 +1456,8 @@
       "会"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "destrezas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1501,7 +1491,6 @@
       "站"
     ],
     "topicIds": [
-      "transporte",
       "lugares",
       "vehiculos"
     ],
@@ -1576,8 +1565,6 @@
     ],
     "topicIds": [
       "familia",
-      "casa",
-      "personas",
       "vivienda"
     ],
     "sourceId": "hsk-2-0",
@@ -1614,7 +1601,8 @@
       "叫"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "conversacion"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1647,7 +1635,7 @@
       "天"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1760,6 +1748,8 @@
       "看"
     ],
     "topicIds": [
+      "acciones",
+      "cuerpo",
       "verbos"
     ],
     "sourceId": "hsk-2-0",
@@ -1797,6 +1787,8 @@
       "见"
     ],
     "topicIds": [
+      "acciones",
+      "cuerpo",
       "verbos"
     ],
     "sourceId": "hsk-2-0",
@@ -1868,7 +1860,8 @@
       "来"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "movimiento"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -1975,8 +1968,7 @@
       "冷"
     ],
     "topicIds": [
-      "tiempo",
-      "naturaleza"
+      "clima"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2105,8 +2097,7 @@
       "妈"
     ],
     "topicIds": [
-      "familia",
-      "personas"
+      "familia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2177,7 +2168,6 @@
     ],
     "topicIds": [
       "verbos",
-      "compras",
       "tiendas"
     ],
     "sourceId": "hsk-2-0",
@@ -2281,9 +2271,7 @@
       "系"
     ],
     "topicIds": [
-      "sentimientos",
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2317,7 +2305,6 @@
       "饭"
     ],
     "topicIds": [
-      "comida",
       "alimentos"
     ],
     "sourceId": "hsk-2-0",
@@ -2350,7 +2337,9 @@
       "名",
       "字"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "personas"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -2382,7 +2371,7 @@
       "天"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2533,7 +2522,8 @@
       "能"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "destrezas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2597,7 +2587,7 @@
       "年"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2630,8 +2620,7 @@
       "儿"
     ],
     "topicIds": [
-      "familia",
-      "personas"
+      "familia"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2669,7 +2658,6 @@
     ],
     "topicIds": [
       "familia",
-      "personas",
       "amigos"
     ],
     "sourceId": "hsk-2-0",
@@ -2706,7 +2694,9 @@
       "漂",
       "亮"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "cualidades"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -2738,7 +2728,6 @@
       "果"
     ],
     "topicIds": [
-      "comida",
       "alimentos"
     ],
     "sourceId": "hsk-2-0",
@@ -2804,8 +2793,7 @@
       "面"
     ],
     "topicIds": [
-      "direcciones",
-      "transporte"
+      "direcciones"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2837,7 +2825,6 @@
       "钱"
     ],
     "topicIds": [
-      "compras",
       "dinero"
     ],
     "sourceId": "hsk-2-0",
@@ -2875,8 +2862,7 @@
     ],
     "topicIds": [
       "verbos",
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2908,7 +2894,8 @@
       "去"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "movimiento"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2949,8 +2936,7 @@
       "热"
     ],
     "topicIds": [
-      "tiempo",
-      "naturaleza"
+      "clima"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -2986,7 +2972,6 @@
       "人"
     ],
     "topicIds": [
-      "personas",
       "gente"
     ],
     "sourceId": "hsk-2-0",
@@ -3021,8 +3006,7 @@
     ],
     "topicIds": [
       "verbos",
-      "amigos",
-      "personas"
+      "amigos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3058,7 +3042,7 @@
       "日"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3124,7 +3108,6 @@
     ],
     "topicIds": [
       "lugares",
-      "compras",
       "tiendas"
     ],
     "sourceId": "hsk-2-0",
@@ -3169,8 +3152,7 @@
       "上"
     ],
     "topicIds": [
-      "direcciones",
-      "transporte"
+      "direcciones"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3203,7 +3185,7 @@
       "午"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3242,7 +3224,9 @@
     "characters": [
       "少"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "cantidades"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -3343,7 +3327,7 @@
       "候"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3379,7 +3363,8 @@
       "是"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "gramatica"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3475,7 +3460,7 @@
       "水"
     ],
     "topicIds": [
-      "comida",
+      "bebidas",
       "naturaleza"
     ],
     "sourceId": "hsk-2-0",
@@ -3509,7 +3494,6 @@
       "果"
     ],
     "topicIds": [
-      "comida",
       "alimentos"
     ],
     "sourceId": "hsk-2-0",
@@ -3544,8 +3528,7 @@
     ],
     "topicIds": [
       "verbos",
-      "rutina",
-      "casa"
+      "rutina"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3578,7 +3561,8 @@
       "话"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "conversacion"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3743,7 +3727,7 @@
       "太"
     ],
     "topicIds": [
-      "gramatica"
+      "adverbios"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3777,8 +3761,7 @@
       "气"
     ],
     "topicIds": [
-      "tiempo",
-      "naturaleza"
+      "clima"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -3814,6 +3797,8 @@
       "听"
     ],
     "topicIds": [
+      "acciones",
+      "cuerpo",
       "verbos"
     ],
     "sourceId": "hsk-2-0",
@@ -3848,7 +3833,6 @@
     ],
     "topicIds": [
       "escuela",
-      "personas",
       "amigos"
     ],
     "sourceId": "hsk-2-0",
@@ -3886,8 +3870,7 @@
       "喂"
     ],
     "topicIds": [
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4021,8 +4004,7 @@
       "欢"
     ],
     "topicIds": [
-      "sentimientos",
-      "personas"
+      "sentimientos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4100,7 +4082,7 @@
       "午"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4133,8 +4115,7 @@
       "雨"
     ],
     "topicIds": [
-      "tiempo",
-      "naturaleza"
+      "clima"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4205,7 +4186,7 @@
       "在"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4241,6 +4222,8 @@
       "想"
     ],
     "topicIds": [
+      "ideas",
+      "gramatica",
       "verbos"
     ],
     "sourceId": "hsk-2-0",
@@ -4272,7 +4255,9 @@
     "characters": [
       "小"
     ],
-    "topicIds": [],
+    "topicIds": [
+      "formas"
+    ],
     "sourceId": "hsk-2-0",
     "examples": [
       {
@@ -4407,9 +4392,7 @@
       "谢"
     ],
     "topicIds": [
-      "sentimientos",
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4442,7 +4425,7 @@
       "期"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4613,8 +4596,7 @@
       "服"
     ],
     "topicIds": [
-      "ropa",
-      "casa"
+      "ropa"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4651,8 +4633,8 @@
       "生"
     ],
     "topicIds": [
-      "cuerpo",
-      "trabajos"
+      "trabajos",
+      "medicina"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4685,8 +4667,8 @@
       "院"
     ],
     "topicIds": [
-      "cuerpo",
-      "lugares"
+      "lugares",
+      "medicina"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4719,7 +4701,6 @@
       "子"
     ],
     "topicIds": [
-      "casa",
       "muebles"
     ],
     "sourceId": "hsk-2-0",
@@ -4756,7 +4737,8 @@
       "有"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "gramatica"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4830,8 +4812,7 @@
       "见"
     ],
     "topicIds": [
-      "saludos",
-      "personas"
+      "saludos"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -4872,7 +4853,8 @@
       "在"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "gramatica"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -5041,7 +5023,7 @@
       "午"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -5078,8 +5060,7 @@
     ],
     "topicIds": [
       "verbos",
-      "vivienda",
-      "casa"
+      "vivienda"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -5112,7 +5093,6 @@
       "子"
     ],
     "topicIds": [
-      "casa",
       "muebles"
     ],
     "sourceId": "hsk-2-0",
@@ -5182,7 +5162,7 @@
       "天"
     ],
     "topicIds": [
-      "tiempo"
+      "fechas"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -5220,9 +5200,7 @@
     ],
     "topicIds": [
       "verbos",
-      "transporte",
       "rutina",
-      "casa",
       "vehiculos"
     ],
     "sourceId": "hsk-2-0",
@@ -5265,7 +5243,8 @@
       "做"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "acciones"
     ],
     "sourceId": "hsk-2-0",
     "examples": [
@@ -5293,7 +5272,6 @@
       }
     ],
     "topicIds": [
-      "personas",
       "saludos"
     ],
     "level": 1,
@@ -5372,7 +5350,6 @@
       "店"
     ],
     "topicIds": [
-      "comida",
       "lugares",
       "restaurante"
     ],
@@ -5514,7 +5491,8 @@
       "说"
     ],
     "topicIds": [
-      "verbos"
+      "verbos",
+      "conversacion"
     ],
     "sourceId": "asia-idiomas",
     "examples": [
