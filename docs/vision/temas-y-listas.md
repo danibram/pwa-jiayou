@@ -29,7 +29,7 @@ La escritura va en rondas de diez caracteres como máximo. Empieza por los que n
 
 ## Listas dentro de listas
 
-Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho lecciones. En Temas aparece solo el libro. La flecha despliega sus lecciones, y al abrirlo se ven primero las lecciones y después todas sus palabras. Cada lección tiene sus dos ejercicios. La mayoría de las listas no contiene ninguna otra y se ve como hasta ahora. Si un editor oculta el libro, sus lecciones visibles aparecen sueltas en Temas. Para esconderlo entero hay que ocultar también cada lección.
+Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho lecciones. En Temas aparece solo el libro. La flecha despliega sus lecciones, y al abrirlo se ven primero las lecciones y después todas sus palabras. Cada lección tiene sus dos ejercicios. En el editor, abre Listas y elige el libro. En Sublistas puedes crear una lección, añadir una lista independiente, ordenar las lecciones con las flechas o separar una lección sin borrar sus palabras. Si un editor oculta el libro, sus lecciones visibles aparecen sueltas en Temas. Para esconderlo entero hay que ocultar también cada lección.
 
 ## Volver en móvil
 

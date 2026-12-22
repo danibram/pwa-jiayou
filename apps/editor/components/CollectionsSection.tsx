@@ -44,6 +44,12 @@ export default function CollectionsSection() {
     setOnly(false);
     setLimit(60);
   };
+  const children = createMemo(() => lists().filter(list => list.parentId === editor.selected()));
+  const available = createMemo(() => lists().filter(list => !list.parentId && !topicMembers(lists(), list.id).has(editor.selected())));
+  const openList = (id: string) => {
+    clear();
+    editor.setSelected(id);
+  };
   const assigned = createMemo(() => new Set(editor.topic()?.wordIds));
   const results = createMemo(() => {
     const ids = new Set([...filters()].flatMap(id => [...topicMembers(topics(), id)]));
@@ -64,7 +70,7 @@ export default function CollectionsSection() {
         </div>
         <div class="list">
           <For each={tree()}>{({ list, depth }) => (
-            <button class="row" style={{ 'padding-left': depth ? `${depth * 1.25 + 0.75}rem` : undefined }} aria-pressed={editor.selected() === list.id} onClick={() => { clear(); editor.setSelected(list.id); }}>
+            <button class="row" style={{ 'padding-left': depth ? `${depth * 1.25 + 0.75}rem` : undefined }} aria-pressed={editor.selected() === list.id} onClick={() => openList(list.id)}>
               <Hanzi text={list.glyph} size="md" class="row-glyph" />
               <span class="row-text"><span class="row-title">{list.title || 'Nueva lista'}</span>
                 <span class="row-sub">{wordCount(list.wordIds?.length ?? 0)}{list.listed === false ? ' · Oculta' : ''}</span>
@@ -83,12 +89,44 @@ export default function CollectionsSection() {
             <Field label="Nombre de la lista" value={list().title} placeholder="Mi primer viaje a China" onInput={v => editor.updateTopic('title', v)} />
             <label class="field">
               <span class="label">Dentro de</span>
-              <select aria-label="Lista que la contiene" value={list().parentId ?? ''} onChange={e => editor.updateTopic('parentId', e.currentTarget.value)}>
+              <select aria-label="Lista que la contiene" value={list().parentId ?? ''} onChange={e => editor.setListParent(list().id, e.currentTarget.value)}>
                 <option value="">Ninguna lista</option>
                 <For each={parents(list().id)}>{parent => <option value={parent.id} selected={parent.id === list().parentId}>{parent.title || parent.id}</option>}</For>
               </select>
             </label>
             <label class="check"><input type="checkbox" checked={list().listed !== false} onChange={e => editor.updateTopic('listed', e.currentTarget.checked)} /> Visible en el explorador</label>
+            <fieldset class="sublists">
+              <legend>Sublistas · {children().length}</legend>
+              <Show when={children().length}>
+                <ul>
+                  <For each={children()}>{(child, index) => (
+                    <li>
+                      <button class="sublist-title" onClick={() => openList(child.id)}>
+                        {child.title || 'Nueva lista'}
+                        <span class="row-sub">{wordCount(child.wordIds?.length ?? 0)}{child.listed === false ? ' · Oculta' : ''}</span>
+                      </button>
+                      <button class="btn btn-ghost" aria-label={`Subir ${child.title}`} disabled={index() === 0} onClick={() => editor.moveSublist(child.id, -1)}>↑</button>
+                      <button class="btn btn-ghost" aria-label={`Bajar ${child.title}`} disabled={index() === children().length - 1} onClick={() => editor.moveSublist(child.id, 1)}>↓</button>
+                      <button class="btn btn-ghost" aria-label={`Separar ${child.title}`} onClick={() => editor.setListParent(child.id)}>Separar</button>
+                    </li>
+                  )}</For>
+                </ul>
+                <p class="hint">La app muestra las sublistas en este orden. Si separas una, pasa a ser una lista independiente y conserva sus palabras.</p>
+              </Show>
+              <div class="sublist-actions">
+                <button class="btn btn-quiet" onClick={() => { clear(); editor.addCollection(list().id); }}>Nueva sublista</button>
+                <Show when={available().length}>
+                  <select aria-label="Añadir lista existente" onChange={event => {
+                    const id = event.currentTarget.value;
+                    event.currentTarget.value = '';
+                    if (id) editor.setListParent(id, list().id);
+                  }}>
+                    <option value="">Añadir lista existente</option>
+                    <For each={available()}>{item => <option value={item.id}>{item.title || item.id}</option>}</For>
+                  </select>
+                </Show>
+              </div>
+            </fieldset>
             <fieldset class="words-field collection">
               <legend>Selección · {wordCount(assigned().size)}</legend>
               <p class="hint">Combina temas y niveles. Solo se publicarán las palabras que marques.</p>

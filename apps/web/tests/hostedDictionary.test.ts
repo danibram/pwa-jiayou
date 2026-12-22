@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { dictionaryParts, type ContentSnapshot } from '@jiayou/content';
+import { dictionaryParts, readDictionarySnapshot, type ContentSnapshot } from '@jiayou/content';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,5 +51,36 @@ it('opens the saved dictionary before checking Konae and only promotes complete 
   expect(await head()).toBe('v2');
   call.mockClear();
   expect(await next.newerHostedDictionary()).toBe(true);
+  expect(call).not.toHaveBeenCalled();
+});
+
+it('groups the flat Konae v13 lessons in the app, offline cache and editor, then respects later edits', async () => {
+  const snapshot: ContentSnapshot = {
+    schemaVersion: 1, characters: [], vocabulary: [],
+    topics: [
+      { id: 'chinopractico', title: 'Chino práctico 1', kind: 'collection', glyph: '课', wordIds: [], characters: [] },
+      { id: 'practicouno', title: 'Chino práctico 1. Hola', kind: 'collection', glyph: '课', wordIds: [], characters: [] },
+      { id: 'viaje', title: 'Viaje', kind: 'collection', glyph: '行', wordIds: [], characters: [] },
+    ],
+  };
+  const { manifest, parts } = dictionaryParts(snapshot);
+  const release = { version: 13, revision: 'v13', date: '', notes: '', manifest };
+  const call = vi.fn(async (_: string, input: { list: string }) => parts.filter(part => part.list === input.list));
+  vi.stubGlobal('miniapp', { actions: { call } });
+  const editor = await readDictionarySnapshot(release);
+  expect(editor.topics[1]).toMatchObject({ id: 'practicouno', title: 'Lección 1. Hola', parentId: 'chinopractico' });
+  expect(editor.topics[2]).toEqual(snapshot.topics[2]);
+  const next = await readDictionarySnapshot({ ...release, version: 14, revision: 'v14' });
+  expect(next.topics).toEqual(snapshot.topics);
+  call.mockClear();
+  const head = { ...release, manifest: JSON.stringify(manifest) };
+  vi.stubGlobal('caches', { open: async () => ({
+    match: async (key: string) => Response.json(key.endsWith('/current') ? head : key.endsWith('/topics') ? snapshot.topics : []),
+  }) });
+  const { openHostedDictionary } = await import('../src/utils/hostedDictionary');
+  await openHostedDictionary([1]);
+  const { publicLists, sublistsOf } = await import('../src/data/explorer');
+  expect(publicLists().map(t => t.id)).toEqual(['chinopractico', 'viaje']);
+  expect(sublistsOf('chinopractico')).toEqual([editor.topics[1]]);
   expect(call).not.toHaveBeenCalled();
 });

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Editor from '../Editor';
+import { validateEditableDraft } from '../lib/store';
 import type { ContentSnapshot } from '@jiayou/content';
 
 const base: ContentSnapshot = {
@@ -76,6 +77,55 @@ describe('content editor', () => {
     const saved = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot.topics;
     expect(saved.find((t: { id: string }) => t.id === 'leccion').parentId).toBe('libro');
     expect(saved.find((t: { id: string }) => t.id === 'viaje').parentId).toBeUndefined();
+  });
+
+  it('upgrades a saved v13 draft once and lets the editor separate the lesson', () => {
+    const snapshot = structuredClone(base);
+    snapshot.topics.push(
+      { id: 'chinopractico', title: 'Chino práctico 1', kind: 'collection', glyph: '课', characters: [], wordIds: ['word-1'] },
+      { id: 'practicouno', title: 'Chino práctico 1. Hola', kind: 'collection', glyph: '你', characters: [], wordIds: ['word-1'] },
+    );
+    const draft = { schemaVersion: 1, baseRevision: 'rev-13', snapshot };
+    validateEditableDraft(draft, base, 'rev-13', 13);
+    const lesson = snapshot.topics[3];
+    expect(lesson).toMatchObject({ title: 'Lección 1. Hola', parentId: 'chinopractico' });
+    delete lesson.parentId;
+    validateEditableDraft(draft, base, 'rev-13', 13);
+    expect(lesson.parentId).toBeUndefined();
+  });
+
+  it('manages sublists from their parent without changing word selections', async () => {
+    const data = structuredClone(base);
+    const list = (id: string, title: string, parentId?: string) => ({
+      id, title, parentId, glyph: '课', kind: 'collection' as const, characters: [], wordIds: ['word-1'],
+    });
+    data.topics.push(list('libro', 'Libro'), list('uno', 'Primera', 'libro'), list('dos', 'Segunda'));
+    vi.stubGlobal('fetch', mockFetch(false, data));
+    render(() => <Editor />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
+    const sidebar = within(screen.getByRole('region', { name: 'Listas públicas' }));
+    fireEvent.click(sidebar.getByRole('button', { name: /Libro/ }));
+    fireEvent.change(screen.getByLabelText('Añadir lista existente'), { target: { value: 'dos' } });
+    expect(screen.getByText('Sublistas · 2')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Subir Primera' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Subir Segunda' }));
+    expect(screen.getByRole('button', { name: 'Bajar Primera' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    const saved = () => JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot.topics.slice(2);
+    expect(saved()).toEqual([list('libro', 'Libro'), list('dos', 'Segunda', 'libro'), list('uno', 'Primera', 'libro')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+    expect(screen.getByText('Libro → Segunda → Primera')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Listas' }));
+    fireEvent.click(screen.getByRole('button', { name: /Libro/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Separar Primera' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nueva sublista' }));
+    expect(screen.getByLabelText('Lista que la contiene')).toHaveValue('libro');
+    const choices = within(screen.getByLabelText('Añadir lista existente')).getAllByRole('option');
+    expect(choices.map(option => option.textContent)).toEqual(['Añadir lista existente', 'Primera']);
+    fireEvent.input(screen.getByLabelText('Nombre de la lista'), { target: { value: 'Tercera' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    expect(saved()[2]).toEqual(list('uno', 'Primera'));
+    expect(saved()[3]).toMatchObject({ title: 'Tercera', parentId: 'libro', wordIds: [] });
   });
 
   it('filters the review by proposed level, entry kind and old or new text', async () => {

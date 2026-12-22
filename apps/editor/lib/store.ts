@@ -6,8 +6,8 @@ import type { Topic } from '../../web/src/data/topics';
 import type { HSKCharacter } from '../../web/src/types';
 import type { ContentDraft, ContentSnapshot } from '@jiayou/content';
 import {
-  currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot,
-  validateDraft, validateSnapshot, type DictionaryRelease,
+  currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot, topicMembers,
+  upgradeDictionaryTopics, validateDraft, validateSnapshot, type DictionaryRelease,
 } from '@jiayou/content';
 import { wordId } from '@jiayou/chinese';
 import type { HskLevel } from '../../web/src/types';
@@ -33,10 +33,12 @@ export const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export const message = (error: unknown) => (error instanceof Error ? error.message : 'Ha ocurrido un error.');
 
 /** A saved draft may hold half-typed entries; publication validation runs on filled-in placeholders instead. */
-export function validateEditableDraft(value: unknown, base: ContentSnapshot, revision: string): asserts value is ContentDraft {
+export function validateEditableDraft(value: unknown, base: ContentSnapshot, revision: string, hostedVersion?: number): asserts value is ContentDraft {
   if (!value || typeof value !== 'object') throw new Error('Formato de borrador inválido.');
-  const candidate = copy(value) as ContentDraft;
-  if (!candidate.snapshot || !Array.isArray(candidate.snapshot.vocabulary) || !Array.isArray(candidate.snapshot.characters) || !Array.isArray(candidate.snapshot.topics)) throw new Error('Formato de borrador inválido.');
+  const draft = value as ContentDraft;
+  if (!draft.snapshot || !Array.isArray(draft.snapshot.vocabulary) || !Array.isArray(draft.snapshot.characters) || !Array.isArray(draft.snapshot.topics)) throw new Error('Formato de borrador inválido.');
+  if (hostedVersion !== undefined) upgradeDictionaryTopics(draft.snapshot.topics, hostedVersion);
+  const candidate = copy(draft);
   for (const w of candidate.snapshot.vocabulary) {
     if (!w || ['simplified', 'traditional', 'pinyin'].some((key) => typeof (w as unknown as Record<string, unknown>)[key] !== 'string') || !Array.isArray(w.senses)) throw new Error('Palabra inválida.');
     w.simplified ||= '字'; w.traditional ||= '字'; w.pinyin ||= 'zi'; w.characters = Array.from(w.simplified);
@@ -68,7 +70,6 @@ export function validateEditableDraft(value: unknown, base: ContentSnapshot, rev
   }
   validateDraft(candidate, base, revision);
   // Keep the normalized kinds and revision, leaving half-typed fields untouched.
-  const draft = value as ContentDraft;
   draft.baseRevision = candidate.baseRevision;
   draft.snapshot.topics.forEach((topic, index) => { topic.kind = candidate.snapshot.topics[index].kind; });
 }
@@ -136,16 +137,25 @@ export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapsho
     const fields: FieldChange[] = [];
     for (const [key, name] of TOPIC_FIELDS) {
       if (before && same(before[key], topic[key])) continue;
-      const format = (row: Topic) => key === 'wordIds'
-        ? row.wordIds?.map((id) => wordTitle.get(id) ?? id).join(', ') ?? '' : show(row[key]);
+      const format = (row: Topic) => {
+        if (key === 'wordIds') return row.wordIds?.map((id) => wordTitle.get(id) ?? id).join(', ') ?? '';
+        if (key === 'parentId' && row.parentId) return topicTitle.get(row.parentId) ?? row.parentId;
+        return show(row[key]);
+      };
       fields.push({ name, before: before ? format(before) : '', after: format(topic) });
     }
     if (fields.length) result.push({ kind: topic.kind === 'collection' ? 'collection' : 'topic', id: topic.id, title: topic.title || (topic.kind === 'collection' ? 'Lista nueva' : 'Tema nuevo'), subtitle: topic.glyph, isNew: !before, fields });
   }
   // Adding a topic is its own change; the order entry only reports published topics that moved.
-  const originalIds = new Set(original.topics.map((topic) => topic.id));
-  if (!same(current.topics.map((topic) => topic.id).filter((id) => originalIds.has(id)), original.topics.map((topic) => topic.id))) {
-    result.unshift({ kind: 'order', id: 'order', title: 'Orden de los temas', subtitle: '', isNew: false, fields: [{ name: 'Orden', before: original.topics.map((topic) => topic.title).join(' → '), after: current.topics.map((topic) => topic.title).join(' → ') }] });
+  for (const lists of [false, true]) {
+    const matches = (topic: Topic) => (topic.kind === 'collection') === lists;
+    const before = original.topics.filter(matches);
+    const originalIds = new Set(before.map(topic => topic.id));
+    const after = current.topics.filter(topic => matches(topic) && originalIds.has(topic.id));
+    if (same(after.map(topic => topic.id), [...originalIds])) continue;
+    const titles = (rows: Topic[]) => rows.map(topic => topic.title).join(' → ');
+    result.unshift({ kind: 'order', id: lists ? 'lists' : 'order', title: lists ? 'Orden de las listas' : 'Orden de los temas',
+      subtitle: '', isNew: false, fields: [{ name: 'Orden', before: titles(before), after: titles(after) }] });
   }
   return result;
 };
@@ -218,7 +228,7 @@ export function createEditorStore() {
         setRawStored(stored);
         if (stored) {
           const draft: unknown = JSON.parse(stored);
-          validateEditableDraft(draft, data, manifest.revision);
+          validateEditableDraft(draft, data, manifest.revision, release?.version);
           setState('snapshot', copy(draft.snapshot));
           setReferences(copy(draft.references ?? {}));
           setTick((value) => value + 1);
@@ -301,7 +311,7 @@ export function createEditorStore() {
     if (!original) return;
     try {
       const value: unknown = JSON.parse(await file.text());
-      validateEditableDraft(value, original, revision());
+      validateEditableDraft(value, original, revision(), release?.version);
       setState('snapshot', copy(value.snapshot));
       setReferences(copy(value.references ?? {}));
       setTick((v) => v + 1);
@@ -545,11 +555,26 @@ export function createEditorStore() {
     }
     return id;
   };
-  const addCollection = () => {
+  const addCollection = (parentId?: string) => {
     const id = uniqueTopicId('lista', '');
-    edit((s) => s.topics.push({ id, title: '', glyph: '集', kind: 'collection', characters: [], wordIds: [] }));
+    edit((s) => s.topics.push({ id, title: '', glyph: '集', kind: 'collection', characters: [], wordIds: [], parentId }));
     setSelected(id);
   };
+  const setListParent = (id: string, parentId?: string) => edit((s) => {
+    const list = s.topics.find(t => t.kind === 'collection' && t.id === id);
+    if (!list) return;
+    if (!parentId) delete list.parentId;
+    else if (s.topics.some(t => t.kind === 'collection' && t.id === parentId) && !topicMembers(s.topics, id).has(parentId)) {
+      list.parentId = parentId;
+    }
+  });
+  const moveSublist = (id: string, direction: -1 | 1) => edit((s) => {
+    const siblings = s.topics.flatMap((t, i) => t.kind === 'collection' && t.parentId === selected() ? [i] : []);
+    const position = siblings.findIndex(i => s.topics[i].id === id);
+    const from = siblings[position];
+    const to = siblings[position + direction];
+    if (from !== undefined && to !== undefined) [s.topics[from], s.topics[to]] = [s.topics[to], s.topics[from]];
+  });
   const setMembership = (ids: string[], add: boolean) => edit((s) => {
     const list = s.topics.find((t) => t.id === selected() && t.kind === 'collection');
     if (!list?.wordIds) return;
@@ -632,7 +657,7 @@ export function createEditorStore() {
     base, snapshot, ready, revision, version, section, selected, setSelected, status, error, setError, storageBlocked, dirty, rawStored, server, promotion, references, updateWordExample, addWordExample, removeWordExample,
     load, edit, draft, save, exportDraft, downloadStored, publication, importDraft, resetDraft, changes, changesDeferred, plan, promote, switchSection,
     word, character, topic, isNewTopic, isNewWord, updateWord, updateSense, addSense, removeSense, moveSense, setWordLevel, toggleWordTopic, setWordRelation, addWord, removeWord, setWordRetired, updateCharacter, updateExample,
-    addCollection, setMembership, addTopic, updateTopic, setTopicCharacters, removeTopic, moveTopic, assignWords,
+    addCollection, setListParent, moveSublist, setMembership, addTopic, updateTopic, setTopicCharacters, removeTopic, moveTopic, assignWords,
   };
 }
 
