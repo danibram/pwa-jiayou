@@ -203,12 +203,15 @@ const Vocabulario: Component<Props> = (props) => {
   const rows = createMemo((): Row[] => query().trim() ? results().rows
     : [...sublists().map((list) => ({ kind: 'list' as const, list })), ...results().rows]);
   const plural = (n: number) => (n === 1 ? '1 palabra' : `${n} palabras`);
-  /** "3 palabras y 2 caracteres": characters are counted apart so the word count still means words. */
+  /**
+   * "3 palabras en HSK 1 y 2 caracteres del diccionario": characters are counted apart so the word
+   * count still means words. Buscar says where it looked, words in the plan and characters everywhere.
+   */
   const resultCount = createMemo(() => {
     const found = results().rows;
     const chars = found.filter((row) => row.kind === 'char').length;
-    const words = plural(found.length - chars);
-    return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`}` : words;
+    const words = plural(found.length - chars) + (topic() ? '' : ` en ${vocabularyStore.listLabel()}`);
+    return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`} del diccionario` : words;
   });
   const noCounts = () => ({ total: 0, learning: 0, mastered: 0, seen: 0 });
   const count = (counts: ReturnType<typeof noCounts>, word: VocabularyEntry) => {
@@ -368,20 +371,16 @@ const Vocabulario: Component<Props> = (props) => {
               )}</For>
             </div>
           </Show>
-          <Show when={topic()} fallback={
-            <p class="mt-3 text-sm text-ink-soft">{globalSearch() ? `Palabras en ${vocabularyStore.listLabel()} · Caracteres del diccionario` : vocabularyStore.listLabel()}</p>
-          }>
-            <Show when={!topic().startsWith('level-')}>
-              <div ref={element => revealSelection(element, () => filter().join())} role="group" aria-label="Filtrar por nivel" class="mt-2 flex shrink-0 gap-1 overflow-x-auto no-scrollbar">
-                <button class="btn-ghost h-11 shrink-0 px-3 text-sm" classList={{'bg-line': !filter().length}} aria-pressed={!filter().length} onClick={() => setFilter([])}>Todos</button>
-                <button class="btn-ghost h-11 shrink-0 px-3 text-sm" disabled={!levels().length}
-                  classList={{ 'bg-line': myLevels() }} aria-pressed={myLevels()} onClick={() => setFilter([...levels()])}>Mis niveles</button>
-                <For each={extraWordsOnDevice().length ? [...vocabularyLevels,0] : vocabularyLevels}>{n =>
-                  <button class="h-11 shrink-0 rounded-tile border border-line px-3 text-sm" classList={{'bg-ink text-paper': filter().includes(n)}}
-                    aria-pressed={filter().includes(n)} onClick={() => toggleLevel(n)}>{n ? 'HSK ' + n : 'Extra'}</button>
-                }</For>
-              </div>
-            </Show>
+          <Show when={topic() && !topic().startsWith('level-')}>
+            <div ref={element => revealSelection(element, () => filter().join())} role="group" aria-label="Filtrar por nivel" class="mt-2 flex shrink-0 gap-1 overflow-x-auto no-scrollbar">
+              <button class="btn-ghost h-11 shrink-0 px-3 text-sm" classList={{'bg-line': !filter().length}} aria-pressed={!filter().length} onClick={() => setFilter([])}>Todos</button>
+              <button class="btn-ghost h-11 shrink-0 px-3 text-sm" disabled={!levels().length}
+                classList={{ 'bg-line': myLevels() }} aria-pressed={myLevels()} onClick={() => setFilter([...levels()])}>Mis niveles</button>
+              <For each={extraWordsOnDevice().length ? [...vocabularyLevels,0] : vocabularyLevels}>{n =>
+                <button class="h-11 shrink-0 rounded-tile border border-line px-3 text-sm" classList={{'bg-ink text-paper': filter().includes(n)}}
+                  aria-pressed={filter().includes(n)} onClick={() => toggleLevel(n)}>{n ? 'HSK ' + n : 'Extra'}</button>
+              }</For>
+            </div>
           </Show>
           {/* Only Buscar takes the focus. In a topic the keyboard would cover the words. */}
           <SearchField class="mt-3 animate-rise [animation-delay:90ms]" label="Buscar palabra, pinyin o significado" placeholder="Palabra, pinyin o significado"

@@ -139,6 +139,7 @@ describe('Temas on mobile', () => {
     fireEvent.keyDown(await screen.findByRole('radio', { name: 'Temas' }), { key: 'ArrowRight' });
     expect(screen.getByRole('radio', { name: 'Listas' })).toBeChecked();
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Listas' })).toHaveFocus());
+    await click('Buscar un tema o una lista');
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'favor' } });
     expect(await screen.findByRole('button', { name: /^Favoritas,/ })).toBeTruthy();
   });
@@ -146,7 +147,8 @@ describe('Temas on mobile', () => {
   it('finds a subtopic by name, and takes the text to the word search', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);
-    fireEvent.input(await screen.findByRole('searchbox'), { target: { value: 'clasif' } });
+    await click('Buscar un tema o una lista');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'clasif' } });
     expect(await screen.findByRole('button', { name: /^Clasificadores, Gramática y uso,/ })).toBeTruthy();
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'amar' } });
     await click('Buscar "amar" en mi plan');
@@ -155,6 +157,32 @@ describe('Temas on mobile', () => {
     await click('Volver');
     await title('Temas');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
+  });
+
+  it('opens the search from its button, and the cross clears it and gives the button back', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    const label = 'Buscar un tema o una lista';
+    await click(label);
+    const field = () => screen.getByRole('searchbox', { name: label });
+    expect(field()).toHaveFocus();
+    fireEvent.input(field(), { target: { value: 'clasif' } });
+    expect(await screen.findByRole('list', { name: 'Temas y listas encontrados' })).toBeTruthy();
+    // Emptying it by hand keeps it open, to type something else.
+    fireEvent.input(field(), { target: { value: '' } });
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'Temas y listas encontrados' })).toBeNull());
+    expect(field()).toHaveFocus();
+
+    fireEvent.input(field(), { target: { value: 'clasif' } });
+    await click('Cerrar búsqueda');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Temas y listas encontrados' })).toBeNull();
+    expect(screen.getByRole('button', { name: label })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Comida y bebida,/ })).toBeTruthy();
+
+    await click(label);
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('offers what was practised last, with its level filter', async () => {

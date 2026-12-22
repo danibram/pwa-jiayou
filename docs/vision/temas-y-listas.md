@@ -8,7 +8,7 @@ El explorador permite consultar palabras por nivel, por tema y en listas públic
 
 La portada de Temas tiene tres partes, Temas, Listas y HSK. Las filas con subtemas o lecciones los nombran, y la flecha de su derecha los despliega ahí mismo. Tocar la fila abre el tema entero, igual que "Todas las palabras", la primera opción al desplegarla. Solo hay una fila desplegada a la vez.
 
-El campo de arriba busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede buscar entre las palabras del plan. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
+La lupa está en la misma fila que las tres partes. Al tocarla se convierte en un campo que las aparta, y la X borra el texto, lo cierra y las devuelve. Busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede buscar entre las palabras del plan. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
 
 Los [16 temas iniciales](../data/temas.md) agrupan palabras por su significado o uso. Cada tema ofrece filtros de subtema. En las listas se puede filtrar por nivel HSK o elegir "Mis niveles" para ver los niveles activos. Los filtros solo cambian la vista.
 
