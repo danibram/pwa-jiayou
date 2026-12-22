@@ -1,15 +1,27 @@
 import { topicMembers, type Topic } from '@jiayou/content';
-import { currentTopics, topicById } from './topics';
+import { currentTopics, listedThemes, subtopicsOf, topicById, topicTags } from './topics';
 import { personalLists } from '../stores/personalLists';
+import type { ExplorerPane } from '../screen';
+import { foldSpanish } from '../utils/searchRank';
 import { characterLevel, charactersOfLevel } from './catalog';
 import { allWords, vocabularyLevels, type VocabularyEntry } from './vocabulary';
 
-export const levelGroups = [...vocabularyLevels.map(n => ({ id: 'level-' + n, title: 'HSK ' + n })), { id: 'level-0', title: 'Extra' }];
+/** A list, topic or level the learner can open. */
+export interface Group { id: string; title: string; glyph?: string }
+
+export const levelGroups: Group[] = [...vocabularyLevels.map(n => ({ id: 'level-' + n, title: 'HSK ' + n, glyph: '一二三四五六'[n - 1] })), { id: 'level-0', title: 'Extra', glyph: '外' }];
 
 export function groupTitle(key: string) {
   const id = key.split('~')[0];
   return topicById(id)?.title ?? levelGroups.find(l => l.id === id)?.title ??
     personalLists.lists().find(l => l.id === id)?.title;
+}
+
+/** The title with the levels the key is filtered by: "Comida y bebida · HSK 2, 3". */
+export function groupLabel(key: string): string {
+  const levels = Array.from(key.split('~')[1] ?? '', Number);
+  const hsk = levels.filter(Boolean);
+  return [groupTitle(key), [hsk.length ? 'HSK ' + hsk.join(', ') : '', levels.includes(0) ? 'Extra' : ''].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
 }
 
 /** The words a public or personal list holds, in its order. A list with lists inside holds theirs too. */
@@ -46,6 +58,45 @@ const visibleLists = () => currentTopics().filter(t => t.kind === 'collection' &
 /** The public lists Temas shows: the ones no visible list contains. */
 export const publicLists = () => visibleLists().filter(list => !visibleParent(list));
 export const sublistsOf = (id: string) => visibleLists().filter(list => visibleParent(list)?.id === id);
+
+/** The groups right inside this one: the subtopics of a theme or the lists of a list. */
+export const childGroups = (id: string): Group[] => {
+  const kind = topicById(id)?.kind;
+  if (kind === 'theme') return subtopicsOf(id);
+  return kind === 'collection' ? sublistsOf(id) : [];
+};
+
+/** The group this one is inside of, skipping hidden lists. */
+export const parentOf = (id: string): Topic | undefined => {
+  const topic = topicById(id);
+  if (topic?.kind === 'collection') return visibleParent(topic);
+  return topic?.parentId ? topicById(topic.parentId) : undefined;
+};
+
+/** The titles above a group, outermost first: "Comida y bebida". Empty for one that nothing contains. */
+export function groupPath(id: string): string {
+  const parent = parentOf(id);
+  return parent ? [groupPath(parent.id), parent.title].filter(Boolean).join(' · ') : '';
+}
+
+/** The part of the Temas index that lists a group. */
+export const paneOf = (id: string): ExplorerPane => {
+  if (id.startsWith('level-')) return 'hsk';
+  const kind = topicById(id)?.kind;
+  return kind && kind !== 'collection' ? 'temas' : 'listas';
+};
+
+/** Every group the index can open whose title has words that start like the ones typed, best match first. */
+export function searchGroups(query: string): Group[] {
+  const typed = foldSpanish(query).split(/[^a-zñ0-9]+/).filter(Boolean);
+  if (!typed.length) return [];
+  const inside = (group: Group): Group[] => [group, ...childGroups(group.id).flatMap(inside)];
+  const groups = [...levelGroups, ...listedThemes(), ...topicTags(), ...personalLists.lists(), ...publicLists()].flatMap(inside);
+  const words = (group: Group) => foldSpanish(group.title).split(/[^a-zñ0-9]+/).filter(Boolean);
+  return groups
+    .filter((group) => { const title = words(group); return typed.every((part) => title.some((word) => word.startsWith(part))); })
+    .sort((a, b) => Number(words(b)[0]?.startsWith(typed[0])) - Number(words(a)[0]?.startsWith(typed[0])));
+}
 
 /** The words of a group, in the list's own order when it has one. */
 export function groupWords(key: string): VocabularyEntry[] {

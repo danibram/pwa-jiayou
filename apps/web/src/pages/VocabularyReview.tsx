@@ -124,8 +124,10 @@ type Peek = { kind: 'char'; char: string } | { kind: 'word'; id: string };
 const VocabularyReview: Component<Props> = (props) => {
   const store = useLearningStore();
   const target = sessionTarget(props.practiceId);
+  /** Some level could not download, so a topic may hold more words than this device knows of. */
+  const [wordsMissing, setWordsMissing] = createSignal(false);
   const prepareWords = target.topicIds || (target.wordId && !findWord(target.wordId))
-    ? loadLevelWords(vocabularyLevels).catch(() => undefined) : undefined;
+    ? loadLevelWords(vocabularyLevels).catch(() => { setWordsMissing(true); }) : undefined;
   const session = createLearningSession({
     mode: target.mode, scope: target.scope, store, resume: props.resume, prepareWords,
     checkKnown: learningSettings.settings().checkKnown,
@@ -218,6 +220,16 @@ const VocabularyReview: Component<Props> = (props) => {
     return undefined;
   };
 
+  /** A finished topic or list says what is left of it and offers the next round. */
+  const nextRound = createMemo(() => {
+    if (!target.topicIds || !props.onPractice || session.view.state !== 'finished' || empty()) return undefined;
+    const plan = store.previewPlan(target.mode, target.scope);
+    if (!plan?.round) return undefined;
+    const { unseen: left, teaches } = plan.round;
+    const words = new Set(plan.cards.map((card) => card.itemId)).size;
+    const note = left === 0 ? (wordsMissing() ? 'Has visto todas las palabras que hay en este dispositivo.' : 'Has visto todas las palabras.') : left === 1 ? 'Queda 1 palabra por ver.' : `Quedan ${left} palabras por ver.`;
+    return { note, words, teaches: teaches > 0, onStart: () => props.onPractice?.(props.practiceId) };
+  });
   const sessionRecalls = createMemo(() => session.view.state === 'finished'
     ? firstRecalls(store.events()).filter(row => row.sessionId === session.sessionId())
     : []);
@@ -280,6 +292,7 @@ const VocabularyReview: Component<Props> = (props) => {
               bestStreak={summary().bestStreak}
               onPractice={session.practiceAgain}
               practiceCount={session.view.practiceCount}
+              nextRound={nextRound()}
               days={activityStreak(store.activityByDay(), store.today()).days}
               dueTomorrow={store.pendingTomorrow('word-meaning')}
               nextDueAt={summary().nextReviews[0]?.dueAt ?? null}

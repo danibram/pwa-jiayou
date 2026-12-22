@@ -63,13 +63,15 @@ const askOrder = <T>(taught: readonly T[], shuffle?: <U>(items: readonly U[]) =>
   return rotated;
 };
 
+type Teaching = Omit<PlannedCard, 'intent'>;
+
 /**
  * A few reviews, then a group of new items and their practice, and again. A long session never opens
  * with all its introductions.
  */
 const interleave = (
   reviews: readonly PlannedCard[],
-  teachings: readonly { itemId: ItemId; reason: CardReason }[],
+  teachings: readonly Teaching[],
   shuffle?: <T>(items: readonly T[]) => T[],
 ): PlannedCard[] => {
   const out: PlannedCard[] = [];
@@ -78,8 +80,8 @@ const interleave = (
   for (const group of groups) {
     out.push(...reviews.slice(r, r + GROUP));
     r += GROUP;
-    out.push(...group.map(({ itemId, reason }) => ({ itemId, intent: 'teach' as const, reason })));
-    out.push(...askOrder(group.map(({ itemId }) => itemId), shuffle).map((itemId) => ({ itemId, intent: 'practice' as const, reason: 'new-practice' as const })));
+    out.push(...group.map((item) => ({ ...item, intent: 'teach' as const })));
+    out.push(...askOrder(group, shuffle).map((item) => ({ ...item, intent: 'practice' as const, reason: 'new-practice' as const })));
   }
   out.push(...reviews.slice(r));
   return out;
@@ -192,7 +194,7 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   const practiceOrder = (list: Candidate[]) => (shuffle ? shuffle(list) : list);
 
   const reviews: PlannedCard[] = [];
-  const teachings: { itemId: ItemId; reason: CardReason }[] = [];
+  const teachings: Teaching[] = [];
   let closing: PlannedCard[] = [];
   let newItems = 0;
   /** Units the plan has spent so far. */
@@ -278,34 +280,58 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     }
   };
 
-  /** Free reteaches, then budget-spending new items, in pool order. */
-  const takeNew = (list: Candidate[]) => {
-    let pairs = 0;
-    const reteach = list.filter((c) => c.taught);
-    const fresh = list.filter((c) => !c.taught);
-    for (const c of reteach) {
-      if (pairs >= settings.newPerSession || room() < 2) {
-        leave(c.item.itemId, 'new-budget-session');
-        continue;
+  let pairs = 0;
+  /** Teaches a word of the plan. Teaching it again is free; the first time spends the budget. */
+  const teach = (c: Candidate) => {
+    let reason: LeftOutReason | null = null;
+    if (!c.taught && taughtToday + newItems >= dayCap) reason = 'new-budget-day';
+    else if (!c.taught && loadFull) reason = 'tomorrow-load';
+    else if (pairs >= settings.newPerSession || room() < 2) reason = 'new-budget-session';
+    if (reason) return leave(c.item.itemId, reason);
+    teachings.push({ itemId: c.item.itemId, reason: c.taught ? 'reteach' : 'new' });
+    used += 2;
+    pairs += 1;
+    if (!c.taught) newItems += 1;
+  };
+
+  /**
+   * A topic or a list moves forward in its own order, like writing one. After the due reviews come the
+   * words never met, then the words of the plan met without a rating, and last the ones met longest ago.
+   * A word the plan cannot teach now, for the allowance, tomorrow's load or reviews pending in Hoy, is
+   * free practice, because the learner came for this list. Hoy teaches it when it has room.
+   */
+  const takeRound = (unrated: Candidate[], planBlocked: boolean): SessionPlan['round'] => {
+    const lastMet = (c: Candidate) => Math.max(...c.events.map((event) => event.occurredAt));
+    const planTeaches = (c: Candidate) =>
+      !c.item.outsidePlan && !planBlocked && (c.taught || (taughtToday + newItems < dayCap && !loadFull));
+    const freely = (c: Candidate) => (c.item.outsidePlan ? {} : { outsidePlan: true as const });
+    const unseen = inOrder.filter((c) => !c.seen);
+    for (const c of unseen) {
+      // One waiting for its first rating is already in with the due reviews.
+      if (!c.item.outsidePlan && !unrated.includes(c)) continue;
+      if (planTeaches(c)) teach(c);
+      else if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
+      else {
+        teachings.push({ itemId: c.item.itemId, reason: 'reteach', ...freely(c) });
+        used += 2;
       }
-      teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
-      used += 2;
-      pairs += 1;
     }
-    for (const c of fresh) {
-      let reason: LeftOutReason | null = null;
-      if (taughtToday + newItems >= dayCap) reason = 'new-budget-day';
-      else if (loadFull) reason = 'tomorrow-load';
-      else if (pairs >= settings.newPerSession || room() < 2) reason = 'new-budget-session';
-      if (reason) {
-        leave(c.item.itemId, reason);
-        continue;
-      }
-      teachings.push({ itemId: c.item.itemId, reason: 'new' });
-      used += 2;
-      pairs += 1;
-      newItems += 1;
+    const teaches = teachings.length;
+    const again: { c: Candidate; free: boolean }[] = [];
+    for (const c of inOrder) {
+      if (!c.seen || (!c.item.outsidePlan && isPending(c))) continue;
+      if (!unrated.includes(c)) again.push({ c, free: false });
+      else if (planTeaches(c)) teach(c);
+      else again.push({ c, free: true });
     }
+    again.sort((a, b) => lastMet(a.c) - lastMet(b.c));
+    const taken = again.slice(0, Math.min(settings.practiceLimit, room()));
+    for (const { c } of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
+    for (const { c, free } of shuffle ? shuffle(taken) : taken) {
+      reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: free || c.item.outsidePlan ? 'chosen' : 'seen', ...(free ? freely(c) : {}) });
+    }
+    used += taken.length;
+    return { unseen: unseen.length, teaches, free: [...teachings, ...reviews].filter((card) => card.outsidePlan).length };
   };
 
   switch (mode) {
@@ -346,9 +372,14 @@ export const buildSession = (input: SessionInput): SessionPlan => {
         const state = states.get(item.itemId);
         return !item.outsidePlan && item.available && state !== undefined && !scheduledHere.has(item.itemId) && pendingToday(state, now, dayRule);
       });
+      if (scope.kind === 'topics') {
+        const round = takeRound(unrated, pendingOutside);
+        return { ...finish(interleave(reviews, teachings, shuffle)), round };
+      }
       if (pendingOutside) for (const c of unrated) leave(c.item.itemId, 'pending-elsewhere');
-      else takeNew(unrated);
-      // A scoped session goes on with practice of what the learner has met; Hoy and Más palabras stop.
+      // Free reteaches go before the new words that spend the budget.
+      else for (const c of [...unrated.filter((c) => c.taught), ...unrated.filter((c) => !c.taught)]) teach(c);
+      // A session of one item goes on with practice of what the learner has met; Hoy and Más palabras stop.
       if (scope.kind !== 'all') {
         const rest = candidates.filter((c) => c.seen && !isPending(c) && !unrated.includes(c));
         takePractice([...rest.filter(weak), ...rest.filter((c) => !weak(c))], 'seen');

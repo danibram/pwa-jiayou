@@ -6,12 +6,19 @@ export type StrokeFocus =
   /** A list, level or topic, by its practice key: `practicouno`, `comida~23`. */
   | { kind: 'group'; key: string };
 
+/** The three parts of the Temas index. */
+export type ExplorerPane = 'temas' | 'listas' | 'hsk';
+const isPane = (value: unknown): value is ExplorerPane => value === 'temas' || value === 'listas' || value === 'hsk';
+
 export interface VocabularyBrowseState {
   query: string;
   topic: string;
   scroll: number;
   choosingTopic: boolean;
   filter?: number[];
+  /** In the Temas index, the part on screen and the group opened in place. */
+  pane?: ExplorerPane;
+  expanded?: string;
 }
 
 export type VocabularyPanel = { kind: 'character' | 'lists'; id: string };
@@ -95,6 +102,8 @@ export const parseScreen = (value: unknown): Screen | undefined => {
         topic: browse.topic, query: browse.query, scroll: browse.scroll,
         choosingTopic: !browse.topic && browse.choosingTopic === true,
       };
+      if (isPane(browse.pane)) screen.browse.pane = browse.pane;
+      if (typeof browse.expanded === 'string') screen.browse.expanded = browse.expanded;
       if (Array.isArray(browse.filter)) {
         screen.browse.filter = [...new Set<number>(browse.filter.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))];
       }

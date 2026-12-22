@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { groupCharacters, groupFilter } from '../data/explorer';
+import { groupCharacters, groupWords, paneOf } from '../data/explorer';
 import { topicById } from '../data/topics';
 import { allWords, findWord } from '../data/vocabulary';
 import { contentReferenceForCharacter, contentReferenceForWord } from '@jiayou/content';
@@ -63,7 +63,7 @@ import { deviceIdIn, renewDeviceIdIn } from '../persistence/deviceId';
 import { storage } from '../persistence/keyValue';
 import { learningSettings } from '../persistence/learningSettings';
 import { canSpeak } from '../utils/speech';
-import { orderForLearning } from '../utils/wordOrder';
+import { orderByLevel, orderForLearning } from '../utils/wordOrder';
 import type { HSKCharacter } from '../types';
 import { characterStore } from './characterStore';
 import { vocabularyStore } from './vocabularyStore';
@@ -225,17 +225,26 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     const plan = [...pool()];
     if (options.pool || !scope || scope.kind === 'all') return plan;
     if (mode === 'strokes') return scope.kind === 'topics' ? writingPool(scope.topicIds, plan) : plan;
-    const groups = scope.kind === 'topics' ? scope.topicIds.map(id => ({ id, matches: groupFilter(id) })) : [];
-    const byId = new Map(plan.map(item => [item.itemId, item]));
-    for (const word of allWords()) {
-      const itemId = wordItemId(word.id);
-      const topicIds = groups.filter(group => group.matches(word)).map(group => group.id);
-      if (scope.kind === 'item' ? scope.itemId !== itemId : !topicIds.length) continue;
-      const active = byId.get(itemId);
-      if (active) byId.set(itemId, { ...active, topicIds });
-      else byId.set(itemId, { itemId, topicIds, outsidePlan: true, available: !!resolveContent(itemId) });
+    if (scope.kind === 'topics') return wordPool(scope.topicIds, plan);
+    if (plan.some(item => item.itemId === scope.itemId) || !allWords().some(word => wordItemId(word.id) === scope.itemId)) return plan;
+    return [...plan, { itemId: scope.itemId, topicIds: [], outsidePlan: true, available: !!resolveContent(scope.itemId) }];
+  }
+
+  /** The words of some groups in the order to teach them, a list in its own order, and then the rest of the plan. */
+  function wordPool(groups: readonly string[], plan: readonly PoolItem[]): PoolItem[] {
+    const active = new Map(plan.map(item => [item.itemId, item]));
+    const members = new Map<ItemId, PoolItem & { topicIds: string[] }>();
+    const frequency = characterStore.state.characters.map(row => row.character);
+    for (const group of groups) {
+      const words = groupWords(group);
+      for (const word of paneOf(group.split('~')[0]) === 'listas' ? words : orderByLevel(words, frequency)) {
+        const itemId = wordItemId(word.id);
+        const known = members.get(itemId);
+        if (known) known.topicIds.push(group);
+        else members.set(itemId, { itemId, available: active.get(itemId)?.available ?? !!resolveContent(itemId), topicIds: [group], ...(active.has(itemId) ? {} : { outsidePlan: true }) });
+      }
     }
-    return [...byId.values()];
+    return [...members.values(), ...plan.filter(item => !members.has(item.itemId))];
   }
 
   /**
@@ -444,6 +453,13 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
 
     status(itemId: ItemId): ItemStatus {
       return status(itemId);
+    },
+
+    /** The learner has met it: its card was shown, or it has a review state. */
+    met(itemId: ItemId): boolean {
+      version();
+      const state = states.get(itemId);
+      return (!!state && state.state !== 'new') || !!byItem.get(itemId)?.some(event => event.type === 'exposure');
     },
 
     state(itemId: ItemId): SchedulerState | null {

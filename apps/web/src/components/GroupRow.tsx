@@ -1,9 +1,8 @@
 import type { Component } from 'solid-js';
 import { FAVORITES } from '../stores/personalLists';
+import type { Group } from '../data/explorer';
 import Icon from './Icon';
 import { TopicBar, topicCountsLine, type TopicCounts } from './TopicProgress';
-
-export interface Group { id: string; title: string; glyph?: string }
 
 /** A list, topic or sublist the learner can open, with how much of it they know. */
 const GroupRow: Component<{ group: Group; counts: TopicCounts; onOpen: () => void }> = (props) => (

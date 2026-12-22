@@ -12,7 +12,7 @@ import { LEARNING_SETTINGS_KEY } from './persistence/learningSettings';
 import Listas from './pages/Listas';
 import Trazos from './pages/Trazos';
 import Vocabulario from './pages/Vocabulario';
-import { topicById } from './data/topics';
+import { parentOf } from './data/explorer';
 import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
@@ -82,7 +82,7 @@ const initialGate = (): 'welcome' | 'choose' | 'app' => {
 const App: Component = () => {
   const store = useLearningStore();
   onMount(() => recordBetaDay(store.today()));
-  const { screen, push, replace, back, goHome, openSection } = createScreenHistory();
+  const { screen, push, replace, back, isBelow, goBack, goHome, openSection } = createScreenHistory();
   const vocabulary = createMemo(() => {
     const current = screen();
     return current.page === 'vocabulario' ? current : undefined;
@@ -97,9 +97,12 @@ const App: Component = () => {
       replace(target, before.filter === next.filter);
       return;
     }
-    const parent = topicById(before.topic)?.parentId;
-    if (parent && parent === next.topic) back(target);
-    else if (parent && parent === topicById(next.topic)?.parentId) replace(target);
+    const parent = parentOf(before.topic)?.id;
+    if (parent && parent === next.topic) {
+      // A subtopic opened from the Temas index has the index below, not its theme.
+      if (isBelow(target)) back(target);
+      else replace(target);
+    } else if (parent && parent === parentOf(next.topic)?.id) replace(target);
     else push(target);
   };
   const changePanel = (panel?: VocabularyPanel) => {
@@ -214,7 +217,7 @@ const App: Component = () => {
         </Match>
         <Match when={screen().page === 'vocabulario'}>
           <Vocabulario
-            onBack={parent => parent ? back({ page: 'vocabulario', browse: parent }) : goHome()}
+            onBack={parent => parent ? back({ page: 'vocabulario', browse: parent }) : goBack()}
             onStrokes={openStrokes}
             browse={browse()}
             onBrowse={changeBrowse}

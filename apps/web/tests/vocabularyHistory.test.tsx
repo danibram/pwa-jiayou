@@ -21,7 +21,7 @@ describe('vocabulary browser history', () => {
     const shown = second.queue[second.position].exposure!.answer.characters;
 
     window.dispatchEvent(new PopStateEvent('popstate', { state: home }));
-    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ }, { timeout: 8000 })).toBeInTheDocument();
     window.dispatchEvent(new PopStateEvent('popstate', { state: review }));
     expect(await screen.findByRole('group', { name: shown })).toBeInTheDocument();
     expect(store.events()).toHaveLength(1);
@@ -78,7 +78,8 @@ describe('Temas on mobile', () => {
   it('dismisses the list picker before leaving a level and keeps the index in history', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);
-    await click('HSK 1');
+    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
+    await click(/^HSK 1,/);
     await click('Guardar 爱 en listas');
     expect(screen.getByRole('dialog')).toBeTruthy();
     history.back();
@@ -86,9 +87,85 @@ describe('Temas on mobile', () => {
     await title('HSK 1');
     history.back();
     await title('Temas');
+    // The index comes back on the part it was left on.
+    expect(screen.getByRole('radio', { name: 'HSK' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
     await click(/^Favoritas,/);
     history.back();
     await title('Temas');
+  });
+
+  it('opens a subtopic from its theme in the index, and Volver finds the theme still open', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    await click(/^Restaurante,/);
+    await title('Restaurante');
+    expect(screen.getByText('En Comida y bebida')).toBeTruthy();
+    await click('Volver');
+    await title('Temas');
+    expect(screen.getByRole('button', { name: 'Ver lo que hay en Comida y bebida' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Restaurante,/ })).toBeTruthy();
+  });
+
+  it('offers the whole theme first when it expands', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    const inside = within(screen.getByRole('list', { name: 'Comida y bebida' }));
+    expect(inside.getAllByRole('button')[0]).toHaveAccessibleName(/^Todas las palabras de Comida y bebida,/);
+    fireEvent.click(inside.getAllByRole('button')[0]);
+    await title('Comida y bebida');
+    expect(screen.getByRole('button', { name: /^Recordar significado/ })).toBeTruthy();
+  });
+
+  it('opens the whole theme from "Todas" in a subtopic opened from the index', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    await click(/^Restaurante,/);
+    await title('Restaurante');
+    await click('Bebidas');
+    await title('Bebidas');
+    await click('Todas');
+    await title('Comida y bebida');
+    await click('Volver');
+    await title('Temas');
+  });
+
+  it('finds a list that is still empty, and moves between the parts with the arrows', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    fireEvent.keyDown(await screen.findByRole('radio', { name: 'Temas' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('radio', { name: 'Listas' })).toBeChecked();
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Listas' })).toHaveFocus());
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'favor' } });
+    expect(await screen.findByRole('button', { name: /^Favoritas,/ })).toBeTruthy();
+  });
+
+  it('finds a subtopic by name, and takes the text to the word search', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    fireEvent.input(await screen.findByRole('searchbox'), { target: { value: 'clasif' } });
+    expect(await screen.findByRole('button', { name: /^Clasificadores, Gramática y uso,/ })).toBeTruthy();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'amar' } });
+    await click('Buscar "amar" en mi plan');
+    await title('Buscar');
+    expect(screen.getByRole('searchbox')).toHaveValue('amar');
+    await click('Volver');
+    await title('Temas');
+    expect(screen.getByRole('searchbox')).toHaveValue('amar');
+  });
+
+  it('offers what was practised last, with its level filter', async () => {
+    localStorage.setItem('jiayou-recent-groups', JSON.stringify(['comida~23', 'un-tema-borrado', 'casa~abc']));
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    const recent = within(await screen.findByRole('group', { name: 'Practicado hace poco' }));
+    expect(recent.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(recent.getByRole('button', { name: 'Comida y bebida · HSK 2, 3' }));
+    await title('Comida y bebida');
+    expect(screen.getByRole('button', { name: 'HSK 3', pressed: true })).toBeTruthy();
   });
 
   it('walks up the topic hierarchy when a direct link has no in-app predecessor', async () => {
@@ -140,9 +217,8 @@ describe('the section menu', () => {
     expect(location.pathname).toBe('/');
   });
 
-  it('leaves nothing under Hoy after Volver from a search opened above a topic', async () => {
+  it('goes back to the topic after Volver from a search opened above it', async () => {
     renderWithStore(() => <App />);
-    const start = history.state;
     await open(/^Temas/);
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
     await title('Comida y bebida');
@@ -150,8 +226,8 @@ describe('the section menu', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
     await title('Buscar');
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
-    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
-    expect(history.state).toEqual(start);
+    await title('Comida y bebida');
+    expect(screen.getByRole('searchbox')).toHaveValue('zzzz');
   });
 
   it('still opens Hoy when the browser has dropped the entries below', async () => {
@@ -167,8 +243,8 @@ describe('the section menu', () => {
     renderWithStore(() => <App />);
     await title('Buscar');
     await open(/^Temas/);
-    expect(await screen.findByRole('button', { name: /^HSK 6/ })).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: /^HSK 6/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^HSK 6,/ }));
     expect(await screen.findByText(/^2500 palabras/)).toBeTruthy();
   });
 

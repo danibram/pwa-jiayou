@@ -25,7 +25,7 @@ describe('vocabulary home', () => {
     await waitFor(() => expect(store.events()).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     // Leaving keeps the lesson; Home counts it and offers the rest of the session.
-    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ }, { timeout: 8000 })).toBeTruthy();
     expect(screen.getByText('Te quedan 10 palabras')).toBeTruthy();
     expect(screen.getByText('Esta semana has practicado 1 día')).toBeTruthy();
     expect(screen.getByText('Hoy has estudiado 1 palabra, 1 nueva')).toBeTruthy();

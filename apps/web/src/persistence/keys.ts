@@ -8,6 +8,8 @@ export const KEYS = {
   personalLists: 'jiayou-personal-lists-v1',
   myWords: 'jiayou-my-words',
   studyLists: 'jiayou-study-lists',
+  /** The last topics, lists and levels practised, for the shortcuts in Temas. */
+  recentGroups: 'jiayou-recent-groups',
   /** Selected character levels and the place in Explorar. Not progress, despite the name. */
   characterDeck: 'hsk-flashcards-progress',
   installedLevels: 'hsk-installed-levels',
