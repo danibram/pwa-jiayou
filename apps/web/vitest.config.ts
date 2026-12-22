@@ -1,8 +1,10 @@
+import { strokeMetadata } from '../../scripts/content-manifest.ts';
 import solid from 'vite-plugin-solid';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     plugins: [solid()],
+    define: strokeMetadata(process.cwd()),
     test: {
         include: ['tests/**/*.test.{ts,tsx}'],
         globals: true,

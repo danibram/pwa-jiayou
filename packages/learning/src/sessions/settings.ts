@@ -12,6 +12,7 @@ import type { SessionSettings } from './types.ts';
 export const DEFAULT_SESSION_SETTINGS: SessionSettings = {
   newPerDay: { 'word-meaning': 20, 'character-writing': 8 },
   todayNewPerDay: { 'word-meaning': 10, 'character-writing': 8 },
+  growPace: false,
   newPerSession: 10,
   workLimit: 30,
   practiceLimit: 20,

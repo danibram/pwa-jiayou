@@ -39,6 +39,10 @@ export const isWeak = (events: readonly LearningEvent[], itemId: ItemId, today: 
   return reviews.length - lastMiss - 1 < STUDY_RULES.weakRecoveryStreak;
 };
 
+/** Holds for a week or more. Every mastered item is firm too. */
+export const isFirm = (state: SchedulerState): boolean =>
+  state.state !== 'new' && state.stability >= STUDY_RULES.firmStabilityDays;
+
 export const isMastered = (state: SchedulerState): boolean =>
   state.state !== 'new' && state.stability >= STUDY_RULES.masteredStabilityDays;
 

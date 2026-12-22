@@ -1,5 +1,7 @@
 import { effectiveItemEvents, isWeak, pendingToday, tomorrowLoadFull } from '../scheduler/index.ts';
-import { SESSION_MODE_RATES, STUDY_RULES, type ItemId, type LearningEvent, type LocalDay, type SchedulerState } from '../types.ts';
+import { SESSION_MODE_RATES, STUDY_RULES, type ItemId, type LearningEvent, type SchedulerState, type Timestamp } from '../types.ts';
+import type { SessionItemResult } from './summary.ts';
+import { isComeback, newBudget } from './budget.ts';
 import { summarize } from './counts.ts';
 import type {
   CardReason,
@@ -9,6 +11,7 @@ import type {
   PoolItem,
   SessionInput,
   SessionPlan,
+  SessionSettings,
 } from './types.ts';
 import { itemKind } from '../items.ts';
 
@@ -33,12 +36,6 @@ const groupByItem = (events: readonly LearningEvent[]): Map<ItemId, LearningEven
     else out.set(event.itemId, [event]);
   }
   return out;
-};
-
-/** The local day of the item's first teaching exposure, in replay order. */
-const firstTeachingDay = (ordered: readonly LearningEvent[]): LocalDay | null => {
-  const first = ordered.find((event) => event.type === 'exposure' && event.card.reason === 'teaching');
-  return first ? first.localDay : null;
 };
 
 /** Balanced groups of about three: ten items are 3, 4 and 3. */
@@ -106,6 +103,21 @@ const scheduledOrder = (a: Candidate, b: Candidate): number => {
   return 0;
 };
 
+/**
+ * Best remembered first. At equal target retention, recall falls with the time since the last review
+ * over the stability, so that ratio orders the words without the FSRS curve. Unrated words go last.
+ */
+const easiestFirst = (now: Timestamp) => (a: SchedulerState, b: SchedulerState): number => {
+  const forgetting = (state: SchedulerState) => (state.state === 'new' ? Infinity : (now - state.lastReviewAt) / state.stability);
+  const fa = forgetting(a);
+  const fb = forgetting(b);
+  return fa === fb ? 0 : fa - fb;
+};
+
+/** The learner drew it. Watching the strokes or skipping the card does not count as writing. */
+const isDrawn = (event: LearningEvent): boolean =>
+  (event.type === 'practice' || event.type === 'scheduled-review') && event.evaluation.outcome !== 'unanswered';
+
 const LEFT_OUT_REASONS: readonly LeftOutReason[] = [
   'content-unavailable',
   'not-in-pool',
@@ -122,8 +134,12 @@ const LEFT_OUT_REASONS: readonly LeftOutReason[] = [
  * ratings, then new items within the budgets, then practice. Pure: equal input gives an equal plan.
  */
 export const buildSession = (input: SessionInput): SessionPlan => {
-  const { mode, scope, pool, states, now, dayRule, settings, shuffle } = input;
+  const { mode, scope, pool, states, now, dayRule, shuffle } = input;
   const today = dayRule.localDay(now);
+  const comeback = mode === 'today' && isComeback(input.events, today);
+  const settings = comeback
+    ? { ...input.settings, workLimit: Math.min(input.settings.workLimit, STUDY_RULES.comebackWorkLimit) }
+    : input.settings;
   const kind: ItemKind = mode === 'strokes' ? 'character-writing' : 'word-meaning';
   const rates = SESSION_MODE_RATES[mode];
   const byItem = groupByItem(input.events);
@@ -132,14 +148,11 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   const leftOut: { itemId: ItemId; reason: LeftOutReason }[] = [];
   const leave = (itemId: ItemId, reason: LeftOutReason) => leftOut.push({ itemId, reason });
 
-  // Budgets count every item of the kind taught today, retired ones too: the exposure happened.
-  let taughtToday = 0;
-  for (const itemId of byItem.keys()) if (itemKind(itemId) === kind && firstTeachingDay(ordered(itemId)) === today) taughtToday += 1;
-  const dayCap = mode === 'today' ? Math.min(settings.todayNewPerDay[kind], settings.newPerDay[kind]) : settings.newPerDay[kind];
+  const { cap: dayCap, taught: taughtToday } = newBudget(settings, input.events, today, mode, kind);
 
   const kindPool = pool.filter((item) => itemKind(item.itemId) === kind);
   const loadFull = tomorrowLoadFull(
-    kindPool.flatMap((item) => {
+    kindPool.filter(item => !item.outsidePlan).flatMap((item) => {
       const state = states.get(item.itemId);
       return state ? [state] : [];
     }),
@@ -148,7 +161,7 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   );
 
   let scoped: PoolItem[];
-  if (scope.kind === 'all') scoped = kindPool;
+  if (scope.kind === 'all') scoped = kindPool.filter(item => !item.outsidePlan);
   else if (scope.kind === 'topics') {
     const wanted = new Set(scope.topicIds);
     scoped = kindPool.filter((item) => item.topicIds?.some((id) => wanted.has(id)));
@@ -158,6 +171,8 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   }
 
   const candidates: Candidate[] = [];
+  const outside: Candidate[] = [];
+  const inOrder: Candidate[] = [];
   for (const item of scoped) {
     if (!item.available) {
       leave(item.itemId, 'content-unavailable');
@@ -167,7 +182,9 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     const state = states.get(item.itemId) ?? null;
     const taught = events.some((event) => event.type === 'exposure' && event.card.reason === 'teaching');
     const seen = (state !== null && state.state !== 'new') || events.some((event) => event.type === 'exposure');
-    candidates.push({ item, state, events, taught, seen });
+    const candidate = { item, state, events, taught, seen };
+    inOrder.push(candidate);
+    (item.outsidePlan ? outside : candidates).push(candidate);
   }
 
   const isPending = (c: Candidate) => c.state !== null && pendingToday(c.state, now, dayRule);
@@ -176,13 +193,69 @@ export const buildSession = (input: SessionInput): SessionPlan => {
 
   const reviews: PlannedCard[] = [];
   const teachings: { itemId: ItemId; reason: CardReason }[] = [];
+  let closing: PlannedCard[] = [];
   let newItems = 0;
   /** Units the plan has spent so far. */
   let used = 0;
   const room = () => settings.workLimit - used;
 
+  const finish = (cards: PlannedCard[]): SessionPlan => {
+    const leftOutCounts = Object.fromEntries(LEFT_OUT_REASONS.map((reason) => [reason, 0])) as Record<LeftOutReason, number>;
+    for (const { reason } of leftOut) leftOutCounts[reason] += 1;
+
+    return {
+      mode,
+      today,
+      cards,
+      counts: {
+        ...summarize(cards),
+        newItems,
+        taughtToday,
+        newLeftAfter: Math.max(0, dayCap - taughtToday - newItems),
+        tomorrowLoadFull: loadFull,
+      },
+      leftOut,
+      leftOutCounts,
+      comeback,
+      limits: { requeueGap: STUDY_RULES.requeueGap, requeueLimit: settings.requeueLimit, requeuesPerItem: settings.requeuesPerItem },
+    };
+  };
+
+  // Writing a list goes character by character, in the list's order. Nothing here is shuffled and no
+  // review elsewhere holds it back, so every round moves on to characters not written yet.
+  if (mode === 'strokes' && scope.kind === 'topics') {
+    const written = (itemId: ItemId) => (states.get(itemId)?.state ?? 'new') !== 'new' || ordered(itemId).some(isDrawn);
+    const lastSeen = (c: Candidate) => Math.max(...c.events.map((event) => event.occurredAt));
+    const due = inOrder.filter((c) => !c.item.outsidePlan && isPending(c)).sort(scheduledOrder);
+    const rest = inOrder.filter((c) => !due.includes(c));
+    const unwritten = rest.filter((c) => !written(c.item.itemId));
+    const again = rest.filter((c) => written(c.item.itemId)).sort((a, b) => lastSeen(a) - lastSeen(b));
+    const round = [...due, ...unwritten, ...again];
+    for (const c of round.slice(STUDY_RULES.writingRound)) leave(c.item.itemId, 'practice-limit');
+
+    const cards = round.slice(0, STUDY_RULES.writingRound).flatMap((c): PlannedCard[] => {
+      const { itemId, outsidePlan } = c.item;
+      if (due.includes(c)) return [{ itemId, intent: 'scheduled', reason: scheduledReason(c.state as SchedulerState) }];
+      const rated = c.state !== null && c.state.state !== 'new';
+      const spends = !outsidePlan && !c.taught && !rated && !loadFull && taughtToday + newItems < dayCap;
+      if (spends) newItems += 1;
+      const free = outsidePlan || !(c.taught || rated || spends) ? { outsidePlan: true as const } : {};
+      const memory: PlannedCard = { itemId, intent: 'practice', reason: 'from-memory', ...free };
+      if (!spends && !unwritten.includes(c)) return [memory];
+      return [
+        { itemId, intent: 'teach', reason: spends ? 'new' : 'reteach', ...free },
+        { itemId, intent: 'practice', reason: 'new-practice', ...free },
+        memory,
+      ];
+    });
+    const unavailable = scoped.filter((item) => !item.available && !written(item.itemId)).length;
+    return { ...finish(cards), writing: { unwritten: unwritten.length + unavailable, unavailable } };
+  }
+
   const takeScheduled = (list: Candidate[]) => {
-    for (const c of [...list].sort(scheduledOrder)) {
+    const easiest = easiestFirst(now);
+    const order = comeback ? (a: Candidate, b: Candidate) => easiest(a.state!, b.state!) : scheduledOrder;
+    for (const c of [...list].sort(order)) {
       if (room() < 1) {
         leave(c.item.itemId, 'work-limit');
         continue;
@@ -271,7 +344,7 @@ export const buildSession = (input: SessionInput): SessionPlan => {
       const blocksNew = mode === 'topic' || mode === 'more-words' || scope.kind === 'topics';
       const pendingOutside = blocksNew && kindPool.some((item) => {
         const state = states.get(item.itemId);
-        return item.available && state !== undefined && !scheduledHere.has(item.itemId) && pendingToday(state, now, dayRule);
+        return !item.outsidePlan && item.available && state !== undefined && !scheduledHere.has(item.itemId) && pendingToday(state, now, dayRule);
       });
       if (pendingOutside) for (const c of unrated) leave(c.item.itemId, 'pending-elsewhere');
       else takeNew(unrated);
@@ -283,23 +356,64 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     }
   }
 
-  const cards = interleave(reviews, teachings, shuffle);
-  const leftOutCounts = Object.fromEntries(LEFT_OUT_REASONS.map((reason) => [reason, 0])) as Record<LeftOutReason, number>;
-  for (const { reason } of leftOut) leftOutCounts[reason] += 1;
+  // A first encounter outside the plan pairs a preview with practice and spends no daily allowance.
+  let practiceCount = reviews.filter(card => card.intent === 'practice').length + teachings.length;
+  for (const c of practiceOrder(outside)) {
+    const cost = c.seen ? 1 : 2;
+    if (room() < cost || practiceCount >= settings.practiceLimit) {
+      leave(c.item.itemId, 'practice-limit');
+      continue;
+    }
+    if (c.seen) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: 'chosen' });
+    else teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
+    practiceCount++;
+    used += cost;
+  }
+  if (mode === 'today') {
+    const easiest = easiestFirst(now);
+    const opening = reviews
+      .filter((card) => states.get(card.itemId)?.state !== 'new')
+      .sort((a, b) => easiest(states.get(a.itemId)!, states.get(b.itemId)!))
+      .slice(0, STUDY_RULES.easyStart);
+    reviews.splice(0, reviews.length, ...opening, ...reviews.filter((card) => !opening.includes(card)));
+    // Only words this session reviews first, so the rating is written before another format shows the
+    // answer. That holds because a Hoy left on another day is planned again, not resumed. One word more than the closing asks keeps a review between the two. They go on top of
+    // `workLimit`: inside it they would take the place of reviews and new words, and cost memory.
+    const reviewed = reviews.filter((card) => card.reason === 'due-review');
+    if (!comeback && reviewed.length > STUDY_RULES.closingCards) {
+      closing = reviewed
+        .slice(0, STUDY_RULES.closingCards)
+        .map(({ itemId }) => ({ itemId, intent: 'practice', reason: 'closing' }));
+    }
+  }
+  return finish([...interleave(reviews, teachings, shuffle), ...closing]);
+};
+/**
+ * The next new item to teach when "Ya la sé" holds, or null. It follows the rules of `buildSession`:
+ * pool order, the daily budget and tomorrow's load. New words still ahead in the queue have not been
+ * taught, so they count against the budget here.
+ */
+export const nextNewItem = (input: SessionInput, queue: readonly PlannedCard[], position: number): ItemId | null => {
+  const { mode, scope, pool, states, now, dayRule, settings, events } = input;
+  if (scope.kind === 'item' || !(mode === 'today' || mode === 'more-words' || mode === 'topic')) return null;
+  const planned = queue.slice(position).filter((card) => card.intent === 'teach' && card.reason === 'new').length;
+  if (newBudget(settings, events, dayRule.localDay(now), mode, 'word-meaning').left <= planned) return null;
+  const plan = pool.filter((item) => itemKind(item.itemId) === 'word-meaning' && !item.outsidePlan);
+  if (tomorrowLoadFull(plan.flatMap((item) => states.get(item.itemId) ?? []), now, dayRule)) return null;
+  const met = new Set([...events, ...queue].map(({ itemId }) => itemId));
+  const topics = scope.kind === 'topics' ? new Set(scope.topicIds) : null;
+  return plan.find((item) => item.available && !met.has(item.itemId) && (!topics || item.topicIds?.some((id) => topics.has(id))))?.itemId ?? null;
+};
 
-  return {
-    mode,
-    today,
-    cards,
-    counts: {
-      ...summarize(cards),
-      newItems,
-      taughtToday,
-      newLeftAfter: Math.max(0, dayCap - taughtToday - newItems),
-      tomorrowLoadFull: loadFull,
-    },
-    leftOut,
-    leftOutCounts,
-    limits: { requeueGap: STUDY_RULES.requeueGap, requeueLimit: settings.requeueLimit, requeuesPerItem: settings.requeuesPerItem },
-  };
+/** A short round of words from the session just finished. Hard words and misses go first. */
+export const practiceRound = (
+  items: readonly SessionItemResult[], settings: SessionSettings, shuffle: <T>(items: readonly T[]) => T[],
+): PlannedCard[] => {
+  const priority = (item: SessionItemResult) =>
+    Number(item.results.some((answer) => answer.outcome === 'incorrect' || answer.outcome === 'partial' || answer.rating === 'again' || answer.rating === 'hard'));
+  return shuffle(items)
+    // Among the rest, the words asked fewest times: the closing of Hoy already asked its own twice.
+    .sort((a, b) => priority(b) - priority(a) || a.results.length - b.results.length)
+    .slice(0, Math.min(5, settings.workLimit, settings.practiceLimit))
+    .map(({ itemId }) => ({ itemId, intent: 'practice', reason: 'chosen' }));
 };

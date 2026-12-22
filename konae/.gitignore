@@ -1,0 +1,7 @@
+.konae/
+data/
+app/public/
+app/index.html
+app/editor.html
+actions.d.ts
+action-contract.*

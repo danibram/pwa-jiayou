@@ -29,10 +29,23 @@ export const vocabularyLevels: HskLevel[] = [1, 2, 3, 4, 5, 6];
 export const BUNDLED_WORD_LEVEL: HskLevel = 1;
 
 /** Words the content editor files outside the HSK lists. They arrive with app updates and form the «Extra» list. */
-export const extraVocabulary: VocabularyEntry[] = (Array.isArray(extra) ? extra : []).map((raw) => {
+const parseExtra = (rows: readonly unknown[]): VocabularyEntry[] => rows.map((raw) => {
   const { level: _level, ...entry } = parseVocabularyEntry(raw, true);
   return entry;
 });
+
+export const extraVocabulary = parseExtra(extra);
+const [publishedExtra, setExtra] = createSignal(extraVocabulary);
+const [publishedCounts, setPublishedCounts] = createSignal<Partial<Record<HskLevel, number>>>({});
+export const extraWordsOnDevice = publishedExtra;
+
+export function installExtraWords(words: VocabularyEntry[], counts: Record<HskLevel, number>) {
+  index = null;
+  setExtra(words);
+  setPublishedCounts(counts);
+}
+
+export const parseExtraWords = parseExtra;
 
 export const EXTRA_SOURCE = 'curated-extra';
 /** True for a word of the Extra list. */
@@ -46,8 +59,9 @@ const [loadedLevels, setLoadedLevels] = createSignal<Partial<Record<HskLevel, Ca
 let index: { every: VocabularyEntry[]; byId: Map<string, VocabularyEntry> } | null = null;
 const wordIndex = () => {
   const levels = loadedLevels();
+  const extraWords = extraWordsOnDevice();
   if (!index) {
-    const every = [...vocabularyLevels.flatMap((level) => levels[level] ?? []), ...extraVocabulary];
+    const every = [...vocabularyLevels.flatMap((level) => levels[level] ?? []), ...extraWords];
     index = { every, byId: new Map(every.map((word) => [word.id, word])) };
   }
   return index;
@@ -56,9 +70,13 @@ const wordIndex = () => {
 /** Parse a level's word list and make it available. Throws if the list is not that level's. */
 export const installLevelWords = (level: HskLevel, raw: unknown) => {
   const words = parseVocabularyList(raw, level);
+  setLevelWords(level, words);
+};
+
+export function setLevelWords(level: HskLevel, words: CatalogEntry[]) {
   index = null;
   setLoadedLevels((current) => ({ ...current, [level]: words }));
-};
+}
 
 /** Forget a downloaded level. HSK 1 always stays. */
 export const removeLevelWords = (level: HskLevel) => {
@@ -107,6 +125,8 @@ export const charactersOfExtraTopicWords = (topicIds: readonly string[], words: 
 
 /** How many words a level has, whether or not it is downloaded. */
 export function wordCount(level: HskLevel): number {
+  const published = publishedCounts()[level];
+  if (published !== undefined) return published;
   return typeof __WORD_COUNTS__ === 'object' ? __WORD_COUNTS__[level] ?? 0 : levelWords(level).length;
 }
 

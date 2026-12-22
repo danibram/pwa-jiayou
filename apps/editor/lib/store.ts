@@ -5,7 +5,10 @@ import type { VocabularyEntry } from '../../web/src/data/vocabulary';
 import type { Topic } from '../../web/src/data/topics';
 import type { HSKCharacter } from '../../web/src/types';
 import type { ContentDraft, ContentSnapshot } from '@jiayou/content';
-import { validateDraft, validateSnapshot } from '@jiayou/content';
+import {
+  currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot,
+  validateDraft, validateSnapshot, type DictionaryRelease,
+} from '@jiayou/content';
 import { wordId } from '@jiayou/chinese';
 import type { HskLevel } from '../../web/src/types';
 import { formatWordRelations, SYMMETRIC_RELATION_KINDS, wordExamples, type WordRelationKind } from '@jiayou/content';
@@ -19,10 +22,10 @@ export const examplesFor = (word: VocabularyEntry): VocabularyExample[] =>
 const examplesText = (list: VocabularyExample[]) => list.map((example) => [example.chinese, example.pinyin, example.spanish].filter(Boolean).join(' · ')).join('\n');
 
 export const STORAGE_KEY = 'jiayou-content-draft-v1';
-export type Section = 'words' | 'characters' | 'topics' | 'review';
+export type Section = 'words' | 'characters' | 'topics' | 'collections' | 'review';
 export interface ContentVersion { version: number; date: string; notes: string }
 export interface FieldChange { name: string; before: string; after: string }
-export interface Change { kind: 'word' | 'character' | 'topic' | 'order'; id: string; title: string; subtitle: string; level?: HskLevel; isNew: boolean; fields: FieldChange[] }
+export interface Change { kind: 'word' | 'character' | 'topic' | 'collection' | 'order'; id: string; title: string; subtitle: string; level?: HskLevel; isNew: boolean; fields: FieldChange[] }
 export interface PromotionPlan { files: string[]; version: ContentVersion }
 export interface PromotionResult { version: ContentVersion; files: string[]; revision: string }
 
@@ -62,7 +65,7 @@ export function validateEditableDraft(value: unknown, base: ContentSnapshot, rev
   for (const t of candidate.snapshot.topics) {
     if (!t || typeof t.title !== 'string' || typeof t.glyph !== 'string') throw new Error('Tema inválido.');
     t.title ||= 'pendiente'; t.glyph ||= '字';
-    while (t.characters.length < 5) t.characters.push(base.characters[t.characters.length]?.character ?? '字');
+    while (t.kind === 'tag' && t.characters.length < 5) t.characters.push(base.characters[t.characters.length]?.character ?? '字');
   }
   validateDraft(candidate, base, revision);
 }
@@ -81,7 +84,7 @@ const formatSenses = (senses: WordSense[] | undefined) =>
 
 const WORD_FIELDS: [keyof VocabularyEntry, string][] = [['simplified', 'Simplificado'], ['traditional', 'Tradicional'], ['pinyin', 'Pinyin'], ['senses', 'Significados'], ['level', 'Nivel'], ['topicIds', 'Temas'], ['relations', 'Relaciones']];
 const CHARACTER_FIELDS: [keyof HSKCharacter, string][] = [['gloss', 'Significado breve'], ['definition', 'Definición'], ['pinyin', 'Pinyin'], ['traditional', 'Tradicional'], ['radical', 'Radical'], ['stroke_count', 'Trazos']];
-const TOPIC_FIELDS: [keyof Topic, string][] = [['title', 'Nombre'], ['glyph', 'Carácter representativo'], ['kind', 'Tipo'], ['parentId', 'Tema padre'], ['listed', 'Visible en Temas'], ['characters', 'Caracteres']];
+const TOPIC_FIELDS: [keyof Topic, string][] = [['title', 'Nombre'], ['glyph', 'Carácter representativo'], ['kind', 'Tipo'], ['parentId', 'Dentro de'], ['listed', 'Visible en Temas'], ['characters', 'Caracteres'], ['wordIds', 'Palabras']];
 
 /** Field by field differences between the draft and the published snapshot. */
 export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapshot): Change[] => {
@@ -130,9 +133,11 @@ export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapsho
     const fields: FieldChange[] = [];
     for (const [key, name] of TOPIC_FIELDS) {
       if (before && same(before[key], topic[key])) continue;
-      fields.push({ name, before: before ? show(before[key]) : '', after: show(topic[key]) });
+      const format = (row: Topic) => key === 'wordIds'
+        ? row.wordIds?.map((id) => wordTitle.get(id) ?? id).join(', ') ?? '' : show(row[key]);
+      fields.push({ name, before: before ? format(before) : '', after: format(topic) });
     }
-    if (fields.length) result.push({ kind: 'topic', id: topic.id, title: topic.title || 'Tema nuevo', subtitle: topic.glyph, isNew: !before, fields });
+    if (fields.length) result.push({ kind: topic.kind === 'collection' ? 'collection' : 'topic', id: topic.id, title: topic.title || (topic.kind === 'collection' ? 'Lista nueva' : 'Tema nuevo'), subtitle: topic.glyph, isNew: !before, fields });
   }
   // Adding a topic is its own change; the order entry only reports published topics that moved.
   const originalIds = new Set(original.topics.map((topic) => topic.id));
@@ -168,19 +173,39 @@ export function createEditorStore() {
   const snapshot = () => state.snapshot;
   const ready = loaded;
 
+  const hosted = Boolean(konaeRuntime());
+  let release: DictionaryRelease | undefined;
+
+  const loadBase = async () => {
+    if (hosted) {
+      release = await currentDictionary();
+      if (!release) throw new Error('El diccionario aún no está publicado en Konae.');
+      const data = await readDictionarySnapshot(release);
+      setVersion({ version: release.version, date: release.date, notes: release.notes });
+      return { data, manifest: release };
+    }
+
+    const root = `${import.meta.env.BASE_URL}base/`;
+    const [snapshotResponse, manifestResponse, versionResponse] = await Promise.all([
+      fetch(`${root}snapshot.json`), fetch(`${root}revision.json`), fetch(`${root}version.json`),
+    ]);
+    if (!snapshotResponse.ok || !manifestResponse.ok) throw new Error('No se pudo cargar el contenido publicado.');
+    const data: unknown = await snapshotResponse.json();
+    validateSnapshot(data);
+    const manifest: unknown = await manifestResponse.json();
+    if (!manifest || typeof manifest !== 'object' || !('revision' in manifest) || typeof manifest.revision !== 'string') {
+      throw new Error('La revisión del contenido no es válida.');
+    }
+    if (versionResponse.ok) {
+      const row = (await versionResponse.json().catch(() => null)) as Partial<ContentVersion> | null;
+      if (row && typeof row.version === 'number') setVersion({ version: row.version, date: typeof row.date === 'string' ? row.date : '', notes: typeof row.notes === 'string' ? row.notes : '' });
+    }
+    return { data, manifest: { revision: manifest.revision } };
+  };
+
   const load = async () => {
     try {
-      const root = `${import.meta.env.BASE_URL}base/`;
-      const [snapshotResponse, manifestResponse, versionResponse] = await Promise.all([fetch(`${root}snapshot.json`), fetch(`${root}revision.json`), fetch(`${root}version.json`)]);
-      if (!snapshotResponse.ok || !manifestResponse.ok) throw new Error('No se pudo cargar el contenido publicado.');
-      const data: unknown = await snapshotResponse.json();
-      validateSnapshot(data);
-      const manifest = (await manifestResponse.json()) as { revision: string };
-      if (typeof manifest.revision !== 'string') throw new Error('La revisión del contenido no es válida.');
-      if (versionResponse.ok) {
-        const row = (await versionResponse.json().catch(() => null)) as Partial<ContentVersion> | null;
-        if (row && typeof row.version === 'number') setVersion({ version: row.version, date: typeof row.date === 'string' ? row.date : '', notes: typeof row.notes === 'string' ? row.notes : '' });
-      }
+      const { data, manifest } = await loadBase();
       setBase(copy(data));
       setRevision(manifest.revision);
       setState('snapshot', copy(data));
@@ -204,6 +229,10 @@ export function createEditorStore() {
     } catch (err) {
       setError(message(err));
       setStatus('No se pudo cargar el editor');
+    }
+    if (hosted) {
+      setServer(release ? 'available' : 'missing');
+      return;
     }
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}__content/status`.replace(/^\.\//, '/'));
@@ -310,15 +339,35 @@ export function createEditorStore() {
     if (!response.ok) throw new Error(payload.error ?? 'El servidor rechazó la petición.');
     return payload;
   };
-  const plan = () => api<PromotionPlan>('plan', { draft: draft() });
+  const plan = async (): Promise<PromotionPlan> => {
+    if (!hosted) return api<PromotionPlan>('plan', { draft: draft() });
+    const candidate = draft();
+    validateDraft(candidate, base()!, revision());
+    dictionaryParts(candidate.snapshot);
+    return { files: [], version: version() };
+  };
+
   const promote = async (notes: string) => {
-    validateSnapshot(unwrap(state.snapshot), base());
-    const result = await api<PromotionResult>('promote', { draft: draft(), notes });
-    const next = copy(unwrap(state.snapshot));
+    const candidate = draft();
+    const previousTick = tick();
+    validateSnapshot(candidate.snapshot, base());
+    const result = await (async (): Promise<PromotionResult> => {
+      if (!hosted) return api<PromotionResult>('promote', { draft: candidate, notes });
+      if (!release) throw new Error('Vuelve a cargar el contenido publicado.');
+      release = await publishDictionary(candidate.snapshot, release, notes.trim() || 'Correcciones del diccionario.');
+      const { revision, version, date, notes: publishedNotes } = release;
+      return { revision, version: { version, date, notes: publishedNotes }, files: [] };
+    })();
+    const next = candidate.snapshot;
     setBase(next);
-    setState('snapshot', copy(next));
     setRevision(result.revision);
     setVersion(result.version);
+    if (tick() !== previousTick) {
+      save();
+      setPromotion(result);
+      return result;
+    }
+    setState('snapshot', copy(next));
     setTick((v) => v + 1);
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* the draft is already promoted */ }
     setRawStored(null); setStorageBlocked(false); setDirty(false); setError('');
@@ -355,7 +404,11 @@ export function createEditorStore() {
     else Object.assign(item, { [field]: value });
     if ((field === 'simplified' || field === 'pinyin') && isNewWord(item.id)) {
       const next = catalogId(s, item);
-      if (next !== item.id) { item.id = next; setSelected(next); }
+      if (next !== item.id) {
+        for (const list of s.topics) if (list.wordIds?.includes(item.id)) list.wordIds = list.wordIds.map(id => id === item.id ? next : id);
+        item.id = next;
+        setSelected(next);
+      }
     }
   });
   /** One use of the selected word: its part of speech, text or note. An empty note is removed. */
@@ -434,6 +487,7 @@ export function createEditorStore() {
     if (!isNewWord(id)) return;
     edit((s) => {
       s.vocabulary = s.vocabulary.filter((w) => w.id !== id);
+      for (const list of s.topics) if (list.wordIds) list.wordIds = list.wordIds.filter(word => word !== id);
       for (const word of s.vocabulary) {
         if (!word.relations?.length) continue;
         const next = word.relations.filter((row) => row.id !== id);
@@ -477,12 +531,32 @@ export function createEditorStore() {
 
   const uniqueTopicId = (title: string, except: string) => {
     const taken = new Set(state.snapshot.topics.filter((t) => t.id !== except).map((t) => t.id));
-    let id = asciiSlug(title) || 'tema';
-    let n = 2;
-    const stem = id;
-    while (taken.has(id)) id = `${stem}${'bcdefghijklmnopqrstuvwxyz'[(n++ - 2) % 25]}`;
+    const stem = asciiSlug(title) || 'tema';
+    let id = stem;
+    for (let n = 1; taken.has(id); n++) {
+      let suffix = '';
+      for (let i = n; i > 0; i = Math.floor((i - 1) / 26)) {
+        suffix = String.fromCharCode(97 + (i - 1) % 26) + suffix;
+      }
+      id = stem + suffix;
+    }
     return id;
   };
+  const addCollection = () => {
+    const id = uniqueTopicId('lista', '');
+    edit((s) => s.topics.push({ id, title: '', glyph: '集', kind: 'collection', characters: [], wordIds: [] }));
+    setSelected(id);
+  };
+  const setMembership = (ids: string[], add: boolean) => edit((s) => {
+    const list = s.topics.find((t) => t.id === selected() && t.kind === 'collection');
+    if (!list?.wordIds) return;
+    const words = new Set(list.wordIds);
+    for (const id of ids) {
+      if (add) words.add(id);
+      else words.delete(id);
+    }
+    list.wordIds = [...words];
+  });
   const addTopic = () => {
     const id = uniqueTopicId('tema', '');
     edit((s) => s.topics.push({ id, title: '', glyph: '', kind: 'theme', characters: [] }));
@@ -515,7 +589,12 @@ export function createEditorStore() {
       if (next !== item.id) {
         const previous = item.id;
         item.id = next;
-        for (const w of s.vocabulary) w.topicIds = w.topicIds.map((id) => (id === previous ? next : id));
+        for (const child of s.topics) if (child.parentId === previous) child.parentId = next;
+        if (item.kind !== 'collection') {
+          for (const w of s.vocabulary) if (w.topicIds.includes(previous)) {
+            w.topicIds = w.topicIds.map(id => id === previous ? next : id);
+          }
+        }
         setSelected(next);
       }
     }
@@ -528,13 +607,15 @@ export function createEditorStore() {
     if (!isNewTopic(id)) return;
     edit((s) => {
       s.topics = s.topics.filter((t) => t.id !== id);
+      for (const t of s.topics) if (t.kind === 'collection' && t.parentId === id) delete t.parentId;
       for (const w of s.vocabulary) w.topicIds = w.topicIds.filter((topicId) => topicId !== id);
     });
     if (selected() === id) setSelected('');
   };
   const moveTopic = (direction: number) => edit((s) => {
     const index = s.topics.findIndex((t) => t.id === selected());
-    const target = index + direction;
+    let target = index + direction;
+    while (s.topics[target]?.kind === 'collection') target += direction;
     if (index >= 0 && target >= 0 && target < s.topics.length) [s.topics[index], s.topics[target]] = [s.topics[target], s.topics[index]];
   });
   const assignWords = (ids: string[], topicId: string, on: boolean) => edit((s) => {
@@ -543,10 +624,11 @@ export function createEditorStore() {
   });
 
   return {
+    hosted,
     base, snapshot, ready, revision, version, section, selected, setSelected, status, error, setError, storageBlocked, dirty, rawStored, server, promotion, references, updateWordExample, addWordExample, removeWordExample,
     load, edit, draft, save, exportDraft, downloadStored, publication, importDraft, resetDraft, changes, changesDeferred, plan, promote, switchSection,
     word, character, topic, isNewTopic, isNewWord, updateWord, updateSense, addSense, removeSense, moveSense, setWordLevel, toggleWordTopic, setWordRelation, addWord, removeWord, setWordRetired, updateCharacter, updateExample,
-    addTopic, updateTopic, setTopicCharacters, removeTopic, moveTopic, assignWords,
+    addCollection, setMembership, addTopic, updateTopic, setTopicCharacters, removeTopic, moveTopic, assignWords,
   };
 }
 

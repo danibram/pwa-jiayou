@@ -1,3 +1,5 @@
+import { remoteStudyMedia, fetchStudyMedia } from './studyMedia';
+import { openCacheFor } from './levelPacks';
 import { createSignal } from 'solid-js';
 import { characterLevel } from '../data/catalog';
 import clips from '../data/syllable-clips.json';
@@ -103,6 +105,14 @@ const fileVoice = (voice: Speaker, key: string): Speaker =>
 
 let playId = 0;
 let current: HTMLAudioElement | null = null;
+let currentBlob: string | undefined;
+
+function stopClip() {
+  current?.pause();
+  current = null;
+  if (currentBlob) URL.revokeObjectURL(currentBlob);
+  currentBlob = undefined;
+}
 let citations = new Map<string, string>();
 let citedRevision = -1;
 
@@ -234,8 +244,7 @@ const playClips = (
   speaker: Speaker,
 ): void => {
   const id = ++playId;
-  current?.pause();
-  current = null;
+  stopClip();
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 
   const parts = pinyinParts(pinyin);
@@ -256,33 +265,46 @@ const playClips = (
 
   const ready = keys.filter((key): key is string => key !== null);
 
-  const playSyllables = (index: number) => {
+  const giveUp = () => {
     if (id !== playId) return;
-    if (index >= ready.length) {
-      finish(id);
-      return;
+    stopClip();
+    const fallbackId = ++playId;
+    tts(hanzi || pinyin, () => finish(fallbackId), () => { if (fallbackId === playId) unavailable?.(); });
+  };
+  const playSyllables = async (index: number) => {
+    if (id !== playId) return;
+    const url = clipUrl(speaker, ready[index], align ? chars[index] : hanzi);
+    let source = url;
+    if (remoteStudyMedia(url)) {
+      try {
+        const cache = await openCacheFor(url);
+        const response = await cache?.match(url) ?? await fetchStudyMedia(url);
+        if (!response.ok) throw new Error('Audio no disponible.');
+        const bytes = await response.blob();
+        if (id !== playId) return;
+        source = currentBlob = URL.createObjectURL(bytes);
+      } catch {
+        giveUp();
+        return;
+      }
     }
-    const audio = new Audio(clipUrl(speaker, ready[index], align ? chars[index] : hanzi));
+    const audio = new Audio(source);
     current = audio;
     audio.onended = () => {
-      const next = index + 1;
       if (id !== playId) return;
+      stopClip();
+      const next = index + 1;
       if (next >= ready.length) {
         finish(id);
         return;
       }
-      window.setTimeout(() => playSyllables(next), parts[next].gap);
-    };
-    const giveUp = () => {
-      if (id !== playId) return;
-      const fallbackId = ++playId;
-      tts(hanzi || pinyin, () => finish(fallbackId), () => { if (fallbackId === playId) unavailable?.(); });
+      window.setTimeout(() => void playSyllables(next), parts[next].gap);
     };
     audio.onerror = giveUp;
     void audio.play().catch(giveUp);
   };
 
-  playSyllables(0);
+  void playSyllables(0);
 };
 
 /** Taps since the learner last picked a mode. */
@@ -312,8 +334,7 @@ const playForMode = (
   const currentMode = mode();
   if (currentMode === 'tts') {
     const id = ++playId;
-    current?.pause();
-    current = null;
+    stopClip();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeakingKey(speechKey(pinyin, hanzi));
     const gender = nextTtsGender(advance);
@@ -349,8 +370,7 @@ export const speakWord = (pinyin: string, hanzi: string, unavailable?: () => voi
 
 export const stopSpeech = (): void => {
   playId++;
-  current?.pause();
-  current = null;
+  stopClip();
   setSpeakingKey(null);
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 };

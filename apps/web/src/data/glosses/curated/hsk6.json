@@ -9,8 +9,8 @@
     }
   },
   "挨": {
-    "gloss": "cerca; soportar",
-    "definition": "cerca; soportar",
+    "gloss": "estar junto a; ái, sufrir",
+    "definition": "estar junto a; por orden; ái, sufrir o soportar algo",
     "example": {
       "word": "挨着",
       "pinyin": "āi zhe",
@@ -36,12 +36,12 @@
     }
   },
   "隘": {
-    "gloss": "estrecho; paso",
-    "definition": "estrecho; paso",
+    "gloss": "estrecho; desfiladero",
+    "definition": "estrecho; desfiladero",
     "example": {
       "word": "狭隘",
       "pinyin": "xiá ài",
-      "es": "estrecho"
+      "es": "estrecho, de miras estrechas"
     }
   },
   "暧": {
@@ -54,8 +54,8 @@
     }
   },
   "昂": {
-    "gloss": "elevar; altivo",
-    "definition": "elevar; altivo",
+    "gloss": "elevar; alto, caro",
+    "definition": "elevar; alto, caro",
     "example": {
       "word": "昂贵",
       "pinyin": "áng guì",
@@ -73,7 +73,7 @@
   },
   "奥": {
     "gloss": "misterioso; profundo",
-    "definition": "misterioso; profundo",
+    "definition": "profundo, difícil de comprender; abreviatura de Austria",
     "example": {
       "word": "奥秘",
       "pinyin": "ào mì",
@@ -81,21 +81,21 @@
     }
   },
   "叭": {
-    "gloss": "trompeta",
-    "definition": "trompeta",
+    "gloss": "en 喇叭, bocina o altavoz",
+    "definition": "en 喇叭, bocina o altavoz, con tono neutro",
     "example": {
       "word": "喇叭",
       "pinyin": "lǎ ba",
-      "es": "altavoz"
+      "es": "bocina, altavoz"
     }
   },
   "扒": {
-    "gloss": "rascar; trepar",
-    "definition": "rascar; trepar",
+    "gloss": "pelar; separar con las manos",
+    "definition": "pelar; separar con las manos; agarrarse a algo; pá, rastrillar o robar al descuido",
     "example": {
       "word": "扒开",
       "pinyin": "bā kāi",
-      "es": "abrir"
+      "es": "separar o abrir con las manos"
     }
   },
   "疤": {
@@ -111,9 +111,9 @@
     "gloss": "arrancar; sacar",
     "definition": "arrancar; sacar",
     "example": {
-      "word": "拔出",
-      "pinyin": "bá chū",
-      "es": "sacar"
+      "word": "拔牙",
+      "pinyin": "bá yá",
+      "es": "extraer un diente"
     }
   },
   "坝": {
@@ -126,8 +126,8 @@
     }
   },
   "罢": {
-    "gloss": "cesar; dejar",
-    "definition": "cesar; dejar",
+    "gloss": "cesar; destituir",
+    "definition": "cesar, dejar de hacer algo; destituir; ba, partícula final de tono neutro",
     "example": {
       "word": "罢工",
       "pinyin": "bà gōng",
@@ -149,7 +149,7 @@
     "example": {
       "word": "掰开",
       "pinyin": "bāi kāi",
-      "es": "partir"
+      "es": "separar con las manos"
     }
   },
   "颁": {
@@ -181,7 +181,7 @@
   },
   "瓣": {
     "gloss": "pétalo; gajo",
-    "definition": "pétalo; gajo",
+    "definition": "pétalo; gajo de fruta; diente de ajo; válvula",
     "example": {
       "word": "花瓣",
       "pinyin": "huā bàn",
@@ -189,8 +189,8 @@
     }
   },
   "绑": {
-    "gloss": "atar; amarrar",
-    "definition": "atar; amarrar",
+    "gloss": "atar; secuestrar",
+    "definition": "atar; secuestrar",
     "example": {
       "word": "绑架",
       "pinyin": "bǎng jià",
@@ -203,7 +203,7 @@
     "example": {
       "word": "榜样",
       "pinyin": "bǎng yàng",
-      "es": "ejemplo"
+      "es": "modelo a seguir"
     }
   },
   "谤": {
@@ -216,8 +216,8 @@
     }
   },
   "磅": {
-    "gloss": "libra; pesar",
-    "definition": "libra; pesar",
+    "gloss": "libra de peso; pesar",
+    "definition": "libra como unidad de peso; pesar; báscula; páng, en 磅礴, imponente",
     "example": {
       "word": "磅秤",
       "pinyin": "bàng chèng",
@@ -225,8 +225,8 @@
     }
   },
   "胞": {
-    "gloss": "célula; hermano",
-    "definition": "célula; hermano",
+    "gloss": "de los mismos padres; célula",
+    "definition": "nacido de los mismos padres; en 细胞, célula; placenta",
     "example": {
       "word": "细胞",
       "pinyin": "xì bāo",
@@ -252,8 +252,8 @@
     }
   },
   "暴": {
-    "gloss": "violento; brutal",
-    "definition": "violento; brutal",
+    "gloss": "violento; repentino",
+    "definition": "violento; repentino",
     "example": {
       "word": "暴力",
       "pinyin": "bào lì",
@@ -262,7 +262,7 @@
   },
   "爆": {
     "gloss": "explotar, reventar",
-    "definition": "explotar, reventar; saltear (a fuego alto), hervir rápidamente",
+    "definition": "explotar, reventar; saltear a fuego vivo; dar un hervor breve",
     "example": {
       "word": "爆炸",
       "pinyin": "bào zhà",
@@ -270,12 +270,12 @@
     }
   },
   "卑": {
-    "gloss": "humilde; bajo",
-    "definition": "humilde; bajo",
+    "gloss": "inferior, humilde",
+    "definition": "inferior, humilde",
     "example": {
       "word": "自卑",
       "pinyin": "zì bēi",
-      "es": "complexo"
+      "es": "sentirse inferior"
     }
   },
   "碑": {
@@ -288,8 +288,8 @@
     }
   },
   "狈": {
-    "gloss": "apuro; desastre",
-    "definition": "apuro; desastre",
+    "gloss": "en 狼狈, en apuros",
+    "definition": "en 狼狈, en apuros; animal legendario parecido al lobo",
     "example": {
       "word": "狼狈",
       "pinyin": "láng bèi",
@@ -307,7 +307,7 @@
   },
   "奔": {
     "gloss": "correr; precipitarse",
-    "definition": "correr; precipitarse",
+    "definition": "echar a correr, apresurarse; bèn, dirigirse hacia un lugar",
     "example": {
       "word": "奔跑",
       "pinyin": "bēn pǎo",
@@ -320,16 +320,16 @@
     "example": {
       "word": "崩溃",
       "pinyin": "bēng kuì",
-      "es": "colapso"
+      "es": "derrumbarse, venirse abajo"
     }
   },
   "甭": {
     "gloss": "no hace falta",
-    "definition": "no hace falta",
+    "definition": "no hace falta, contracción coloquial de 不用",
     "example": {
-      "word": "甭说",
-      "pinyin": "béng shuō",
-      "es": "ni digamos"
+      "word": "甭管",
+      "pinyin": "béng guǎn",
+      "es": "sin importar, da igual"
     }
   },
   "迸": {
@@ -352,7 +352,7 @@
   },
   "逼": {
     "gloss": "obligar; forzar",
-    "definition": "forzar, obligar (a alguien a hacer algo); avanzar hacia, acercarse a, cercar (un lugar)",
+    "definition": "obligar a alguien a hacer algo; acercarse, cercar",
     "example": {
       "word": "逼迫",
       "pinyin": "bī pò",
@@ -378,8 +378,8 @@
     }
   },
   "痹": {
-    "gloss": "parálisis",
-    "definition": "parálisis",
+    "gloss": "entumecimiento; parálisis",
+    "definition": "entumecimiento; parálisis",
     "example": {
       "word": "麻痹",
       "pinyin": "má bì",
@@ -387,12 +387,12 @@
     }
   },
   "弊": {
-    "gloss": "mal; abuso",
-    "definition": "mal; abuso",
+    "gloss": "perjuicio; fraude",
+    "definition": "perjuicio; fraude",
     "example": {
       "word": "弊端",
       "pinyin": "bì duān",
-      "es": "abuso"
+      "es": "defecto de un sistema, abuso"
     }
   },
   "蔽": {
@@ -423,12 +423,12 @@
     }
   },
   "扁": {
-    "gloss": "plano",
-    "definition": "plano",
+    "gloss": "plano, achatado",
+    "definition": "plano, achatado",
     "example": {
       "word": "扁担",
       "pinyin": "biǎn dan",
-      "es": "palanca"
+      "es": "pértiga para llevar cargas al hombro"
     }
   },
   "辨": {
@@ -442,7 +442,7 @@
   },
   "辫": {
     "gloss": "trenza",
-    "definition": "trenza",
+    "definition": "trenza; trenzar el pelo",
     "example": {
       "word": "辫子",
       "pinyin": "biàn zi",
@@ -455,7 +455,7 @@
     "example": {
       "word": "憋气",
       "pinyin": "biē qì",
-      "es": "contener el aire"
+      "es": "aguantar la respiración"
     }
   },
   "滨": {
@@ -468,30 +468,30 @@
     }
   },
   "濒": {
-    "gloss": "al borde de",
-    "definition": "al borde de",
+    "gloss": "estar al borde de",
+    "definition": "estar al borde de",
     "example": {
       "word": "濒临",
       "pinyin": "bīn lín",
-      "es": "al borde"
+      "es": "estar al borde de"
     }
   },
   "丙": {
-    "gloss": "tercero; bing",
-    "definition": "tercero; bing",
+    "gloss": "tercero de una serie",
+    "definition": "tercero de los diez troncos celestes; tercero de una serie; equivalente a la letra C",
     "example": {
-      "word": "丙方",
-      "pinyin": "bǐng fāng",
-      "es": "parte C"
+      "word": "丙等",
+      "pinyin": "bǐng děng",
+      "es": "tercera categoría"
     }
   },
   "拨": {
-    "gloss": "apartar; marcar",
-    "definition": "apartar; marcar",
+    "gloss": "apartar; marcar un número",
+    "definition": "apartar; marcar un número",
     "example": {
       "word": "拨打",
       "pinyin": "bō dǎ",
-      "es": "marcar"
+      "es": "marcar un número de teléfono"
     }
   },
   "波": {
@@ -504,21 +504,21 @@
     }
   },
   "剥": {
-    "gloss": "pelar; despojar",
-    "definition": "pelar; despojar",
+    "gloss": "despojar; bāo, pelar",
+    "definition": "despojar, quitar una capa; bāo, pelar o quitar la cáscara",
     "example": {
       "word": "剥夺",
       "pinyin": "bō duó",
-      "es": "privar"
+      "es": "privar a alguien de algo"
     }
   },
   "伯": {
-    "gloss": "tío paterno",
-    "definition": "tío paterno",
+    "gloss": "hermano mayor del padre",
+    "definition": "hermano mayor del padre",
     "example": {
       "word": "伯父",
       "pinyin": "bó fù",
-      "es": "tío"
+      "es": "hermano mayor del padre"
     }
   },
   "驳": {
@@ -536,7 +536,7 @@
     "example": {
       "word": "蓬勃",
       "pinyin": "péng bó",
-      "es": "próspero"
+      "es": "vigoroso, floreciente"
     }
   },
   "舶": {
@@ -549,21 +549,21 @@
     }
   },
   "搏": {
-    "gloss": "luchar; combatir",
-    "definition": "luchar; combatir",
+    "gloss": "luchar; latir",
+    "definition": "luchar, forcejear; latir el corazón",
     "example": {
       "word": "搏斗",
       "pinyin": "bó dòu",
-      "es": "lucha"
+      "es": "luchar cuerpo a cuerpo"
     }
   },
   "簸": {
     "gloss": "aventar; sacudir",
-    "definition": "aventar; sacudir",
+    "definition": "aventar el grano; sacudir; bò, en 簸箕, cesto para aventar",
     "example": {
       "word": "颠簸",
       "pinyin": "diān bǒ",
-      "es": "sacudida"
+      "es": "dar tumbos"
     }
   },
   "哺": {
@@ -604,7 +604,7 @@
   },
   "残": {
     "gloss": "dañar; cruel",
-    "definition": "dañar; cruel",
+    "definition": "dañar, destruir; cruel; incompleto o deteriorado",
     "example": {
       "word": "残酷",
       "pinyin": "cán kù",
@@ -639,17 +639,17 @@
     }
   },
   "沧": {
-    "gloss": "azul profundo",
-    "definition": "azul profundo",
+    "gloss": "azul verdoso intenso",
+    "definition": "azul verdoso intenso, dicho sobre todo del mar",
     "example": {
       "word": "沧桑",
       "pinyin": "cāng sāng",
-      "es": "vicisitudes"
+      "es": "los altibajos de la vida"
     }
   },
   "苍": {
-    "gloss": "verde grisáceo",
-    "definition": "verde grisáceo",
+    "gloss": "azul o verde oscuro; gris",
+    "definition": "azul oscuro; verde intenso; gris ceniza",
     "example": {
       "word": "苍白",
       "pinyin": "cāng bái",
@@ -662,7 +662,7 @@
     "example": {
       "word": "船舱",
       "pinyin": "chuán cāng",
-      "es": "camarote"
+      "es": "bodega de un barco"
     }
   },
   "嘈": {
@@ -675,12 +675,12 @@
     }
   },
   "侧": {
-    "gloss": "lado; ladeado",
-    "definition": "(sustantivo) lado, parte lateral; (verbo) inclinar, apoyar, girar hacia un lado",
+    "gloss": "lado; inclinarse",
+    "definition": "lado, parte lateral; inclinarse o girar hacia un lado",
     "example": {
       "word": "侧面",
       "pinyin": "cè miàn",
-      "es": "perfil"
+      "es": "lado, perfil"
     }
   },
   "策": {
@@ -693,12 +693,12 @@
     }
   },
   "岔": {
-    "gloss": "desvío; bifurcar",
-    "definition": "desvío; bifurcar",
+    "gloss": "bifurcación; bifurcarse",
+    "definition": "bifurcación; bifurcarse",
     "example": {
       "word": "岔路",
       "pinyin": "chà lù",
-      "es": "desvío"
+      "es": "bifurcación de un camino"
     }
   },
   "诧": {
@@ -711,26 +711,26 @@
     }
   },
   "搀": {
-    "gloss": "sostener; mezclar",
-    "definition": "sostener; mezclar",
+    "gloss": "sostener del brazo; mezclar",
+    "definition": "sostener del brazo; mezclar",
     "example": {
       "word": "搀扶",
       "pinyin": "chān fú",
-      "es": "sostener"
+      "es": "ayudar a caminar sujetando del brazo"
     }
   },
   "馋": {
-    "gloss": "goloso",
-    "definition": "goloso",
+    "gloss": "goloso; tener antojo",
+    "definition": "goloso; tener antojo",
     "example": {
       "word": "嘴馋",
       "pinyin": "zuǐ chán",
-      "es": "goloso"
+      "es": "tener antojo de algo"
     }
   },
   "缠": {
     "gloss": "enredar; enrollar",
-    "definition": "enredar; enrollar",
+    "definition": "enrollar, envolver; enredar; importunar a alguien",
     "example": {
       "word": "缠绕",
       "pinyin": "chán rào",
@@ -783,12 +783,12 @@
     }
   },
   "钞": {
-    "gloss": "billete",
-    "definition": "billete",
+    "gloss": "billete de banco",
+    "definition": "billete de banco",
     "example": {
       "word": "钞票",
       "pinyin": "chāo piào",
-      "es": "billete"
+      "es": "dinero en billetes"
     }
   },
   "巢": {
@@ -810,12 +810,12 @@
     }
   },
   "扯": {
-    "gloss": "tirar; rasgar",
-    "definition": "tirar; rasgar",
+    "gloss": "tirar de algo; rasgar",
+    "definition": "tirar de algo; rasgar",
     "example": {
-      "word": "扯开",
-      "pinyin": "chě kāi",
-      "es": "rasgar"
+      "word": "扯破",
+      "pinyin": "chě pò",
+      "es": "rasgar de un tirón"
     }
   },
   "撤": {
@@ -846,17 +846,17 @@
     }
   },
   "辰": {
-    "gloss": "madrugada; chen",
-    "definition": "madrugada; chen",
+    "gloss": "momento, tiempo",
+    "definition": "momento, tiempo; quinta rama terrestre",
     "example": {
-      "word": "时辰",
-      "pinyin": "shí chen",
-      "es": "hora"
+      "word": "生辰",
+      "pinyin": "shēng chén",
+      "es": "fecha de nacimiento"
     }
   },
   "陈": {
-    "gloss": "exponer; apellido",
-    "definition": "exponer; apellido",
+    "gloss": "exponer; añejo; apellido Chen",
+    "definition": "exponer; añejo; apellido Chen",
     "example": {
       "word": "陈述",
       "pinyin": "chén shù",
@@ -864,17 +864,17 @@
     }
   },
   "晨": {
-    "gloss": "amanecer",
-    "definition": "amanecer",
+    "gloss": "mañana, primeras horas del día",
+    "definition": "mañana, primeras horas del día",
     "example": {
-      "word": "早晨",
-      "pinyin": "zǎo chen",
-      "es": "mañana"
+      "word": "清晨",
+      "pinyin": "qīng chén",
+      "es": "primera hora de la mañana"
     }
   },
   "撑": {
-    "gloss": "apuntalar",
-    "definition": "sostener, apuntalar o abrir (un paraguas, etc.); empujar o mover con un palo (un bote); llenar hasta el punto de reventar (especialmente al comer)",
+    "gloss": "sostener, apuntalar",
+    "definition": "sostener, apuntalar; abrir un paraguas; impulsar una barca con una pértiga; hartarse de comer",
     "example": {
       "word": "支撑",
       "pinyin": "zhī chēng",
@@ -887,7 +887,7 @@
     "example": {
       "word": "呈现",
       "pinyin": "chéng xiàn",
-      "es": "presentar"
+      "es": "manifestarse, cobrar forma"
     }
   },
   "惩": {
@@ -900,8 +900,8 @@
     }
   },
   "澄": {
-    "gloss": "clarificar",
-    "definition": "clarificar",
+    "gloss": "límpido; aclarar",
+    "definition": "claro, límpido; aclarar un asunto; dèng, dejar que se asiente el sedimento",
     "example": {
       "word": "澄清",
       "pinyin": "chéng qīng",
@@ -909,12 +909,12 @@
     }
   },
   "橙": {
-    "gloss": "naranja",
-    "definition": "naranja",
+    "gloss": "naranja; naranjo",
+    "definition": "naranja, tanto la fruta como el color; naranjo",
     "example": {
       "word": "橙子",
       "pinyin": "chéng zi",
-      "es": "naranja"
+      "es": "naranja, la fruta"
     }
   },
   "秤": {
@@ -923,7 +923,7 @@
     "example": {
       "word": "秤杆",
       "pinyin": "chèng gǎn",
-      "es": "balanza"
+      "es": "brazo de una balanza"
     }
   },
   "驰": {
@@ -932,16 +932,16 @@
     "example": {
       "word": "奔驰",
       "pinyin": "bēn chí",
-      "es": "galopar"
+      "es": "correr a toda velocidad"
     }
   },
   "侈": {
-    "gloss": "lujoso",
-    "definition": "lujoso",
+    "gloss": "derrochador, extravagante",
+    "definition": "derrochador, extravagante",
     "example": {
       "word": "奢侈",
       "pinyin": "shē chǐ",
-      "es": "lujo"
+      "es": "lujo; lujoso, extravagante"
     }
   },
   "耻": {
@@ -954,8 +954,8 @@
     }
   },
   "斥": {
-    "gloss": "reprender",
-    "definition": "reprender",
+    "gloss": "reprender; rechazar",
+    "definition": "reprender; rechazar",
     "example": {
       "word": "斥责",
       "pinyin": "chì zé",
@@ -972,8 +972,8 @@
     }
   },
   "崇": {
-    "gloss": "venerar",
-    "definition": "venerar",
+    "gloss": "venerar; elevado",
+    "definition": "venerar; elevado",
     "example": {
       "word": "崇高",
       "pinyin": "chóng gāo",
@@ -982,7 +982,7 @@
   },
   "仇": {
     "gloss": "enemigo; odio",
-    "definition": "enemigo; odio",
+    "definition": "enemigo; odio, rencor; qiú, apellido Qiu",
     "example": {
       "word": "仇恨",
       "pinyin": "chóu hèn",
@@ -1008,21 +1008,21 @@
     }
   },
   "筹": {
-    "gloss": "ficha; reunir",
-    "definition": "ficha; reunir",
+    "gloss": "reunir fondos; planear",
+    "definition": "reunir fondos; preparar, planear; ficha de juego",
     "example": {
       "word": "筹集",
       "pinyin": "chóu jí",
-      "es": "recaudar"
+      "es": "recaudar fondos"
     }
   },
   "酬": {
-    "gloss": "recompensar",
-    "definition": "recompensar",
+    "gloss": "recompensar; remunerar",
+    "definition": "recompensar; remunerar",
     "example": {
-      "word": "报酬",
-      "pinyin": "bào chóu",
-      "es": "recompensa"
+      "word": "酬金",
+      "pinyin": "chóu jīn",
+      "es": "remuneración en dinero"
     }
   },
   "储": {
@@ -1036,7 +1036,7 @@
   },
   "畜": {
     "gloss": "ganado",
-    "definition": "ganado",
+    "definition": "ganado, animal doméstico; xù, criar animales",
     "example": {
       "word": "牲畜",
       "pinyin": "shēng chù",
@@ -1045,11 +1045,11 @@
   },
   "川": {
     "gloss": "río; corriente",
-    "definition": "río; corriente",
+    "definition": "río, corriente; abreviatura de Sichuan",
     "example": {
       "word": "山川",
       "pinyin": "shān chuān",
-      "es": "paisaje"
+      "es": "montañas y ríos, paisaje"
     }
   },
   "喘": {
@@ -1063,34 +1063,34 @@
   },
   "串": {
     "gloss": "sarta; ensartar",
-    "definition": "(clasificador) usado para cosas ensartadas o en manojo o en fila: sarta de, manojo de, brocheta de; (sustantivo) una sarta; un manojo; una brocheta",
+    "definition": "ensartar; sarta, manojo o brocheta; clasificador para objetos unidos o en serie",
     "example": {
-      "word": "一串",
-      "pinyin": "yí chuàn",
-      "es": "una sarta"
+      "word": "一连串",
+      "pinyin": "yī lián chuàn",
+      "es": "una sucesión de cosas"
     }
   },
   "幢": {
-    "gloss": "edificio",
-    "definition": "edificio",
+    "gloss": "clasificador de edificios",
+    "definition": "clasificador de edificios; chuáng, estandarte",
     "example": {
       "word": "一幢楼",
-      "pinyin": "yí chuáng lóu",
+      "pinyin": "yī zhuàng lóu",
       "es": "un edificio"
     }
   },
   "炊": {
-    "gloss": "cocinar; cocina",
-    "definition": "cocinar; cocina",
+    "gloss": "cocinar",
+    "definition": "cocinar",
     "example": {
       "word": "炊烟",
       "pinyin": "chuī yān",
-      "es": "humo de cocina"
+      "es": "humo que sale de las cocinas"
     }
   },
   "垂": {
     "gloss": "colgar; caer",
-    "definition": "colgar; caer",
+    "definition": "colgar, caer hacia abajo; en 垂直, vertical",
     "example": {
       "word": "垂直",
       "pinyin": "chuí zhí",
@@ -1103,7 +1103,7 @@
     "example": {
       "word": "铁锤",
       "pinyin": "tiě chuí",
-      "es": "martillo"
+      "es": "martillo de hierro"
     }
   },
   "唇": {
@@ -1130,16 +1130,16 @@
     "example": {
       "word": "陶瓷",
       "pinyin": "táo cí",
-      "es": "cerámica"
+      "es": "cerámica y porcelana"
     }
   },
   "慈": {
-    "gloss": "bondadoso",
-    "definition": "bondadoso",
+    "gloss": "bondadoso, compasivo",
+    "definition": "bondadoso, compasivo",
     "example": {
       "word": "慈善",
       "pinyin": "cí shàn",
-      "es": "caridad"
+      "es": "caritativo, benéfico"
     }
   },
   "磁": {
@@ -1152,21 +1152,21 @@
     }
   },
   "雌": {
-    "gloss": "hembra; femenino",
-    "definition": "hembra; femenino",
+    "gloss": "hembra; de sexo femenino",
+    "definition": "hembra; de sexo femenino",
     "example": {
       "word": "雌性",
       "pinyin": "cí xìng",
-      "es": "femenino"
+      "es": "de sexo femenino"
     }
   },
   "伺": {
-    "gloss": "servir; acechar",
-    "definition": "servir; acechar",
+    "gloss": "servir, atender",
+    "definition": "servir, atender; sì, esperar una ocasión",
     "example": {
       "word": "伺候",
-      "pinyin": "cì hòu",
-      "es": "servir"
+      "pinyin": "cì hou",
+      "es": "atender, cuidar"
     }
   },
   "丛": {
@@ -1184,16 +1184,16 @@
     "example": {
       "word": "凑合",
       "pinyin": "còu he",
-      "es": "apañar"
+      "es": "apañarse, arreglárselas"
     }
   },
   "窜": {
-    "gloss": "huir; alterar",
-    "definition": "huir; alterar",
+    "gloss": "huir; modificar un texto",
+    "definition": "huir; modificar un texto",
     "example": {
       "word": "逃窜",
       "pinyin": "táo cuàn",
-      "es": "huir"
+      "es": "huir en desbandada"
     }
   },
   "摧": {
@@ -1215,30 +1215,30 @@
     }
   },
   "寸": {
-    "gloss": "cun; pulgada",
-    "definition": "(clasificador) pulgada china (aprox. 3,33 cm, 1/10 de un pie chino)",
+    "gloss": "medida china de unos 3,33 cm",
+    "definition": "cùn, medida china de unos 3,33 cm; cun con tono neutro en 尺寸, dimensiones",
     "example": {
-      "word": "尺寸",
-      "pinyin": "chǐ cun",
-      "es": "medidas"
+      "word": "英寸",
+      "pinyin": "yīng cùn",
+      "es": "pulgada de 2,54 cm"
     }
   },
   "搓": {
-    "gloss": "frotar",
-    "definition": "frotar",
+    "gloss": "frotar entre las manos",
+    "definition": "frotar entre las manos",
     "example": {
-      "word": "搓手",
-      "pinyin": "cuō shǒu",
-      "es": "frotarse las manos"
+      "word": "搓洗",
+      "pinyin": "cuō xǐ",
+      "es": "lavar frotando"
     }
   },
   "磋": {
-    "gloss": "pulir; discutir",
-    "definition": "pulir; discutir",
+    "gloss": "pulir; deliberar",
+    "definition": "pulir; deliberar",
     "example": {
       "word": "磋商",
       "pinyin": "cuō shāng",
-      "es": "consultar"
+      "es": "negociar, celebrar consultas"
     }
   },
   "挫": {
@@ -1251,8 +1251,8 @@
     }
   },
   "搭": {
-    "gloss": "montar; unir",
-    "definition": "levantar, construir (andamios, un cobertizo, un estante); tomar, viajar en (transporte público o un viaje en coche privado); emparejar, combinar, añadir (cosas o personas juntas)",
+    "gloss": "montar; combinar; viajar en",
+    "definition": "montar una estructura; viajar en un vehículo; combinar, emparejar",
     "example": {
       "word": "搭配",
       "pinyin": "dā pèi",
@@ -1269,12 +1269,12 @@
     }
   },
   "逮": {
-    "gloss": "atrapar; alcanzar",
-    "definition": "atrapar; alcanzar",
+    "gloss": "detener, arrestar",
+    "definition": "detener, arrestar; dǎi, atrapar",
     "example": {
       "word": "逮捕",
       "pinyin": "dài bǔ",
-      "es": "arrestar"
+      "es": "detener, arrestar"
     }
   },
   "怠": {
@@ -1301,7 +1301,7 @@
     "example": {
       "word": "忌惮",
       "pinyin": "jì dàn",
-      "es": "temor"
+      "es": "temer las consecuencias"
     }
   },
   "党": {
@@ -1310,25 +1310,25 @@
     "example": {
       "word": "政党",
       "pinyin": "zhèng dǎng",
-      "es": "partido"
+      "es": "partido político"
     }
   },
   "荡": {
-    "gloss": "balancear; limpiar",
-    "definition": "balancear; limpiar",
+    "gloss": "agitar; sacudir",
+    "definition": "agitar, sacudir; lavar; arrasar; despilfarrar",
     "example": {
       "word": "动荡",
       "pinyin": "dòng dàng",
-      "es": "inestable"
+      "es": "agitación, inestabilidad"
     }
   },
   "叨": {
-    "gloss": "charlatán; recibir",
-    "definition": "charlatán; recibir",
+    "gloss": "en 唠叨, repetir lo mismo",
+    "definition": "en 唠叨, insistir o repetir lo mismo, con tono neutro",
     "example": {
       "word": "唠叨",
       "pinyin": "láo dao",
-      "es": "parlotear"
+      "es": "dar la lata repitiendo lo mismo"
     }
   },
   "捣": {
@@ -1337,7 +1337,7 @@
     "example": {
       "word": "捣乱",
       "pinyin": "dǎo luàn",
-      "es": "hacer trastadas"
+      "es": "armar jaleo, causar problemas"
     }
   },
   "蹈": {
@@ -1350,12 +1350,12 @@
     }
   },
   "悼": {
-    "gloss": "lamentar; luto",
-    "definition": "lamentar; luto",
+    "gloss": "lamentar una muerte",
+    "definition": "lamentar una muerte",
     "example": {
       "word": "哀悼",
       "pinyin": "āi dào",
-      "es": "duelo"
+      "es": "llorar la muerte de alguien"
     }
   },
   "盗": {
@@ -1364,34 +1364,34 @@
     "example": {
       "word": "盗窃",
       "pinyin": "dào qiè",
-      "es": "robo"
+      "es": "robar, cometer un hurto"
     }
   },
   "稻": {
-    "gloss": "arroz (planta)",
-    "definition": "arroz (planta)",
+    "gloss": "planta del arroz",
+    "definition": "planta del arroz",
     "example": {
       "word": "水稻",
       "pinyin": "shuǐ dào",
-      "es": "arroz"
+      "es": "arroz de regadío"
     }
   },
   "蹬": {
     "gloss": "pisar; pedalear",
     "definition": "pisar; pedalear",
     "example": {
-      "word": "蹬车",
-      "pinyin": "dēng chē",
-      "es": "pedalear"
+      "word": "脚蹬",
+      "pinyin": "jiǎo dēng",
+      "es": "pedal"
     }
   },
   "瞪": {
-    "gloss": "mirar fijamente",
-    "definition": "mirar fijamente",
+    "gloss": "abrir mucho los ojos; mirar",
+    "definition": "abrir mucho los ojos; mirar fijamente, a menudo con enfado",
     "example": {
       "word": "瞪眼",
       "pinyin": "dèng yǎn",
-      "es": "mirar con ojos abiertos"
+      "es": "abrir los ojos de par en par"
     }
   },
   "堤": {
@@ -1405,7 +1405,7 @@
   },
   "抵": {
     "gloss": "resistir; llegar",
-    "definition": "resistir; llegar",
+    "definition": "resistir; llegar a un lugar; apoyar contra algo; compensar",
     "example": {
       "word": "抵抗",
       "pinyin": "dǐ kàng",
@@ -1422,17 +1422,17 @@
     }
   },
   "缔": {
-    "gloss": "atar; concertar",
-    "definition": "atar; concertar",
+    "gloss": "concertar, establecer",
+    "definition": "concertar, establecer",
     "example": {
       "word": "缔结",
       "pinyin": "dì jié",
-      "es": "concertar"
+      "es": "concertar un acuerdo"
     }
   },
   "蒂": {
-    "gloss": "tallo; pedúnculo",
-    "definition": "tallo; pedúnculo",
+    "gloss": "pedúnculo de un fruto",
+    "definition": "pedúnculo de un fruto",
     "example": {
       "word": "烟蒂",
       "pinyin": "yān dì",
@@ -1440,17 +1440,17 @@
     }
   },
   "颠": {
-    "gloss": "cima; volcar",
-    "definition": "cima; volcar",
+    "gloss": "cima; volcarse",
+    "definition": "cima; volcarse",
     "example": {
       "word": "颠倒",
       "pinyin": "diān dǎo",
-      "es": "al revés"
+      "es": "invertir, poner al revés"
     }
   },
   "垫": {
     "gloss": "almohadilla; adelantar",
-    "definition": "almohadilla; adelantar",
+    "definition": "almohadilla, cojín; acolchar; adelantar dinero",
     "example": {
       "word": "垫子",
       "pinyin": "diàn zi",
@@ -1463,30 +1463,30 @@
     "example": {
       "word": "惦记",
       "pinyin": "diàn jì",
-      "es": "acordarse de"
+      "es": "tener presente a alguien, preocuparse por él"
     }
   },
   "淀": {
-    "gloss": "sedimento; laguna",
-    "definition": "sedimento; laguna",
+    "gloss": "sedimentarse; laguna",
+    "definition": "depositarse en el fondo; laguna poco profunda, escrita 淀 también en tradicional",
     "example": {
       "word": "沉淀",
       "pinyin": "chén diàn",
-      "es": "precipitar"
+      "es": "sedimentarse"
     }
   },
   "奠": {
-    "gloss": "asentar; ofrenda",
-    "definition": "asentar; ofrenda",
+    "gloss": "establecer; hacer ofrendas",
+    "definition": "sentar las bases de algo; hacer una ofrenda a los difuntos",
     "example": {
       "word": "奠定",
       "pinyin": "diàn dìng",
-      "es": "asentar"
+      "es": "sentar las bases"
     }
   },
   "殿": {
-    "gloss": "salón; palacio",
-    "definition": "salón; palacio",
+    "gloss": "salón de un palacio",
+    "definition": "salón de un palacio",
     "example": {
       "word": "宫殿",
       "pinyin": "gōng diàn",
@@ -1494,17 +1494,17 @@
     }
   },
   "叼": {
-    "gloss": "llevar en la boca",
-    "definition": "llevar en la boca",
+    "gloss": "sujetar con la boca",
+    "definition": "sujetar con la boca",
     "example": {
-      "word": "叼着",
-      "pinyin": "diāo zhe",
-      "es": "con algo en la boca"
+      "word": "叼盘",
+      "pinyin": "diāo pán",
+      "es": "llevar un disco en la boca, como hace un perro"
     }
   },
   "吊": {
     "gloss": "colgar, suspender",
-    "definition": "colgar, suspender; condolerse, lamentar",
+    "definition": "colgar, suspender; dar el pésame; revocar un permiso",
     "example": {
       "word": "吊销",
       "pinyin": "diào xiāo",
@@ -1513,7 +1513,7 @@
   },
   "跌": {
     "gloss": "caer; tropezar",
-    "definition": "caer, dar un traspié (de una persona u objeto); bajar, caer (de precios, temperatura, etc.)",
+    "definition": "caer, tropezar; bajar de precio o de temperatura",
     "example": {
       "word": "跌倒",
       "pinyin": "diē dǎo",
@@ -1521,8 +1521,8 @@
     }
   },
   "谍": {
-    "gloss": "espionaje",
-    "definition": "espionaje",
+    "gloss": "espiar",
+    "definition": "espiar",
     "example": {
       "word": "间谍",
       "pinyin": "jiàn dié",
@@ -1539,35 +1539,35 @@
     }
   },
   "丁": {
-    "gloss": "adulto; ding",
-    "definition": "adulto; ding",
+    "gloss": "cuarto de una serie",
+    "definition": "cuarto de los diez troncos celestes; varón adulto; apellido Ding",
     "example": {
       "word": "丁点",
       "pinyin": "dīng diǎn",
-      "es": "pizca"
+      "es": "una pizca"
     }
   },
   "叮": {
-    "gloss": "avisar; picar",
-    "definition": "avisar; picar",
+    "gloss": "picar; advertir",
+    "definition": "picar, dicho de un mosquito u otro insecto; advertir o recomendar con insistencia",
     "example": {
       "word": "叮嘱",
       "pinyin": "dīng zhǔ",
-      "es": "encargar"
+      "es": "insistir en que alguien haga algo"
     }
   },
   "盯": {
     "gloss": "fijar la mirada",
     "definition": "fijar la mirada",
     "example": {
-      "word": "盯着",
-      "pinyin": "dīng zhe",
-      "es": "mirar fijamente"
+      "word": "盯住",
+      "pinyin": "dīng zhù",
+      "es": "no perder de vista"
     }
   },
   "钉": {
-    "gloss": "clavo; clavar",
-    "definition": "clavo; clavar",
+    "gloss": "clavo; dìng, clavar",
+    "definition": "clavo; seguir de cerca; dìng, clavar o sujetar con clavos",
     "example": {
       "word": "钉子",
       "pinyin": "dīng zi",
@@ -1575,30 +1575,30 @@
     }
   },
   "董": {
-    "gloss": "dirigir; apellido",
-    "definition": "dirigir; apellido",
+    "gloss": "dirigir; apellido Dong",
+    "definition": "dirigir; apellido Dong",
     "example": {
       "word": "董事",
       "pinyin": "dǒng shì",
-      "es": "consejero"
+      "es": "miembro de un consejo de administración"
     }
   },
   "栋": {
-    "gloss": "viga; edificio",
-    "definition": "(clasificador) para casas, edificios y otras estructuras independientes",
+    "gloss": "viga; clasificador de casas",
+    "definition": "viga maestra; clasificador de casas y edificios",
     "example": {
-      "word": "一栋",
-      "pinyin": "yí dòng",
-      "es": "un edificio"
+      "word": "楼栋",
+      "pinyin": "lóu dòng",
+      "es": "bloque de viviendas"
     }
   },
   "兜": {
-    "gloss": "bolsillo; captar",
-    "definition": "bolsillo; captar",
+    "gloss": "bolsillo; bolsa",
+    "definition": "bolsillo, bolsa; envolver; dar una vuelta; buscar clientes",
     "example": {
       "word": "兜售",
       "pinyin": "dōu shòu",
-      "es": "vender"
+      "es": "vender de forma ambulante"
     }
   },
   "陡": {
@@ -1625,7 +1625,7 @@
     "example": {
       "word": "赌博",
       "pinyin": "dǔ bó",
-      "es": "juego"
+      "es": "jugar por dinero"
     }
   },
   "睹": {
@@ -1638,17 +1638,17 @@
     }
   },
   "妒": {
-    "gloss": "celoso",
-    "definition": "celoso",
+    "gloss": "envidiar; sentir celos",
+    "definition": "envidiar; sentir celos",
     "example": {
       "word": "嫉妒",
       "pinyin": "jí dù",
-      "es": "envidia"
+      "es": "sentir celos o envidia"
     }
   },
   "杜": {
-    "gloss": "impedir; apellido",
-    "definition": "impedir; apellido",
+    "gloss": "impedir; apellido Du",
+    "definition": "impedir; apellido Du",
     "example": {
       "word": "杜绝",
       "pinyin": "dù jué",
@@ -1656,8 +1656,8 @@
     }
   },
   "渡": {
-    "gloss": "cruzar; ferry",
-    "definition": "cruzar (un río, mar, etc.); superar (un período difícil)",
+    "gloss": "cruzar; transportar en barco",
+    "definition": "cruzar un río o el mar; llevar a la otra orilla; superar un periodo difícil",
     "example": {
       "word": "过渡",
       "pinyin": "guò dù",
@@ -1666,7 +1666,7 @@
   },
   "端": {
     "gloss": "extremo; correcto",
-    "definition": "sostener (una taza, tazón, etc.) nivelado con ambas manos; llevar (en ambas manos); presentar (una opinión o idea)",
+    "definition": "extremo, punta; aspecto; correcto, recto; sostener o llevar algo con ambas manos",
     "example": {
       "word": "极端",
       "pinyin": "jí duān",
@@ -1674,30 +1674,30 @@
     }
   },
   "钝": {
-    "gloss": "romo; torpe",
-    "definition": "romo; torpe",
+    "gloss": "sin filo; lento de reflejos",
+    "definition": "sin filo; lento de reflejos",
     "example": {
       "word": "迟钝",
       "pinyin": "chí dùn",
-      "es": "torpe"
+      "es": "lento en reaccionar"
     }
   },
   "哆": {
-    "gloss": "temblar",
-    "definition": "temblar",
+    "gloss": "en 哆嗦, temblar",
+    "definition": "en 哆嗦, temblar",
     "example": {
       "word": "哆嗦",
       "pinyin": "duō suo",
-      "es": "tiritar"
+      "es": "temblar, tiritar"
     }
   },
   "夺": {
     "gloss": "arrebatar",
-    "definition": "arrebatar, tomar por la fuerza; competir por, ganar (un premio o título); abrirse paso a la fuerza",
+    "definition": "arrebatar; conquistar un título o premio; abrirse paso a la fuerza",
     "example": {
       "word": "夺取",
       "pinyin": "duó qǔ",
-      "es": "apoderarse"
+      "es": "apoderarse de algo"
     }
   },
   "堕": {
@@ -1715,12 +1715,12 @@
     "example": {
       "word": "懒惰",
       "pinyin": "lǎn duò",
-      "es": "pereza"
+      "es": "perezoso"
     }
   },
   "额": {
-    "gloss": "frente; cuota",
-    "definition": "frente; cuota",
+    "gloss": "frente; cantidad, cuota",
+    "definition": "frente; cantidad, cuota",
     "example": {
       "word": "额外",
       "pinyin": "é wài",
@@ -1742,7 +1742,7 @@
     "example": {
       "word": "恩情",
       "pinyin": "ēn qíng",
-      "es": "gratitud"
+      "es": "bondad, favor recibido"
     }
   },
   "伐": {
@@ -1755,8 +1755,8 @@
     }
   },
   "帆": {
-    "gloss": "vela (barco)",
-    "definition": "vela (barco)",
+    "gloss": "vela de un barco",
+    "definition": "vela de un barco",
     "example": {
       "word": "帆船",
       "pinyin": "fān chuán",
@@ -1764,8 +1764,8 @@
     }
   },
   "番": {
-    "gloss": "vez; turno",
-    "definition": "(clasificador) para ocurrencias de un evento, acción o enunciado, a menudo implicando una ronda o período completo; (clasificador) para un tipo o clase de situación, sabor, etc. (usado con 一 en frases como 别有一番∼); (clasificador) para veces o -plo, usado en expresiones como 翻一番 (duplicar)",
+    "gloss": "vez, turno; extranjero",
+    "definition": "clasificador de acciones o series completas; en 翻一番, duplicarse; extranjero en palabras como 番茄",
     "example": {
       "word": "番茄",
       "pinyin": "fān qié",
@@ -1782,21 +1782,21 @@
     }
   },
   "犯": {
-    "gloss": "cometer; criminal",
-    "definition": "cometer (un delito, ofensa o error); tener una recurrencia (de una enfermedad o mal hábito)",
+    "gloss": "cometer una falta; delincuente",
+    "definition": "cometer un delito o un error; infringir una norma; recaer en un mal hábito; delincuente",
     "example": {
       "word": "犯罪",
       "pinyin": "fàn zuì",
-      "es": "delito"
+      "es": "cometer un delito"
     }
   },
   "贩": {
-    "gloss": "vender; mercader",
-    "definition": "vender; mercader",
+    "gloss": "comerciar; vendedor",
+    "definition": "comerciar; vendedor",
     "example": {
       "word": "贩卖",
       "pinyin": "fàn mài",
-      "es": "traficar"
+      "es": "vender, traficar con mercancías"
     }
   },
   "肪": {
@@ -1809,12 +1809,12 @@
     }
   },
   "纺": {
-    "gloss": "hilar; tejer",
-    "definition": "hilar; tejer",
+    "gloss": "hilar",
+    "definition": "hilar",
     "example": {
       "word": "纺织",
       "pinyin": "fǎng zhī",
-      "es": "textil"
+      "es": "hilado y tejido"
     }
   },
   "诽": {
@@ -1845,12 +1845,12 @@
     }
   },
   "吩": {
-    "gloss": "ordenar",
-    "definition": "ordenar",
+    "gloss": "en 吩咐, dar instrucciones",
+    "definition": "en 吩咐, dar instrucciones",
     "example": {
       "word": "吩咐",
-      "pinyin": "fēn fù",
-      "es": "encargar"
+      "pinyin": "fēn fu",
+      "es": "indicar a alguien lo que debe hacer"
     }
   },
   "坟": {
@@ -1864,7 +1864,7 @@
   },
   "粉": {
     "gloss": "polvo; rosa",
-    "definition": "(sustantivo) polvo; polvo cosmético; (sustantivo) fideos hechos de almidón (p. ej., fideos de arroz, fideos de frijol); (adjetivo) rosa",
+    "definition": "polvo; harina; polvos de maquillaje; fideos de almidón; de color rosa",
     "example": {
       "word": "面粉",
       "pinyin": "miàn fěn",
@@ -1899,12 +1899,12 @@
     }
   },
   "逢": {
-    "gloss": "encontrar; topar",
-    "definition": "encontrar; topar",
+    "gloss": "encontrarse por casualidad",
+    "definition": "encontrarse por casualidad",
     "example": {
       "word": "相逢",
       "pinyin": "xiāng féng",
-      "es": "encontrarse"
+      "es": "encontrarse por casualidad"
     }
   },
   "奉": {
@@ -1917,12 +1917,12 @@
     }
   },
   "缝": {
-    "gloss": "coser; costura",
-    "definition": "coser; costura",
+    "gloss": "coser; fèng, costura o rendija",
+    "definition": "coser; fèng, costura o rendija",
     "example": {
       "word": "缝合",
       "pinyin": "féng hé",
-      "es": "coser"
+      "es": "coser, suturar"
     }
   },
   "敷": {
@@ -1930,26 +1930,26 @@
     "definition": "aplicar; extender",
     "example": {
       "word": "敷衍",
-      "pinyin": "fū yǎn",
-      "es": "salir del paso"
+      "pinyin": "fū yan",
+      "es": "hacer algo por cumplir"
     }
   },
   "伏": {
-    "gloss": "agacharse; ocultar",
-    "definition": "agacharse; ocultar",
+    "gloss": "agacharse; ocultarse",
+    "definition": "agacharse; ocultarse",
     "example": {
       "word": "埋伏",
       "pinyin": "mái fú",
-      "es": "emboscada"
+      "es": "tender una emboscada"
     }
   },
   "俘": {
-    "gloss": "cautivo",
-    "definition": "cautivo",
+    "gloss": "capturar; prisionero",
+    "definition": "capturar; prisionero",
     "example": {
       "word": "俘虏",
       "pinyin": "fú lǔ",
-      "es": "prisionero"
+      "es": "prisionero de guerra; capturar a alguien"
     }
   },
   "浮": {
@@ -1962,17 +1962,17 @@
     }
   },
   "袱": {
-    "gloss": "envoltorio",
-    "definition": "envoltorio",
+    "gloss": "en 包袱, fardo o carga",
+    "definition": "en 包袱, fardo o carga, con tono neutro",
     "example": {
       "word": "包袱",
       "pinyin": "bāo fu",
-      "es": "fardo; carga"
+      "es": "fardo o carga, también en sentido figurado"
     }
   },
   "辐": {
-    "gloss": "radio (rueda)",
-    "definition": "radio (rueda)",
+    "gloss": "radio de una rueda",
+    "definition": "radio de una rueda",
     "example": {
       "word": "辐射",
       "pinyin": "fú shè",
@@ -1989,8 +1989,8 @@
     }
   },
   "俯": {
-    "gloss": "agachar; mirar abajo",
-    "definition": "agachar; mirar abajo",
+    "gloss": "inclinarse; mirar hacia abajo",
+    "definition": "inclinarse; mirar hacia abajo",
     "example": {
       "word": "俯视",
       "pinyin": "fǔ shì",
@@ -1998,12 +1998,12 @@
     }
   },
   "咐": {
-    "gloss": "encargar",
-    "definition": "encargar",
+    "gloss": "en 吩咐, dar instrucciones",
+    "definition": "en 吩咐, dar instrucciones, con tono neutro",
     "example": {
       "word": "吩咐",
-      "pinyin": "fēn fù",
-      "es": "encargar"
+      "pinyin": "fēn fu",
+      "es": "indicar a alguien lo que debe hacer"
     }
   },
   "赴": {
@@ -2012,12 +2012,12 @@
     "example": {
       "word": "奔赴",
       "pinyin": "bēn fù",
-      "es": "apresurarse a"
+      "es": "dirigirse a un lugar a toda prisa"
     }
   },
   "副": {
-    "gloss": "adjunto; clasif.",
-    "definition": "adjunto; clasif.",
+    "gloss": "adjunto; auxiliar",
+    "definition": "adjunto, auxiliar; clasificador de pares y conjuntos, como unas gafas o una baraja",
     "example": {
       "word": "副手",
       "pinyin": "fù shǒu",
@@ -2025,8 +2025,8 @@
     }
   },
   "赋": {
-    "gloss": "impuesto; dotar",
-    "definition": "impuesto; dotar",
+    "gloss": "conceder; impuesto",
+    "definition": "conceder, dotar; impuesto; composición poética en prosa",
     "example": {
       "word": "赋予",
       "pinyin": "fù yǔ",
@@ -2039,7 +2039,7 @@
     "example": {
       "word": "束缚",
       "pinyin": "shù fù",
-      "es": "atadura"
+      "es": "atar, limitar la libertad"
     }
   },
   "腹": {
@@ -2061,12 +2061,12 @@
     }
   },
   "尬": {
-    "gloss": "incómodo",
-    "definition": "incómodo",
+    "gloss": "en 尴尬, incómodo o embarazoso",
+    "definition": "en 尴尬, incómodo o embarazoso",
     "example": {
       "word": "尴尬",
       "pinyin": "gān gà",
-      "es": "incómodo"
+      "es": "incómodo, embarazoso"
     }
   },
   "丐": {
@@ -2082,9 +2082,9 @@
     "gloss": "calcio",
     "definition": "calcio",
     "example": {
-      "word": "钙片",
-      "pinyin": "gài piàn",
-      "es": "pastilla de calcio"
+      "word": "碳酸钙",
+      "pinyin": "tàn suān gài",
+      "es": "carbonato de calcio"
     }
   },
   "溉": {
@@ -2097,30 +2097,30 @@
     }
   },
   "甘": {
-    "gloss": "dulce; gustoso",
-    "definition": "dulce; gustoso",
+    "gloss": "dulce; de buena gana",
+    "definition": "dulce; de buena gana",
     "example": {
       "word": "甘心",
       "pinyin": "gān xīn",
-      "es": "resignarse"
+      "es": "estar dispuesto a algo, resignarse"
     }
   },
   "杆": {
-    "gloss": "asta; barra",
-    "definition": "asta; barra",
+    "gloss": "palo, poste",
+    "definition": "palo, poste; gǎn, mango o vara, tradicional 桿",
     "example": {
       "word": "杆子",
       "pinyin": "gān zi",
-      "es": "palo"
+      "es": "palo, poste"
     }
   },
   "尴": {
-    "gloss": "incómodo",
-    "definition": "incómodo",
+    "gloss": "en 尴尬, incómodo o embarazoso",
+    "definition": "en 尴尬, incómodo o embarazoso",
     "example": {
       "word": "尴尬",
       "pinyin": "gān gà",
-      "es": "incómodo"
+      "es": "incómodo, embarazoso"
     }
   },
   "岗": {
@@ -2129,12 +2129,12 @@
     "example": {
       "word": "岗位",
       "pinyin": "gǎng wèi",
-      "es": "puesto"
+      "es": "puesto de trabajo"
     }
   },
   "港": {
     "gloss": "puerto",
-    "definition": "puerto",
+    "definition": "puerto; abreviatura de Hong Kong",
     "example": {
       "word": "港口",
       "pinyin": "gǎng kǒu",
@@ -2142,8 +2142,8 @@
     }
   },
   "杠": {
-    "gloss": "barra; palanca",
-    "definition": "barra; palanca",
+    "gloss": "barra, palanca",
+    "definition": "barra, palanca",
     "example": {
       "word": "杠杆",
       "pinyin": "gàng gǎn",
@@ -2151,8 +2151,8 @@
     }
   },
   "稿": {
-    "gloss": "borrador; tallo",
-    "definition": "borrador; tallo",
+    "gloss": "manuscrito; borrador",
+    "definition": "manuscrito; borrador",
     "example": {
       "word": "草稿",
       "pinyin": "cǎo gǎo",
@@ -2160,12 +2160,12 @@
     }
   },
   "疙": {
-    "gloss": "bulto; nudo",
-    "definition": "bulto; nudo",
+    "gloss": "en 疙瘩, bulto o nudo",
+    "definition": "en 疙瘩, bulto o nudo",
     "example": {
       "word": "疙瘩",
       "pinyin": "gē da",
-      "es": "bulto"
+      "es": "bulto en la piel, nudo"
     }
   },
   "鸽": {
@@ -2179,7 +2179,7 @@
   },
   "割": {
     "gloss": "cortar; segar",
-    "definition": "cortar (con una cuchilla); separar; (figurado) cortar; romper (un lazo, una relación o algo querido)",
+    "definition": "cortar, segar; separar; romper un vínculo",
     "example": {
       "word": "分割",
       "pinyin": "fēn gē",
@@ -2188,11 +2188,11 @@
   },
   "搁": {
     "gloss": "colocar; posponer",
-    "definition": "colocar; posponer",
+    "definition": "colocar; dejar a un lado, posponer; gé, soportar",
     "example": {
       "word": "搁置",
       "pinyin": "gē zhì",
-      "es": "aparcar"
+      "es": "dejar de lado, aplazar"
     }
   },
   "耕": {
@@ -2215,7 +2215,7 @@
   },
   "宫": {
     "gloss": "palacio",
-    "definition": "palacio; edificio público dedicado a actividades culturales o juveniles (ej. 少年宫, 文化宫)",
+    "definition": "palacio; edificio destinado a actividades culturales o juveniles",
     "example": {
       "word": "宫殿",
       "pinyin": "gōng diàn",
@@ -2242,7 +2242,7 @@
   },
   "勾": {
     "gloss": "enganchar; trazar",
-    "definition": "enganchar; trazar",
+    "definition": "enganchar; trazar un contorno; atraer; gòu, en 勾当, asunto turbio",
     "example": {
       "word": "勾引",
       "pinyin": "gōu yǐn",
@@ -2259,12 +2259,12 @@
     }
   },
   "苟": {
-    "gloss": "si; despreocupado",
-    "definition": "si; despreocupado",
+    "gloss": "descuidado; si en uso clásico",
+    "definition": "descuidado, negligente; si, en chino clásico",
     "example": {
       "word": "苟且",
       "pinyin": "gǒu qiě",
-      "es": "a la ligera"
+      "es": "sin esmero, por salir del paso"
     }
   },
   "孤": {
@@ -2273,7 +2273,7 @@
     "example": {
       "word": "孤独",
       "pinyin": "gū dú",
-      "es": "soledad"
+      "es": "solitario"
     }
   },
   "辜": {
@@ -2282,12 +2282,12 @@
     "example": {
       "word": "辜负",
       "pinyin": "gū fù",
-      "es": "defraudar"
+      "es": "defraudar las expectativas de alguien"
     }
   },
   "谷": {
     "gloss": "valle; cereal",
-    "definition": "valle; cereal",
+    "definition": "valle, barranco; cereal, escrito 穀 en chino tradicional",
     "example": {
       "word": "山谷",
       "pinyin": "shān gǔ",
@@ -2304,12 +2304,12 @@
     }
   },
   "贯": {
-    "gloss": "atravesar; serie",
-    "definition": "atravesar; serie",
+    "gloss": "atravesar; enlazar",
+    "definition": "atravesar; enlazar",
     "example": {
       "word": "贯彻",
       "pinyin": "guàn chè",
-      "es": "aplicar"
+      "es": "poner en práctica"
     }
   },
   "灌": {
@@ -2323,11 +2323,11 @@
   },
   "罐": {
     "gloss": "lata; tarro",
-    "definition": "lata, frasco, olla (contenedor)",
+    "definition": "lata, tarro, frasco o vasija",
     "example": {
       "word": "罐头",
       "pinyin": "guàn tou",
-      "es": "lata"
+      "es": "lata de conserva"
     }
   },
   "轨": {
@@ -2336,7 +2336,7 @@
     "example": {
       "word": "轨道",
       "pinyin": "guǐ dào",
-      "es": "órbita"
+      "es": "vía férrea, órbita"
     }
   },
   "跪": {
@@ -2345,7 +2345,7 @@
     "example": {
       "word": "跪倒",
       "pinyin": "guì dǎo",
-      "es": "arrodillarse"
+      "es": "caer de rodillas"
     }
   },
   "棍": {
@@ -2358,12 +2358,12 @@
     }
   },
   "嗨": {
-    "gloss": "eh; hey",
-    "definition": "eh; hey",
+    "gloss": "¡hola!, ¡eh!",
+    "definition": "saludo informal o llamada de atención; pasárselo bien en lenguaje coloquial",
     "example": {
-      "word": "嗨哟",
-      "pinyin": "hāi yo",
-      "es": "¡eh!"
+      "word": "自嗨",
+      "pinyin": "zì hāi",
+      "es": "divertirse por cuenta propia"
     }
   },
   "涵": {
@@ -2421,30 +2421,30 @@
     }
   },
   "呵": {
-    "gloss": "exhalar; ¡eh!",
-    "definition": "exhalar; ¡eh!",
+    "gloss": "reprender a voces",
+    "definition": "reprender a voces; echar el aliento",
     "example": {
       "word": "呵斥",
       "pinyin": "hē chì",
-      "es": "reprender"
+      "es": "reprender a gritos"
     }
   },
   "阂": {
-    "gloss": "obstáculo",
-    "definition": "obstáculo",
+    "gloss": "impedir, obstaculizar",
+    "definition": "impedir, obstaculizar",
     "example": {
       "word": "隔阂",
       "pinyin": "gé hé",
-      "es": "barrera"
+      "es": "distanciamiento, falta de entendimiento"
     }
   },
   "嘿": {
-    "gloss": "hey; ¡eh!",
-    "definition": "(interjección) ¡oye! (para llamar la atención o saludar informalmente); (interjección) ¡wow! (expresando sorpresa o admiración)",
+    "gloss": "¡eh!, ¡oye!",
+    "definition": "interjección para llamar la atención; en 嘿嘿, risa pícara",
     "example": {
       "word": "嘿嘿",
       "pinyin": "hēi hēi",
-      "es": "jeje"
+      "es": "je, je"
     }
   },
   "痕": {
@@ -2453,12 +2453,12 @@
     "example": {
       "word": "痕迹",
       "pinyin": "hén jì",
-      "es": "rastro"
+      "es": "huella, rastro"
     }
   },
   "狠": {
     "gloss": "cruel; feroz",
-    "definition": "(adjetivo) despiadado, feroz, fiero, decidido; (verbo) endurecer (el corazón); ser estricto o severo con (alguien, uno mismo); (adverbio) ferozmente, severamente (modifica un verbo para intensificar la acción)",
+    "definition": "despiadado, feroz; decidido; con dureza",
     "example": {
       "word": "狠心",
       "pinyin": "hěn xīn",
@@ -2469,8 +2469,8 @@
     "gloss": "resoplar; tararear",
     "definition": "resoplar; tararear",
     "example": {
-      "word": "哼歌",
-      "pinyin": "hēng gē",
+      "word": "哼唱",
+      "pinyin": "hēng chàng",
       "es": "tararear"
     }
   },
@@ -2484,8 +2484,8 @@
     }
   },
   "横": {
-    "gloss": "horizontal; arbitrario",
-    "definition": "horizontal, a través, transversal (adjetivo/adverbio); trazo horizontal (sustantivo, en caracteres chinos); cruzar (verbo, un río, carretera, etc.)",
+    "gloss": "horizontal, transversal",
+    "definition": "horizontal, transversal; trazo horizontal; atravesar; hèng, abusivo o inesperado",
     "example": {
       "word": "横向",
       "pinyin": "héng xiàng",
@@ -2498,30 +2498,30 @@
     "example": {
       "word": "轰动",
       "pinyin": "hōng dòng",
-      "es": "sensación"
+      "es": "causar sensación"
     }
   },
   "哄": {
-    "gloss": "engañar; alboroto",
-    "definition": "engañar; alboroto",
+    "gloss": "engatusar, calmar",
+    "definition": "engatusar, calmar; hōng, clamor o carcajada colectiva; hòng, alborotarse",
     "example": {
       "word": "哄骗",
       "pinyin": "hǒng piàn",
-      "es": "engañar"
+      "es": "engañar con buenas palabras"
     }
   },
   "烘": {
-    "gloss": "secar al fuego",
-    "definition": "secar al fuego",
+    "gloss": "hornear; secar al calor",
+    "definition": "hornear; secar al calor",
     "example": {
       "word": "烘干",
       "pinyin": "hōng gān",
-      "es": "secar"
+      "es": "secar al calor"
     }
   },
   "宏": {
-    "gloss": "grande; grandioso",
-    "definition": "grande; grandioso",
+    "gloss": "grandioso, magnífico",
+    "definition": "grandioso, magnífico",
     "example": {
       "word": "宏伟",
       "pinyin": "hóng wěi",
@@ -2529,8 +2529,8 @@
     }
   },
   "洪": {
-    "gloss": "inundación; gran",
-    "definition": "inundación; gran",
+    "gloss": "inundación; inmenso",
+    "definition": "inundación; inmenso",
     "example": {
       "word": "洪水",
       "pinyin": "hóng shuǐ",
@@ -2542,7 +2542,7 @@
     "definition": "garganta",
     "example": {
       "word": "喉咙",
-      "pinyin": "hóu long",
+      "pinyin": "hóu lóng",
       "es": "garganta"
     }
   },
@@ -2561,39 +2561,39 @@
     "example": {
       "word": "湖泊",
       "pinyin": "hú pō",
-      "es": "lagos"
+      "es": "lago"
     }
   },
   "哗": {
-    "gloss": "alboroto; ¡zas!",
-    "definition": "alboroto; ¡zas!",
+    "gloss": "alboroto, ruido de voces",
+    "definition": "alboroto, ruido de voces; huā, sonido del agua",
     "example": {
       "word": "喧哗",
       "pinyin": "xuān huá",
-      "es": "alboroto"
+      "es": "alboroto, griterío"
     }
   },
   "徊": {
-    "gloss": "vagar; dudar",
-    "definition": "vagar; dudar",
+    "gloss": "en 徘徊, deambular o vacilar",
+    "definition": "en 徘徊, deambular o vacilar",
     "example": {
       "word": "徘徊",
       "pinyin": "pái huái",
-      "es": "deambular"
+      "es": "ir y venir sin decidirse"
     }
   },
   "唤": {
-    "gloss": "llamar; evocar",
-    "definition": "llamar; evocar",
+    "gloss": "llamar",
+    "definition": "llamar; en 唤起, evocar o despertar",
     "example": {
       "word": "呼唤",
       "pinyin": "hū huàn",
-      "es": "llamar"
+      "es": "llamar en voz alta"
     }
   },
   "患": {
-    "gloss": "sufrir; calamidad",
-    "definition": "contraer / padecer (una enfermedad)",
+    "gloss": "padecer; calamidad",
+    "definition": "contraer o padecer una enfermedad; desgracia, problema",
     "example": {
       "word": "患病",
       "pinyin": "huàn bìng",
@@ -2601,12 +2601,12 @@
     }
   },
   "痪": {
-    "gloss": "parálisis",
-    "definition": "parálisis",
+    "gloss": "en 瘫痪, parálisis",
+    "definition": "en 瘫痪, parálisis",
     "example": {
       "word": "瘫痪",
       "pinyin": "tān huàn",
-      "es": "parálisis"
+      "es": "parálisis; quedar paralizado"
     }
   },
   "荒": {
@@ -2637,8 +2637,8 @@
     }
   },
   "恍": {
-    "gloss": "de pronto; confuso",
-    "definition": "de pronto; confuso",
+    "gloss": "aturdido; de pronto",
+    "definition": "aturdido; en 恍然, de pronto",
     "example": {
       "word": "恍惚",
       "pinyin": "huǎng hū",
@@ -2646,12 +2646,12 @@
     }
   },
   "晃": {
-    "gloss": "sacudir; brillar",
-    "definition": "sacudir; brillar",
+    "gloss": "sacudir, balancear",
+    "definition": "sacudir, balancear; huǎng, deslumbrar",
     "example": {
       "word": "晃动",
       "pinyin": "huàng dòng",
-      "es": "sacudir"
+      "es": "moverse de un lado a otro"
     }
   },
   "谎": {
@@ -2682,8 +2682,8 @@
     }
   },
   "讳": {
-    "gloss": "tabú; ocultar",
-    "definition": "tabú; ocultar",
+    "gloss": "evitar mencionar; tabú",
+    "definition": "evitar mencionar; tabú",
     "example": {
       "word": "忌讳",
       "pinyin": "jì huì",
@@ -2714,16 +2714,16 @@
     "example": {
       "word": "昏迷",
       "pinyin": "hūn mí",
-      "es": "coma"
+      "es": "perder el conocimiento, estar en coma"
     }
   },
   "荤": {
-    "gloss": "carne; picante",
-    "definition": "carne; picante",
+    "gloss": "no vegetariano",
+    "definition": "no vegetariano; en el budismo, hortalizas de olor fuerte como el ajo",
     "example": {
       "word": "荤菜",
       "pinyin": "hūn cài",
-      "es": "plato de carne"
+      "es": "plato con carne o pescado"
     }
   },
   "浑": {
@@ -2746,11 +2746,11 @@
   },
   "混": {
     "gloss": "mezclar; confundir",
-    "definition": "(verbo) mezclar, confundir; (verbo) ir tirando, arreglárselas, apañárselas; (adverbio) imprudentemente, irreflexivamente, indiscriminadamente",
+    "definition": "mezclar, confundir; ir tirando; sin discernimiento; hún, turbio",
     "example": {
       "word": "混乱",
       "pinyin": "hùn luàn",
-      "es": "caos"
+      "es": "caótico, desordenado"
     }
   },
   "祸": {
@@ -2759,21 +2759,21 @@
     "example": {
       "word": "祸害",
       "pinyin": "huò hài",
-      "es": "plaga"
+      "es": "calamidad, fuente de problemas"
     }
   },
   "惑": {
-    "gloss": "confundir; dudar",
-    "definition": "confundir; dudar",
+    "gloss": "confundir; estar perplejo",
+    "definition": "confundir; estar perplejo",
     "example": {
-      "word": "迷惑",
-      "pinyin": "mí huò",
-      "es": "confundir"
+      "word": "困惑",
+      "pinyin": "kùn huò",
+      "es": "desconcertado, perplejo"
     }
   },
   "霍": {
-    "gloss": "súbito; apellido",
-    "definition": "súbito; apellido",
+    "gloss": "de repente; apellido Huo",
+    "definition": "de repente; apellido Huo",
     "example": {
       "word": "霍然",
       "pinyin": "huò rán",
@@ -2786,7 +2786,7 @@
     "example": {
       "word": "讥讽",
       "pinyin": "jī fěng",
-      "es": "ironizar"
+      "es": "ridiculizar, burlarse de alguien"
     }
   },
   "饥": {
@@ -2799,21 +2799,21 @@
     }
   },
   "缉": {
-    "gloss": "arrestar; reunir",
-    "definition": "arrestar; reunir",
+    "gloss": "buscar para detener",
+    "definition": "buscar para detener; qī, coser a pespunte",
     "example": {
       "word": "通缉",
       "pinyin": "tōng jī",
-      "es": "buscar (criminal)"
+      "es": "ordenar la búsqueda y captura de alguien"
     }
   },
   "吉": {
-    "gloss": "afortunado",
-    "definition": "afortunado",
+    "gloss": "de buen augurio",
+    "definition": "de buen augurio",
     "example": {
       "word": "吉利",
       "pinyin": "jí lì",
-      "es": "afortunado"
+      "es": "que trae buena suerte"
     }
   },
   "疾": {
@@ -2831,7 +2831,7 @@
     "example": {
       "word": "嫉妒",
       "pinyin": "jí dù",
-      "es": "envidia"
+      "es": "sentir celos o envidia"
     }
   },
   "忌": {
@@ -2844,8 +2844,8 @@
     }
   },
   "剂": {
-    "gloss": "dosis; agente",
-    "definition": "dosis; agente",
+    "gloss": "dosis; preparado",
+    "definition": "preparado medicinal o químico; clasificador para dosis de medicamento",
     "example": {
       "word": "药剂",
       "pinyin": "yào jì",
@@ -2862,17 +2862,17 @@
     }
   },
   "稼": {
-    "gloss": "cultivar; cosecha",
-    "definition": "cultivar; cosecha",
+    "gloss": "cultivar cereales",
+    "definition": "cultivar cereales; jia con tono neutro en 庄稼, cultivos",
     "example": {
       "word": "庄稼",
       "pinyin": "zhuāng jia",
-      "es": "cosecha"
+      "es": "cultivos del campo"
     }
   },
   "尖": {
     "gloss": "puntiagudo; agudo",
-    "definition": "(adjetivo) afilado, puntiagudo; estridente, penetrante; agudo, perspicaz; (sustantivo) punta, extremo; (sustantivo) la mejor parte; la crema y nata",
+    "definition": "afilado, puntiagudo; agudo o estridente; perspicaz; punta, extremo; lo más selecto",
     "example": {
       "word": "尖锐",
       "pinyin": "jiān ruì",
@@ -2881,7 +2881,7 @@
   },
   "监": {
     "gloss": "vigilar; cárcel",
-    "definition": "vigilar; cárcel",
+    "definition": "vigilar, supervisar; cárcel; jiàn, supervisor en la China imperial",
     "example": {
       "word": "监督",
       "pinyin": "jiān dū",
@@ -2889,21 +2889,21 @@
     }
   },
   "煎": {
-    "gloss": "freír a fuego lento",
-    "definition": "freír a fuego lento",
+    "gloss": "freír con poco aceite",
+    "definition": "freír con poco aceite",
     "example": {
       "word": "煎饼",
       "pinyin": "jiān bǐng",
-      "es": "crêpe"
+      "es": "tortita fina china"
     }
   },
   "拣": {
-    "gloss": "escoger",
-    "definition": "escoger",
+    "gloss": "escoger; recoger",
+    "definition": "escoger; recoger",
     "example": {
-      "word": "挑选",
-      "pinyin": "tiāo xuǎn",
-      "es": "elegir"
+      "word": "挑拣",
+      "pinyin": "tiāo jiǎn",
+      "es": "seleccionar con cuidado"
     }
   },
   "俭": {
@@ -2912,16 +2912,16 @@
     "example": {
       "word": "勤俭",
       "pinyin": "qín jiǎn",
-      "es": "ahorrativo"
+      "es": "trabajador y ahorrativo"
     }
   },
   "柬": {
-    "gloss": "tarjeta; carta",
-    "definition": "tarjeta; carta",
+    "gloss": "invitación, carta",
+    "definition": "tarjeta de invitación; carta; abreviatura de Camboya",
     "example": {
       "word": "请柬",
       "pinyin": "qǐng jiǎn",
-      "es": "invitación"
+      "es": "invitación escrita"
     }
   },
   "剑": {
@@ -2930,7 +2930,7 @@
     "example": {
       "word": "宝剑",
       "pinyin": "bǎo jiàn",
-      "es": "espada"
+      "es": "espada de gran calidad"
     }
   },
   "舰": {
@@ -2952,12 +2952,12 @@
     }
   },
   "鉴": {
-    "gloss": "espejo; apreciar",
-    "definition": "espejo; apreciar",
+    "gloss": "examinar, distinguir; espejo",
+    "definition": "examinar, distinguir; espejo",
     "example": {
       "word": "鉴定",
       "pinyin": "jiàn dìng",
-      "es": "valorar"
+      "es": "evaluar, determinar la autenticidad"
     }
   },
   "箭": {
@@ -2970,8 +2970,8 @@
     }
   },
   "僵": {
-    "gloss": "rígido; muerto",
-    "definition": "rígido; muerto",
+    "gloss": "rígido; estancado",
+    "definition": "rígido, entumecido; quedar en punto muerto",
     "example": {
       "word": "僵硬",
       "pinyin": "jiāng yìng",
@@ -2984,7 +2984,7 @@
     "example": {
       "word": "边疆",
       "pinyin": "biān jiāng",
-      "es": "frontera"
+      "es": "región fronteriza"
     }
   },
   "桨": {
@@ -2997,30 +2997,30 @@
     }
   },
   "娇": {
-    "gloss": "tierno; mimado",
-    "definition": "tierno; mimado",
+    "gloss": "delicado; mimado",
+    "definition": "delicado; mimado",
     "example": {
       "word": "娇气",
-      "pinyin": "jiāo qi",
-      "es": "mimoso"
+      "pinyin": "jiāo qì",
+      "es": "delicado, remilgado"
     }
   },
   "焦": {
-    "gloss": "quemado; ansioso",
-    "definition": "quemado; ansioso",
+    "gloss": "quemado; angustiado",
+    "definition": "quemado; angustiado",
     "example": {
       "word": "焦虑",
       "pinyin": "jiāo lǜ",
-      "es": "ansiedad"
+      "es": "inquieto, preocupado"
     }
   },
   "侥": {
-    "gloss": "por suerte",
-    "definition": "por suerte",
+    "gloss": "en 侥幸, por un golpe de suerte",
+    "definition": "en 侥幸, por un golpe de suerte",
     "example": {
       "word": "侥幸",
       "pinyin": "jiǎo xìng",
-      "es": "por suerte"
+      "es": "por un golpe de suerte"
     }
   },
   "搅": {
@@ -3038,7 +3038,7 @@
     "example": {
       "word": "缴纳",
       "pinyin": "jiǎo nà",
-      "es": "pagar"
+      "es": "pagar impuestos o cuotas"
     }
   },
   "皆": {
@@ -3056,7 +3056,7 @@
     "example": {
       "word": "揭露",
       "pinyin": "jiē lù",
-      "es": "revelar"
+      "es": "sacar a la luz"
     }
   },
   "劫": {
@@ -3083,7 +3083,7 @@
     "example": {
       "word": "清洁",
       "pinyin": "qīng jié",
-      "es": "limpieza"
+      "es": "limpio, aseado"
     }
   },
   "捷": {
@@ -3092,7 +3092,7 @@
     "example": {
       "word": "捷报",
       "pinyin": "jié bào",
-      "es": "noticia de victoria"
+      "es": "noticia de una victoria"
     }
   },
   "截": {
@@ -3101,7 +3101,7 @@
     "example": {
       "word": "截止",
       "pinyin": "jié zhǐ",
-      "es": "plazo"
+      "es": "terminar, cerrarse un plazo"
     }
   },
   "竭": {
@@ -3110,12 +3110,12 @@
     "example": {
       "word": "竭力",
       "pinyin": "jié lì",
-      "es": "con todas las fuerzas"
+      "es": "esforzarse al máximo"
     }
   },
   "诫": {
-    "gloss": "amonestar",
-    "definition": "amonestar",
+    "gloss": "advertir; precepto",
+    "definition": "advertir; precepto",
     "example": {
       "word": "告诫",
       "pinyin": "gào jiè",
@@ -3124,11 +3124,11 @@
   },
   "津": {
     "gloss": "vado; saliva",
-    "definition": "vado; saliva",
+    "definition": "paso para cruzar un río; saliva; abreviatura de Tianjin",
     "example": {
       "word": "天津",
       "pinyin": "Tiān jīn",
-      "es": "Tianjin"
+      "es": "Tianjin, municipio de China"
     }
   },
   "筋": {
@@ -3137,7 +3137,7 @@
     "example": {
       "word": "筋骨",
       "pinyin": "jīn gǔ",
-      "es": "constitución"
+      "es": "músculos y huesos, constitución física"
     }
   },
   "锦": {
@@ -3150,12 +3150,12 @@
     }
   },
   "晋": {
-    "gloss": "avanzar; promover",
-    "definition": "avanzar; promover",
+    "gloss": "avanzar; ascender",
+    "definition": "ascender de rango; abreviatura de Shanxi; dinastía Jin",
     "example": {
       "word": "晋级",
       "pinyin": "jìn jí",
-      "es": "ascender"
+      "es": "pasar a la siguiente ronda, subir de categoría"
     }
   },
   "浸": {
@@ -3171,9 +3171,9 @@
     "gloss": "tallo",
     "definition": "tallo",
     "example": {
-      "word": "茎叶",
-      "pinyin": "jīng yè",
-      "es": "tallo y hoja"
+      "word": "茎干",
+      "pinyin": "jīng gàn",
+      "es": "tallo de una planta"
     }
   },
   "晶": {
@@ -3186,21 +3186,21 @@
     }
   },
   "兢": {
-    "gloss": "cauto; cuidadoso",
-    "definition": "cauto; cuidadoso",
+    "gloss": "cauteloso; temeroso",
+    "definition": "temeroso, cauteloso; en 兢兢业业, concienzudo",
     "example": {
       "word": "兢兢业业",
       "pinyin": "jīng jīng yè yè",
-      "es": "diligente"
+      "es": "diligente y concienzudo"
     }
   },
   "井": {
     "gloss": "pozo",
-    "definition": "pozo (pozo de agua)",
+    "definition": "pozo",
     "example": {
       "word": "水井",
       "pinyin": "shuǐ jǐng",
-      "es": "pozo"
+      "es": "pozo de agua"
     }
   },
   "阱": {
@@ -3214,7 +3214,7 @@
   },
   "颈": {
     "gloss": "cuello",
-    "definition": "cuello",
+    "definition": "cuello; gěng, en 脖颈, nuca",
     "example": {
       "word": "颈椎",
       "pinyin": "jǐng zhuī",
@@ -3231,8 +3231,8 @@
     }
   },
   "纠": {
-    "gloss": "investigar; corregir",
-    "definition": "investigar; corregir",
+    "gloss": "corregir; enredar",
+    "definition": "corregir; enredar; reunir; investigar",
     "example": {
       "word": "纠正",
       "pinyin": "jiū zhèng",
@@ -3254,7 +3254,7 @@
     "example": {
       "word": "鞠躬",
       "pinyin": "jū gōng",
-      "es": "reverencia"
+      "es": "hacer una reverencia"
     }
   },
   "咀": {
@@ -3267,8 +3267,8 @@
     }
   },
   "沮": {
-    "gloss": "desanimado",
-    "definition": "desanimado",
+    "gloss": "en 沮丧, desanimado",
+    "definition": "en 沮丧, desanimado; impedir, frenar",
     "example": {
       "word": "沮丧",
       "pinyin": "jǔ sàng",
@@ -3290,12 +3290,12 @@
     "example": {
       "word": "疲倦",
       "pinyin": "pí juàn",
-      "es": "cansancio"
+      "es": "cansado, fatigado"
     }
   },
   "倔": {
-    "gloss": "terco; firme",
-    "definition": "terco; firme",
+    "gloss": "en 倔强, terco",
+    "definition": "en 倔强, terco, obstinado; juè, arisco",
     "example": {
       "word": "倔强",
       "pinyin": "jué jiàng",
@@ -3313,25 +3313,25 @@
   },
   "嚼": {
     "gloss": "masticar",
-    "definition": "masticar",
+    "definition": "masticar; jué en 咀嚼, masticar o examinar a fondo",
     "example": {
-      "word": "嚼碎",
-      "pinyin": "jiáo suì",
-      "es": "masticar"
+      "word": "细嚼慢咽",
+      "pinyin": "xì jiáo màn yàn",
+      "es": "comer despacio, masticando bien"
     }
   },
   "君": {
-    "gloss": "soberano; usted",
-    "definition": "soberano; usted",
+    "gloss": "soberano; señor",
+    "definition": "soberano, señor; tratamiento de respeto en chino clásico",
     "example": {
       "word": "君子",
       "pinyin": "jūn zǐ",
-      "es": "caballero"
+      "es": "persona de conducta noble"
     }
   },
   "菌": {
-    "gloss": "hongo; bacteria",
-    "definition": "hongo; bacteria",
+    "gloss": "bacteria; hongo",
+    "definition": "bacteria; hongo; jùn, seta",
     "example": {
       "word": "细菌",
       "pinyin": "xì jūn",
@@ -3348,8 +3348,8 @@
     }
   },
   "慨": {
-    "gloss": "suspirar; generoso",
-    "definition": "suspirar; generoso",
+    "gloss": "conmovido; generoso",
+    "definition": "profundamente conmovido; indignado; generoso",
     "example": {
       "word": "慷慨",
       "pinyin": "kāng kǎi",
@@ -3371,30 +3371,30 @@
     "example": {
       "word": "勘探",
       "pinyin": "kān tàn",
-      "es": "explorar"
+      "es": "explorar el terreno, hacer prospecciones"
     }
   },
   "堪": {
-    "gloss": "soportar; digno de",
-    "definition": "soportar; digno de",
+    "gloss": "poder; soportar",
+    "definition": "poder; soportar",
     "example": {
       "word": "难堪",
       "pinyin": "nán kān",
-      "es": "embarazoso"
+      "es": "difícil de soportar, embarazoso"
     }
   },
   "侃": {
-    "gloss": "franco; amable",
-    "definition": "franco; amable",
+    "gloss": "franco; charlar",
+    "definition": "franco; charlar",
     "example": {
       "word": "侃侃而谈",
       "pinyin": "kǎn kǎn ér tán",
-      "es": "hablar con soltura"
+      "es": "hablar con franqueza y seguridad"
     }
   },
   "慷": {
-    "gloss": "generoso; ardiente",
-    "definition": "generoso; ardiente",
+    "gloss": "en 慷慨, generoso o vehemente",
+    "definition": "en 慷慨, generoso o vehemente",
     "example": {
       "word": "慷慨",
       "pinyin": "kāng kǎi",
@@ -3403,11 +3403,11 @@
   },
   "扛": {
     "gloss": "cargar al hombro",
-    "definition": "cargar al hombro",
+    "definition": "llevar al hombro; gāng, levantar con ambas manos",
     "example": {
-      "word": "扛起",
-      "pinyin": "káng qǐ",
-      "es": "cargar"
+      "word": "肩扛",
+      "pinyin": "jiān káng",
+      "es": "llevar al hombro"
     }
   },
   "抗": {
@@ -3425,12 +3425,12 @@
     "example": {
       "word": "磕头",
       "pinyin": "kē tóu",
-      "es": "hacer una reverencia"
+      "es": "postrarse hasta tocar el suelo con la frente"
     }
   },
   "壳": {
     "gloss": "cáscara; concha",
-    "definition": "cáscara; concha",
+    "definition": "cáscara, concha o caparazón; carcasa; qiào, en términos como 地壳, corteza terrestre",
     "example": {
       "word": "贝壳",
       "pinyin": "bèi ké",
@@ -3438,12 +3438,12 @@
     }
   },
   "啃": {
-    "gloss": "roer; masticar",
-    "definition": "roer; masticar",
+    "gloss": "roer, mordisquear",
+    "definition": "roer, mordisquear; en 啃老, vivir a costa de los padres",
     "example": {
-      "word": "啃骨头",
-      "pinyin": "kěn gǔ tou",
-      "es": "roer un hueso"
+      "word": "啃老",
+      "pinyin": "kěn lǎo",
+      "es": "vivir de adulto a costa de los padres"
     }
   },
   "坑": {
@@ -3456,8 +3456,8 @@
     }
   },
   "孔": {
-    "gloss": "agujero; Confucio",
-    "definition": "agujero; Confucio",
+    "gloss": "agujero; apellido Kong",
+    "definition": "agujero; apellido Kong",
     "example": {
       "word": "孔子",
       "pinyin": "Kǒng zǐ",
@@ -3465,8 +3465,8 @@
     }
   },
   "扣": {
-    "gloss": "golpear; botón",
-    "definition": "(verbo) deducir (dinero), retener; (verbo) abrochar, abotonar; (verbo) confiscar, detener",
+    "gloss": "botón; abrochar",
+    "definition": "botón, hebilla; abrochar; descontar dinero; retener o confiscar",
     "example": {
       "word": "纽扣",
       "pinyin": "niǔ kòu",
@@ -3483,8 +3483,8 @@
     }
   },
   "酷": {
-    "gloss": "cruel; muy",
-    "definition": "(préstamo) genial, estiloso, moderno; fuerte, intenso (de vino, sabor o clima); despiadado, cruel",
+    "gloss": "cruel; intenso; genial",
+    "definition": "cruel, despiadado; intenso, extremo; genial, en lenguaje coloquial",
     "example": {
       "word": "酷热",
       "pinyin": "kù rè",
@@ -3492,8 +3492,8 @@
     }
   },
   "挎": {
-    "gloss": "llevar al hombro",
-    "definition": "llevar al hombro",
+    "gloss": "llevar al hombro o del brazo",
+    "definition": "llevar al hombro o del brazo",
     "example": {
       "word": "挎包",
       "pinyin": "kuà bāo",
@@ -3501,26 +3501,26 @@
     }
   },
   "跨": {
-    "gloss": "montar a horcajadas",
-    "definition": "montar a horcajadas",
+    "gloss": "cruzar; montar a horcajadas",
+    "definition": "cruzar; montar a horcajadas",
     "example": {
       "word": "跨越",
       "pinyin": "kuà yuè",
-      "es": "atravesar"
+      "es": "franquear, superar"
     }
   },
   "筐": {
     "gloss": "cesta",
     "definition": "cesta",
     "example": {
-      "word": "竹筐",
-      "pinyin": "zhú kuāng",
-      "es": "cesta de bambú"
+      "word": "箩筐",
+      "pinyin": "luó kuāng",
+      "es": "canasto de mimbre"
     }
   },
   "旷": {
     "gloss": "amplio; vacío",
-    "definition": "amplio; vacío",
+    "definition": "amplio, despejado; faltar a clase o al trabajo",
     "example": {
       "word": "空旷",
       "pinyin": "kōng kuàng",
@@ -3528,12 +3528,12 @@
     }
   },
   "框": {
-    "gloss": "marco",
-    "definition": "marco",
+    "gloss": "marco, armazón",
+    "definition": "marco, armazón",
     "example": {
       "word": "框架",
       "pinyin": "kuàng jià",
-      "es": "marco"
+      "es": "estructura, armazón"
     }
   },
   "眶": {
@@ -3542,25 +3542,25 @@
     "example": {
       "word": "眼眶",
       "pinyin": "yǎn kuàng",
-      "es": "órbita"
+      "es": "órbita del ojo"
     }
   },
   "溃": {
-    "gloss": "romper; derrotar",
-    "definition": "romper; derrotar",
+    "gloss": "derrumbarse; ser derrotado",
+    "definition": "derrumbarse, desintegrarse; sufrir una derrota; ulcerarse",
     "example": {
       "word": "崩溃",
       "pinyin": "bēng kuì",
-      "es": "colapso"
+      "es": "derrumbarse, venirse abajo"
     }
   },
   "馈": {
-    "gloss": "obsequiar",
-    "definition": "obsequiar",
+    "gloss": "ofrecer; regalar",
+    "definition": "ofrecer un regalo; en 反馈, comunicar una reacción",
     "example": {
       "word": "反馈",
       "pinyin": "fǎn kuì",
-      "es": "retroalimentación"
+      "es": "comentarios, respuesta a una propuesta"
     }
   },
   "捆": {
@@ -3574,7 +3574,7 @@
   },
   "阔": {
     "gloss": "amplio; ancho",
-    "definition": "amplio; ancho",
+    "definition": "ancho, espacioso; acomodado, rico",
     "example": {
       "word": "广阔",
       "pinyin": "guǎng kuò",
@@ -3591,30 +3591,30 @@
     }
   },
   "喇": {
-    "gloss": "trompetilla",
-    "definition": "trompetilla",
+    "gloss": "en 喇叭, bocina o altavoz",
+    "definition": "en 喇叭, bocina o altavoz",
     "example": {
       "word": "喇叭",
       "pinyin": "lǎ ba",
-      "es": "altavoz"
+      "es": "bocina, altavoz"
     }
   },
   "赖": {
-    "gloss": "depender; achacar",
-    "definition": "(verbo) confiar en; depender de; (verbo) desdecirse; negar responsabilidad; culpar falsamente; (adjetivo) deshonesto; desvergonzado",
+    "gloss": "depender de; culpar",
+    "definition": "depender de alguien; negar una responsabilidad; culpar injustamente; descarado",
     "example": {
       "word": "依赖",
       "pinyin": "yī lài",
-      "es": "depender"
+      "es": "depender de alguien o algo"
     }
   },
   "栏": {
-    "gloss": "valla",
-    "definition": "valla; barandilla; barrera; columna (de texto, datos o un formulario)",
+    "gloss": "valla; columna",
+    "definition": "valla, barandilla; columna de texto o datos; casilla de un formulario",
     "example": {
       "word": "栏目",
       "pinyin": "lán mù",
-      "es": "sección"
+      "es": "sección de un programa o publicación"
     }
   },
   "婪": {
@@ -3623,25 +3623,25 @@
     "example": {
       "word": "贪婪",
       "pinyin": "tān lán",
-      "es": "codicia"
+      "es": "codicioso, insaciable"
     }
   },
   "滥": {
-    "gloss": "excesivo; inundar",
-    "definition": "excesivo; inundar",
+    "gloss": "excesivo; indiscriminado",
+    "definition": "desbordarse; excesivo, indiscriminado",
     "example": {
       "word": "滥用",
       "pinyin": "làn yòng",
-      "es": "abusar de"
+      "es": "hacer un uso indebido de algo"
     }
   },
   "郎": {
-    "gloss": "caballero; joven",
-    "definition": "caballero; joven",
+    "gloss": "joven, muchacho",
+    "definition": "joven, muchacho",
     "example": {
       "word": "新郎",
       "pinyin": "xīn láng",
-      "es": "novio"
+      "es": "novio en una boda"
     }
   },
   "狼": {
@@ -3668,11 +3668,11 @@
     "example": {
       "word": "打捞",
       "pinyin": "dǎ lāo",
-      "es": "recuperar"
+      "es": "recuperar algo del agua"
     }
   },
   "牢": {
-    "gloss": "prisión",
+    "gloss": "prisión; firme",
     "definition": "prisión; firme, resistente",
     "example": {
       "word": "牢固",
@@ -3681,21 +3681,21 @@
     }
   },
   "唠": {
-    "gloss": "charlar",
-    "definition": "charlar",
+    "gloss": "en 唠叨, repetir lo mismo",
+    "definition": "en 唠叨, hablar sin parar e insistir; lào, charlar",
     "example": {
       "word": "唠叨",
       "pinyin": "láo dao",
-      "es": "parlotear"
+      "es": "dar la lata repitiendo lo mismo"
     }
   },
   "蕾": {
-    "gloss": "capullo",
-    "definition": "capullo",
+    "gloss": "capullo de una flor",
+    "definition": "capullo de una flor",
     "example": {
       "word": "花蕾",
       "pinyin": "huā lěi",
-      "es": "capullo"
+      "es": "capullo de una flor"
     }
   },
   "愣": {
@@ -3708,8 +3708,8 @@
     }
   },
   "黎": {
-    "gloss": "numeroso; apellido",
-    "definition": "numeroso; apellido",
+    "gloss": "numeroso; oscuro; apellido Li",
+    "definition": "oscuro; numeroso; apellido Li; en 黎明, amanecer",
     "example": {
       "word": "黎明",
       "pinyin": "lí míng",
@@ -3726,21 +3726,21 @@
     }
   },
   "俐": {
-    "gloss": "ágil; listo",
-    "definition": "ágil; listo",
+    "gloss": "en 伶俐, listo o hábil",
+    "definition": "en 伶俐, listo o hábil",
     "example": {
       "word": "伶俐",
       "pinyin": "líng lì",
-      "es": "listo"
+      "es": "ingenioso, hábil"
     }
   },
   "粒": {
     "gloss": "grano; partícula",
-    "definition": "(clasificador) para cosas pequeñas y redondas (pastillas, balas, granos, perlas, etc.); (sustantivo) grano, gránulo",
+    "definition": "grano, gránulo; partícula; clasificador para objetos pequeños y redondos",
     "example": {
       "word": "粒子",
       "pinyin": "lì zǐ",
-      "es": "partícula"
+      "es": "partícula en física"
     }
   },
   "廉": {
@@ -3749,12 +3749,12 @@
     "example": {
       "word": "廉洁",
       "pinyin": "lián jié",
-      "es": "integridad"
+      "es": "honrado, incorruptible"
     }
   },
   "梁": {
     "gloss": "viga; puente",
-    "definition": "viga; puente",
+    "definition": "viga; puente; apellido Liang",
     "example": {
       "word": "桥梁",
       "pinyin": "qiáo liáng",
@@ -3763,16 +3763,16 @@
   },
   "晾": {
     "gloss": "secar al aire",
-    "definition": "secar (ropa, etc.) al aire; (figurado) desairar, ignorar deliberadamente",
+    "definition": "secar al aire; ignorar deliberadamente a alguien",
     "example": {
       "word": "晾干",
       "pinyin": "liàng gān",
-      "es": "secar"
+      "es": "secar al aire"
     }
   },
   "辽": {
     "gloss": "lejano",
-    "definition": "lejano",
+    "definition": "lejano; abreviatura de Liaoning",
     "example": {
       "word": "辽阔",
       "pinyin": "liáo kuò",
@@ -3789,17 +3789,17 @@
     }
   },
   "裂": {
-    "gloss": "rajarse; partir",
-    "definition": "rajarse; partir",
+    "gloss": "agrietarse; partirse",
+    "definition": "agrietarse; partirse",
     "example": {
       "word": "破裂",
       "pinyin": "pò liè",
-      "es": "romper"
+      "es": "romperse, resquebrajarse"
     }
   },
   "淋": {
     "gloss": "empapar; gotear",
-    "definition": "empapar, verter (un líquido) sobre; colar, escurrir (líquido de comida, hierbas, etc.)",
+    "definition": "empapar; rociar o verter líquido sobre algo; gotear; lìn, colar o escurrir",
     "example": {
       "word": "淋浴",
       "pinyin": "lín yù",
@@ -3825,12 +3825,12 @@
     }
   },
   "伶": {
-    "gloss": "actor; solo",
-    "definition": "actor; solo",
+    "gloss": "actor; en 伶俐, listo",
+    "definition": "actor en la antigua China; en 伶俐, listo o hábil",
     "example": {
       "word": "伶俐",
       "pinyin": "líng lì",
-      "es": "listo"
+      "es": "ingenioso, hábil"
     }
   },
   "陵": {
@@ -3843,8 +3843,8 @@
     }
   },
   "溜": {
-    "gloss": "deslizar; escabullirse",
-    "definition": "deslizar; escabullirse",
+    "gloss": "deslizarse; escabullirse",
+    "definition": "deslizarse; escabullirse",
     "example": {
       "word": "溜走",
       "pinyin": "liū zǒu",
@@ -3861,17 +3861,17 @@
     }
   },
   "咙": {
-    "gloss": "garganta",
-    "definition": "garganta",
+    "gloss": "en 喉咙, garganta",
+    "definition": "en 喉咙, garganta",
     "example": {
       "word": "喉咙",
-      "pinyin": "hóu long",
+      "pinyin": "hóu lóng",
       "es": "garganta"
     }
   },
   "笼": {
-    "gloss": "jaula; cubrir",
-    "definition": "jaula; cubrir",
+    "gloss": "jaula; cesta",
+    "definition": "jaula, cesta; lǒng, envolver o cubrir",
     "example": {
       "word": "笼子",
       "pinyin": "lóng zi",
@@ -3897,12 +3897,12 @@
     }
   },
   "垄": {
-    "gloss": "caballón; monopolio",
-    "definition": "caballón; monopolio",
+    "gloss": "caballón de tierra",
+    "definition": "caballón de tierra entre surcos; en 垄断, monopolizar",
     "example": {
       "word": "垄断",
       "pinyin": "lǒng duàn",
-      "es": "monopolio"
+      "es": "monopolizar, monopolio"
     }
   },
   "拢": {
@@ -3916,7 +3916,7 @@
   },
   "搂": {
     "gloss": "abrazar",
-    "definition": "abrazar",
+    "definition": "abrazar, rodear con el brazo; lōu, recoger o atraer hacia uno mismo",
     "example": {
       "word": "搂抱",
       "pinyin": "lǒu bào",
@@ -3924,12 +3924,12 @@
     }
   },
   "陋": {
-    "gloss": "tosco; estrecho",
-    "definition": "tosco; estrecho",
+    "gloss": "tosco, rudimentario",
+    "definition": "tosco, rudimentario; de miras estrechas",
     "example": {
       "word": "简陋",
       "pinyin": "jiǎn lòu",
-      "es": "modesto"
+      "es": "sencillo y rudimentario"
     }
   },
   "炉": {
@@ -3942,17 +3942,17 @@
     }
   },
   "虏": {
-    "gloss": "cautivo; capturar",
-    "definition": "cautivo; capturar",
+    "gloss": "prisionero de guerra",
+    "definition": "prisionero de guerra; capturar",
     "example": {
       "word": "俘虏",
       "pinyin": "fú lǔ",
-      "es": "prisionero"
+      "es": "prisionero de guerra; capturar a alguien"
     }
   },
   "鲁": {
-    "gloss": "torpe; Shandong",
-    "definition": "torpe; Shandong",
+    "gloss": "tosco, grosero",
+    "definition": "tosco, grosero; torpe; apellido Lu; abreviatura de Shandong",
     "example": {
       "word": "粗鲁",
       "pinyin": "cū lǔ",
@@ -3969,8 +3969,8 @@
     }
   },
   "碌": {
-    "gloss": "mediocre; rocoso",
-    "definition": "mediocre; rocoso",
+    "gloss": "en 忙碌, ocupado",
+    "definition": "en 忙碌, ocupado; en 庸碌, mediocre",
     "example": {
       "word": "忙碌",
       "pinyin": "máng lù",
@@ -3978,26 +3978,26 @@
     }
   },
   "露": {
-    "gloss": "rocío; exponer",
-    "definition": "rocío; exponer",
+    "gloss": "rocío; dejar al descubierto",
+    "definition": "rocío; dejar al descubierto; lòu, mostrar o revelar en el habla cotidiana",
     "example": {
       "word": "暴露",
       "pinyin": "bào lù",
-      "es": "exponer"
+      "es": "dejar al descubierto"
     }
   },
   "侣": {
-    "gloss": "compañero",
-    "definition": "compañero",
+    "gloss": "compañero, pareja",
+    "definition": "compañero, pareja",
     "example": {
       "word": "伴侣",
       "pinyin": "bàn lǚ",
-      "es": "compañero"
+      "es": "compañero de vida, pareja"
     }
   },
   "屡": {
-    "gloss": "a menudo",
-    "definition": "a menudo",
+    "gloss": "reiteradamente; a menudo",
+    "definition": "reiteradamente; una y otra vez",
     "example": {
       "word": "屡次",
       "pinyin": "lǚ cì",
@@ -4005,12 +4005,12 @@
     }
   },
   "履": {
-    "gloss": "calzado; cumplir",
-    "definition": "calzado; cumplir",
+    "gloss": "calzado; pisar; cumplir",
+    "definition": "calzado; pisar; cumplir",
     "example": {
       "word": "履行",
       "pinyin": "lǚ xíng",
-      "es": "cumplir"
+      "es": "cumplir una obligación"
     }
   },
   "滤": {
@@ -4023,8 +4023,8 @@
     }
   },
   "掠": {
-    "gloss": "saquear; pasar",
-    "definition": "saquear; pasar",
+    "gloss": "saquear; pasar rozando",
+    "definition": "saquear; pasar rozando",
     "example": {
       "word": "掠夺",
       "pinyin": "lüè duó",
@@ -4032,8 +4032,8 @@
     }
   },
   "伦": {
-    "gloss": "relación; ética",
-    "definition": "relación; ética",
+    "gloss": "relaciones humanas",
+    "definition": "relaciones humanas; orden, coherencia; en 伦理, ética",
     "example": {
       "word": "伦理",
       "pinyin": "lún lǐ",
@@ -4041,17 +4041,17 @@
     }
   },
   "啰": {
-    "gloss": "partícula; charla",
-    "definition": "partícula; charla",
+    "gloss": "en 啰嗦, hablar de más",
+    "definition": "en 啰嗦, hablar de más o ser pesado; luo, partícula final exclamativa",
     "example": {
       "word": "啰嗦",
       "pinyin": "luō suo",
-      "es": "pesado"
+      "es": "ser pesado por hablar demasiado"
     }
   },
   "蚂": {
-    "gloss": "hormiga; sanguijuela",
-    "definition": "hormiga; sanguijuela",
+    "gloss": "en 蚂蚁, hormiga",
+    "definition": "en 蚂蚁, hormiga; mà en 蚂蚱, saltamontes",
     "example": {
       "word": "蚂蚁",
       "pinyin": "mǎ yǐ",
@@ -4060,7 +4060,7 @@
   },
   "埋": {
     "gloss": "enterrar",
-    "definition": "enterrar",
+    "definition": "enterrar; mán en 埋怨, quejarse de alguien",
     "example": {
       "word": "埋葬",
       "pinyin": "mái zàng",
@@ -4068,8 +4068,8 @@
     }
   },
   "迈": {
-    "gloss": "avanzar; viejo",
-    "definition": "dar un paso, caminar a zancadas",
+    "gloss": "dar un paso, avanzar",
+    "definition": "dar un paso, avanzar; de edad avanzada",
     "example": {
       "word": "迈步",
       "pinyin": "mài bù",
@@ -4077,8 +4077,8 @@
     }
   },
   "脉": {
-    "gloss": "vena; pulso",
-    "definition": "vena; pulso",
+    "gloss": "vaso sanguíneo; pulso",
+    "definition": "vaso sanguíneo; pulso; mò en 脉脉, con una mirada tierna",
     "example": {
       "word": "脉搏",
       "pinyin": "mài bó",
@@ -4086,8 +4086,8 @@
     }
   },
   "蛮": {
-    "gloss": "bárbaro; muy",
-    "definition": "bárbaro; muy",
+    "gloss": "bárbaro; bastante, muy",
+    "definition": "bárbaro, brutal; bastante, muy, en lenguaje coloquial",
     "example": {
       "word": "野蛮",
       "pinyin": "yě mán",
@@ -4095,8 +4095,8 @@
     }
   },
   "瞒": {
-    "gloss": "engañar; ocultar",
-    "definition": "engañar; ocultar",
+    "gloss": "ocultar algo a alguien",
+    "definition": "ocultar algo a alguien",
     "example": {
       "word": "隐瞒",
       "pinyin": "yǐn mán",
@@ -4104,8 +4104,8 @@
     }
   },
   "蔓": {
-    "gloss": "enredadera",
-    "definition": "enredadera",
+    "gloss": "tallo trepador; extenderse",
+    "definition": "tallo trepador o rastrero; extenderse; wàn, tallo de una planta trepadora, en el habla cotidiana",
     "example": {
       "word": "蔓延",
       "pinyin": "màn yán",
@@ -4113,8 +4113,8 @@
     }
   },
   "芒": {
-    "gloss": "arista; punta",
-    "definition": "arista; punta",
+    "gloss": "arista de una espiga; punta",
+    "definition": "arista de una espiga; punta; destello de luz",
     "example": {
       "word": "光芒",
       "pinyin": "guāng máng",
@@ -4122,12 +4122,12 @@
     }
   },
   "氓": {
-    "gloss": "populacho",
-    "definition": "populacho",
+    "gloss": "en 流氓, gamberro",
+    "definition": "en 流氓, gamberro o maleante; méng, la gente del pueblo en lengua clásica",
     "example": {
       "word": "流氓",
       "pinyin": "liú máng",
-      "es": "gamberro"
+      "es": "gamberro, maleante"
     }
   },
   "盲": {
@@ -4136,7 +4136,7 @@
     "example": {
       "word": "盲目",
       "pinyin": "máng mù",
-      "es": "ciego"
+      "es": "a ciegas, sin reflexionar"
     }
   },
   "茫": {
@@ -4145,7 +4145,7 @@
     "example": {
       "word": "茫然",
       "pinyin": "máng rán",
-      "es": "perdido"
+      "es": "desconcertado, sin saber qué hacer"
     }
   },
   "茂": {
@@ -4158,17 +4158,17 @@
     }
   },
   "枚": {
-    "gloss": "clasif. (pequeños)",
-    "definition": "clasif. (pequeños)",
+    "gloss": "clasificador de monedas",
+    "definition": "clasificador de objetos pequeños como monedas, anillos y sellos",
     "example": {
-      "word": "一枚",
-      "pinyin": "yì méi",
-      "es": "una unidad"
+      "word": "一枚硬币",
+      "pinyin": "yī méi yìng bì",
+      "es": "una moneda"
     }
   },
   "昧": {
-    "gloss": "oscuro; ignorar",
-    "definition": "oscuro; ignorar",
+    "gloss": "oscuro; ocultar",
+    "definition": "oscuro; ocultar; en 愚昧, ignorancia",
     "example": {
       "word": "愚昧",
       "pinyin": "yú mèi",
@@ -4176,17 +4176,17 @@
     }
   },
   "闷": {
-    "gloss": "aburrido; sofocado",
-    "definition": "aburrido; sofocado",
+    "gloss": "sofocante, sin ventilación",
+    "definition": "sofocante, sin ventilación; mèn, aburrido o abatido",
     "example": {
       "word": "闷热",
       "pinyin": "mēn rè",
-      "es": "sofocante"
+      "es": "bochornoso, de calor sofocante"
     }
   },
   "萌": {
     "gloss": "brotar",
-    "definition": "brotar",
+    "definition": "brotar; adorable, en lenguaje coloquial",
     "example": {
       "word": "萌发",
       "pinyin": "méng fā",
@@ -4194,8 +4194,8 @@
     }
   },
   "盟": {
-    "gloss": "alianza; jurar",
-    "definition": "alianza; jurar",
+    "gloss": "alianza; pacto",
+    "definition": "alianza, pacto; aliarse",
     "example": {
       "word": "联盟",
       "pinyin": "lián méng",
@@ -4203,8 +4203,8 @@
     }
   },
   "蒙": {
-    "gloss": "cubrir; ignorante",
-    "definition": "cubrir; ignorante",
+    "gloss": "cubrir; recibir",
+    "definition": "cubrir; recibir un favor o sufrir una desgracia; en 蒙蔽, engañar; mēng, quedarse aturdido; měng en 蒙古, Mongolia",
     "example": {
       "word": "蒙蔽",
       "pinyin": "méng bì",
@@ -4226,16 +4226,16 @@
     "example": {
       "word": "眯眼",
       "pinyin": "mī yǎn",
-      "es": "entornar"
+      "es": "entrecerrar los ojos"
     }
   },
   "弥": {
-    "gloss": "lleno; extender",
-    "definition": "lleno; extender",
+    "gloss": "llenar, colmar",
+    "definition": "llenar, colmar; cada vez más; en 弥补, compensar una carencia",
     "example": {
       "word": "弥补",
       "pinyin": "mí bǔ",
-      "es": "compensar"
+      "es": "compensar una carencia"
     }
   },
   "谜": {
@@ -4248,12 +4248,12 @@
     }
   },
   "泌": {
-    "gloss": "secretear",
-    "definition": "secretear",
+    "gloss": "segregar una sustancia",
+    "definition": "segregar una sustancia",
     "example": {
       "word": "分泌",
       "pinyin": "fēn mì",
-      "es": "secreción"
+      "es": "segregar, producir una secreción"
     }
   },
   "觅": {
@@ -4275,12 +4275,12 @@
     }
   },
   "勉": {
-    "gloss": "esforzarse; urgir",
-    "definition": "esforzarse; urgir",
+    "gloss": "esforzarse; animar a alguien",
+    "definition": "esforzarse; animar a alguien",
     "example": {
       "word": "勉强",
       "pinyin": "miǎn qiǎng",
-      "es": "a duras penas"
+      "es": "a duras penas, a la fuerza"
     }
   },
   "瞄": {
@@ -4293,8 +4293,8 @@
     }
   },
   "渺": {
-    "gloss": "vasto; ínfimo",
-    "definition": "vasto; ínfimo",
+    "gloss": "diminuto; vasto",
+    "definition": "diminuto, insignificante; vasto, dicho de una extensión de agua",
     "example": {
       "word": "渺小",
       "pinyin": "miǎo xiǎo",
@@ -4320,8 +4320,8 @@
     }
   },
   "灭": {
-    "gloss": "extinguir; aniquilar",
-    "definition": "extinguir, apagar (un fuego, luz, etc.); apagarse (de un fuego, luz); exterminar, eliminar (plagas, enemigos, etc.)",
+    "gloss": "apagar, extinguir",
+    "definition": "apagar o apagarse un fuego o una luz; eliminar, exterminar",
     "example": {
       "word": "消灭",
       "pinyin": "xiāo miè",
@@ -4338,17 +4338,17 @@
     }
   },
   "鸣": {
-    "gloss": "cantar (animal)",
-    "definition": "cantar (animal)",
+    "gloss": "emitir un sonido",
+    "definition": "emitir un sonido, como el canto de un ave o el chirrido de un insecto; expresar una queja o gratitud",
     "example": {
       "word": "鸣叫",
       "pinyin": "míng jiào",
-      "es": "piar"
+      "es": "cantar o emitir un sonido, dicho de un animal"
     }
   },
   "铭": {
-    "gloss": "inscribir",
-    "definition": "inscribir",
+    "gloss": "grabar, inscribir",
+    "definition": "grabar, inscribir",
     "example": {
       "word": "铭记",
       "pinyin": "míng jì",
@@ -4356,8 +4356,8 @@
     }
   },
   "谬": {
-    "gloss": "error; absurdo",
-    "definition": "error; absurdo",
+    "gloss": "erróneo, absurdo",
+    "definition": "erróneo, absurdo",
     "example": {
       "word": "荒谬",
       "pinyin": "huāng miù",
@@ -4365,21 +4365,21 @@
     }
   },
   "膜": {
-    "gloss": "membrana",
-    "definition": "membrana",
+    "gloss": "membrana, película",
+    "definition": "membrana, película",
     "example": {
       "word": "薄膜",
       "pinyin": "bó mó",
-      "es": "película fina"
+      "es": "lámina fina"
     }
   },
   "磨": {
-    "gloss": "moler; desgastar",
-    "definition": "moler; desgastar",
+    "gloss": "moler, pulir, desgastar",
+    "definition": "moler, pulir, desgastar; mò, molino de piedra",
     "example": {
       "word": "磨练",
       "pinyin": "mó liàn",
-      "es": "templar"
+      "es": "curtir, templar el carácter"
     }
   },
   "魔": {
@@ -4393,7 +4393,7 @@
   },
   "抹": {
     "gloss": "untar; borrar",
-    "definition": "untar; borrar",
+    "definition": "untar, extender una sustancia; borrar; mā, limpiar con un paño; mò, enlucir una pared",
     "example": {
       "word": "抹去",
       "pinyin": "mǒ qù",
@@ -4410,17 +4410,17 @@
     }
   },
   "莫": {
-    "gloss": "no; no hay",
-    "definition": "no; no hay",
+    "gloss": "no, en prohibiciones",
+    "definition": "no, en prohibiciones escritas; nadie; apellido Mo",
     "example": {
       "word": "莫非",
       "pinyin": "mò fēi",
-      "es": "acaso"
+      "es": "¿acaso...?"
     }
   },
   "墨": {
-    "gloss": "tinta",
-    "definition": "tinta",
+    "gloss": "tinta china",
+    "definition": "tinta china; apellido Mo; abreviatura de México",
     "example": {
       "word": "墨水",
       "pinyin": "mò shuǐ",
@@ -4428,8 +4428,8 @@
     }
   },
   "谋": {
-    "gloss": "plan; conspirar",
-    "definition": "plan; conspirar",
+    "gloss": "planear; buscar",
+    "definition": "planear; buscar, procurar; estrategia, plan",
     "example": {
       "word": "谋划",
       "pinyin": "móu huà",
@@ -4437,12 +4437,12 @@
     }
   },
   "姆": {
-    "gloss": "niñera",
-    "definition": "niñera",
+    "gloss": "en 保姆, niñera",
+    "definition": "en 保姆, niñera o empleada del hogar; antiguamente, institutriz",
     "example": {
       "word": "保姆",
       "pinyin": "bǎo mǔ",
-      "es": "niñera"
+      "es": "niñera o empleada del hogar"
     }
   },
   "沐": {
@@ -4460,7 +4460,7 @@
     "example": {
       "word": "牧场",
       "pinyin": "mù chǎng",
-      "es": "pasto"
+      "es": "pastizal, explotación ganadera"
     }
   },
   "墓": {
@@ -4473,17 +4473,17 @@
     }
   },
   "睦": {
-    "gloss": "amistoso",
-    "definition": "amistoso",
+    "gloss": "amistoso, cordial",
+    "definition": "amistoso, cordial",
     "example": {
       "word": "和睦",
       "pinyin": "hé mù",
-      "es": "armonía"
+      "es": "bien avenidos, en armonía"
     }
   },
   "挠": {
-    "gloss": "rascar; molestar",
-    "definition": "rascar; molestar",
+    "gloss": "rascar; obstaculizar",
+    "definition": "rascar; obstaculizar; ceder ante la presión",
     "example": {
       "word": "阻挠",
       "pinyin": "zǔ náo",
@@ -4492,7 +4492,7 @@
   },
   "泥": {
     "gloss": "barro",
-    "definition": "barro; arcilla; pasta/pulpa",
+    "definition": "barro, arcilla; pasta o pulpa; nì, aferrarse a una idea o norma",
     "example": {
       "word": "泥土",
       "pinyin": "ní tǔ",
@@ -4500,17 +4500,17 @@
     }
   },
   "拟": {
-    "gloss": "proyectar; imitar",
-    "definition": "proyectar; imitar",
+    "gloss": "proyectar; redactar; imitar",
+    "definition": "proyectar; redactar; imitar",
     "example": {
       "word": "拟定",
       "pinyin": "nǐ dìng",
-      "es": "redactar"
+      "es": "redactar un plan o proyecto"
     }
   },
   "逆": {
-    "gloss": "desobedecer; inverso",
-    "definition": "desobedecer; inverso",
+    "gloss": "contrario; ir en contra",
+    "definition": "contrario, inverso; ir en contra de algo; desobedecer",
     "example": {
       "word": "逆风",
       "pinyin": "nì fēng",
@@ -4532,52 +4532,52 @@
     "example": {
       "word": "酿造",
       "pinyin": "niàng zào",
-      "es": "elaborar"
+      "es": "elaborar por fermentación"
     }
   },
   "捏": {
-    "gloss": "pellizcar; amasar",
-    "definition": "pellizcar; amasar",
+    "gloss": "pellizcar; moldear",
+    "definition": "pellizcar; moldear",
     "example": {
       "word": "捏造",
       "pinyin": "niē zào",
-      "es": "inventar"
+      "es": "inventar hechos o pruebas"
     }
   },
   "拧": {
-    "gloss": "retorcer; pellizcar",
-    "definition": "retorcer; pellizcar",
+    "gloss": "girar, enroscar",
+    "definition": "girar, enroscar; níng, retorcer para escurrir",
     "example": {
       "word": "拧开",
       "pinyin": "nǐng kāi",
-      "es": "desenroscar"
+      "es": "abrir girando, desenroscar"
     }
   },
   "凝": {
-    "gloss": "coagular; concentrar",
-    "definition": "coagular; concentrar",
+    "gloss": "coagularse; concentrar",
+    "definition": "coagularse, solidificarse; concentrar la atención",
     "example": {
       "word": "凝固",
       "pinyin": "níng gù",
-      "es": "solidificar"
+      "es": "solidificarse"
     }
   },
   "扭": {
-    "gloss": "torcer, escurrir",
-    "definition": "torcer, escurrir; torcerse (un tobillo, etc.); girar (p. ej., una perilla, un mango)",
+    "gloss": "torcer, girar",
+    "definition": "torcer, girar; escurrir retorciendo; torcerse una articulación",
     "example": {
       "word": "扭转",
       "pinyin": "niǔ zhuǎn",
-      "es": "girar"
+      "es": "dar la vuelta a una situación"
     }
   },
   "纽": {
-    "gloss": "botón; nudo",
-    "definition": "botón; nudo",
+    "gloss": "botón; lazo",
+    "definition": "botón; lazo",
     "example": {
       "word": "枢纽",
       "pinyin": "shū niǔ",
-      "es": "eje"
+      "es": "nudo de comunicaciones, punto de enlace"
     }
   },
   "奴": {
@@ -4599,8 +4599,8 @@
     }
   },
   "虐": {
-    "gloss": "cruel; oprimir",
-    "definition": "cruel; oprimir",
+    "gloss": "cruel; maltratar",
+    "definition": "cruel; maltratar",
     "example": {
       "word": "虐待",
       "pinyin": "nüè dài",
@@ -4626,12 +4626,12 @@
     }
   },
   "哦": {
-    "gloss": "¿ah?; oh",
-    "definition": "¿ah?; oh",
+    "gloss": "¡ah!, al entender algo",
+    "definition": "¡ah!, al entender algo; ó, ¿ah?, con duda o sorpresa; o, partícula final de tono cordial; en 哦豁, ¡vaya!",
     "example": {
-      "word": "哦哟",
-      "pinyin": "ó yo",
-      "es": "oh"
+      "word": "哦豁",
+      "pinyin": "ò huō",
+      "es": "¡vaya!, ¡uy!, en el habla regional"
     }
   },
   "殴": {
@@ -4649,30 +4649,30 @@
     "example": {
       "word": "呕吐",
       "pinyin": "ǒu tù",
-      "es": "vómito"
+      "es": "vomitar"
     }
   },
   "趴": {
-    "gloss": "tumbado boca abajo",
-    "definition": "tumbado boca abajo",
+    "gloss": "tumbarse boca abajo",
+    "definition": "tumbarse boca abajo; inclinarse sobre una mesa",
     "example": {
-      "word": "趴下",
-      "pinyin": "pā xià",
-      "es": "tumbarse"
+      "word": "趴伏",
+      "pinyin": "pā fú",
+      "es": "tumbarse boca abajo"
     }
   },
   "徘": {
-    "gloss": "deambular",
-    "definition": "deambular",
+    "gloss": "en 徘徊, ir y venir",
+    "definition": "en 徘徊, ir y venir",
     "example": {
       "word": "徘徊",
       "pinyin": "pái huái",
-      "es": "deambular"
+      "es": "ir y venir sin decidirse"
     }
   },
   "攀": {
-    "gloss": "trepar; trepar a",
-    "definition": "trepar; trepar a",
+    "gloss": "trepar, escalar",
+    "definition": "trepar, escalar",
     "example": {
       "word": "攀登",
       "pinyin": "pān dēng",
@@ -4680,8 +4680,8 @@
     }
   },
   "叛": {
-    "gloss": "traicionar",
-    "definition": "traicionar",
+    "gloss": "rebelarse; traicionar",
+    "definition": "rebelarse; traicionar",
     "example": {
       "word": "背叛",
       "pinyin": "bèi pàn",
@@ -4698,8 +4698,8 @@
     }
   },
   "庞": {
-    "gloss": "enorme; desordenado",
-    "definition": "enorme; desordenado",
+    "gloss": "enorme",
+    "definition": "enorme; numeroso y desordenado; apellido Pang",
     "example": {
       "word": "庞大",
       "pinyin": "páng dà",
@@ -4725,8 +4725,8 @@
     }
   },
   "泡": {
-    "gloss": "burbuja; remojar",
-    "definition": "(sustantivo) burbuja, espuma, ampolla; (verbo) remojar, infusionar; (verbo) holgazanear, merodear; (jerga) ligar (con alguien)",
+    "gloss": "burbuja; dejar en remojo",
+    "definition": "burbuja, espuma, ampolla; dejar en remojo, preparar una infusión; pasar el rato; ligar, en lenguaje coloquial",
     "example": {
       "word": "泡沫",
       "pinyin": "pào mò",
@@ -4748,25 +4748,25 @@
     "example": {
       "word": "烹饪",
       "pinyin": "pēng rèn",
-      "es": "cocina"
+      "es": "cocina, arte culinario"
     }
   },
   "蓬": {
-    "gloss": "frondoso; desordenado",
-    "definition": "frondoso; desordenado",
+    "gloss": "despeinado, revuelto",
+    "definition": "despeinado, revuelto; en 蓬勃, lleno de vitalidad",
     "example": {
       "word": "蓬勃",
       "pinyin": "péng bó",
-      "es": "próspero"
+      "es": "vigoroso, floreciente"
     }
   },
   "篷": {
-    "gloss": "toldo; vela",
-    "definition": "toldo; vela",
+    "gloss": "toldo, cubierta de lona",
+    "definition": "toldo, cubierta de lona; peng con tono neutro en 帐篷, tienda de campaña",
     "example": {
       "word": "帐篷",
       "pinyin": "zhàng peng",
-      "es": "tienda"
+      "es": "tienda de campaña"
     }
   },
   "膨": {
@@ -4775,30 +4775,30 @@
     "example": {
       "word": "膨胀",
       "pinyin": "péng zhàng",
-      "es": "expandirse"
+      "es": "expandirse, hincharse"
     }
   },
   "捧": {
-    "gloss": "sostener con ambas",
-    "definition": "(verbo) sostener (algo) con las manos ahuecadas; ofrecer con ambas manos; (verbo) halagar; alabar excesivamente; (clasificador) puñado; puñado doble",
+    "gloss": "sostener con ambas manos",
+    "definition": "sostener u ofrecer con ambas manos; alabar en exceso; cantidad que cabe en las dos manos juntas",
     "example": {
       "word": "捧场",
       "pinyin": "pěng chǎng",
-      "es": "aplaudir"
+      "es": "acudir a apoyar a alguien en una actuación"
     }
   },
   "劈": {
-    "gloss": "partir; hender",
-    "definition": "partir; hender",
+    "gloss": "partir de un golpe",
+    "definition": "partir de un golpe; caer un rayo; pǐ, dividir en dos",
     "example": {
       "word": "劈开",
       "pinyin": "pī kāi",
-      "es": "partir"
+      "es": "abrir de un golpe"
     }
   },
   "屁": {
-    "gloss": "pedo; trasero",
-    "definition": "pedo; trasero",
+    "gloss": "pedo; tontería",
+    "definition": "pedo; tontería, en lenguaje vulgar; en 屁股, trasero",
     "example": {
       "word": "屁股",
       "pinyin": "pì gu",
@@ -4807,25 +4807,25 @@
   },
   "辟": {
     "gloss": "abrir; refutar",
-    "definition": "abrir; refutar",
+    "definition": "abrir, crear; refutar; bì, soberano en textos antiguos",
     "example": {
       "word": "开辟",
       "pinyin": "kāi pì",
-      "es": "abrir"
+      "es": "abrir camino, crear un nuevo espacio"
     }
   },
   "僻": {
-    "gloss": "remoto; raro",
-    "definition": "remoto; raro",
+    "gloss": "apartado; excéntrico",
+    "definition": "apartado; excéntrico",
     "example": {
       "word": "偏僻",
       "pinyin": "piān pì",
-      "es": "remoto"
+      "es": "apartado, de difícil acceso"
     }
   },
   "譬": {
-    "gloss": "metáfora; ejemplo",
-    "definition": "metáfora; ejemplo",
+    "gloss": "poner un ejemplo, comparar",
+    "definition": "poner un ejemplo, comparar",
     "example": {
       "word": "譬如",
       "pinyin": "pì rú",
@@ -4833,8 +4833,8 @@
     }
   },
   "偏": {
-    "gloss": "sesgado; parcial",
-    "definition": "sesgado; parcial",
+    "gloss": "inclinado; parcial",
+    "definition": "inclinado; parcial, sesgado; desviarse; empeñarse en algo",
     "example": {
       "word": "偏见",
       "pinyin": "piān jiàn",
@@ -4842,8 +4842,8 @@
     }
   },
   "撇": {
-    "gloss": "desechar; trazo",
-    "definition": "desechar; trazo",
+    "gloss": "dejar de lado",
+    "definition": "dejar de lado, descartar; piě, trazo descendente hacia la izquierda",
     "example": {
       "word": "撇开",
       "pinyin": "piē kāi",
@@ -4861,7 +4861,7 @@
   },
   "屏": {
     "gloss": "biombo; pantalla",
-    "definition": "biombo; pantalla",
+    "definition": "biombo, pantalla; bǐng, contener la respiración o apartar algo",
     "example": {
       "word": "屏幕",
       "pinyin": "píng mù",
@@ -4869,8 +4869,8 @@
     }
   },
   "坡": {
-    "gloss": "pendiente; ladera",
-    "definition": "(sustantivo) pendiente; (adjetivo) inclinado; sesgado",
+    "gloss": "pendiente, ladera",
+    "definition": "pendiente, ladera; inclinado",
     "example": {
       "word": "山坡",
       "pinyin": "shān pō",
@@ -4878,17 +4878,17 @@
     }
   },
   "泊": {
-    "gloss": "anclar; lago",
-    "definition": "anclar; lago",
+    "gloss": "atracar, fondear; pō, lago",
+    "definition": "atracar, fondear; pō, lago",
     "example": {
       "word": "停泊",
       "pinyin": "tíng bó",
-      "es": "atracar"
+      "es": "estar atracado o fondeado"
     }
   },
   "颇": {
-    "gloss": "bastante; algo",
-    "definition": "bastante; algo",
+    "gloss": "bastante, considerablemente",
+    "definition": "bastante, considerablemente",
     "example": {
       "word": "颇为",
       "pinyin": "pō wéi",
@@ -4896,8 +4896,8 @@
     }
   },
   "魄": {
-    "gloss": "vigor; alma",
-    "definition": "vigor; alma",
+    "gloss": "alma; vigor",
+    "definition": "alma, en lengua literaria; en 气魄, brío, determinación",
     "example": {
       "word": "气魄",
       "pinyin": "qì pò",
@@ -4905,8 +4905,8 @@
     }
   },
   "剖": {
-    "gloss": "abrir; disecar",
-    "definition": "abrir; disecar",
+    "gloss": "abrir con un corte; analizar",
+    "definition": "abrir con un corte; analizar",
     "example": {
       "word": "剖析",
       "pinyin": "pōu xī",
@@ -4914,17 +4914,17 @@
     }
   },
   "扑": {
-    "gloss": "abalarse; atacar",
-    "definition": "abalanzarse sobre, lanzarse hacia; aletear, agitar (alas, etc.); lanzarse de lleno a (una tarea, trabajo, etc.)",
+    "gloss": "abalanzarse",
+    "definition": "abalanzarse sobre algo; batir las alas; dedicarse de lleno a una tarea",
     "example": {
       "word": "扑灭",
       "pinyin": "pū miè",
-      "es": "apagar"
+      "es": "apagar un incendio, erradicar"
     }
   },
   "朴": {
-    "gloss": "sencillo; sobrio",
-    "definition": "sencillo; sobrio",
+    "gloss": "sencillo, sobrio",
+    "definition": "sencillo, sobrio; Piáo, apellido coreano Park, tradicional 朴",
     "example": {
       "word": "朴素",
       "pinyin": "pǔ sù",
@@ -4932,8 +4932,8 @@
     }
   },
   "谱": {
-    "gloss": "partitura; lista",
-    "definition": "partitura; lista",
+    "gloss": "partitura; registro",
+    "definition": "partitura; registro, lista; espectro de frecuencias",
     "example": {
       "word": "乐谱",
       "pinyin": "yuè pǔ",
@@ -4941,8 +4941,8 @@
     }
   },
   "铺": {
-    "gloss": "tienda; tender",
-    "definition": "tienda; tender",
+    "gloss": "tienda; lecho",
+    "definition": "tienda, establecimiento; lecho, litera; pū, tender, extender",
     "example": {
       "word": "店铺",
       "pinyin": "diàn pù",
@@ -4959,12 +4959,12 @@
     }
   },
   "曝": {
-    "gloss": "exponer al sol",
-    "definition": "exponer al sol",
+    "gloss": "exponer a la luz, revelar",
+    "definition": "exponer a la luz, revelar; pù, poner al sol",
     "example": {
       "word": "曝光",
       "pinyin": "bào guāng",
-      "es": "exponer"
+      "es": "exposición fotográfica o revelación de un escándalo"
     }
   },
   "凄": {
@@ -4977,8 +4977,8 @@
     }
   },
   "欺": {
-    "gloss": "engañar",
-    "definition": "engañar",
+    "gloss": "engañar; abusar de alguien",
+    "definition": "engañar; abusar de alguien",
     "example": {
       "word": "欺骗",
       "pinyin": "qī piàn",
@@ -4986,21 +4986,21 @@
     }
   },
   "漆": {
-    "gloss": "laca; barniz",
-    "definition": "laca; barniz",
+    "gloss": "laca, barniz; pintar",
+    "definition": "laca, barniz; pintar",
     "example": {
       "word": "油漆",
       "pinyin": "yóu qī",
-      "es": "pintura"
+      "es": "pintura, barniz"
     }
   },
   "歧": {
-    "gloss": "bifurcación; divergir",
-    "definition": "bifurcación; divergir",
+    "gloss": "bifurcación; divergencia",
+    "definition": "bifurcación; divergencia",
     "example": {
       "word": "分歧",
       "pinyin": "fēn qí",
-      "es": "divergencia"
+      "es": "diferencia de opinión"
     }
   },
   "旗": {
@@ -5009,7 +5009,7 @@
     "example": {
       "word": "国旗",
       "pinyin": "guó qí",
-      "es": "bandera"
+      "es": "bandera nacional"
     }
   },
   "乞": {
@@ -5022,17 +5022,17 @@
     }
   },
   "岂": {
-    "gloss": "acaso; cómo",
-    "definition": "acaso; cómo",
+    "gloss": "¿acaso...?, ¿cómo...?",
+    "definition": "¿acaso...?, ¿cómo...?, en preguntas retóricas",
     "example": {
       "word": "岂不",
       "pinyin": "qǐ bù",
-      "es": "acaso no"
+      "es": "¿acaso no...?"
     }
   },
   "迄": {
-    "gloss": "hasta; hasta ahora",
-    "definition": "hasta; hasta ahora",
+    "gloss": "hasta, en lengua escrita",
+    "definition": "hasta, en lengua escrita",
     "example": {
       "word": "迄今",
       "pinyin": "qì jīn",
@@ -5049,30 +5049,30 @@
     }
   },
   "掐": {
-    "gloss": "pellizcar; estrangular",
-    "definition": "pellizcar; estrangular",
+    "gloss": "pellizcar; apretar el cuello",
+    "definition": "pellizcar; apretar el cuello",
     "example": {
       "word": "掐断",
       "pinyin": "qiā duàn",
-      "es": "cortar"
+      "es": "cortar con las uñas o interrumpir"
     }
   },
   "恰": {
-    "gloss": "justo; adecuado",
-    "definition": "justo; adecuado",
+    "gloss": "justo, exactamente",
+    "definition": "justo, exactamente",
     "example": {
       "word": "恰好",
       "pinyin": "qià hǎo",
-      "es": "justo"
+      "es": "justo, por casualidad"
     }
   },
   "洽": {
-    "gloss": "armonizar; negociar",
-    "definition": "armonizar; negociar",
+    "gloss": "negociar; estar de acuerdo",
+    "definition": "negociar; estar de acuerdo",
     "example": {
       "word": "融洽",
       "pinyin": "róng qià",
-      "es": "armonioso"
+      "es": "armonioso, cordial"
     }
   },
   "迁": {
@@ -5085,17 +5085,17 @@
     }
   },
   "牵": {
-    "gloss": "tirar; implicar",
-    "definition": "tirar, llevar (un animal con una cuerda); (forma ligada) implicar, involucrar (ej. 牵涉, 牵连)",
+    "gloss": "tirar de algo",
+    "definition": "tirar de algo; llevar a alguien de la mano; implicar a alguien en un asunto",
     "example": {
       "word": "牵挂",
       "pinyin": "qiān guà",
-      "es": "preocuparse por"
+      "es": "estar preocupado por alguien"
     }
   },
   "潜": {
-    "gloss": "oculto; bucear",
-    "definition": "oculto; bucear",
+    "gloss": "oculto, latente; sumergirse",
+    "definition": "oculto, latente; sumergirse",
     "example": {
       "word": "潜力",
       "pinyin": "qián lì",
@@ -5103,12 +5103,12 @@
     }
   },
   "遣": {
-    "gloss": "enviar; despedir",
-    "definition": "enviar; despedir",
+    "gloss": "enviar; disipar",
+    "definition": "enviar; disipar",
     "example": {
       "word": "派遣",
       "pinyin": "pài qiǎn",
-      "es": "enviar"
+      "es": "enviar a alguien a cumplir una misión"
     }
   },
   "谴": {
@@ -5130,12 +5130,12 @@
     }
   },
   "腔": {
-    "gloss": "cavidad; tono",
-    "definition": "cavidad; tono",
+    "gloss": "cavidad; acento; melodía",
+    "definition": "cavidad; acento; melodía",
     "example": {
       "word": "腔调",
       "pinyin": "qiāng diào",
-      "es": "acento"
+      "es": "acento, manera de hablar"
     }
   },
   "侨": {
@@ -5144,7 +5144,7 @@
     "example": {
       "word": "华侨",
       "pinyin": "huá qiáo",
-      "es": "chino de ultramar"
+      "es": "ciudadano chino residente en el extranjero"
     }
   },
   "峭": {
@@ -5157,21 +5157,21 @@
     }
   },
   "窍": {
-    "gloss": "orificio; truco",
-    "definition": "orificio; truco",
+    "gloss": "orificio, abertura; truco",
+    "definition": "orificio, abertura; truco",
     "example": {
       "word": "窍门",
       "pinyin": "qiào mén",
-      "es": "truco"
+      "es": "truco, método ingenioso"
     }
   },
   "翘": {
-    "gloss": "levantar; curvar",
-    "definition": "levantar; curvar",
+    "gloss": "levantarse por un extremo",
+    "definition": "levantarse por un extremo; qiáo, alzar, sobresalir",
     "example": {
       "word": "翘起",
       "pinyin": "qiào qǐ",
-      "es": "levantar"
+      "es": "quedar levantado por un extremo"
     }
   },
   "怯": {
@@ -5189,7 +5189,7 @@
     "example": {
       "word": "盗窃",
       "pinyin": "dào qiè",
-      "es": "robo"
+      "es": "robar, cometer un hurto"
     }
   },
   "锲": {
@@ -5202,12 +5202,12 @@
     }
   },
   "侵": {
-    "gloss": "invadir",
-    "definition": "invadir",
+    "gloss": "invadir, vulnerar",
+    "definition": "invadir, vulnerar",
     "example": {
       "word": "侵略",
       "pinyin": "qīn lüè",
-      "es": "agresión"
+      "es": "invadir, invasión"
     }
   },
   "钦": {
@@ -5220,17 +5220,17 @@
     }
   },
   "禽": {
-    "gloss": "ave; pájaro",
-    "definition": "ave; pájaro",
+    "gloss": "ave",
+    "definition": "ave",
     "example": {
       "word": "禽兽",
       "pinyin": "qín shòu",
-      "es": "bestias"
+      "es": "aves y otros animales o, como insulto, bestia"
     }
   },
   "寝": {
-    "gloss": "dormir; dormitorio",
-    "definition": "dormir; dormitorio",
+    "gloss": "dormir, acostarse",
+    "definition": "dormir, acostarse",
     "example": {
       "word": "寝室",
       "pinyin": "qǐn shì",
@@ -5247,8 +5247,8 @@
     }
   },
   "擎": {
-    "gloss": "levantar; sostener",
-    "definition": "levantar; sostener",
+    "gloss": "sostener en alto",
+    "definition": "sostener en alto; en 引擎, motor",
     "example": {
       "word": "引擎",
       "pinyin": "yǐn qíng",
@@ -5265,8 +5265,8 @@
     }
   },
   "曲": {
-    "gloss": "curva; canción",
-    "definition": "curva; canción",
+    "gloss": "melodía, canción; qū, curvo",
+    "definition": "melodía, canción; qū, curvo",
     "example": {
       "word": "歌曲",
       "pinyin": "gē qǔ",
@@ -5279,16 +5279,16 @@
     "example": {
       "word": "驱赶",
       "pinyin": "qū gǎn",
-      "es": "echar"
+      "es": "ahuyentar"
     }
   },
   "渠": {
-    "gloss": "canal; acequia",
-    "definition": "canal; acequia",
+    "gloss": "canal, acequia",
+    "definition": "canal, acequia",
     "example": {
       "word": "渠道",
       "pinyin": "qú dào",
-      "es": "canal"
+      "es": "canal de riego o vía de comunicación"
     }
   },
   "犬": {
@@ -5301,12 +5301,12 @@
     }
   },
   "券": {
-    "gloss": "cupón; título",
-    "definition": "(sustantivo) billete, vale, cupón; (sustantivo) bono, título valor; (sustantivo) escritura, contrato, certificado",
+    "gloss": "vale, cupón, bono",
+    "definition": "vale, cupón, billete; bono o título financiero; documento que acredita un derecho",
     "example": {
       "word": "证券",
       "pinyin": "zhèng quàn",
-      "es": "valores"
+      "es": "valores financieros"
     }
   },
   "瘸": {
@@ -5360,12 +5360,12 @@
     "example": {
       "word": "惹事",
       "pinyin": "rě shì",
-      "es": "buscar problemas"
+      "es": "causar problemas"
     }
   },
   "仁": {
     "gloss": "benevolencia",
-    "definition": "benevolencia",
+    "definition": "benevolencia, humanidad; parte comestible de una semilla o fruto seco",
     "example": {
       "word": "仁慈",
       "pinyin": "rén cí",
@@ -5387,16 +5387,16 @@
     "example": {
       "word": "烹饪",
       "pinyin": "pēng rèn",
-      "es": "cocina"
+      "es": "cocina, arte culinario"
     }
   },
   "绒": {
-    "gloss": "felpa; terciopelo",
-    "definition": "felpa; terciopelo",
+    "gloss": "terciopelo, lana fina",
+    "definition": "terciopelo, lana fina",
     "example": {
       "word": "绒毛",
       "pinyin": "róng máo",
-      "es": "pelusa"
+      "es": "pelusa, vello suave"
     }
   },
   "溶": {
@@ -5409,12 +5409,12 @@
     }
   },
   "融": {
-    "gloss": "fundir; armonizar",
-    "definition": "fundir; armonizar",
+    "gloss": "fundirse; integrarse",
+    "definition": "fundirse; integrarse",
     "example": {
       "word": "融化",
       "pinyin": "róng huà",
-      "es": "derretir"
+      "es": "derretirse"
     }
   },
   "揉": {
@@ -5422,8 +5422,8 @@
     "definition": "amasar; frotar",
     "example": {
       "word": "揉搓",
-      "pinyin": "róu cuō",
-      "es": "amasar"
+      "pinyin": "róu cuo",
+      "es": "frotar entre las manos"
     }
   },
   "儒": {
@@ -5463,8 +5463,8 @@
     }
   },
   "若": {
-    "gloss": "si; como",
-    "definition": "si; como",
+    "gloss": "si, en caso de que; como",
+    "definition": "si, en caso de que; como, parecerse a; en 若干, varios",
     "example": {
       "word": "若干",
       "pinyin": "ruò gān",
@@ -5472,8 +5472,8 @@
     }
   },
   "撒": {
-    "gloss": "soltar, liberar",
-    "definition": "soltar, liberar; lanzar, arrojar (una red)",
+    "gloss": "soltar; lanzar una red",
+    "definition": "soltar, lanzar una red; en 撒谎, mentir; sǎ, esparcir o derramar",
     "example": {
       "word": "撒谎",
       "pinyin": "sā huǎng",
@@ -5481,26 +5481,26 @@
     }
   },
   "塞": {
-    "gloss": "tapar; frontera",
-    "definition": "(verbo) rellenar, meter a la fuerza; bloquear, tapar; (sustantivo) corcho, tapón",
+    "gloss": "obstruir",
+    "definition": "obstruir; sāi, meter a presión; sài, paso fronterizo",
     "example": {
       "word": "堵塞",
       "pinyin": "dǔ sè",
-      "es": "obstruir"
+      "es": "atascar, obstruir"
     }
   },
   "桑": {
-    "gloss": "moral; apellido",
-    "definition": "moral; apellido",
+    "gloss": "morera",
+    "definition": "morera",
     "example": {
       "word": "桑树",
       "pinyin": "sāng shù",
-      "es": "moral"
+      "es": "morera"
     }
   },
   "丧": {
-    "gloss": "luto; perder",
-    "definition": "luto; perder",
+    "gloss": "perder",
+    "definition": "perder, desanimarse; sāng, luto o funeral",
     "example": {
       "word": "丧失",
       "pinyin": "sàng shī",
@@ -5508,30 +5508,30 @@
     }
   },
   "骚": {
-    "gloss": "molestar; inquieto",
-    "definition": "molestar; inquieto",
+    "gloss": "molestar, perturbar",
+    "definition": "molestar, perturbar",
     "example": {
       "word": "骚扰",
       "pinyin": "sāo rǎo",
-      "es": "acosar"
+      "es": "hostigar, acosar"
     }
   },
   "嫂": {
-    "gloss": "cuñada",
-    "definition": "cuñada",
+    "gloss": "esposa del hermano mayor",
+    "definition": "esposa del hermano mayor",
     "example": {
       "word": "嫂子",
       "pinyin": "sǎo zi",
-      "es": "cuñada"
+      "es": "cuñada, esposa del hermano mayor"
     }
   },
   "涩": {
-    "gloss": "áspero; astringente",
-    "definition": "áspero; astringente",
+    "gloss": "áspero, astringente",
+    "definition": "áspero, astringente",
     "example": {
       "word": "苦涩",
       "pinyin": "kǔ sè",
-      "es": "amargo"
+      "es": "amargo y astringente"
     }
   },
   "啬": {
@@ -5544,8 +5544,8 @@
     }
   },
   "刹": {
-    "gloss": "templo; frenar",
-    "definition": "templo; frenar",
+    "gloss": "frenar",
+    "definition": "frenar, detener; chà, templo budista; chà en 刹那, instante",
     "example": {
       "word": "刹车",
       "pinyin": "shā chē",
@@ -5553,44 +5553,44 @@
     }
   },
   "啥": {
-    "gloss": "qué",
-    "definition": "qué",
+    "gloss": "qué, en lenguaje coloquial",
+    "definition": "qué, en lenguaje coloquial",
     "example": {
-      "word": "啥事",
-      "pinyin": "shá shì",
-      "es": "qué pasa"
+      "word": "为啥",
+      "pinyin": "wèi shá",
+      "es": "¿por qué?"
     }
   },
   "筛": {
-    "gloss": "cribar; colar",
-    "definition": "cribar; colar",
+    "gloss": "criba; tamizar, filtrar",
+    "definition": "criba; tamizar, filtrar",
     "example": {
       "word": "筛选",
       "pinyin": "shāi xuǎn",
-      "es": "seleccionar"
+      "es": "seleccionar mediante un filtro"
     }
   },
   "擅": {
-    "gloss": "especializarse; osar",
-    "definition": "especializarse; osar",
+    "gloss": "destacar en algo",
+    "definition": "destacar en algo; actuar por cuenta propia sin autorización",
     "example": {
       "word": "擅长",
       "pinyin": "shàn cháng",
-      "es": "ser bueno en"
+      "es": "destacar en algo"
     }
   },
   "捎": {
-    "gloss": "llevar de paso",
-    "definition": "llevar de paso",
+    "gloss": "llevar algo de paso",
+    "definition": "llevar algo de paso",
     "example": {
-      "word": "捎带",
-      "pinyin": "shāo dài",
-      "es": "de paso"
+      "word": "捎信",
+      "pinyin": "shāo xìn",
+      "es": "llevar una carta o transmitir un recado"
     }
   },
   "梢": {
-    "gloss": "punta; extremo",
-    "definition": "punta; extremo",
+    "gloss": "punta de una rama",
+    "definition": "punta de una rama",
     "example": {
       "word": "树梢",
       "pinyin": "shù shāo",
@@ -5598,8 +5598,8 @@
     }
   },
   "哨": {
-    "gloss": "silbato; puesto",
-    "definition": "silbato; puesto",
+    "gloss": "silbato; centinela",
+    "definition": "silbato; centinela",
     "example": {
       "word": "口哨",
       "pinyin": "kǒu shào",
@@ -5607,12 +5607,12 @@
     }
   },
   "奢": {
-    "gloss": "lujoso; excesivo",
-    "definition": "lujoso; excesivo",
+    "gloss": "lujoso, extravagante",
+    "definition": "lujoso, extravagante",
     "example": {
       "word": "奢侈",
       "pinyin": "shē chǐ",
-      "es": "lujo"
+      "es": "lujo; lujoso, extravagante"
     }
   },
   "舌": {
@@ -5643,8 +5643,8 @@
     }
   },
   "绅": {
-    "gloss": "gentry; faja",
-    "definition": "gentry; faja",
+    "gloss": "miembro de la élite local",
+    "definition": "miembro de la élite local en la China tradicional; en 绅士, caballero",
     "example": {
       "word": "绅士",
       "pinyin": "shēn shì",
@@ -5666,16 +5666,16 @@
     "example": {
       "word": "渗透",
       "pinyin": "shèn tòu",
-      "es": "permear"
+      "es": "penetrar, infiltrarse"
     }
   },
   "牲": {
-    "gloss": "animal de sacrificio",
-    "definition": "animal de sacrificio",
+    "gloss": "animal doméstico",
+    "definition": "animal doméstico; animal destinado al sacrificio",
     "example": {
       "word": "牲口",
       "pinyin": "shēng kou",
-      "es": "ganado"
+      "es": "animal de carga o de tiro"
     }
   },
   "圣": {
@@ -5688,8 +5688,8 @@
     }
   },
   "盛": {
-    "gloss": "próspero; contener",
-    "definition": "próspero; contener",
+    "gloss": "próspero, espléndido",
+    "definition": "próspero, espléndido; chéng, contener o servir comida",
     "example": {
       "word": "盛大",
       "pinyin": "shèng dà",
@@ -5706,8 +5706,8 @@
     }
   },
   "蚀": {
-    "gloss": "erosionar; eclipse",
-    "definition": "erosionar; eclipse",
+    "gloss": "corroer, erosionar",
+    "definition": "corroer, erosionar; en 日蚀, eclipse solar",
     "example": {
       "word": "腐蚀",
       "pinyin": "fǔ shí",
@@ -5715,8 +5715,8 @@
     }
   },
   "氏": {
-    "gloss": "clan; señor",
-    "definition": "clan; señor",
+    "gloss": "apellido, clan",
+    "definition": "apellido, clan",
     "example": {
       "word": "姓氏",
       "pinyin": "xìng shì",
@@ -5724,8 +5724,8 @@
     }
   },
   "逝": {
-    "gloss": "fallecer; pasar",
-    "definition": "fallecer; pasar",
+    "gloss": "transcurrir; fallecer",
+    "definition": "transcurrir; fallecer",
     "example": {
       "word": "逝世",
       "pinyin": "shì shì",
@@ -5751,35 +5751,35 @@
     }
   },
   "抒": {
-    "gloss": "expresar",
-    "definition": "expresar",
+    "gloss": "expresar sentimientos",
+    "definition": "expresar sentimientos",
     "example": {
       "word": "抒情",
       "pinyin": "shū qíng",
-      "es": "lírico"
+      "es": "expresar sentimientos, lírico"
     }
   },
   "疏": {
-    "gloss": "descuidar; escaso",
-    "definition": "descuidar; escaso",
+    "gloss": "disperso; descuidar",
+    "definition": "disperso, poco denso; descuidar; despejar un cauce",
     "example": {
       "word": "疏忽",
-      "pinyin": "shū hū",
-      "es": "descuido"
+      "pinyin": "shū hu",
+      "es": "descuido, pasar algo por alto"
     }
   },
   "署": {
-    "gloss": "oficina; firmar",
-    "definition": "oficina; firmar",
+    "gloss": "oficina; firmar; disponer",
+    "definition": "oficina; firmar; disponer",
     "example": {
       "word": "部署",
       "pinyin": "bù shǔ",
-      "es": "desplegar"
+      "es": "desplegar, organizar"
     }
   },
   "竖": {
-    "gloss": "vertical; erguir",
-    "definition": "(adjetivo) vertical, erguido; (verbo) erigir, poner vertical; (sustantivo) trazo vertical (en caracteres chinos)",
+    "gloss": "vertical; poner en pie",
+    "definition": "vertical; poner en pie, erigir; trazo vertical de un carácter",
     "example": {
       "word": "竖立",
       "pinyin": "shù lì",
@@ -5814,26 +5814,26 @@
     }
   },
   "衰": {
-    "gloss": "declinar; debilitar",
-    "definition": "declinar; debilitar",
+    "gloss": "decaer, debilitarse",
+    "definition": "decaer, debilitarse",
     "example": {
       "word": "衰落",
       "pinyin": "shuāi luò",
-      "es": "decadencia"
+      "es": "decaer, entrar en declive"
     }
   },
   "涮": {
-    "gloss": "enjuagar; fondue",
-    "definition": "enjuagar; fondue",
+    "gloss": "enjuagar",
+    "definition": "enjuagar; cocer brevemente en caldo hirviendo",
     "example": {
-      "word": "涮锅",
-      "pinyin": "shuàn guō",
-      "es": "hot pot"
+      "word": "涮羊肉",
+      "pinyin": "shuàn yáng ròu",
+      "es": "finas lonchas de cordero cocidas en caldo"
     }
   },
   "霜": {
-    "gloss": "escarcha",
-    "definition": "escarcha",
+    "gloss": "escarcha; crema cosmética",
+    "definition": "escarcha; crema cosmética",
     "example": {
       "word": "霜冻",
       "pinyin": "shuāng dòng",
@@ -5841,8 +5841,8 @@
     }
   },
   "爽": {
-    "gloss": "fresco; agradable",
-    "definition": "fresco; agradable",
+    "gloss": "fresco, agradable",
+    "definition": "fresco, agradable; franco, directo; sentirse a gusto",
     "example": {
       "word": "凉爽",
       "pinyin": "liáng shuǎng",
@@ -5859,21 +5859,21 @@
     }
   },
   "烁": {
-    "gloss": "brillar; chispear",
-    "definition": "brillar; chispear",
+    "gloss": "brillar, relucir",
+    "definition": "brillar, relucir",
     "example": {
       "word": "闪烁",
       "pinyin": "shǎn shuò",
-      "es": "parpadear"
+      "es": "centellear, titilar"
     }
   },
   "斯": {
-    "gloss": "este; así",
-    "definition": "este; así",
+    "gloss": "este, en lengua clásica",
+    "definition": "este, en lengua clásica; sílaba en nombres extranjeros; en 斯文, refinado",
     "example": {
       "word": "斯文",
-      "pinyin": "sī wén",
-      "es": "educado"
+      "pinyin": "sī wen",
+      "es": "educado, de modales refinados"
     }
   },
   "寺": {
@@ -5895,8 +5895,8 @@
     }
   },
   "肆": {
-    "gloss": "desenfreno; cuatro",
-    "definition": "desenfreno; cuatro",
+    "gloss": "sin freno; cuatro",
+    "definition": "sin freno, desenfrenado; cuatro en documentos contables; tienda, en textos antiguos",
     "example": {
       "word": "放肆",
       "pinyin": "fàng sì",
@@ -5904,17 +5904,17 @@
     }
   },
   "耸": {
-    "gloss": "erizar; elevar",
-    "definition": "erizar; elevar",
+    "gloss": "alzarse; encoger los hombros",
+    "definition": "alzarse; encoger los hombros",
     "example": {
       "word": "耸立",
       "pinyin": "sǒng lì",
-      "es": "erigirse"
+      "es": "alzarse imponente"
     }
   },
   "讼": {
-    "gloss": "litigio; acusar",
-    "definition": "litigio; acusar",
+    "gloss": "litigio, pleito",
+    "definition": "litigio, pleito",
     "example": {
       "word": "诉讼",
       "pinyin": "sù sòng",
@@ -5922,12 +5922,12 @@
     }
   },
   "诵": {
-    "gloss": "recitar",
-    "definition": "recitar",
+    "gloss": "recitar, leer en voz alta",
+    "definition": "recitar, leer en voz alta",
     "example": {
       "word": "朗诵",
       "pinyin": "lǎng sòng",
-      "es": "recitar"
+      "es": "recitar en voz alta"
     }
   },
   "颂": {
@@ -5941,20 +5941,20 @@
   },
   "艘": {
     "gloss": "clasificador de barcos",
-    "definition": "(clasificador) para barcos y lanchas",
+    "definition": "clasificador de barcos",
     "example": {
       "word": "一艘船",
-      "pinyin": "yì sōu chuán",
+      "pinyin": "yī sōu chuán",
       "es": "un barco"
     }
   },
   "苏": {
-    "gloss": "revivir; Jiangsu",
-    "definition": "revivir; Jiangsu",
+    "gloss": "recobrar el conocimiento",
+    "definition": "recobrar el conocimiento, tradicional 甦 o 蘇; abreviatura de Jiangsu, tradicional 蘇",
     "example": {
       "word": "苏醒",
       "pinyin": "sū xǐng",
-      "es": "despertar"
+      "es": "volver en sí"
     }
   },
   "隧": {
@@ -5985,8 +5985,8 @@
     }
   },
   "塔": {
-    "gloss": "pagoda",
-    "definition": "pagoda; torre; estupa (budista)",
+    "gloss": "torre, pagoda",
+    "definition": "torre, pagoda; estupa budista",
     "example": {
       "word": "宝塔",
       "pinyin": "bǎo tǎ",
@@ -5994,35 +5994,35 @@
     }
   },
   "拓": {
-    "gloss": "expandir; abrir",
-    "definition": "expandir; abrir",
+    "gloss": "abrir, expandir",
+    "definition": "abrir, expandir; tà, reproducir una inscripción por frotamiento",
     "example": {
       "word": "开拓",
       "pinyin": "kāi tuò",
-      "es": "abrir"
+      "es": "abrir nuevos caminos"
     }
   },
   "踏": {
-    "gloss": "pisar",
-    "definition": "pisar",
+    "gloss": "en 踏实, tranquilo o concienzudo",
+    "definition": "en 踏实, sentirse seguro o trabajar a conciencia; tà, pisar",
     "example": {
       "word": "踏实",
       "pinyin": "tā shi",
-      "es": "sólido"
+      "es": "tranquilo, sin inquietud, o constante y concienzudo"
     }
   },
   "蹋": {
-    "gloss": "pisar; tropezar",
-    "definition": "pisar; tropezar",
+    "gloss": "pisotear",
+    "definition": "pisotear; en 糟蹋, estropear o malgastar",
     "example": {
       "word": "糟蹋",
-      "pinyin": "zāo ta",
-      "es": "estropear"
+      "pinyin": "zāo tà",
+      "es": "estropear, echar a perder"
     }
   },
   "胎": {
-    "gloss": "embrión; feto",
-    "definition": "embrión; feto",
+    "gloss": "feto; neumático",
+    "definition": "feto; camada; neumático",
     "example": {
       "word": "轮胎",
       "pinyin": "lún tāi",
@@ -6030,17 +6030,17 @@
     }
   },
   "汰": {
-    "gloss": "eliminar; lavar",
-    "definition": "eliminar; lavar",
+    "gloss": "eliminar, descartar",
+    "definition": "eliminar, descartar",
     "example": {
       "word": "淘汰",
       "pinyin": "táo tài",
-      "es": "eliminar"
+      "es": "eliminar, descartar"
     }
   },
   "泰": {
-    "gloss": "grande; Tailandia",
-    "definition": "grande; Tailandia",
+    "gloss": "tranquilo; grandioso",
+    "definition": "tranquilo, seguro; grandioso; nombre del monte Tai; abreviatura de Tailandia",
     "example": {
       "word": "泰山",
       "pinyin": "Tài Shān",
@@ -6048,21 +6048,21 @@
     }
   },
   "贪": {
-    "gloss": "codicioso",
-    "definition": "codicioso",
+    "gloss": "codiciar; codicioso",
+    "definition": "codiciar; codicioso, corrupto",
     "example": {
       "word": "贪婪",
       "pinyin": "tān lán",
-      "es": "codicia"
+      "es": "codicioso, insaciable"
     }
   },
   "摊": {
-    "gloss": "extender; puesto",
-    "definition": "extender; puesto",
+    "gloss": "extender; puesto de venta",
+    "definition": "extender; puesto de venta",
     "example": {
       "word": "摊子",
       "pinyin": "tān zi",
-      "es": "puesto"
+      "es": "puesto de venta"
     }
   },
   "瘫": {
@@ -6071,12 +6071,12 @@
     "example": {
       "word": "瘫痪",
       "pinyin": "tān huàn",
-      "es": "parálisis"
+      "es": "parálisis; quedar paralizado"
     }
   },
   "坛": {
-    "gloss": "altar; foro",
-    "definition": "altar; foro",
+    "gloss": "altar; tribuna",
+    "definition": "altar, tribuna; círculo profesional o artístico; en 论坛, foro",
     "example": {
       "word": "论坛",
       "pinyin": "lùn tán",
@@ -6084,12 +6084,12 @@
     }
   },
   "叹": {
-    "gloss": "suspirar; admirar",
-    "definition": "suspirar; admirar",
+    "gloss": "suspirar, exclamar",
+    "definition": "suspirar, exclamar",
     "example": {
       "word": "感叹",
       "pinyin": "gǎn tàn",
-      "es": "suspirar"
+      "es": "suspirar de emoción, lamentarse"
     }
   },
   "探": {
@@ -6111,8 +6111,8 @@
     }
   },
   "唐": {
-    "gloss": "Tang; chino",
-    "definition": "Tang; chino",
+    "gloss": "dinastía Tang; apellido Tang",
+    "definition": "dinastía Tang; apellido Tang; en 唐人街, barrio chino",
     "example": {
       "word": "唐朝",
       "pinyin": "Táng cháo",
@@ -6120,12 +6120,12 @@
     }
   },
   "堂": {
-    "gloss": "salón; aula",
-    "definition": "salón; aula",
+    "gloss": "salón, sala grande",
+    "definition": "salón, sala grande; clasificador de clases; en 堂兄弟 y 堂姐妹, primos cuyos padres son hermanos varones",
     "example": {
       "word": "课堂",
       "pinyin": "kè táng",
-      "es": "aula"
+      "es": "aula, clase"
     }
   },
   "膛": {
@@ -6147,62 +6147,62 @@
     }
   },
   "涛": {
-    "gloss": "olas grandes",
-    "definition": "olas grandes",
+    "gloss": "ola grande",
+    "definition": "ola grande",
     "example": {
       "word": "波涛",
       "pinyin": "bō tāo",
-      "es": "olas"
+      "es": "oleaje, grandes olas"
     }
   },
   "掏": {
-    "gloss": "sacar; vaciar",
-    "definition": "sacar o extraer (de un bolsillo, bolsa o recipiente); cucharar",
+    "gloss": "sacar de un bolsillo",
+    "definition": "sacar algo de un bolsillo o un bolso; vaciar con la mano o una cuchara",
     "example": {
       "word": "掏出",
       "pinyin": "tāo chū",
-      "es": "sacar"
+      "es": "sacar algo del bolsillo"
     }
   },
   "滔": {
-    "gloss": "desbordar; torrente",
-    "definition": "desbordar; torrente",
+    "gloss": "desbordarse, inundar",
+    "definition": "desbordarse, inundar",
     "example": {
       "word": "滔滔",
       "pinyin": "tāo tāo",
-      "es": "a raudales"
+      "es": "a raudales, sin cesar"
     }
   },
   "陶": {
-    "gloss": "cerámica; moldear",
-    "definition": "cerámica; moldear",
+    "gloss": "cerámica; apellido Tao",
+    "definition": "cerámica; apellido Tao",
     "example": {
       "word": "陶瓷",
       "pinyin": "táo cí",
-      "es": "cerámica"
+      "es": "cerámica y porcelana"
     }
   },
   "腾": {
-    "gloss": "elevarse; galopar",
-    "definition": "elevarse; galopar",
+    "gloss": "elevarse, galopar",
+    "definition": "elevarse, galopar; dejar espacio libre",
     "example": {
       "word": "腾飞",
       "pinyin": "téng fēi",
-      "es": "despegar"
+      "es": "alzar el vuelo, despegar"
     }
   },
   "剔": {
-    "gloss": "sacar; limpia",
-    "definition": "sacar; limpia",
+    "gloss": "quitar, separar",
+    "definition": "quitar, separar; ti con tono neutro en 挑剔, poner pegas",
     "example": {
-      "word": "挑剔",
-      "pinyin": "tiāo ti",
-      "es": "quisquilloso"
+      "word": "剔除",
+      "pinyin": "tī chú",
+      "es": "eliminar, descartar"
     }
   },
   "涕": {
-    "gloss": "lágrima; mocos",
-    "definition": "lágrima; mocos",
+    "gloss": "lágrimas; mocos",
+    "definition": "lágrimas, en lengua clásica; en 鼻涕, mocos",
     "example": {
       "word": "鼻涕",
       "pinyin": "bí tì",
@@ -6210,12 +6210,12 @@
     }
   },
   "惕": {
-    "gloss": "cauteloso",
-    "definition": "cauteloso",
+    "gloss": "estar alerta",
+    "definition": "estar alerta",
     "example": {
       "word": "警惕",
       "pinyin": "jǐng tì",
-      "es": "alerta"
+      "es": "mantenerse alerta"
     }
   },
   "添": {
@@ -6246,17 +6246,17 @@
     }
   },
   "帖": {
-    "gloss": "aviso; invitación",
-    "definition": "aviso; invitación",
+    "gloss": "invitación, tarjeta",
+    "definition": "invitación, tarjeta; tiē, dócil o apropiado; tiè, modelo de caligrafía",
     "example": {
       "word": "请帖",
       "pinyin": "qǐng tiě",
-      "es": "invitación"
+      "es": "tarjeta de invitación"
     }
   },
   "亭": {
-    "gloss": "pabellón",
-    "definition": "pabellón",
+    "gloss": "pabellón; quiosco",
+    "definition": "pabellón; quiosco",
     "example": {
       "word": "亭子",
       "pinyin": "tíng zi",
@@ -6291,12 +6291,12 @@
     }
   },
   "凸": {
-    "gloss": "convexo; sobresalir",
-    "definition": "convexo; sobresalir",
+    "gloss": "sobresalir, ser convexo",
+    "definition": "sobresalir, ser convexo",
     "example": {
-      "word": "突出",
-      "pinyin": "tū chū",
-      "es": "destacar"
+      "word": "凸起",
+      "pinyin": "tū qǐ",
+      "es": "sobresalir, formar un saliente"
     }
   },
   "秃": {
@@ -6310,7 +6310,7 @@
   },
   "徒": {
     "gloss": "discípulo; a pie",
-    "definition": "discípulo; a pie",
+    "definition": "discípulo, aprendiz; a pie; en vano",
     "example": {
       "word": "徒弟",
       "pinyin": "tú dì",
@@ -6318,8 +6318,8 @@
     }
   },
   "吞": {
-    "gloss": "tragar; anexar",
-    "definition": "tragar (comida, pastillas, emociones); absorber, anexar (una empresa, territorio)",
+    "gloss": "tragar; absorber",
+    "definition": "tragar; reprimir una emoción; absorber una empresa o anexionarse un territorio",
     "example": {
       "word": "吞咽",
       "pinyin": "tūn yàn",
@@ -6327,21 +6327,21 @@
     }
   },
   "拖": {
-    "gloss": "arrastrar; retrasar",
-    "definition": "arrastrar, remolcar, ir a la zaga; trapear (el piso); retrasar, prolongar",
+    "gloss": "arrastrar, remolcar",
+    "definition": "arrastrar, remolcar; fregar el suelo; retrasar, prolongar",
     "example": {
       "word": "拖延",
       "pinyin": "tuō yán",
-      "es": "retrasar"
+      "es": "retrasar, dar largas"
     }
   },
   "妥": {
-    "gloss": "adecuado; seguro",
-    "definition": "adecuado; seguro",
+    "gloss": "adecuado, dispuesto",
+    "definition": "adecuado, dispuesto",
     "example": {
       "word": "妥当",
       "pinyin": "tuǒ dang",
-      "es": "adecuado"
+      "es": "adecuado, en orden"
     }
   },
   "椭": {
@@ -6372,17 +6372,17 @@
     }
   },
   "娃": {
-    "gloss": "bebé; muñeca",
-    "definition": "bebé; muñeca",
+    "gloss": "niño pequeño; muñeco",
+    "definition": "niño pequeño; muñeco",
     "example": {
       "word": "娃娃",
       "pinyin": "wá wa",
-      "es": "muñeco"
+      "es": "niño pequeño o muñeco"
     }
   },
   "瓦": {
-    "gloss": "teja; loza",
-    "definition": "teja; loza",
+    "gloss": "teja; vatio",
+    "definition": "teja; vatio",
     "example": {
       "word": "瓦片",
       "pinyin": "wǎ piàn",
@@ -6390,12 +6390,12 @@
     }
   },
   "湾": {
-    "gloss": "bahía; curva",
-    "definition": "bahía; curva",
+    "gloss": "bahía, golfo",
+    "definition": "bahía, golfo",
     "example": {
       "word": "海湾",
       "pinyin": "hǎi wān",
-      "es": "golfo"
+      "es": "bahía, golfo"
     }
   },
   "丸": {
@@ -6444,12 +6444,12 @@
     }
   },
   "枉": {
-    "gloss": "en vano; torcido",
-    "definition": "en vano; torcido",
+    "gloss": "en vano",
+    "definition": "en vano; injustamente; wang con tono neutro en 冤枉, acusar injustamente",
     "example": {
-      "word": "冤枉",
-      "pinyin": "yuān wang",
-      "es": "injusticia"
+      "word": "枉费",
+      "pinyin": "wǎng fèi",
+      "es": "gastar en vano"
     }
   },
   "妄": {
@@ -6458,7 +6458,7 @@
     "example": {
       "word": "妄想",
       "pinyin": "wàng xiǎng",
-      "es": "ilusión"
+      "es": "hacerse falsas ilusiones, delirio"
     }
   },
   "旺": {
@@ -6471,12 +6471,12 @@
     }
   },
   "伪": {
-    "gloss": "falso; falso",
-    "definition": "falso; falso",
+    "gloss": "falso, falsificado",
+    "definition": "falso, falsificado",
     "example": {
-      "word": "虚假",
-      "pinyin": "xū jiǎ",
-      "es": "falso"
+      "word": "伪造",
+      "pinyin": "wěi zào",
+      "es": "falsificar"
     }
   },
   "纬": {
@@ -6489,39 +6489,39 @@
     }
   },
   "萎": {
-    "gloss": "marchitarse",
-    "definition": "marchitarse",
+    "gloss": "marchitarse, atrofiarse",
+    "definition": "marchitarse, atrofiarse",
     "example": {
       "word": "萎缩",
       "pinyin": "wěi suō",
-      "es": "atrofiarse"
+      "es": "atrofiarse, encogerse"
     }
   },
   "畏": {
-    "gloss": "temer; respetar",
-    "definition": "temer; respetar",
+    "gloss": "temer",
+    "definition": "temer",
     "example": {
       "word": "敬畏",
       "pinyin": "jìng wèi",
-      "es": "respeto"
+      "es": "sentir un profundo respeto, venerar"
     }
   },
   "蔚": {
-    "gloss": "frondoso; azul",
-    "definition": "frondoso; azul",
+    "gloss": "frondoso, espléndido",
+    "definition": "frondoso, espléndido; en 蔚蓝, azul celeste",
     "example": {
       "word": "蔚蓝",
       "pinyin": "wèi lán",
-      "es": "azul intenso"
+      "es": "azul celeste"
     }
   },
   "纹": {
-    "gloss": "raya; arruga",
-    "definition": "raya; arruga",
+    "gloss": "línea, veta, dibujo",
+    "definition": "línea, veta, dibujo",
     "example": {
       "word": "花纹",
       "pinyin": "huā wén",
-      "es": "dibujo"
+      "es": "dibujo decorativo"
     }
   },
   "紊": {
@@ -6534,12 +6534,12 @@
     }
   },
   "窝": {
-    "gloss": "nido; guarida",
-    "definition": "nido; guarida",
+    "gloss": "nido, guarida",
+    "definition": "nido, guarida; dar cobijo; en 窝囊, sentirse impotente o ser un inútil",
     "example": {
       "word": "窝囊",
       "pinyin": "wō nang",
-      "es": "inútil"
+      "es": "sentirse impotente o ser un inútil"
     }
   },
   "沃": {
@@ -6561,26 +6561,26 @@
     }
   },
   "诬": {
-    "gloss": "calumniar",
-    "definition": "calumniar",
+    "gloss": "acusar falsamente",
+    "definition": "acusar falsamente",
     "example": {
       "word": "诬陷",
       "pinyin": "wū xiàn",
-      "es": "calumniar"
+      "es": "incriminar con pruebas falsas"
     }
   },
   "伍": {
-    "gloss": "cinco; tropa",
-    "definition": "cinco; tropa",
+    "gloss": "grupo, tropa",
+    "definition": "grupo, tropa; cinco en documentos financieros",
     "example": {
       "word": "队伍",
-      "pinyin": "duì wu",
-      "es": "fila"
+      "pinyin": "duì wǔ",
+      "es": "fila, formación de personas"
     }
   },
   "侮": {
-    "gloss": "insultar",
-    "definition": "insultar",
+    "gloss": "insultar, humillar",
+    "definition": "insultar, humillar",
     "example": {
       "word": "侮辱",
       "pinyin": "wǔ rǔ",
@@ -6597,17 +6597,17 @@
     }
   },
   "晤": {
-    "gloss": "entrevistarse",
-    "definition": "entrevistarse",
+    "gloss": "reunirse con alguien",
+    "definition": "reunirse con alguien",
     "example": {
       "word": "会晤",
       "pinyin": "huì wù",
-      "es": "entrevista"
+      "es": "reunión formal"
     }
   },
   "昔": {
-    "gloss": "antiguo; antaño",
-    "definition": "antiguo; antaño",
+    "gloss": "antaño, en otros tiempos",
+    "definition": "antaño, en otros tiempos",
     "example": {
       "word": "昔日",
       "pinyin": "xī rì",
@@ -6615,12 +6615,12 @@
     }
   },
   "牺": {
-    "gloss": "sacrificar",
-    "definition": "sacrificar",
+    "gloss": "en 牺牲, sacrificar",
+    "definition": "animal destinado al sacrificio; en 牺牲, sacrificarse o dar la vida",
     "example": {
       "word": "牺牲",
       "pinyin": "xī shēng",
-      "es": "sacrificio"
+      "es": "sacrificio, dar la vida"
     }
   },
   "晰": {
@@ -6633,8 +6633,8 @@
     }
   },
   "稀": {
-    "gloss": "escaso; raro",
-    "definition": "escaso; raro",
+    "gloss": "escaso, raro; diluido",
+    "definition": "escaso, raro; diluido",
     "example": {
       "word": "稀少",
       "pinyin": "xī shǎo",
@@ -6651,12 +6651,12 @@
     }
   },
   "熄": {
-    "gloss": "apagar; extinguir",
-    "definition": "apagar; extinguir",
+    "gloss": "apagar, apagarse",
+    "definition": "apagar, apagarse",
     "example": {
       "word": "熄灭",
       "pinyin": "xī miè",
-      "es": "apagar"
+      "es": "apagarse un fuego o una luz"
     }
   },
   "膝": {
@@ -6669,17 +6669,17 @@
     }
   },
   "袭": {
-    "gloss": "atacar; heredar",
-    "definition": "atacar; heredar",
+    "gloss": "atacar por sorpresa; heredar",
+    "definition": "atacar por sorpresa; heredar",
     "example": {
       "word": "袭击",
       "pinyin": "xí jī",
-      "es": "ataque"
+      "es": "ataque por sorpresa"
     }
   },
   "媳": {
     "gloss": "nuera",
-    "definition": "nuera",
+    "definition": "nuera; en 媳妇 con tono neutro en 妇, esposa en el habla coloquial",
     "example": {
       "word": "媳妇",
       "pinyin": "xí fù",
@@ -6705,17 +6705,17 @@
     }
   },
   "侠": {
-    "gloss": "caballero andante",
-    "definition": "caballero andante",
+    "gloss": "héroe justiciero",
+    "definition": "héroe justiciero",
     "example": {
       "word": "侠客",
       "pinyin": "xiá kè",
-      "es": "espadachín"
+      "es": "caballero andante, héroe justiciero"
     }
   },
   "峡": {
-    "gloss": "garganta; estrecho",
-    "definition": "garganta; estrecho",
+    "gloss": "desfiladero, garganta",
+    "definition": "desfiladero, garganta; en 海峡, estrecho",
     "example": {
       "word": "海峡",
       "pinyin": "hǎi xiá",
@@ -6732,35 +6732,35 @@
     }
   },
   "辖": {
-    "gloss": "gobernar; jurisdicción",
-    "definition": "gobernar; jurisdicción",
+    "gloss": "gobernar, administrar",
+    "definition": "gobernar, administrar",
     "example": {
       "word": "管辖",
       "pinyin": "guǎn xiá",
-      "es": "administrar"
+      "es": "tener jurisdicción sobre algo"
     }
   },
   "霞": {
-    "gloss": "nubes rosadas",
-    "definition": "nubes rosadas",
+    "gloss": "resplandor rosado del cielo",
+    "definition": "resplandor rosado del cielo al amanecer o al atardecer",
     "example": {
       "word": "晚霞",
       "pinyin": "wǎn xiá",
-      "es": "crepúsculo"
+      "es": "resplandor rojizo del atardecer"
     }
   },
   "仙": {
-    "gloss": "inmortal; hada",
-    "definition": "inmortal; hada",
+    "gloss": "ser inmortal",
+    "definition": "ser inmortal",
     "example": {
       "word": "神仙",
       "pinyin": "shén xiān",
-      "es": "inmortal"
+      "es": "ser inmortal del taoísmo"
     }
   },
   "纤": {
-    "gloss": "fino; fibra",
-    "definition": "fino; fibra",
+    "gloss": "fino, delicado",
+    "definition": "fino, delicado; en 纤维, fibra; qiàn, sirga para remolcar barcos, tradicional 縴",
     "example": {
       "word": "纤维",
       "pinyin": "xiān wéi",
@@ -6768,44 +6768,44 @@
     }
   },
   "掀": {
-    "gloss": "levantar; alzar",
-    "definition": "levantar; alzar",
+    "gloss": "levantar una tapa",
+    "definition": "levantar una tapa",
     "example": {
       "word": "掀开",
       "pinyin": "xiān kāi",
-      "es": "levantar"
+      "es": "destapar, levantar para abrir"
     }
   },
   "弦": {
-    "gloss": "cuerda; cuerda arco",
-    "definition": "cuerda; cuerda arco",
+    "gloss": "cuerda de arco o instrumento",
+    "definition": "cuerda de arco o instrumento",
     "example": {
       "word": "琴弦",
       "pinyin": "qín xián",
-      "es": "cuerda"
+      "es": "cuerda de un instrumento musical"
     }
   },
   "贤": {
-    "gloss": "virtuoso; sabio",
-    "definition": "virtuoso; sabio",
+    "gloss": "virtuoso, sabio",
+    "definition": "virtuoso, sabio",
     "example": {
       "word": "贤惠",
       "pinyin": "xián huì",
-      "es": "virtuosa"
+      "es": "bondadosa y sensata, dicho tradicionalmente de una mujer"
     }
   },
   "衔": {
-    "gloss": "morder; título",
-    "definition": "morder; título",
+    "gloss": "llevar algo en la boca",
+    "definition": "llevar algo en la boca; título o rango",
     "example": {
-      "word": "衔头",
-      "pinyin": "xián tóu",
-      "es": "título"
+      "word": "头衔",
+      "pinyin": "tóu xián",
+      "es": "título, cargo"
     }
   },
   "嫌": {
-    "gloss": "detestar; sospecha",
-    "definition": "disgustar (generalmente porque algo es insatisfactorio); quejarse de; encontrar defectos en",
+    "gloss": "poner reparos; sospecha",
+    "definition": "encontrar defectos, poner reparos; sospecha",
     "example": {
       "word": "嫌疑",
       "pinyin": "xián yí",
@@ -6831,12 +6831,12 @@
     }
   },
   "馅": {
-    "gloss": "relleno",
-    "definition": "relleno",
+    "gloss": "relleno de comida",
+    "definition": "relleno de una preparación culinaria",
     "example": {
-      "word": "馅儿",
-      "pinyin": "xiànr",
-      "es": "relleno"
+      "word": "肉馅",
+      "pinyin": "ròu xiàn",
+      "es": "relleno de carne picada"
     }
   },
   "镶": {
@@ -6849,12 +6849,12 @@
     }
   },
   "祥": {
-    "gloss": "afortunado",
-    "definition": "afortunado",
+    "gloss": "de buen augurio",
+    "definition": "de buen augurio",
     "example": {
       "word": "吉祥",
       "pinyin": "jí xiáng",
-      "es": "afortunado"
+      "es": "propicio, de buen augurio"
     }
   },
   "翔": {
@@ -6877,20 +6877,20 @@
   },
   "宵": {
     "gloss": "noche",
-    "definition": "noche",
+    "definition": "noche; en 元宵, Fiesta de los Faroles o dulce típico de esa fiesta",
     "example": {
       "word": "元宵",
       "pinyin": "yuán xiāo",
-      "es": "noche del yuanxiao"
+      "es": "Fiesta de los Faroles o bolitas de arroz glutinoso"
     }
   },
   "潇": {
-    "gloss": "despejado; sonoro",
-    "definition": "despejado; sonoro",
+    "gloss": "en 潇洒, desenvuelto y elegante",
+    "definition": "en 潇洒, desenvuelto y elegante",
     "example": {
       "word": "潇洒",
       "pinyin": "xiāo sǎ",
-      "es": "elegante"
+      "es": "con soltura y elegancia"
     }
   },
   "淆": {
@@ -6913,7 +6913,7 @@
   },
   "肖": {
     "gloss": "parecerse",
-    "definition": "parecerse",
+    "definition": "parecerse; Xiāo, apellido Xiao",
     "example": {
       "word": "肖像",
       "pinyin": "xiào xiàng",
@@ -6921,17 +6921,17 @@
     }
   },
   "啸": {
-    "gloss": "aullar; silbar",
-    "definition": "aullar; silbar",
+    "gloss": "aullar, silbar",
+    "definition": "aullar, silbar",
     "example": {
       "word": "呼啸",
       "pinyin": "hū xiào",
-      "es": "aullar"
+      "es": "silbar, como el viento"
     }
   },
   "协": {
-    "gloss": "cooperar; unir",
-    "definition": "cooperar; unir",
+    "gloss": "cooperar, ayudar",
+    "definition": "cooperar, ayudar",
     "example": {
       "word": "协助",
       "pinyin": "xié zhù",
@@ -6939,35 +6939,35 @@
     }
   },
   "谐": {
-    "gloss": "armónico; chiste",
-    "definition": "armónico; chiste",
+    "gloss": "armonioso; humorístico",
+    "definition": "armonioso; humorístico",
     "example": {
       "word": "和谐",
       "pinyin": "hé xié",
-      "es": "armonía"
+      "es": "armonioso, en armonía"
     }
   },
   "携": {
-    "gloss": "llevar; conducir",
-    "definition": "llevar; conducir",
+    "gloss": "llevar consigo",
+    "definition": "llevar consigo",
     "example": {
       "word": "携带",
       "pinyin": "xié dài",
-      "es": "llevar"
+      "es": "llevar encima"
     }
   },
   "泄": {
-    "gloss": "filtrar; revelar",
-    "definition": "filtrar; revelar",
+    "gloss": "dejar escapar, revelar",
+    "definition": "dejar escapar un líquido o gas; divulgar un secreto; desahogar una emoción",
     "example": {
       "word": "泄露",
       "pinyin": "xiè lòu",
-      "es": "filtrar"
+      "es": "filtrar información"
     }
   },
   "泻": {
-    "gloss": "drenar; diarrea",
-    "definition": "drenar; diarrea",
+    "gloss": "fluir a raudales; diarrea",
+    "definition": "fluir a raudales; diarrea",
     "example": {
       "word": "腹泻",
       "pinyin": "fù xiè",
@@ -6975,39 +6975,39 @@
     }
   },
   "卸": {
-    "gloss": "descargar; dimitir",
-    "definition": "descargar; dimitir",
+    "gloss": "descargar, retirar",
+    "definition": "descargar, desmontar, quitarse algo; dejar un cargo",
     "example": {
       "word": "卸货",
       "pinyin": "xiè huò",
-      "es": "descargar"
+      "es": "descargar mercancía"
     }
   },
   "屑": {
-    "gloss": "migaja; fragmento",
-    "definition": "migaja; fragmento",
+    "gloss": "migaja, fragmento",
+    "definition": "migaja, fragmento; insignificante; en 不屑, desdeñar",
     "example": {
       "word": "不屑",
-      "pinyin": "bú xiè",
+      "pinyin": "bù xiè",
       "es": "desdeñar"
     }
   },
   "械": {
-    "gloss": "aparato; arma",
-    "definition": "aparato; arma",
+    "gloss": "aparato, herramienta",
+    "definition": "aparato, herramienta; arma",
     "example": {
       "word": "机械",
       "pinyin": "jī xiè",
-      "es": "máquina"
+      "es": "maquinaria, máquina"
     }
   },
   "薪": {
-    "gloss": "leña; salario",
-    "definition": "leña; salario",
+    "gloss": "sueldo; leña",
+    "definition": "sueldo; leña",
     "example": {
       "word": "薪水",
-      "pinyin": "xīn shui",
-      "es": "salario"
+      "pinyin": "xīn shuǐ",
+      "es": "sueldo, salario"
     }
   },
   "衅": {
@@ -7020,30 +7020,30 @@
     }
   },
   "腥": {
-    "gloss": "olor a pescado",
-    "definition": "olor a pescado",
+    "gloss": "olor a pescado crudo",
+    "definition": "olor a pescado crudo",
     "example": {
-      "word": "腥味",
-      "pinyin": "xīng wèi",
-      "es": "olor fuerte"
+      "word": "腥臭",
+      "pinyin": "xīng chòu",
+      "es": "con un fuerte olor a pescado"
     }
   },
   "刑": {
-    "gloss": "castigo; pena",
-    "definition": "castigo; pena",
+    "gloss": "pena, castigo",
+    "definition": "pena, castigo",
     "example": {
       "word": "刑罚",
       "pinyin": "xíng fá",
-      "es": "pena"
+      "es": "pena impuesta por un delito"
     }
   },
   "凶": {
-    "gloss": "fiero; criminal",
-    "definition": "fiero; criminal",
+    "gloss": "feroz, violento",
+    "definition": "feroz, violento; de mal agüero, tradicional 凶",
     "example": {
       "word": "凶恶",
       "pinyin": "xiōng è",
-      "es": "fiero"
+      "es": "feroz, despiadado"
     }
   },
   "汹": {
@@ -7052,7 +7052,7 @@
     "example": {
       "word": "汹涌",
       "pinyin": "xiōng yǒng",
-      "es": "impetuoso"
+      "es": "agitarse con violencia, como el oleaje"
     }
   },
   "朽": {
@@ -7083,8 +7083,8 @@
     }
   },
   "锈": {
-    "gloss": "óxido; herrumbre",
-    "definition": "óxido; herrumbre",
+    "gloss": "óxido, herrumbre",
+    "definition": "óxido, herrumbre",
     "example": {
       "word": "生锈",
       "pinyin": "shēng xiù",
@@ -7101,17 +7101,17 @@
     }
   },
   "吁": {
-    "gloss": "suspirar; pedir",
-    "definition": "suspirar; pedir",
+    "gloss": "pedir públicamente",
+    "definition": "pedir públicamente; xū, suspirar",
     "example": {
       "word": "呼吁",
       "pinyin": "hū yù",
-      "es": "apelar"
+      "es": "hacer un llamamiento"
     }
   },
   "墟": {
-    "gloss": "ruinas; mercado",
-    "definition": "ruinas; mercado",
+    "gloss": "ruinas; mercado rural",
+    "definition": "ruinas; mercado rural",
     "example": {
       "word": "废墟",
       "pinyin": "fèi xū",
@@ -7119,12 +7119,12 @@
     }
   },
   "酗": {
-    "gloss": "emborracharse",
-    "definition": "emborracharse",
+    "gloss": "beber en exceso",
+    "definition": "beber en exceso",
     "example": {
       "word": "酗酒",
       "pinyin": "xù jiǔ",
-      "es": "alcoholismo"
+      "es": "abusar del alcohol"
     }
   },
   "蓄": {
@@ -7137,26 +7137,26 @@
     }
   },
   "喧": {
-    "gloss": "ruidoso; alboroto",
-    "definition": "ruidoso; alboroto",
+    "gloss": "ruido, alboroto",
+    "definition": "ruido, alboroto",
     "example": {
       "word": "喧闹",
       "pinyin": "xuān nào",
-      "es": "alboroto"
+      "es": "armar alboroto, ruidoso"
     }
   },
   "暄": {
-    "gloss": "cálido",
-    "definition": "cálido",
+    "gloss": "templado, agradable",
+    "definition": "templado, agradable",
     "example": {
       "word": "寒暄",
       "pinyin": "hán xuān",
-      "es": "saludos"
+      "es": "intercambiar saludos de cortesía"
     }
   },
   "悬": {
-    "gloss": "colgar; pendiente",
-    "definition": "colgar; pendiente",
+    "gloss": "colgar, suspender",
+    "definition": "colgar, suspender; estar pendiente de resolución; sentir inquietud",
     "example": {
       "word": "悬挂",
       "pinyin": "xuán guà",
@@ -7164,12 +7164,12 @@
     }
   },
   "旋": {
-    "gloss": "girar; pronto",
-    "definition": "girar; pronto",
+    "gloss": "girar, dar vueltas",
+    "definition": "girar, dar vueltas; en 旋即, inmediatamente; xuàn en 旋风, torbellino",
     "example": {
       "word": "旋转",
       "pinyin": "xuán zhuǎn",
-      "es": "rotar"
+      "es": "girar"
     }
   },
   "炫": {
@@ -7182,8 +7182,8 @@
     }
   },
   "削": {
-    "gloss": "raer; reducir",
-    "definition": "raer; reducir",
+    "gloss": "reducir, recortar",
+    "definition": "reducir, recortar; xiāo, pelar o rebajar con un cuchillo",
     "example": {
       "word": "削减",
       "pinyin": "xuē jiǎn",
@@ -7191,8 +7191,8 @@
     }
   },
   "穴": {
-    "gloss": "cueva; punto",
-    "definition": "cueva; punto",
+    "gloss": "cueva, cavidad",
+    "definition": "cueva, cavidad; punto de acupuntura",
     "example": {
       "word": "洞穴",
       "pinyin": "dòng xué",
@@ -7200,21 +7200,21 @@
     }
   },
   "熏": {
-    "gloss": "ahumar; influir",
-    "definition": "ahumar; influir",
+    "gloss": "ahumar, perfumar",
+    "definition": "ahumar, perfumar; en 熏陶, formar a alguien por influencia del entorno",
     "example": {
       "word": "熏陶",
       "pinyin": "xūn táo",
-      "es": "influir"
+      "es": "influir en la formación de una persona"
     }
   },
   "巡": {
-    "gloss": "patrullar",
-    "definition": "patrullar",
+    "gloss": "patrullar, hacer la ronda",
+    "definition": "patrullar, hacer la ronda",
     "example": {
       "word": "巡逻",
       "pinyin": "xún luó",
-      "es": "patrulla"
+      "es": "patrullar"
     }
   },
   "循": {
@@ -7236,12 +7236,12 @@
     }
   },
   "逊": {
-    "gloss": "humilde; ceder",
-    "definition": "humilde; ceder",
+    "gloss": "modesto; inferior a",
+    "definition": "modesto; ceder; ser inferior a alguien en algo",
     "example": {
       "word": "谦逊",
       "pinyin": "qiān xùn",
-      "es": "humildad"
+      "es": "modesto, humilde"
     }
   },
   "鸦": {
@@ -7272,12 +7272,12 @@
     }
   },
   "哑": {
-    "gloss": "mudo; ronco",
-    "definition": "mudo; ronco",
+    "gloss": "mudo, ronco",
+    "definition": "mudo, ronco",
     "example": {
       "word": "哑巴",
       "pinyin": "yǎ ba",
-      "es": "mudo"
+      "es": "persona que no habla"
     }
   },
   "雅": {
@@ -7295,16 +7295,16 @@
     "example": {
       "word": "惊讶",
       "pinyin": "jīng yà",
-      "es": "sorpresa"
+      "es": "sorprendido, asombrado"
     }
   },
   "淹": {
-    "gloss": "inundar",
-    "definition": "inundar; sumergir; ahogar; irritar o escocer (de líquidos, ej. sudor en los ojos)",
+    "gloss": "inundar, sumergir",
+    "definition": "inundar, sumergir; ahogar; irritar la piel por contacto con un líquido",
     "example": {
       "word": "淹没",
       "pinyin": "yān mò",
-      "es": "inundar"
+      "es": "inundar, cubrir de agua"
     }
   },
   "岩": {
@@ -7318,7 +7318,7 @@
   },
   "沿": {
     "gloss": "a lo largo de; orilla",
-    "definition": "(preposición) a lo largo de; (verbo) seguir (una línea, tradición, etc.); continuar; (sustantivo) borde, orilla",
+    "definition": "a lo largo de; seguir una línea o una tradición; borde, orilla",
     "example": {
       "word": "沿海",
       "pinyin": "yán hǎi",
@@ -7326,35 +7326,35 @@
     }
   },
   "炎": {
-    "gloss": "llama; inflamación",
-    "definition": "llama; inflamación",
+    "gloss": "calor intenso; inflamación",
+    "definition": "calor intenso; llama; inflamación",
     "example": {
       "word": "炎热",
       "pinyin": "yán rè",
-      "es": "tórrido"
+      "es": "de calor sofocante"
     }
   },
   "衍": {
-    "gloss": "derivar; extender",
-    "definition": "derivar; extender",
+    "gloss": "extenderse, desarrollarse",
+    "definition": "extenderse, desarrollarse",
     "example": {
       "word": "衍生",
       "pinyin": "yǎn shēng",
-      "es": "derivar"
+      "es": "derivar de algo, dar lugar a algo"
     }
   },
   "掩": {
-    "gloss": "cubrir; ocultar",
-    "definition": "cubrir; ocultar",
+    "gloss": "cubrir, ocultar",
+    "definition": "cubrir, ocultar",
     "example": {
       "word": "掩盖",
       "pinyin": "yǎn gài",
-      "es": "cubrir"
+      "es": "encubrir, ocultar"
     }
   },
   "咽": {
-    "gloss": "garganta; tragar",
-    "definition": "garganta; tragar",
+    "gloss": "garganta, faringe",
+    "definition": "garganta, faringe; yàn, tragar, tradicional 嚥; yè, sollozar",
     "example": {
       "word": "咽喉",
       "pinyin": "yān hóu",
@@ -7380,21 +7380,21 @@
     }
   },
   "殃": {
-    "gloss": "desgracia",
-    "definition": "desgracia",
+    "gloss": "desgracia, calamidad",
+    "definition": "desgracia, calamidad",
     "example": {
       "word": "遭殃",
       "pinyin": "zāo yāng",
-      "es": "sufrir"
+      "es": "sufrir una desgracia"
     }
   },
   "仰": {
-    "gloss": "mirar hacia arriba",
-    "definition": "mirar hacia arriba; levantar la vista; admirar; venerar; depender de; confiar en",
+    "gloss": "levantar la vista",
+    "definition": "levantar la vista; admirar, venerar; depender de alguien",
     "example": {
       "word": "仰望",
       "pinyin": "yǎng wàng",
-      "es": "mirar hacia arriba"
+      "es": "mirar hacia arriba, admirar"
     }
   },
   "氧": {
@@ -7407,8 +7407,8 @@
     }
   },
   "肴": {
-    "gloss": "vianda; plato",
-    "definition": "vianda; plato",
+    "gloss": "plato de comida, manjar",
+    "definition": "plato de comida, manjar",
     "example": {
       "word": "佳肴",
       "pinyin": "jiā yáo",
@@ -7416,8 +7416,8 @@
     }
   },
   "谣": {
-    "gloss": "rumor; canción",
-    "definition": "rumor; canción",
+    "gloss": "rumor; canción popular",
+    "definition": "rumor; canción popular",
     "example": {
       "word": "谣言",
       "pinyin": "yáo yán",
@@ -7444,11 +7444,11 @@
   },
   "野": {
     "gloss": "campo; salvaje",
-    "definition": "salvaje (de plantas, animales, naturaleza); incultivado; grosero, rudo, incivilizado (de comportamiento, modales)",
+    "definition": "campo, lugar al aire libre; silvestre, salvaje; sin cultivar; de modales rudos",
     "example": {
       "word": "野外",
       "pinyin": "yě wài",
-      "es": "campo"
+      "es": "en el campo, al aire libre"
     }
   },
   "液": {
@@ -7479,8 +7479,8 @@
     }
   },
   "亦": {
-    "gloss": "también",
-    "definition": "también",
+    "gloss": "también, en lengua escrita",
+    "definition": "también, en lengua escrita",
     "example": {
       "word": "亦即",
       "pinyin": "yì jí",
@@ -7488,26 +7488,26 @@
     }
   },
   "异": {
-    "gloss": "diferente; extraño",
-    "definition": "diferente; extraño",
+    "gloss": "diferente, extraño",
+    "definition": "diferente, extraño",
     "example": {
       "word": "异常",
       "pinyin": "yì cháng",
-      "es": "anormal"
+      "es": "fuera de lo normal, excepcionalmente"
     }
   },
   "役": {
-    "gloss": "servicio; siervo",
-    "definition": "servicio; siervo",
+    "gloss": "servicio militar",
+    "definition": "servicio militar; trabajo obligatorio; sirviente",
     "example": {
       "word": "服役",
       "pinyin": "fú yì",
-      "es": "servir"
+      "es": "prestar servicio militar"
     }
   },
   "抑": {
-    "gloss": "reprimir; o",
-    "definition": "reprimir; o",
+    "gloss": "reprimir, contener",
+    "definition": "reprimir, contener; o, en preguntas que plantean alternativas, en lengua escrita",
     "example": {
       "word": "抑制",
       "pinyin": "yì zhì",
@@ -7515,12 +7515,12 @@
     }
   },
   "绎": {
-    "gloss": "desenredar; interpretar",
-    "definition": "desenredar; interpretar",
+    "gloss": "interpretar, desentrañar",
+    "definition": "interpretar, desentrañar",
     "example": {
       "word": "演绎",
       "pinyin": "yǎn yì",
-      "es": "interpretar"
+      "es": "interpretar una obra o deducir algo"
     }
   },
   "疫": {
@@ -7529,7 +7529,7 @@
     "example": {
       "word": "疫情",
       "pinyin": "yì qíng",
-      "es": "epidemia"
+      "es": "situación o evolución de una epidemia"
     }
   },
   "毅": {
@@ -7542,21 +7542,21 @@
     }
   },
   "翼": {
-    "gloss": "ala; flanco",
-    "definition": "ala; flanco",
+    "gloss": "ala, flanco",
+    "definition": "ala, flanco",
     "example": {
       "word": "机翼",
       "pinyin": "jī yì",
-      "es": "ala"
+      "es": "ala de un avión"
     }
   },
   "吟": {
-    "gloss": "recitar; tararear",
-    "definition": "recitar; tararear",
+    "gloss": "recitar, cantar",
+    "definition": "recitar, cantar",
     "example": {
       "word": "吟诵",
       "pinyin": "yín sòng",
-      "es": "recitar"
+      "es": "recitar con ritmo"
     }
   },
   "隐": {
@@ -7569,12 +7569,12 @@
     }
   },
   "瘾": {
-    "gloss": "adicción",
-    "definition": "adicción",
+    "gloss": "adicción, deseo intenso",
+    "definition": "adicción, deseo intenso",
     "example": {
       "word": "上瘾",
       "pinyin": "shàng yǐn",
-      "es": "enganchado"
+      "es": "volverse adicto, engancharse"
     }
   },
   "婴": {
@@ -7596,20 +7596,20 @@
     }
   },
   "颖": {
-    "gloss": "agudo; ingenioso",
-    "definition": "agudo; ingenioso",
+    "gloss": "inteligente, sobresaliente",
+    "definition": "inteligente, sobresaliente; punta de una espiga; en 新颖, novedoso",
     "example": {
       "word": "新颖",
       "pinyin": "xīn yǐng",
-      "es": "novedoso"
+      "es": "original, novedoso"
     }
   },
   "佣": {
-    "gloss": "comisión; criado",
-    "definition": "comisión; criado",
+    "gloss": "comisión por una operación",
+    "definition": "comisión por una operación; yōng, empleado doméstico, tradicional 傭",
     "example": {
       "word": "佣金",
-      "pinyin": "yōng jīn",
+      "pinyin": "yòng jīn",
       "es": "comisión"
     }
   },
@@ -7623,21 +7623,21 @@
     }
   },
   "涌": {
-    "gloss": "brotar; surgir",
-    "definition": "brotar; surgir",
+    "gloss": "brotar, surgir",
+    "definition": "brotar, surgir",
     "example": {
       "word": "涌现",
       "pinyin": "yǒng xiàn",
-      "es": "surgir"
+      "es": "surgir en gran número"
     }
   },
   "踊": {
-    "gloss": "saltar; entusiasta",
-    "definition": "saltar; entusiasta",
+    "gloss": "saltar",
+    "definition": "saltar; en 踊跃, con entusiasmo",
     "example": {
       "word": "踊跃",
       "pinyin": "yǒng yuè",
-      "es": "entusiasta"
+      "es": "participar con entusiasmo"
     }
   },
   "忧": {
@@ -7664,7 +7664,7 @@
     "example": {
       "word": "渔业",
       "pinyin": "yú yè",
-      "es": "pesca"
+      "es": "sector pesquero"
     }
   },
   "愚": {
@@ -7677,8 +7677,8 @@
     }
   },
   "舆": {
-    "gloss": "carruaje; opinión",
-    "definition": "carruaje; opinión",
+    "gloss": "carruaje; público",
+    "definition": "carruaje, en lengua antigua; en 舆论, opinión pública",
     "example": {
       "word": "舆论",
       "pinyin": "yú lùn",
@@ -7686,8 +7686,8 @@
     }
   },
   "予": {
-    "gloss": "dar; yo",
-    "definition": "dar; yo",
+    "gloss": "dar, conceder",
+    "definition": "dar, conceder, en lengua escrita; yú, yo en chino clásico",
     "example": {
       "word": "给予",
       "pinyin": "jǐ yǔ",
@@ -7695,8 +7695,8 @@
     }
   },
   "宇": {
-    "gloss": "universo; edificio",
-    "definition": "universo; edificio",
+    "gloss": "edificio; universo",
+    "definition": "edificio, espacio bajo un techo; en 宇宙, universo",
     "example": {
       "word": "宇宙",
       "pinyin": "yǔ zhòu",
@@ -7705,7 +7705,7 @@
   },
   "郁": {
     "gloss": "frondoso; melancólico",
-    "definition": "frondoso; melancólico",
+    "definition": "frondoso; melancólico; apellido Yu, tradicional 郁",
     "example": {
       "word": "郁闷",
       "pinyin": "yù mèn",
@@ -7713,8 +7713,8 @@
     }
   },
   "狱": {
-    "gloss": "cárcel; pleito",
-    "definition": "cárcel; pleito",
+    "gloss": "cárcel, prisión",
+    "definition": "cárcel, prisión; proceso judicial en textos antiguos",
     "example": {
       "word": "监狱",
       "pinyin": "jiān yù",
@@ -7727,12 +7727,12 @@
     "example": {
       "word": "浴室",
       "pinyin": "yù shì",
-      "es": "baño"
+      "es": "cuarto de baño"
     }
   },
   "欲": {
-    "gloss": "desear; querer",
-    "definition": "desear; querer",
+    "gloss": "deseo, apetito",
+    "definition": "deseo, apetito; desear o querer, tradicional 欲",
     "example": {
       "word": "欲望",
       "pinyin": "yù wàng",
@@ -7740,17 +7740,17 @@
     }
   },
   "喻": {
-    "gloss": "metáfora; explicar",
-    "definition": "metáfora; explicar",
+    "gloss": "comparar, explicar",
+    "definition": "comparar, explicar por analogía; comprender; apellido Yu",
     "example": {
       "word": "比喻",
       "pinyin": "bǐ yù",
-      "es": "metáfora"
+      "es": "comparación, metáfora"
     }
   },
   "御": {
-    "gloss": "conducir; imperial",
-    "definition": "conducir; imperial",
+    "gloss": "defender, resistir",
+    "definition": "defender, resistir; con la grafía tradicional 御, imperial o conducir un carruaje",
     "example": {
       "word": "防御",
       "pinyin": "fáng yù",
@@ -7767,8 +7767,8 @@
     }
   },
   "愈": {
-    "gloss": "más; curar",
-    "definition": "más; curar",
+    "gloss": "cada vez más; recuperarse",
+    "definition": "cada vez más; recuperarse de una enfermedad, también escrito 癒",
     "example": {
       "word": "愈加",
       "pinyin": "yù jiā",
@@ -7785,48 +7785,48 @@
     }
   },
   "冤": {
-    "gloss": "injusticia",
-    "definition": "injusticia",
+    "gloss": "injusticia, agravio",
+    "definition": "injusticia, agravio",
     "example": {
       "word": "冤枉",
       "pinyin": "yuān wang",
-      "es": "injusticia"
+      "es": "acusar injustamente, tratar con injusticia"
     }
   },
   "援": {
-    "gloss": "ayudar; citar",
-    "definition": "ayudar; citar",
+    "gloss": "ayudar, citar",
+    "definition": "ayudar, citar",
     "example": {
       "word": "援助",
       "pinyin": "yuán zhù",
-      "es": "ayuda"
+      "es": "prestar ayuda"
     }
   },
   "缘": {
-    "gloss": "borde; destino",
-    "definition": "borde; destino",
+    "gloss": "vínculo, destino",
+    "definition": "vínculo que une a las personas; causa, motivo; borde, orilla",
     "example": {
       "word": "缘分",
       "pinyin": "yuán fèn",
-      "es": "destino"
+      "es": "destino o casualidad que une a dos personas"
     }
   },
   "辕": {
-    "gloss": "vara del carro",
-    "definition": "vara del carro",
+    "gloss": "vara de un carro",
+    "definition": "vara de un carro",
     "example": {
       "word": "车辕",
       "pinyin": "chē yuán",
-      "es": "vara"
+      "es": "vara de un carro de tiro"
     }
   },
   "岳": {
-    "gloss": "pico; suegros",
-    "definition": "pico; suegros",
+    "gloss": "pariente de la esposa",
+    "definition": "en 岳父 y 岳母, padres de la esposa; apellido Yue; montaña elevada, tradicional 嶽",
     "example": {
       "word": "岳父",
       "pinyin": "yuè fù",
-      "es": "suegro"
+      "es": "suegro, padre de la esposa"
     }
   },
   "悦": {
@@ -7844,30 +7844,30 @@
     "example": {
       "word": "酝酿",
       "pinyin": "yùn niàng",
-      "es": "gestar"
+      "es": "fermentar una bebida o gestar una idea"
     }
   },
   "熨": {
     "gloss": "planchar",
-    "definition": "planchar",
+    "definition": "planchar; yù en 熨帖, que encaja bien",
     "example": {
       "word": "熨斗",
       "pinyin": "yùn dǒu",
-      "es": "plancha"
+      "es": "plancha para la ropa"
     }
   },
   "蕴": {
-    "gloss": "contener; profundo",
-    "definition": "contener; profundo",
+    "gloss": "contener, guardar dentro",
+    "definition": "contener, guardar dentro",
     "example": {
       "word": "蕴含",
       "pinyin": "yùn hán",
-      "es": "encerrar"
+      "es": "contener, llevar implícito"
     }
   },
   "砸": {
-    "gloss": "aplastar; romper",
-    "definition": "aplastar; romper",
+    "gloss": "golpear, hacer añicos",
+    "definition": "golpear, hacer añicos; estropear un plan",
     "example": {
       "word": "砸碎",
       "pinyin": "zá suì",
@@ -7875,26 +7875,26 @@
     }
   },
   "咋": {
-    "gloss": "cómo; de pronto",
-    "definition": "cómo; de pronto",
+    "gloss": "cómo, en lenguaje coloquial",
+    "definition": "cómo, en lenguaje coloquial; zé en 咋舌, quedarse sin habla de asombro",
     "example": {
-      "word": "咋办",
-      "pinyin": "zá bàn",
-      "es": "qué hacer"
+      "word": "不咋地",
+      "pinyin": "bù zǎ de",
+      "es": "no ser gran cosa"
     }
   },
   "栽": {
-    "gloss": "plantar; cultivar",
-    "definition": "plantar; cultivar",
+    "gloss": "plantar, cultivar",
+    "definition": "plantar, cultivar; caer de cabeza; atribuir una falta a otra persona",
     "example": {
       "word": "栽培",
       "pinyin": "zāi péi",
-      "es": "cultivar"
+      "es": "cultivar plantas o formar a una persona"
     }
   },
   "宰": {
-    "gloss": "matar; gobernar",
-    "definition": "matar; gobernar",
+    "gloss": "sacrificar animales; gobernar",
+    "definition": "sacrificar animales; gobernar, dominar; cobrar de más, en lenguaje coloquial",
     "example": {
       "word": "主宰",
       "pinyin": "zhǔ zǎi",
@@ -7902,12 +7902,12 @@
     }
   },
   "攒": {
-    "gloss": "ahorrar; reunir",
-    "definition": "ahorrar; reunir",
+    "gloss": "ahorrar, acumular",
+    "definition": "ahorrar, acumular; cuán, juntar en un punto",
     "example": {
       "word": "积攒",
       "pinyin": "jī zǎn",
-      "es": "ahorrar"
+      "es": "ahorrar poco a poco"
     }
   },
   "葬": {
@@ -7920,12 +7920,12 @@
     }
   },
   "遭": {
-    "gloss": "encontrar; sufrir",
-    "definition": "encontrar; sufrir",
+    "gloss": "sufrir una desgracia",
+    "definition": "sufrir algo adverso; clasificador de ocasiones",
     "example": {
       "word": "遭遇",
       "pinyin": "zāo yù",
-      "es": "tropiezo"
+      "es": "encontrarse con una dificultad, sufrir un percance"
     }
   },
   "灶": {
@@ -7938,8 +7938,8 @@
     }
   },
   "噪": {
-    "gloss": "ruidoso",
-    "definition": "ruidoso",
+    "gloss": "hacer ruido, alborotar",
+    "definition": "hacer ruido, alborotar",
     "example": {
       "word": "噪音",
       "pinyin": "zào yīn",
@@ -7956,8 +7956,8 @@
     }
   },
   "泽": {
-    "gloss": "pantano; gracia",
-    "definition": "pantano; gracia",
+    "gloss": "estanque; brillo; favor",
+    "definition": "estanque, humedal; brillo de una superficie; favor, beneficio",
     "example": {
       "word": "沼泽",
       "pinyin": "zhǎo zé",
@@ -7974,8 +7974,8 @@
     }
   },
   "赠": {
-    "gloss": "regalar",
-    "definition": "obsequiar, regalar (formal)",
+    "gloss": "regalar, obsequiar",
+    "definition": "regalar, obsequiar, en lenguaje formal",
     "example": {
       "word": "赠送",
       "pinyin": "zèng sòng",
@@ -7983,21 +7983,21 @@
     }
   },
   "扎": {
-    "gloss": "atar",
-    "definition": "atar; amarrar; hacer un manojo",
+    "gloss": "pinchar, clavar",
+    "definition": "pinchar, clavar; en 扎实, sólido; zā, atar o hacer un manojo, tradicional 紮; zhá en 挣扎, forcejear",
     "example": {
       "word": "扎实",
       "pinyin": "zhā shi",
-      "es": "sólido"
+      "es": "sólido, bien fundamentado"
     }
   },
   "渣": {
-    "gloss": "residuo; escoria",
-    "definition": "residuo; escoria",
+    "gloss": "posos, residuos; escoria",
+    "definition": "posos, residuos; escoria",
     "example": {
       "word": "渣滓",
       "pinyin": "zhā zǐ",
-      "es": "escoria"
+      "es": "residuos o, en sentido figurado, escoria"
     }
   },
   "眨": {
@@ -8019,17 +8019,17 @@
     }
   },
   "榨": {
-    "gloss": "exprimir",
-    "definition": "exprimir",
+    "gloss": "exprimir, prensar",
+    "definition": "exprimir, prensar",
     "example": {
       "word": "压榨",
       "pinyin": "yā zhà",
-      "es": "exprimir"
+      "es": "exprimir o explotar a una persona"
     }
   },
   "宅": {
-    "gloss": "vivienda",
-    "definition": "vivienda",
+    "gloss": "vivienda, casa",
+    "definition": "vivienda, casa; quedarse en casa, en lenguaje coloquial",
     "example": {
       "word": "住宅",
       "pinyin": "zhù zhái",
@@ -8046,66 +8046,66 @@
     }
   },
   "沾": {
-    "gloss": "mojar; manchar",
-    "definition": "mojar; manchar",
+    "gloss": "mojarse, mancharse",
+    "definition": "mojarse, mancharse",
     "example": {
       "word": "沾染",
       "pinyin": "zhān rǎn",
-      "es": "contaminar"
+      "es": "contaminarse o adquirir una mala costumbre"
     }
   },
   "瞻": {
-    "gloss": "mirar; respetar",
-    "definition": "mirar; respetar",
+    "gloss": "mirar con atención",
+    "definition": "mirar con atención",
     "example": {
       "word": "瞻仰",
       "pinyin": "zhān yǎng",
-      "es": "contemplar"
+      "es": "contemplar con respeto"
     }
   },
   "斩": {
-    "gloss": "cortar; decapitar",
-    "definition": "cortar; decapitar",
+    "gloss": "cortar de un golpe, decapitar",
+    "definition": "cortar de un golpe, decapitar",
     "example": {
       "word": "斩断",
       "pinyin": "zhǎn duàn",
-      "es": "cortar"
+      "es": "cortar de un solo golpe"
     }
   },
   "崭": {
-    "gloss": "escarpado; nuevo",
-    "definition": "escarpado; nuevo",
+    "gloss": "escarpado; en 崭新, nuevo",
+    "definition": "escarpado; en 崭新, nuevo",
     "example": {
       "word": "崭新",
       "pinyin": "zhǎn xīn",
-      "es": "flamante"
+      "es": "completamente nuevo, flamante"
     }
   },
   "彰": {
-    "gloss": "evidente; manifiesto",
-    "definition": "evidente; manifiesto",
+    "gloss": "manifiesto, evidente",
+    "definition": "manifiesto, evidente",
     "example": {
       "word": "表彰",
       "pinyin": "biǎo zhāng",
-      "es": "reconocer"
+      "es": "reconocer públicamente los méritos de alguien"
     }
   },
   "仗": {
-    "gloss": "apoyarse; combate",
-    "definition": "apoyarse; combate",
+    "gloss": "combate; apoyarse en",
+    "definition": "combate; apoyarse en",
     "example": {
       "word": "打仗",
       "pinyin": "dǎ zhàng",
-      "es": "guerrear"
+      "es": "combatir, hacer la guerra"
     }
   },
   "帐": {
-    "gloss": "tienda; cuenta",
-    "definition": "tienda; cuenta",
+    "gloss": "tienda de campaña, cortina",
+    "definition": "tienda de campaña, cortina; variante de 账, cuenta",
     "example": {
       "word": "帐篷",
       "pinyin": "zhàng peng",
-      "es": "tienda"
+      "es": "tienda de campaña"
     }
   },
   "杖": {
@@ -8118,17 +8118,17 @@
     }
   },
   "胀": {
-    "gloss": "hincharse",
-    "definition": "hincharse",
+    "gloss": "hincharse, dilatarse",
+    "definition": "hincharse, dilatarse",
     "example": {
       "word": "膨胀",
       "pinyin": "péng zhàng",
-      "es": "expandirse"
+      "es": "expandirse, hincharse"
     }
   },
   "障": {
-    "gloss": "obstáculo; barrera",
-    "definition": "obstáculo; barrera",
+    "gloss": "obstáculo; impedir",
+    "definition": "obstáculo; impedir",
     "example": {
       "word": "障碍",
       "pinyin": "zhàng ài",
@@ -8136,8 +8136,8 @@
     }
   },
   "沼": {
-    "gloss": "pantano; laguna",
-    "definition": "pantano; laguna",
+    "gloss": "estanque, laguna",
+    "definition": "estanque, laguna",
     "example": {
       "word": "沼泽",
       "pinyin": "zhǎo zé",
@@ -8145,8 +8145,8 @@
     }
   },
   "兆": {
-    "gloss": "augurio; millón",
-    "definition": "augurio; millón",
+    "gloss": "presagio; millón",
+    "definition": "presagio; millón en China continental y billón en Taiwán",
     "example": {
       "word": "预兆",
       "pinyin": "yù zhào",
@@ -8159,25 +8159,25 @@
     "example": {
       "word": "灯罩",
       "pinyin": "dēng zhào",
-      "es": "pantalla"
+      "es": "pantalla de una lámpara"
     }
   },
   "遮": {
-    "gloss": "cubrir; ocultar",
-    "definition": "cubrir; ocultar",
+    "gloss": "cubrir, ocultar",
+    "definition": "cubrir, ocultar",
     "example": {
       "word": "遮挡",
       "pinyin": "zhē dǎng",
-      "es": "ocultar"
+      "es": "tapar, resguardar"
     }
   },
   "辙": {
-    "gloss": "rodada; rumbo",
-    "definition": "rodada; rumbo",
+    "gloss": "huella de una rueda",
+    "definition": "huella de una rueda, rodada; modo de resolver algo, en lenguaje coloquial",
     "example": {
       "word": "没辙",
       "pinyin": "méi zhé",
-      "es": "sin remedio"
+      "es": "no saber qué hacer, no encontrar solución"
     }
   },
   "侦": {
@@ -8190,8 +8190,8 @@
     }
   },
   "斟": {
-    "gloss": "servir; sopesar",
-    "definition": "servir; sopesar",
+    "gloss": "servir bebida; sopesar",
+    "definition": "servir bebida; sopesar",
     "example": {
       "word": "斟酌",
       "pinyin": "zhēn zhuó",
@@ -8208,8 +8208,8 @@
     }
   },
   "镇": {
-    "gloss": "pueblo; reprimir",
-    "definition": "(sustantivo) pueblo pequeño; (verbo) suprimir, someter, calmar; guardar, proteger; (verbo) enfriar (comida o bebida)",
+    "gloss": "localidad; calmar, reprimir",
+    "definition": "localidad, villa; calmar, reprimir; proteger, custodiar; enfriar una bebida o comida",
     "example": {
       "word": "镇压",
       "pinyin": "zhèn yā",
@@ -8217,26 +8217,26 @@
     }
   },
   "蒸": {
-    "gloss": "vapor; cocer al vapor",
-    "definition": "vapor; cocer al vapor",
+    "gloss": "cocer al vapor, evaporarse",
+    "definition": "cocer al vapor, evaporarse",
     "example": {
       "word": "蒸发",
       "pinyin": "zhēng fā",
-      "es": "evaporar"
+      "es": "evaporarse"
     }
   },
   "郑": {
-    "gloss": "apellido; serio",
-    "definition": "apellido; serio",
+    "gloss": "apellido Zheng",
+    "definition": "apellido Zheng; en 郑重, serio, solemne",
     "example": {
       "word": "郑重",
       "pinyin": "zhèng zhòng",
-      "es": "serio"
+      "es": "serio, solemne"
     }
   },
   "症": {
-    "gloss": "enfermedad; síntoma",
-    "definition": "enfermedad; síntoma",
+    "gloss": "enfermedad, síntoma",
+    "definition": "enfermedad, síntoma; zhēng en 症结, raíz de un problema, tradicional 癥",
     "example": {
       "word": "症状",
       "pinyin": "zhèng zhuàng",
@@ -8245,7 +8245,7 @@
   },
   "枝": {
     "gloss": "rama",
-    "definition": "(sustantivo) rama; (clasificador) para objetos largos, delgados y parecidos a palos (bolígrafos, armas, flores, ramas, etc.)",
+    "definition": "rama; clasificador de objetos largos y finos, como lápices o flores con tallo",
     "example": {
       "word": "树枝",
       "pinyin": "shù zhī",
@@ -8253,12 +8253,12 @@
     }
   },
   "肢": {
-    "gloss": "miembro",
-    "definition": "miembro",
+    "gloss": "extremidad del cuerpo",
+    "definition": "extremidad del cuerpo",
     "example": {
       "word": "肢体",
       "pinyin": "zhī tǐ",
-      "es": "miembros"
+      "es": "extremidades, cuerpo"
     }
   },
   "脂": {
@@ -8271,17 +8271,17 @@
     }
   },
   "侄": {
-    "gloss": "sobrino",
-    "definition": "sobrino",
+    "gloss": "sobrino, hijo de un hermano",
+    "definition": "sobrino, hijo de un hermano",
     "example": {
       "word": "侄子",
       "pinyin": "zhí zi",
-      "es": "sobrino"
+      "es": "hijo de un hermano"
     }
   },
   "殖": {
-    "gloss": "reproducir; colonizar",
-    "definition": "reproducir; colonizar",
+    "gloss": "reproducirse, multiplicarse",
+    "definition": "reproducirse, multiplicarse; en 殖民, colonizar",
     "example": {
       "word": "繁殖",
       "pinyin": "fán zhí",
@@ -8325,21 +8325,21 @@
     }
   },
   "滞": {
-    "gloss": "estancado; bloquear",
-    "definition": "estancado; bloquear",
+    "gloss": "lento, estancado",
+    "definition": "lento, estancado",
     "example": {
       "word": "停滞",
       "pinyin": "tíng zhì",
-      "es": "estancamiento"
+      "es": "estancarse, quedar paralizado"
     }
   },
   "稚": {
-    "gloss": "infantil; inmaduro",
-    "definition": "infantil; inmaduro",
+    "gloss": "infantil, inmaduro",
+    "definition": "infantil, inmaduro",
     "example": {
       "word": "幼稚",
       "pinyin": "yòu zhì",
-      "es": "ingenuo"
+      "es": "infantil, inmaduro"
     }
   },
   "忠": {
@@ -8352,8 +8352,8 @@
     }
   },
   "衷": {
-    "gloss": "interior; sincero",
-    "definition": "interior; sincero",
+    "gloss": "sentimientos íntimos",
+    "definition": "sentimientos íntimos",
     "example": {
       "word": "衷心",
       "pinyin": "zhōng xīn",
@@ -8370,21 +8370,21 @@
     }
   },
   "州": {
-    "gloss": "provincia; estado",
-    "definition": "(histórico) prefectura o provincia en la China imperial; estado (de EE. UU.), óblast (de Rusia), cantón (de Suiza)",
+    "gloss": "estado, prefectura",
+    "definition": "antigua división territorial china; estado en Estados Unidos, cantón en Suiza y otras divisiones territoriales",
     "example": {
       "word": "广州",
       "pinyin": "Guǎng zhōu",
-      "es": "Cantón"
+      "es": "Cantón, ciudad del sur de China"
     }
   },
   "舟": {
-    "gloss": "barco",
-    "definition": "barco",
+    "gloss": "barca, embarcación",
+    "definition": "barca, embarcación",
     "example": {
-      "word": "小舟",
-      "pinyin": "xiǎo zhōu",
-      "es": "bote"
+      "word": "泛舟",
+      "pinyin": "fàn zhōu",
+      "es": "pasear en barca"
     }
   },
   "粥": {
@@ -8393,12 +8393,12 @@
     "example": {
       "word": "稀粥",
       "pinyin": "xī zhōu",
-      "es": "gachas"
+      "es": "gachas de arroz muy líquidas"
     }
   },
   "宙": {
-    "gloss": "tiempo cósmico",
-    "definition": "tiempo cósmico",
+    "gloss": "eternidad, eón",
+    "definition": "eternidad; eón en geología; en 宇宙, universo",
     "example": {
       "word": "宇宙",
       "pinyin": "yǔ zhòu",
@@ -8415,8 +8415,8 @@
     }
   },
   "皱": {
-    "gloss": "arruga",
-    "definition": "arruga",
+    "gloss": "arruga; arrugarse",
+    "definition": "arruga; arrugarse",
     "example": {
       "word": "皱纹",
       "pinyin": "zhòu wén",
@@ -8424,12 +8424,12 @@
     }
   },
   "株": {
-    "gloss": "planta; clasificador de plantas",
-    "definition": "(clasificador) para árboles y plantas; (clasificador) para cepas de virus o bacterias (biología)",
+    "gloss": "planta; cepa",
+    "definition": "planta; tocón de árbol; clasificador de plantas, árboles y cepas de microorganismos",
     "example": {
-      "word": "一株",
-      "pinyin": "yì zhū",
-      "es": "una planta"
+      "word": "植株",
+      "pinyin": "zhí zhū",
+      "es": "planta individual"
     }
   },
   "珠": {
@@ -8442,12 +8442,12 @@
     }
   },
   "诸": {
-    "gloss": "varios; todos",
-    "definition": "varios; todos",
+    "gloss": "varios, todos",
+    "definition": "varios, todos",
     "example": {
       "word": "诸位",
       "pinyin": "zhū wèi",
-      "es": "señores"
+      "es": "señoras y señores, todos ustedes"
     }
   },
   "烛": {
@@ -8460,39 +8460,39 @@
     }
   },
   "拄": {
-    "gloss": "apoyarse en",
-    "definition": "apoyarse en",
+    "gloss": "apoyarse en un bastón",
+    "definition": "apoyarse en un bastón",
     "example": {
-      "word": "拄着",
-      "pinyin": "zhǔ zhe",
-      "es": "apoyado en"
+      "word": "拄拐",
+      "pinyin": "zhǔ guǎi",
+      "es": "andar con bastón o muletas"
     }
   },
   "嘱": {
-    "gloss": "encargar",
-    "definition": "encargar",
+    "gloss": "encargar con insistencia",
+    "definition": "encargar, recomendar con insistencia",
     "example": {
       "word": "嘱咐",
-      "pinyin": "zhǔ fù",
-      "es": "encargar"
+      "pinyin": "zhǔ fu",
+      "es": "insistir en que alguien haga algo"
     }
   },
   "瞩": {
-    "gloss": "mirar atento",
-    "definition": "mirar atento",
+    "gloss": "mirar atentamente",
+    "definition": "mirar atentamente",
     "example": {
       "word": "瞩目",
       "pinyin": "zhǔ mù",
-      "es": "llamar la atención"
+      "es": "fijar la atención en algo"
     }
   },
   "驻": {
-    "gloss": "estar destinado",
-    "definition": "estar destinado",
+    "gloss": "estar destinado en un lugar",
+    "definition": "estar destinado en un lugar",
     "example": {
       "word": "驻扎",
       "pinyin": "zhù zhā",
-      "es": "estacionarse"
+      "es": "establecerse en un lugar, dicho de tropas"
     }
   },
   "柱": {
@@ -8505,21 +8505,21 @@
     }
   },
   "铸": {
-    "gloss": "fundir; acuñar",
-    "definition": "fundir; acuñar",
+    "gloss": "moldear metal fundido",
+    "definition": "moldear metal fundido",
     "example": {
       "word": "铸造",
       "pinyin": "zhù zào",
-      "es": "fundición"
+      "es": "fabricar una pieza por fundición"
     }
   },
   "拽": {
-    "gloss": "tirar; arrastrar",
-    "definition": "tirar; arrastrar",
+    "gloss": "tirar de algo, arrastrar",
+    "definition": "tirar de algo, arrastrar",
     "example": {
-      "word": "拽住",
-      "pinyin": "zhuài zhù",
-      "es": "agarrar"
+      "word": "拖拽",
+      "pinyin": "tuō zhuài",
+      "es": "arrastrar"
     }
   },
   "砖": {
@@ -8541,8 +8541,8 @@
     }
   },
   "庄": {
-    "gloss": "aldea; serio",
-    "definition": "aldea; serio",
+    "gloss": "aldea; solemne",
+    "definition": "aldea, finca; solemne, serio; apellido Zhuang",
     "example": {
       "word": "村庄",
       "pinyin": "cūn zhuāng",
@@ -8550,30 +8550,30 @@
     }
   },
   "壮": {
-    "gloss": "robusto; grandioso",
-    "definition": "robusto; grandioso",
+    "gloss": "fuerte, robusto; grandioso",
+    "definition": "fuerte, robusto; grandioso",
     "example": {
       "word": "壮大",
       "pinyin": "zhuàng dà",
-      "es": "crecer"
+      "es": "crecer y fortalecerse"
     }
   },
   "椎": {
-    "gloss": "vértebra; mazo",
-    "definition": "vértebra; mazo",
+    "gloss": "vértebra; chuí, mazo",
+    "definition": "vértebra; chuí, mazo",
     "example": {
       "word": "脊椎",
       "pinyin": "jǐ zhuī",
-      "es": "columna"
+      "es": "columna vertebral"
     }
   },
   "坠": {
-    "gloss": "caer; colgante",
-    "definition": "caer; colgante",
+    "gloss": "caer, precipitarse; colgante",
+    "definition": "caer, precipitarse; colgante",
     "example": {
       "word": "坠落",
       "pinyin": "zhuì luò",
-      "es": "caer"
+      "es": "caer desde lo alto"
     }
   },
   "缀": {
@@ -8595,8 +8595,8 @@
     }
   },
   "捉": {
-    "gloss": "atrapar; agarrar",
-    "definition": "atrapar, capturar (agarrar o apresar rápidamente)",
+    "gloss": "atrapar, agarrar",
+    "definition": "atrapar, agarrar",
     "example": {
       "word": "捕捉",
       "pinyin": "bǔ zhuō",
@@ -8604,12 +8604,12 @@
     }
   },
   "卓": {
-    "gloss": "sobresaliente",
-    "definition": "sobresaliente",
+    "gloss": "sobresaliente, excepcional",
+    "definition": "sobresaliente, excepcional",
     "example": {
       "word": "卓越",
       "pinyin": "zhuó yuè",
-      "es": "excelente"
+      "es": "excelente, extraordinario"
     }
   },
   "浊": {
@@ -8631,17 +8631,17 @@
     }
   },
   "滋": {
-    "gloss": "crecer; nutrir",
-    "definition": "crecer; nutrir",
+    "gloss": "crecer, nutrir",
+    "definition": "crecer, nutrir",
     "example": {
       "word": "滋润",
       "pinyin": "zī rùn",
-      "es": "nutrir"
+      "es": "hidratar, humedecer"
     }
   },
   "宗": {
-    "gloss": "linaje; secta",
-    "definition": "linaje; secta",
+    "gloss": "linaje, escuela, secta",
+    "definition": "linaje, antepasado; escuela o secta; propósito; clasificador de asuntos o casos",
     "example": {
       "word": "宗教",
       "pinyin": "zōng jiào",
@@ -8667,44 +8667,44 @@
     }
   },
   "纵": {
-    "gloss": "permitir; vertical",
-    "definition": "permitir; vertical",
+    "gloss": "dar rienda suelta; vertical",
+    "definition": "dar rienda suelta, permitir; vertical, longitudinal; incluso si",
     "example": {
       "word": "放纵",
       "pinyin": "fàng zòng",
-      "es": "libertinaje"
+      "es": "dar rienda suelta, consentir demasiado"
     }
   },
   "奏": {
-    "gloss": "interpretar; informar",
-    "definition": "interpretar; informar",
+    "gloss": "tocar música",
+    "definition": "tocar música; surtir efecto; presentar un informe al emperador",
     "example": {
       "word": "演奏",
       "pinyin": "yǎn zòu",
-      "es": "interpretar"
+      "es": "interpretar música con un instrumento"
     }
   },
   "揍": {
-    "gloss": "pegar; golpear",
-    "definition": "pegar; golpear",
+    "gloss": "pegar, golpear",
+    "definition": "pegar, golpear",
     "example": {
       "word": "挨揍",
       "pinyin": "ái zòu",
-      "es": "llevar una paliza"
+      "es": "llevarse una paliza"
     }
   },
   "祖": {
-    "gloss": "ancestro",
-    "definition": "ancestro",
+    "gloss": "antepasado",
+    "definition": "antepasado",
     "example": {
       "word": "祖先",
       "pinyin": "zǔ xiān",
-      "es": "ancestros"
+      "es": "antepasados"
     }
   },
   "钻": {
-    "gloss": "taladrar; diamante",
-    "definition": "taladrar, perforar (un agujero); estudiar intensivamente, profundizar en (un tema); adular, meterse (para beneficio personal)",
+    "gloss": "diamante, broca",
+    "definition": "diamante, broca; zuān, perforar o meterse por un hueco",
     "example": {
       "word": "钻石",
       "pinyin": "zuàn shí",
@@ -8712,21 +8712,21 @@
     }
   },
   "罪": {
-    "gloss": "crimen; culpa",
-    "definition": "crimen (delito legal); culpa; falta; pecado (transgresión religiosa o moral)",
+    "gloss": "delito, culpa, pecado",
+    "definition": "delito, culpa, pecado",
     "example": {
       "word": "犯罪",
       "pinyin": "fàn zuì",
-      "es": "delito"
+      "es": "cometer un delito"
     }
   },
   "琢": {
-    "gloss": "pulir (jade)",
-    "definition": "pulir (jade)",
+    "gloss": "en 琢磨, darle vueltas a algo",
+    "definition": "en 琢磨, darle vueltas a algo; zhuó mó, tallar y pulir jade o pulir un texto",
     "example": {
       "word": "琢磨",
-      "pinyin": "zhuó mo",
-      "es": "reflexionar"
+      "pinyin": "zuó mo",
+      "es": "pensar detenidamente"
     }
   }
 }

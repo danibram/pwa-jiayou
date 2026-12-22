@@ -1,10 +1,8 @@
 import { Component, createMemo } from 'solid-js';
 import { vocabularyStore } from '../stores/vocabularyStore';
-import { characterForHit, searchCharacters } from '../utils/characterSearch';
-import { glossHead } from '@jiayou/chinese';
+import { charactersBySound } from '../utils/characterSearch';
 import { leadSense } from '@jiayou/content';
-import { markTones } from '@jiayou/chinese';
-import { bySound, readingOf, soundMatch } from '@jiayou/chinese';
+import { bySound, glossHead, loosePinyin, markTones, readingOf, soundMatch } from '@jiayou/chinese';
 import SoundAlike, { type SoundAlikeItem } from './SoundAlike';
 
 interface Props {
@@ -38,12 +36,12 @@ const ToneNeighbors: Component<Props> = (props) => {
       byKey.set(key, { key, hanzi: character, pinyin, gloss: glossHead(meaning), match, level, onOpen });
     };
     // Words of the checked lists, and characters of the levels being studied.
+    const base = loosePinyin(props.pinyin);
     for (const word of vocabularyStore.getSelectedWords()) {
-      if ([...word.simplified].length === 1) add(word.simplified, word.pinyin, leadSense(word.senses), word.level, word.id);
+      if (word.characters.length === 1 && loosePinyin(word.pinyin) === base) add(word.simplified, word.pinyin, leadSense(word.senses), word.level, word.id);
     }
     const levels = vocabularyStore.studiedLevels();
-    for (const hit of searchCharacters('', [])) {
-      const char = characterForHit(hit, []);
+    for (const char of charactersBySound(base)) {
       if (!levels.includes(char.hsk_level)) continue;
       for (const pinyin of char.pinyin.split(/[\s,;/]+/)) add(char.character, pinyin, char.gloss ?? char.definition, char.hsk_level);
     }

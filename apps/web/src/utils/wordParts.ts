@@ -5,7 +5,7 @@ import { mainMeaning } from '@jiayou/chinese';
 
 /**
  * The short meaning of one character inside a word, for "知 saber + 道 camino".
- * Undefined for a character outside HSK, which has no gloss of its own.
+ * A character missing from the dictionary has no gloss of its own.
  */
 export const characterGloss = (char: string): string | undefined => {
   const record = characterRecord(char, characterStore.state.characters);

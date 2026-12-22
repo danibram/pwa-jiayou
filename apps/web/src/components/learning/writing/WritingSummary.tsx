@@ -7,13 +7,17 @@ export interface WritingSummaryItem {
   /** The character as shown. */
   label: string;
   /** Answers in the order given, voided ones left out. Empty for a character only watched. */
-  results: readonly { recorded: 'scheduled-review' | 'practice' | 'invalid-attempt'; outcome: 'correct' | 'partial' | 'incorrect' | 'invalid'; rating: Rating | null }[];
+  results: readonly { recorded: 'scheduled-review' | 'practice' | 'invalid-attempt'; outcome: 'correct' | 'partial' | 'incorrect' | 'invalid'; rating: Rating | null; fromMemory?: 'unaided' | 'hinted' }[];
 }
 
 interface WritingSummaryProps {
   items: readonly WritingSummaryItem[];
   /** Characters still pending today after this session. */
   pendingLeft: number;
+  bestStreak?: number;
+  /** What the round leaves, and the round that follows it. */
+  note?: string;
+  next?: { label: string; onStart: () => void };
   onClose: () => void;
   exitLabel: string;
 }
@@ -24,7 +28,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const resultWord = (result: WritingSummaryItem['results'][number]): string => {
   if (result.recorded === 'invalid-attempt') return 'no contó';
   if (result.recorded === 'scheduled-review' && result.rating) return RATING_LABEL[result.rating].toLowerCase();
-  return result.outcome === 'correct' ? 'calcado' : 'con errores';
+  if (result.outcome !== 'correct') return 'con errores';
+  if (result.fromMemory === 'hinted') return 'con pista';
+  return result.fromMemory ? 'de memoria' : 'calcado';
 };
 
 /** The end of a Trazos session: each character and how it went. */
@@ -42,6 +48,9 @@ const WritingSummary: Component<WritingSummaryProps> = (props) => {
     <div class="m-auto w-full max-w-[22rem] text-center animate-rise">
       <p class="font-display text-2xl font-semibold">Trazos hechos</p>
       <p class="mt-2 text-sm text-ink-soft">{line()}</p>
+      <Show when={props.bestStreak && props.bestStreak > 1}>
+        <p class="study-reward mt-2 text-sm font-semibold text-jade">{props.bestStreak} aciertos seguidos</p>
+      </Show>
       <ul class="mt-4 divide-y divide-line/80 rounded-card border border-line/80 bg-surface text-left">
         <For each={props.items}>
           {(item) => (
@@ -57,7 +66,11 @@ const WritingSummary: Component<WritingSummaryProps> = (props) => {
       <Show when={props.pendingLeft > 0}>
         <p class="mt-3 text-sm text-ink-soft">Quedan {plural(props.pendingLeft, 'carácter pendiente', 'caracteres pendientes')} para hoy.</p>
       </Show>
-      <button type="button" class="btn-ink mt-6 h-12 w-full px-8" onClick={() => props.onClose()}>{props.exitLabel}</button>
+      <Show when={props.note}><p class="mt-3 text-sm text-ink-soft">{props.note}</p></Show>
+      <Show when={props.next}>{(next) => (
+        <button type="button" class="btn-ink mt-6 h-12 w-full px-8" onClick={() => next().onStart()}>{next().label}</button>
+      )}</Show>
+      <button type="button" class="h-12 w-full px-8" classList={{ 'btn-ink mt-6': !props.next, 'btn-ghost mt-2': !!props.next }} onClick={() => props.onClose()}>{props.exitLabel}</button>
     </div>
   );
 };

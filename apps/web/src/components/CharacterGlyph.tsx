@@ -1,6 +1,7 @@
-import { Component, type JSX, createEffect, createResource, createSignal, createUniqueId, For, Show } from 'solid-js';
+import { Component, type JSX, createEffect, createMemo, createResource, createSignal, createUniqueId, For, Show } from 'solid-js';
 import RiceGrid from './RiceGrid';
 import { loadStrokeData } from '../utils/strokeData';
+import { hasStrokeData } from '../utils/levelPacks';
 
 /** Median line of a stroke and its length, in the stroke data's 1024 grid. */
 const medianOf = (points: number[][]) => {
@@ -17,72 +18,78 @@ const strokeMs = (length: number) => Math.round(180 + length * 0.7);
 /**
  * The character drawn from its stroke data, with the radical's strokes in jade.
  * Until the data loads, or when it is missing, the font draws the character instead.
- * With `animate` it writes itself stroke by stroke over a faint outline, and a tap writes it again.
+ * Tap to replay the animation or retry a failed download.
  */
 const CharacterGlyph: Component<{
   char: string;
   lang?: string;
   class?: string;
   style?: JSX.CSSProperties;
-  /** Colour the radical. Off where the character should read as one shape. */
-  showRadical?: boolean;
-  animate?: boolean;
   onStrokeCount?: (count: number) => void;
 }> = (props) => {
   const id = createUniqueId();
   /** Bumped on tap; a new value re-mounts the strokes, which restarts their animation. */
   const [run, setRun] = createSignal(0);
-  const [data] = createResource(() => props.char, (char) => loadStrokeData(char).catch(() => undefined));
-  const current = () => data.loading ? undefined : data();
-  createEffect(() => props.onStrokeCount?.(current()?.strokes.length ?? 0));
-  const radical = () => new Set(props.showRadical === false ? [] : current()?.radStrokes ?? []);
-  const colour = (index: number) => (radical().has(index) ? 'rgb(var(--jade))' : 'rgb(var(--ink))');
-  /** When each stroke starts and how long it takes. */
-  const timing = () => {
+  const available = () => hasStrokeData(props.char);
+  const [data, { refetch }] = createResource(() => available() && props.char, (char) => loadStrokeData(char).catch(() => undefined));
+  const loaded = () => !available() || data.loading ? undefined : data();
+  const failed = () => available() && !data.loading && !data();
+  createEffect(() => props.onStrokeCount?.(loaded()?.strokes.length ?? 0));
+
+  const strokes = createMemo(() => {
+    const glyph = loaded();
     let at = 0;
-    return (current()?.medians ?? []).map((points) => {
+    return glyph?.medians.map((points, index) => {
       const median = medianOf(points);
       const start = at;
-      at += strokeMs(median.length) + STROKE_GAP_MS;
-      return { ...median, start };
+      const duration = strokeMs(median.length);
+      at += duration + STROKE_GAP_MS;
+      const colour = glyph.radStrokes?.includes(index) ? 'rgb(var(--jade))' : 'rgb(var(--ink))';
+      return { ...median, start, duration, colour, path: glyph.strokes[index] };
     });
-  };
+  });
 
-  const glyph = () => (
-    <Show
-      when={current()}
-      fallback={
-        // Drawn in a viewBox so the font scales with the box, whatever its size.
-        <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" role="img" aria-label={props.char}>
-          <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="72" fill="currentColor" class="font-hanzi" lang={props.lang ?? 'zh-CN'}>
-            {props.char}
-          </text>
-        </svg>
-      }
+  return (
+    <button
+      type="button"
+      class={`relative ${props.class ?? ''}`}
+      style={props.style}
+      disabled={!available()}
+      aria-label={available() ? `${failed() ? 'Reintentar' : 'Repetir'} los trazos de ${props.char}` : props.char}
+      onClick={() => failed() ? refetch() : setRun((n) => n + 1)}
     >
-      {(loaded) => (
-        <svg viewBox="0 0 1024 1024" class="absolute inset-[6%] h-[88%] w-[88%]" role="img" aria-label={props.char}>
-          <g transform="translate(0, 900) scale(1, -1)">
-            <Show
-              when={props.animate}
-              fallback={<For each={loaded().strokes}>{(path, index) => <path d={path} fill={colour(index())} />}</For>}
-            >
-              <For each={loaded().strokes}>{(path) => <path d={path} fill="rgb(var(--ink) / 0.12)" />}</For>
+      <RiceGrid class="absolute inset-0 h-full w-full" />
+      <Show
+        when={strokes()}
+        fallback={
+          <>
+            <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" role="img" aria-label={props.char}>
+              <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="72" fill="currentColor" class="font-hanzi" lang={props.lang ?? 'zh-CN'}>
+                {props.char}
+              </text>
+            </svg>
+            <Show when={failed()}><span class="absolute inset-x-0 bottom-0 bg-surface text-xs text-jade">Reintentar</span></Show>
+          </>
+        }
+      >
+        {(lines) => (
+          <svg viewBox="0 0 1024 1024" class="absolute inset-[6%] h-[88%] w-[88%]" role="img" aria-label={props.char}>
+            <g transform="translate(0, 900) scale(1, -1)">
+              <For each={lines()}>{(stroke) => <path d={stroke.path} fill="rgb(var(--ink) / 0.12)" />}</For>
               <For each={[run()]}>
                 {(pass) => (
-                  <For each={loaded().strokes}>
-                    {(path, index) => {
+                  <For each={lines()}>
+                    {(stroke, index) => {
                       const clip = `${id}-${pass}-${index()}`;
-                      const stroke = timing()[index()];
                       const dash = stroke.length + PEN;
                       return (
                         <>
-                          <clipPath id={clip}><path d={path} /></clipPath>
+                          <clipPath id={clip}><path d={stroke.path} /></clipPath>
                           <path
                             d={stroke.d}
                             clip-path={`url(#${clip})`}
                             fill="none"
-                            stroke={colour(index())}
+                            stroke={stroke.colour}
                             stroke-width={PEN}
                             stroke-linecap="round"
                             stroke-linejoin="round"
@@ -90,7 +97,7 @@ const CharacterGlyph: Component<{
                             style={{
                               'stroke-dasharray': `${dash} ${dash}`,
                               'stroke-dashoffset': `${dash}`,
-                              'animation-duration': `${strokeMs(stroke.length)}ms`,
+                              'animation-duration': `${stroke.duration}ms`,
                               'animation-delay': `${stroke.start}ms`,
                             }}
                           />
@@ -100,34 +107,11 @@ const CharacterGlyph: Component<{
                   </For>
                 )}
               </For>
-            </Show>
-          </g>
-        </svg>
-      )}
-    </Show>
-  );
-
-  return (
-    <Show
-      when={props.animate}
-      fallback={
-        <div class={`relative ${props.class ?? ''}`} style={props.style}>
-          <RiceGrid class="absolute inset-0 h-full w-full" />
-          {glyph()}
-        </div>
-      }
-    >
-      <button
-        type="button"
-        class={`relative ${props.class ?? ''}`}
-        style={props.style}
-        aria-label={`Repetir los trazos de ${props.char}`}
-        onClick={() => setRun((n) => n + 1)}
-      >
-        <RiceGrid class="absolute inset-0 h-full w-full" />
-        {glyph()}
-      </button>
-    </Show>
+            </g>
+          </svg>
+        )}
+      </Show>
+    </button>
   );
 };
 

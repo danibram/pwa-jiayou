@@ -1,3 +1,4 @@
+import { itemKind } from '../items.ts';
 import type { ItemId } from '../types.ts';
 import { summarize } from './counts.ts';
 import type { PlannedCard, SessionPlan } from './types.ts';
@@ -28,16 +29,24 @@ const cardAt = (plan: SessionPlan, position: number, itemId: ItemId): PlannedCar
 };
 
 /**
- * After Again on the card at `position`. The item comes back `requeueGap` cards later as practice.
+ * After Again on the card at `position`. The item comes back `requeueGap` cards later: a word
+ * scheduled if the failed card was scheduled, anything else as practice.
  * A failed first practice after teaching (P1) or a failed "Ya la sé" brings a teach card instead,
  * with its practice `requeueGap` cards after it. Insert positions clamp to the end of the plan.
  *
+ * A miss in the closing of Hoy adds nothing, and a missed review leaves out its word's closing card:
+ * the word comes back as its own review instead.
+ *
  * Counts come from the cards themselves, so a reloaded plan keeps its bounds. Past `requeuesPerItem`
- * for the item, or when the cards would pass `requeueLimit` for the session, it returns `plan` itself.
+ * for the item, or when the cards would pass `requeueLimit` for the session, it adds nothing. A plan
+ * with nothing to change comes back as is.
  */
-export const requeueAfterAgain = (plan: SessionPlan, position: number, itemId: ItemId): SessionPlan => {
-  const card = cardAt(plan, position, itemId);
+export const requeueAfterAgain = (planned: SessionPlan, position: number, itemId: ItemId): SessionPlan => {
+  const card = cardAt(planned, position, itemId);
   if (card.intent === 'teach') throw new Error('A teach card is not answered');
+  if (card.reason === 'closing') return planned;
+  const kept = planned.cards.filter((other, index) => index <= position || other.itemId !== itemId || other.reason !== 'closing');
+  const plan = kept.length === planned.cards.length ? planned : withCards(planned, kept);
 
   const { requeueGap, requeueLimit, requeuesPerItem } = plan.limits;
   const reteach =
@@ -48,10 +57,17 @@ export const requeueAfterAgain = (plan: SessionPlan, position: number, itemId: I
   if (addedFor(plan.cards).length + adding > requeueLimit) return plan;
 
   const teachAt = position + 1 + requeueGap;
-  if (!reteach) return withCards(plan, insertAt(plan.cards, teachAt, { itemId, intent: 'practice', reason: 'requeue' }));
-  const withTeach = insertAt(plan.cards, teachAt, { itemId, intent: 'teach', reason: 'teach-again' });
+  const free = card.outsidePlan ? { outsidePlan: true as const } : {};
+  // A scheduled word comes back scheduled: once its learning or relearning step is due, the answer
+  // is its next FSRS rating; before that it is practice, like any card not yet eligible. A character
+  // comes back as tracing, which never rates.
+  if (!reteach) {
+    const intent = card.intent === 'scheduled' && itemKind(itemId) === 'word-meaning' ? 'scheduled' : 'practice';
+    return withCards(plan, insertAt(plan.cards, teachAt, { itemId, intent, reason: 'requeue', ...free }));
+  }
+  const withTeach = insertAt(plan.cards, teachAt, { itemId, intent: 'teach', reason: 'teach-again', ...free });
   const placed = Math.min(teachAt, plan.cards.length);
-  return withCards(plan, insertAt(withTeach, placed + 1 + requeueGap, { itemId, intent: 'practice', reason: 'teach-again' }));
+  return withCards(plan, insertAt(withTeach, placed + 1 + requeueGap, { itemId, intent: 'practice', reason: 'teach-again', ...free }));
 };
 
 /**
@@ -68,4 +84,13 @@ export const markAlreadyKnown = (plan: SessionPlan, position: number, itemId: It
   const freed = card.reason === 'new' ? 1 : 0;
   const next = withCards(plan, cards);
   return { ...next, counts: { ...next.counts, newItems: plan.counts.newItems - freed, newLeftAfter: plan.counts.newLeftAfter + freed } };
+};
+
+/**
+ * A new word in the place of one the learner already knew: its lesson next and its practice
+ * `requeueGap` cards after it. The learner who knows many words still meets the day's new ones.
+ */
+export const replaceKnown = (plan: SessionPlan, position: number, itemId: ItemId): SessionPlan => {
+  const withTeach = insertAt(plan.cards, position + 1, { itemId, intent: 'teach', reason: 'new' });
+  return withCards(plan, insertAt(withTeach, position + 2 + plan.limits.requeueGap, { itemId, intent: 'practice', reason: 'new-practice' }));
 };

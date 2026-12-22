@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { characterStore } from '../src/stores/characterStore';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
 import { wordsInLists } from '../src/stores/studyLists';
-import { applyListChoice, downloadState, loadInstalledPacks, loadSelectedWords, packsForWords, readInstalledLevels, saveStudyMedia } from '../src/utils/levelPacks';
+import { applyListChoice, downloadState, loadInstalledPacks, loadSelectedWords, packsForWords, readInstalledLevels, saveStrokePack, saveStudyMedia, strokePackName } from '../src/utils/levelPacks';
+import { loadStrokeData } from '../src/utils/strokeData';
 import { allWords, hasLevelWords, levelWords, removeLevelWords, wordCount } from '../src/data/vocabulary';
 
 /** What the server sends for a level's pack list, or for its word list (packs/hskN/words.json). */
@@ -40,6 +41,8 @@ describe('level packs', () => {
           keys: async () => [...cache.keys()].map((key) => new Request(new URL(key, location.href).href)),
         };
       },
+      match: async (url: string, options?: { cacheName?: string }) =>
+        (options?.cacheName ? caches.get(options.cacheName)?.get(url) : [...caches.values()].find((cache) => cache.has(url))?.get(url))?.clone(),
       keys: async () => [...caches.keys()],
       delete: async (name: string) => caches.delete(name),
     });
@@ -77,6 +80,39 @@ describe('level packs', () => {
     expect(readInstalledLevels()).toEqual([1, 2]);
     expect(characterStore.state.selectedLevels).toEqual([1]);
     expect([...stored.keys()].some((key) => key.includes('hsk3'))).toBe(false);
+  });
+
+  it('stops a missing stroke download offline and can resume online', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const request = vi.spyOn(globalThis, 'fetch');
+    try {
+      await expect(saveStrokePack(2)).rejects.toThrow();
+      expect(request).not.toHaveBeenCalled();
+      online.mockReturnValue(true);
+      await saveStrokePack(2);
+      expect(request).toHaveBeenCalled();
+    } finally {
+      online.mockRestore();
+      request.mockRestore();
+    }
+  });
+
+  it('resumes optional downloads and preserves them after changing study lists', async () => {
+    const serve = globalThis.fetch;
+    const missing = `/packs/hsk3/strokes/${encodeURIComponent('阿')}.json`;
+    vi.stubGlobal('fetch', async (url: RequestInfo) => url === missing ? new Response('', { status: 503 }) : serve(url));
+    await expect(saveStrokePack(3)).rejects.toThrow();
+    const retry = vi.fn(serve);
+    vi.stubGlobal('fetch', retry);
+    await saveStrokePack(3);
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(caches.get(strokePackName(3))?.has(missing)).toBe(true);
+    expect(characterStore.hasLevel(3)).toBe(false);
+    await applyListChoice(['hsk-1', 'hsk-2']);
+    await applyListChoice(['hsk-1']);
+    retry.mockClear();
+    await loadStrokeData('阿');
+    expect(retry).not.toHaveBeenCalled();
   });
 
   it('keeps the selection when a download fails', async () => {

@@ -1,12 +1,7 @@
-import { Component, createSignal, onMount, Show } from 'solid-js';
+import { Component, createSignal, For, Index, onMount, Show } from 'solid-js';
 import { nextReviewsLabel, type ProgressSummary } from '../utils/progressSummary';
+import type { HomeSnapshot } from '../utils/homeSnapshot';
 import Icon from './Icon';
-
-/** What Home showed last time, so a return can say what changed. */
-export interface ProgressSnapshot {
-  mastered: number;
-  learning: number;
-}
 
 interface HomeProgressProps {
   summary: ProgressSummary;
@@ -15,7 +10,7 @@ interface HomeProgressProps {
   /** Starts a session with the weak items. */
   onWeak: () => void;
   /** The counts Home showed on the previous visit. The bar grows from them and the gains are named once. */
-  previous?: ProgressSnapshot | null;
+  previous?: HomeSnapshot | null;
   /** Starts the session that writes characters already known from words. */
   onKnown?: () => void;
   /** Unseen characters known from words, outside the daily cap. Defaults to the summary's count. */
@@ -26,11 +21,23 @@ interface HomeProgressProps {
 
 const pct = (part: number, total: number) => (total ? (part / total) * 100 : 0);
 
-/** Three-segment bar: dominadas, aprendiendo, nuevas. Learning shows up after the first session. */
+/** One segment per memory step, from dominadas down to nuevas, so a week of practice already shows. */
 const HomeProgress: Component<HomeProgressProps> = (props) => {
   const s = () => props.summary;
   const newLabel = () => (props.feminine ? 'nuevas' : 'nuevos');
-  const masteredLabel = () => (props.feminine ? 'dominadas' : 'dominados');
+  const steps = () => {
+    const [mastered, recalled] = props.feminine ? ['dominadas', 'recordadas'] : ['dominados', 'recordados'];
+    const starting = (counts: HomeSnapshot) => counts.learning - counts.firm - counts.recalled;
+    const before = props.previous ?? undefined;
+    return [
+      { label: mastered, tint: 'bg-jade', count: s().mastered, before: before?.mastered },
+      { label: 'firmes', tint: 'bg-jade/60', count: s().firm, before: before?.firm },
+      { label: recalled, tint: 'bg-gold', count: s().recalled, before: before?.recalled },
+      { label: 'aprendiendo', tint: 'bg-gold/45', count: starting(s()), before: before && starting(before) },
+    ];
+  };
+  /** Empty steps stay out of the legend, except the one every learner starts on. */
+  const shown = () => steps().filter((step) => step.count > 0 || step.label === 'aprendiendo');
   // Starts at the old widths, then moves to the new ones, so the gain is something you see.
   const [grown, setGrown] = createSignal(!props.previous);
   onMount(() => {
@@ -52,20 +59,19 @@ const HomeProgress: Component<HomeProgressProps> = (props) => {
       <div
         class="flex h-1.5 overflow-hidden rounded-full bg-line/70"
         role="img"
-        aria-label={`${s().mastered} ${masteredLabel()}, ${s().learning} aprendiendo, ${s().fresh} ${newLabel()}`}
+        aria-label={`${shown().map((step) => `${step.count} ${step.label}`).join(', ')}, ${s().fresh} ${newLabel()}`}
       >
-        <div class="h-full bg-jade transition-[width] duration-700 ease-out" style={{ width: width(s().mastered, props.previous?.mastered) }} />
-        <div class="h-full bg-gold transition-[width] duration-700 ease-out" style={{ width: width(s().learning, props.previous?.learning) }} />
+        <Index each={steps()}>
+          {(step) => <div class={`h-full transition-[width] duration-700 ease-out ${step().tint}`} style={{ width: width(step().count, step().before) }} />}
+        </Index>
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-ink-soft">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-full bg-jade" aria-hidden="true" />
-          {s().mastered} {masteredLabel()}
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
-          {s().learning} aprendiendo
-        </span>
+        <For each={shown()}>{(step) => (
+          <span class="inline-flex items-center gap-1.5">
+            <span class={`h-2 w-2 rounded-full ${step.tint}`} aria-hidden="true" />
+            {step.count} {step.label}
+          </span>
+        )}</For>
         <span class="inline-flex items-center gap-1.5">
           <span class="h-2 w-2 rounded-full bg-line" aria-hidden="true" />
           {s().fresh} {newLabel()}

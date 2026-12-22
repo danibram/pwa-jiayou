@@ -1,20 +1,23 @@
-import { Component, createMemo, onCleanup, Show } from 'solid-js';
+import { Component, createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import TopBar from '../components/TopBar';
 import RiceGrid from '../components/RiceGrid';
 import { LearningSessionShell } from '../components/learning';
 import { FreeStrokes, WritingCard, WritingSummary, type WritingSummaryItem } from '../components/learning/writing';
 import { useLearningStore } from '../components/LearningStoreContext';
-import { topicById } from '../data/topics';
+import { groupCharacters, groupTitle, groupWords } from '../data/explorer';
+import { vocabularyLevels } from '../data/vocabulary';
 import type { SessionScope } from '@jiayou/learning/sessions';
-import type { ItemId } from '@jiayou/learning/types';
+import { STUDY_RULES, type ItemId } from '@jiayou/learning/types';
 import { characterStore } from '../stores/characterStore';
-import { createLearningSession } from '../stores/learningSessionStore';
+import { createLearningSession, createSessionSummary } from '../stores/learningSessionStore';
 import { type LearningStore } from '../stores/learningStore';
 import { characterItemId, characterOf } from '@jiayou/learning/items';
 import type { StrokeFocus } from '../screen';
 import { glossHead } from '@jiayou/chinese';
 import { spokenMeaning } from '@jiayou/chinese';
 import { stopSpeech } from '../utils/speech';
+import { loadCharactersOf, loadInstalledPacks, loadLevelWords } from '../utils/levelPacks';
+import { indexRowFor } from '../utils/characterSearch';
 import { characterOrWordStub } from '../utils/wordCharacter';
 
 interface TrazosProps {
@@ -29,8 +32,8 @@ const scopeOf = (focus: StrokeFocus): SessionScope => {
   switch (focus.kind) {
     case 'level':
       return { kind: 'all' };
-    case 'topic':
-      return { kind: 'topics', topicIds: [focus.topicId] };
+    case 'group':
+      return { kind: 'topics', topicIds: [focus.key] };
     case 'character':
       return { kind: 'item', itemId: characterItemId(focus.char) };
   }
@@ -43,20 +46,26 @@ const meaningOf = (char: string): { meaning: string; pinyin: string } => {
   return { meaning: glossHead(spokenMeaning(known)).replace(/^./, (letter) => letter.toUpperCase()), pinyin: known.pinyin };
 };
 
-/** Why a single character is only watched: no catalog row, or not in the levels being studied. */
-const outsideNote = (store: LearningStore, char: string): string =>
-  store.content(characterItemId(char))
-    ? 'Este carácter no está en tus niveles. Puedes ver sus trazos, pero la práctica no se guarda.'
-    : 'Este carácter no está en las listas HSK. Puedes ver sus trazos, pero la práctica no se guarda.';
+const outsideNote = (char: string) => indexRowFor(char)?.hsk_level
+  ? 'Este carácter no está en tus niveles. Puedes calcarlo sin guardar la práctica.'
+  : 'Este carácter no está en las listas HSK. Puedes calcarlo sin guardar la práctica.';
 
 /**
  * A Trazos session (mode `strokes`): a new character is watched, then traced; a character due today
- * is written from memory, the only card that rates it. The session controller plans, evaluates and
- * saves; leaving keeps every confirmed answer.
+ * is written from memory, the only card that rates it. A list goes round by round, and each of its
+ * new characters is also written from memory right after tracing it. The session controller plans,
+ * evaluates and saves; leaving keeps every confirmed answer.
  */
-const StrokeSession: Component<TrazosProps & { store: LearningStore; title: string }> = (props) => {
+const StrokeSession: Component<TrazosProps & { store: LearningStore; title: string; onNextRound: () => void }> = (props) => {
   const scope = scopeOf(props.focus);
-  const session = createLearningSession({ mode: 'strokes', scope, store: props.store });
+  const group = props.focus.kind === 'group' ? props.focus.key : undefined;
+  // A link opens before the catalog is here, which would drop an unfinished session, and a list borrows characters from levels nobody chose.
+  const absent = characterStore.state.selectedLevels.filter((level) => !characterStore.hasLevel(level));
+  const prepareWords = group === undefined
+    ? absent.length ? Promise.allSettled(absent.map((level) => loadInstalledPacks([level]))).then(() => undefined) : undefined
+    : loadLevelWords(vocabularyLevels).catch(() => undefined).then(() => loadCharactersOf(groupWords(group)));
+  const session = createLearningSession({ mode: 'strokes', scope, store: props.store, prepareWords });
+  const summary = createSessionSummary(session);
   onCleanup(stopSpeech);
 
   const currentChar = () => {
@@ -72,26 +81,46 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
   const newPerDay = () => props.store.settings().newPerDay['character-writing'];
 
   const emptyTitle = () => {
+    if (group !== undefined) return leftOut('content-unavailable') ? 'Faltan caracteres por descargar' : 'No hay caracteres que escribir';
     if (leftOut('new-budget-day')) return `Ya has empezado ${newPerDay()} caracteres nuevos hoy`;
     if (leftOut('tomorrow-load')) return 'Mañana ya tienes muchos repasos';
     return 'Todo al día';
   };
   const emptyBody = () => {
+    if (group !== undefined) {
+      return leftOut('content-unavailable') ? 'Conéctate y vuelve a abrir la lista.' : outsideNames() || 'Prueba con otra lista o cambia los filtros.';
+    }
     if (leftOut('new-budget-day')) return 'Los caracteres nuevos vuelven mañana. Lo que ya has empezado se repasa cuando toca.';
     if (leftOut('tomorrow-load')) return 'Los caracteres nuevos vuelven cuando bajen los repasos.';
     if (leftOut('content-unavailable')) return 'Algunos caracteres todavía no están descargados en este dispositivo.';
-    if (props.focus.kind === 'topic') return 'No quedan caracteres de este tema por practicar ahora.';
     return 'No te quedan caracteres por escribir ahora.';
   };
 
+  /** 娜 or 杨 come in names and have no HSK entry, so a list cannot plan them. */
+  const outsideNames = () => {
+    const chars = group === undefined ? [] : groupCharacters(group).outsideHsk;
+    if (!chars.length) return '';
+    return `${chars.join(', ')} no ${chars.length === 1 ? 'está' : 'están'} en HSK. Puedes ver sus trazos desde la palabra.`;
+  };
+  const upcoming = createMemo(() => (group !== undefined && session.view.state === 'finished' ? props.store.previewPlan('strokes', scope) : null));
+  const missing = () => upcoming()?.writing?.unavailable ?? 0;
+  const left = () => (upcoming()?.writing?.unwritten ?? 0) - missing();
+  const nextRound = () => Math.min(left(), STUDY_RULES.writingRound);
+  const roundNote = () => {
+    if (group === undefined) return undefined;
+    if (left() > 0) return left() === 1 ? 'Queda 1 carácter por escribir.' : `Quedan ${left()} caracteres por escribir.`;
+    if (missing() > 0) return missing() === 1 ? 'Falta 1 carácter por descargar.' : `Faltan ${missing()} caracteres por descargar.`;
+    return ['Has escrito todos los caracteres.', outsideNames()].filter(Boolean).join(' ');
+  };
+
   const summaryItems = (): WritingSummaryItem[] =>
-    session.summary().items.map((item) => ({
+    summary().items.map((item) => ({
       itemId: item.itemId,
       label: characterOf(item.itemId as ItemId) ?? item.content.contentId,
       results: item.results,
     }));
 
-  const back = () => props.onBack(currentChar() ?? (props.focus.kind === 'level' ? undefined : props.focus.char));
+  const back = () => props.onBack(currentChar() ?? (props.focus.kind === 'character' ? props.focus.char : undefined));
 
   return (
     <div class="screen">
@@ -127,11 +156,17 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
         <LearningSessionShell
           view={session.view}
           actions={session.actions}
-          note={props.focus.kind === 'topic' ? props.title : undefined}
+          streak={summary().consecutive}
           finished={
             <WritingSummary
               items={summaryItems()}
-              pendingLeft={props.store.pendingToday('character-writing')}
+              bestStreak={summary().bestStreak}
+              pendingLeft={group === undefined ? props.store.pendingToday('character-writing') : 0}
+              note={roundNote()}
+              next={group === undefined ? undefined : {
+                label: nextRound() === 0 ? 'Escribir otra ronda' : nextRound() === 1 ? 'Escribir el siguiente' : `Escribir los ${nextRound()} siguientes`,
+                onStart: props.onNextRound,
+              }}
               onClose={back}
               exitLabel={props.backLabel ?? 'Volver'}
             />
@@ -145,28 +180,33 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
 };
 
 /**
- * Trazos. The selected levels, a topic or one character open a session. A character the pool does
- * not hold (outside HSK, outside the selected levels, or not downloaded) only shows its strokes.
+ * Trazos. The selected levels, a list or topic, or one character open a session. A character the pool does
+ * not hold opens in free practice.
  */
 const Trazos: Component<TrazosProps> = (props) => {
   const store = useLearningStore();
   const focus = props.focus;
-  const title = focus.kind === 'topic' ? topicById(focus.topicId)?.title ?? 'Trazos' : 'Trazos';
+  const title = () => (focus.kind === 'group' ? groupTitle(focus.key) : undefined) ?? 'Trazos';
+  const [round, setRound] = createSignal(1);
   const single = focus.kind === 'character' && isOneCharacter(focus.char) ? focus.char : null;
-  const watchOnly = focus.kind === 'character' && (single === null || !store.inPool(characterItemId(single)));
+  const freePractice = focus.kind === 'character' && (single === null || !store.inPool(characterItemId(single)));
 
-  if (watchOnly) {
+  if (freePractice) {
     const char = focus.char;
     return (
       <div class="screen">
         <div class="animate-rise">
-          <TopBar title={title} onBack={() => props.onBack(char)} backLabel={props.backLabel ?? 'Volver'} />
+          <TopBar title={title()} onBack={() => props.onBack(char)} backLabel={props.backLabel ?? 'Volver'} />
         </div>
-        <FreeStrokes character={char} {...meaningOf(char)} note={single ? outsideNote(store, single) : 'Solo se pueden practicar caracteres sueltos.'} />
+        <FreeStrokes character={char} {...meaningOf(char)} note={single ? outsideNote(single) : 'Solo se pueden practicar caracteres sueltos.'} />
       </div>
     );
   }
-  return <StrokeSession {...props} store={store} title={title} />;
+  return (
+    <Show when={round()} keyed>
+      {(_) => <StrokeSession {...props} store={store} title={title()} onNextRound={() => setRound((value) => value + 1)} />}
+    </Show>
+  );
 };
 
 export default Trazos;

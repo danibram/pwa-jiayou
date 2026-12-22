@@ -9,6 +9,7 @@ interface LearningSessionShellProps {
   actions: LearningSessionActions;
   /** Shown over the progress line, for example "Palabra nueva" or the topic. */
   note?: string;
+  streak?: number;
   /** The card, usually `<LearningCard>`. Shown while a card is on screen, saving or failing to save. */
   children: JSX.Element;
   /** What a finished session shows. The summary package fills it. */
@@ -42,7 +43,9 @@ const StorageError: Component<{ view: LearningSessionView; actions: LearningSess
 const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
   const onCard = () => ['presenting', 'feedback', 'saving', 'error'].includes(props.view.state) && !!props.view.selection;
   const canUndo = () => props.view.canUndo && props.view.state !== 'saving';
-  const left = () => Math.max(0, props.view.total - props.view.position);
+  const done = () => props.view.position + (props.view.feedback ? 1 : 0);
+  const left = () => props.view.words?.left ?? Math.max(0, props.view.total - done());
+  const unit = () => props.view.words ? 'palabra' : 'tarjeta';
   const pause = () => (
     <button
       type="button"
@@ -65,8 +68,11 @@ const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
         <Match when={props.view.state === 'paused'}>
           <div class="m-auto max-w-[18rem] text-center">
             <p class="font-display text-2xl font-semibold">Sesión en pausa</p>
-            <p class="mt-2 text-sm text-ink-soft">Lo que has respondido está guardado. Sigue cuando quieras.</p>
+            <p class="mt-2 text-sm text-ink-soft">Hemos guardado tus respuestas. {left() === 0 ? 'Ya puedes ver el resumen.' : left() === 1 ? `Te queda 1 ${unit()}.` : `Te quedan ${left()} ${unit()}s.`}</p>
             <button type="button" class="btn-ink mt-6 h-12 w-full px-8" onClick={() => props.actions.resume()}>Seguir</button>
+            <Show when={props.onBack}>
+              <button type="button" class="btn-ghost mt-2 h-11 w-full" onClick={() => props.onBack?.()}>Salir y continuar luego</button>
+            </Show>
           </div>
         </Match>
         <Match when={props.view.state === 'finished'}>{props.finished}</Match>
@@ -82,7 +88,7 @@ const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
             </Show>
             <Show when={!props.onBack}>{pause()}</Show>
             <div class="min-w-0 flex-1 px-1">
-              <SessionProgress done={props.view.position} left={left()} note={props.note} />
+              <SessionProgress words={props.view.words} done={props.view.words?.done ?? done()} left={left()} streak={props.streak} note={props.note} />
             </div>
             <Show when={props.onBack}>{pause()}</Show>
             <button

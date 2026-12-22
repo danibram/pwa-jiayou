@@ -35,7 +35,7 @@ export default {
       },
       fontFamily: {
         // Kai matches the handwritten stroke shapes learners copy; Song does not.
-        hanzi: ['"WenKai HSK"', '"Kaiti SC"', 'STKaiti', 'KaiTi', 'serif'],
+        hanzi: ['"WenKai HSK"', '"WenKai General"', '"Kaiti SC"', 'STKaiti', 'KaiTi', 'serif'],
         display: ['Fraunces', 'Georgia', 'serif'],
         sans: ['Figtree', 'system-ui', '-apple-system', 'sans-serif'],
       },

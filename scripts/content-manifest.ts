@@ -3,7 +3,8 @@
 // public/packs/content.json; tests/contentManifest.test.ts checks the two agree.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, relative } from 'node:path';
 import type { ContentManifest, PackEntry } from '@jiayou/content';
 
 const SCHEMA = 1;
@@ -41,3 +42,33 @@ export const contentManifest = (root: string): ContentManifest => ({
     entry(root, 'audio', ['public/audio']),
   ],
 });
+
+/** Only counts and sizes ship with the search index. Stroke paths stay in their packs. */
+export function strokeMetadata(root: string) {
+  const counts: Record<string, number> = {};
+  const bytes: Record<number, number> = {};
+  for (const level of [1, ...LEVELS]) {
+    const dir = join(root, 'public', level === 1 ? '' : `packs/hsk${level}`, 'strokes');
+    bytes[level] = 0;
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+      const body = readFileSync(join(dir, file));
+      counts[file.slice(0, -5)] = JSON.parse(body.toString()).strokes.length;
+      bytes[level] += body.length;
+    }
+  }
+  const data = createRequire(join(root, 'package.json')).resolve('hanzi-writer-data/package.json');
+  const available = new Set(readdirSync(dirname(data)));
+  const forms = new Set<string>();
+  for (const name of ['searchIndex', 'commonCharacters']) {
+    for (const row of JSON.parse(readFileSync(join(root, `src/data/${name}.json`), 'utf8'))) {
+      forms.add(row.character);
+      if (row.traditional) forms.add(row.traditional);
+    }
+  }
+  const missing = [...forms].filter((c) => !counts[c] && !available.has(`${c}.json`));
+  return {
+    __STROKE_COUNTS__: JSON.stringify(counts),
+    __STROKE_BYTES__: JSON.stringify(bytes),
+    __MISSING_STROKES__: JSON.stringify(missing.join('')),
+  };
+}

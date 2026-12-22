@@ -286,6 +286,8 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
       );
     },
 
+    rebuild,
+
     loadSession(mode) {
       return read(() =>
         transaction(database(), [STORES.sessions], 'readonly', async (tx) => {

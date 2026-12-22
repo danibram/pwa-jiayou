@@ -416,6 +416,18 @@ describe('practice ladder', () => {
     }
   });
 
+  it('closes Hoy among options whatever the word has reached, listening or picking it when it can', () => {
+    const histories = [[], settled(['meaning']), settled(['meaning', 'production']), settled()];
+    for (const history of histories) {
+      for (const seed of SEEDS) {
+        const selection = practise(ni, history, seed, {}, 'closing');
+        expect(selection).toMatchObject({ exercise: { format: 'multiple-choice' } });
+        expect(['pick', 'hear']).toContain(promptOf(selection));
+        expect(promptOf(practise(ni, history, seed, { speechAvailable: false }, 'closing'))).toBe('pick');
+      }
+    }
+  });
+
   it('moves the next practice back one rung after a failure', () => {
     const history = [...settled(), observation(9_000, 'incorrect')];
     for (const seed of SEEDS) expect(PRACTICE_LADDER[2]).toContain(promptOf(practise(ni, history, seed)));

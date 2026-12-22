@@ -1,7 +1,7 @@
 import type { HSKCharacter } from './contracts.ts';
 import { isWordRelationKind } from './relations.ts';
 import { isWordPos } from './senses.ts';
-import type { Topic } from './topic.ts';
+import { topicMembers, type Topic } from './topic.ts';
 import { isVocabularyExample, type VocabularyEntry } from './vocabulary.ts';
 
 /**
@@ -38,14 +38,14 @@ const unique = (ids: string[], label: string) => {
  * `published` is every word id the registry has ever published. A word that is new to `base` may not
  * take one of them: the id would start pointing at another entry and inherit its saved progress.
  */
-export function validateSnapshot(value: unknown, base?: ContentSnapshot, published: Iterable<string> = []): asserts value is ContentSnapshot {
+export function validateSnapshot(value: unknown, base?: ContentSnapshot, published: Iterable<string> = [], { partialVocabulary = false } = {}): asserts value is ContentSnapshot {
   if (!object(value) || value.schemaVersion !== 1 || !Array.isArray(value.vocabulary) || !Array.isArray(value.characters) || !Array.isArray(value.topics)) {
     return fail('Formato de contenido inválido.');
   }
   const topics = value.topics as unknown[];
   const words = value.vocabulary as unknown[];
   const chars = value.characters as unknown[];
-  const kinds = new Set(['theme', 'subtopic', 'tag']);
+  const kinds = new Set(['theme', 'subtopic', 'tag', 'collection']);
   for (const topic of topics) {
     if (!object(topic)) return fail('Tema inválido.');
     if (!text(topic.id) || !/^[a-z]+$/.test(topic.id) || !text(topic.title) || !han(topic.glyph) || !Array.isArray(topic.characters) || !topic.characters.every(han)) fail('Tema inválido.');
@@ -57,18 +57,28 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
   }
   const topicRows = topics as Topic[];
   unique(topicRows.map((row) => row.id), 'Tema');
-  unique(topicRows.map((row) => row.title.trim().toLowerCase()), 'Título de tema');
-  const topicIds = new Set(topicRows.map((row) => row.id));
+  for (const collection of [false, true]) {
+    const rows = topicRows.filter(row => (row.kind === 'collection') === collection);
+    unique(rows.map(row => row.title.trim().toLowerCase()), collection ? 'Título de lista' : 'Título de tema');
+  }
+  const topicIds = new Set(topicRows.filter((t) => t.kind !== 'collection').map((row) => row.id));
   for (const topic of topicRows) {
-    // The app lists a topic as a practice set; fewer than five characters makes no session.
-    if (topic.characters.length < 5) fail(`El tema ${topic.title} necesita al menos 5 caracteres.`);
+    if (topic.kind === 'collection') {
+      if (!strings(topic.wordIds) || topic.characters.length) return fail('Lista pública inválida.');
+      unique(topic.wordIds, 'Id de palabra en la lista ' + topic.title);
+    } else if (topic.wordIds !== undefined) fail('Solo las listas públicas admiten una selección fija.');
+    if (topic.kind === 'tag' && topic.characters.length < 5) fail(`El tema ${topic.title} necesita al menos 5 caracteres.`);
     if (new Set(topic.characters).size !== topic.characters.length) fail(`Carácter repetido en el tema ${topic.title}.`);
     if (topic.kind === 'subtopic') {
       if (!topic.parentId || !topicIds.has(topic.parentId)) fail(`Subtema sin padre: ${topic.title}.`);
       const parent = topicRows.find((row) => row.id === topic.parentId);
       if (!parent || (parent.kind ?? 'theme') !== 'theme') fail(`El padre de ${topic.title} debe ser un tema.`);
+    } else if (topic.parentId && topic.kind !== 'collection') {
+      fail(`Solo un subtema o una lista pueden tener padre (${topic.title}).`);
     } else if (topic.parentId) {
-      fail(`Solo un subtema puede tener padre (${topic.title}).`);
+      const parent = topicRows.find((row) => row.id === topic.parentId);
+      if (parent?.kind !== 'collection') fail(`El padre de ${topic.title} debe ser otra lista pública.`);
+      if (topicMembers(topicRows, topic.id).has(topic.parentId)) fail(`La lista ${topic.title} no puede estar dentro de sí misma.`);
     }
   }
   for (const word of words) {
@@ -105,6 +115,9 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
   const wordRows = words as SnapshotWord[];
   unique(wordRows.map((row) => row.id), 'Id de palabra');
   const wordIds = new Set(wordRows.map((row) => row.id));
+  for (const topic of topicRows) {
+    if (!partialVocabulary && topic.wordIds?.some((id) => !wordIds.has(id))) fail('Palabra desconocida en la lista ' + topic.title);
+  }
   const retiredIds = new Set(wordRows.filter((row) => row.retired).map((row) => row.id));
   for (const row of wordRows) {
     for (const link of row.relations ?? []) {

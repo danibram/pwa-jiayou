@@ -6,6 +6,7 @@ import { EXTRA_LIST } from '../src/data/lists';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
 import { characterOrWordStub } from '../src/utils/wordCharacter';
 
+vi.mock('../src/data/commonCharacters.json', () => ({ default: [] }));
 vi.mock('../src/data/vocabulary/extra.json', async () => ({ default: (await import('./fixtures/extraWords')).extraWords }));
 vi.mock('../src/components/CharacterGlyph', () => ({ default: (props: { char: string }) => <div>{props.char}</div> }));
 
@@ -22,7 +23,7 @@ const page = (props: { wordId?: string; onSelect?: (id?: string) => void; onStro
       onStrokes={props.onStrokes ?? (() => {})}
       wordId={props.wordId}
       onSelect={props.onSelect ?? (() => {})}
-      onPractice={() => {}}
+      onWrite={() => {}} onPractice={() => {}}
       browse={{ ...browse, query: props.query ?? '', topic: props.topic ?? '' }}
       onBrowse={() => {}}
     />
@@ -32,8 +33,8 @@ describe('pinyin of Extra words', () => {
   const text = () => document.querySelector('[lang="zh-Latn-pinyin"]')?.textContent;
 
   it('writes an Extra word together, like an HSK word', () => {
-    render(() => <Pinyin text="kā lí" />);
-    expect(text()).toBe('kālí');
+    render(() => <Pinyin text="gā lí" />);
+    expect(text()).toBe('gālí');
   });
 
   it('keeps the rule that a word ending in a particle stays apart', () => {
@@ -84,14 +85,12 @@ describe('a character outside HSK', () => {
     vi.useRealTimers();
   });
 
-  it('lists characters of an Extra word inside its topic', () => {
+  it('keeps Extra word characters inside their word page', () => {
     vocabularyStore.selectLists([EXTRA_LIST]);
     page({ topic: 'comida' });
     expect(screen.getByText('咖喱')).toBeTruthy();
-    expect(screen.getByLabelText(/Carácter 咖/)).toBeTruthy();
-    expect(screen.getByLabelText(/Carácter 喱/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText(/Carácter 喱/));
-    expect(screen.getByRole('dialog').textContent).toContain('en 咖喱: curry');
+    expect(screen.queryByLabelText(/Carácter 咖/)).toBeNull();
+    expect(screen.queryByLabelText(/Carácter 喱/)).toBeNull();
   });
 
   it('leaves Extra words out of search while the Extra list is off', () => {
@@ -106,6 +105,6 @@ describe('a character outside HSK', () => {
     expect(vocabularyStore.isSelected(EXTRA_LIST)).toBe(false);
     page({ topic: 'trabajos' });
     expect(screen.getByText('程序员')).toBeTruthy();
-    expect(screen.getByLabelText(/Carácter 程/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Carácter 程/)).toBeNull();
   });
 });

@@ -1,15 +1,16 @@
 import { defineConfig } from 'vite';
 import solid from 'vite-plugin-solid';
 import { VitePWA } from 'vite-plugin-pwa';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { contentManifest, LEVELS, wordListPath } from '../../scripts/content-manifest.ts';
+import { contentManifest, LEVELS, strokeMetadata, wordListPath } from '../../scripts/content-manifest.ts';
 import { packCacheName } from '@jiayou/content';
 
 // Hashed from the files themselves, so a pack changed without rebuilding content.json still gets a
 // new cache. Only that pack's cache changes; the others keep what the learner already downloaded.
 const content = contentManifest(process.cwd());
+const konae = !!process.env.VITE_KONAE_MEDIA_ROOT;
 
 /** Words per HSK level, so the level pickers can say how big a list is before it is downloaded. */
 const wordCounts = Object.fromEntries([1, ...LEVELS].map((level) => {
@@ -34,6 +35,14 @@ const levelWordFiles = (): Plugin => {
       });
     },
     generateBundle() {
+      if (konae) {
+        const dir = join(process.cwd(), 'public/strokes');
+        const files = readdirSync(dir).filter((file) => file.endsWith('.json')).sort();
+        const strokes = Object.fromEntries(files.map((file) => [
+          encodeURIComponent(file), JSON.parse(readFileSync(join(dir, file), 'utf8')),
+        ]));
+        this.emitFile({ type: 'asset', fileName: 'base/strokes.json', source: JSON.stringify(strokes) });
+      }
       for (const level of LEVELS) {
         const words = JSON.parse(readFileSync(join(process.cwd(), wordListPath(level)), 'utf8'));
         this.emitFile({ type: 'asset', fileName: `packs/hsk${level}/words.json`, source: JSON.stringify(words) });
@@ -53,11 +62,12 @@ const audioRoutes = content.packs.map((pack) => ({
 }));
 
 export default defineConfig({
-  define: { __CONTENT__: JSON.stringify(content), __WORD_COUNTS__: JSON.stringify(wordCounts) },
+  define: { ...strokeMetadata(process.cwd()), __CONTENT__: JSON.stringify(content), __WORD_COUNTS__: JSON.stringify(wordCounts) },
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.endsWith('/data/commonCharacters.json')) return 'common-characters';
           if (id.includes('/node_modules/posthog-js/') || id.includes('/node_modules/@posthog/')) return 'posthog';
           // ts-fsrs loads its FSRS-7 model with a dynamic import, and Vite would put that model in a
           // chunk that imports the entry chunk back. One chunk for the library and srs-kit has no such
@@ -101,9 +111,14 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Konae inserts a blocking script before the app. Keep it with the matching kernel.
+        additionalManifestEntries: konae
+          ? [{ url: '/runtime.js', revision: JSON.parse(readFileSync('../../konae/konae.json', 'utf8')).kernel }]
+          : [],
+        navigateFallbackDenylist: [/^\/editor(?:\.html)?$/, /^\/_konae(?:\/|$)/],
         globPatterns: ['**/*.{js,css,html,json,png,svg,ico,woff2,mp3}'],
         // Optional HSK lists are fetched into their own cache after the user asks for them.
-        globIgnores: ['**/packs/**', '**/audio/**'],
+        globIgnores: ['**/packs/**', '**/audio/**', ...(konae ? ['strokes/**'] : [])],
         runtimeCaching: [
           // The app saves pack clips into these caches itself; <audio> requests only see them through the worker.
           // Strokes and lists are read with caches.match and stay off these routes.
@@ -119,7 +134,7 @@ export default defineConfig({
           })),
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'StaleWhileRevalidate',
+            handler: 'CacheFirst',
             options: {
               cacheName: 'google-fonts-cache',
               expiration: {

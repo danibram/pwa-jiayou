@@ -7,18 +7,14 @@ interface ResultRowProps {
   hanzi: string;
   pinyin: string;
   meaning: string;
-  /** Words outside HSK show «Extra» instead of a level. */
-  level?: number;
-  /** The level's list is not on this device yet. */
-  notDownloaded?: boolean;
+  badge: string;
+  showChevron?: boolean;
   /** Outside the levels the learner studies: the badge goes quiet. */
   outsidePlan?: boolean;
   status?: StudyStatus;
   /** One quiet extra line: an example or the topics. */
   detail?: string;
-  highlightQuery?: string;
   label?: string;
-  disabled?: boolean;
   class?: string;
   onClick: () => void;
 }
@@ -36,10 +32,9 @@ const hanziSize = (text: string) => {
 const ResultRow: Component<ResultRowProps> = (props) => (
   <button
     type="button"
-    disabled={props.disabled}
     onClick={() => props.onClick()}
     aria-label={props.label}
-    class={`flex w-full items-center gap-3 border-b border-line/80 text-left active:bg-ink/5 disabled:opacity-50 ${props.class ?? ''}`}
+    class={`flex w-full items-center gap-3 text-left active:bg-ink/5 ${props.class ?? ''}`}
   >
     <span
       lang="zh-CN"
@@ -48,7 +43,7 @@ const ResultRow: Component<ResultRowProps> = (props) => (
       {props.hanzi}
     </span>
     <span class="min-w-0 flex-1">
-      <Pinyin text={props.pinyin} highlightQuery={props.highlightQuery} class="block truncate text-[0.9375rem] font-medium" />
+      <Pinyin text={props.pinyin} class="block truncate text-[0.9375rem] font-medium" />
       <span class="mt-0.5 block truncate text-sm text-ink first-letter:uppercase">{props.meaning}</span>
       <Show when={props.detail}>
         <span class="mt-0.5 block truncate text-xs text-ink-soft">{props.detail}</span>
@@ -62,14 +57,9 @@ const ResultRow: Component<ResultRowProps> = (props) => (
         'border-dashed border-line/80 text-ink-faint': props.outsidePlan,
       }}
     >
-      {props.level ? `HSK ${props.level}` : 'Extra'}
-      <Show when={props.notDownloaded}>
-        <svg viewBox="0 0 12 12" class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sin descargar">
-          <path d="M6 1.5v6M3.5 5.5 6 8l2.5-2.5M2 10.5h8" />
-        </svg>
-      </Show>
+      {props.badge}
     </span>
-    <Icon name="next" size={16} class="shrink-0 text-ink-faint" />
+    <Show when={props.showChevron !== false}><Icon name="next" size={16} class="shrink-0 text-ink-faint" /></Show>
   </button>
 );
 

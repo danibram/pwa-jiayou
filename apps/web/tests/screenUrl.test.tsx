@@ -33,7 +33,18 @@ describe('screen from the url', () => {
     expect(history.state.screen).toEqual({ page: 'vocabulary-review', resume: true, practiceId: word.id });
     expect(location.pathname).toBe(`/repaso/${word.id}`);
     // A new word starts with its lesson.
-    expect(await screen.findByRole('button', { name: 'Ya la sé' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Practicar' })).toBeInTheDocument();
+  });
+
+  it('restores a filtered group on browser Back after reloading free practice', async () => {
+    history.replaceState(null, '', '/repaso/topic%3Arestaurante~3');
+    renderWithStore(() => <App />);
+    expect(await screen.findByText('Práctica libre')).toBeInTheDocument();
+    expect(screen.queryByText('Ya la sabías')).toBeNull();
+    window.dispatchEvent(new PopStateEvent('popstate', { state: { jiayou: true, screen: { page: 'vocabulario', topic: true } } }));
+    expect(await screen.findByRole('button', { name: 'HSK 3', pressed: true })).toBeInTheDocument();
+    expect(screen.getByLabelText('Guardar 菜单 en listas')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Guardar 饭馆 en listas')).toBeNull();
   });
 
   it('keeps the saved screen on reload, including where to go back', () => {

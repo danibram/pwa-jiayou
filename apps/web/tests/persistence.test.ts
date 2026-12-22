@@ -5,6 +5,9 @@ import { storage } from '../src/persistence/keyValue';
 describe('storage keys', () => {
   it('keep the names already saved on devices', () => {
     expect(KEYS).toEqual({
+      betaStart: 'jiayou-beta-start-v1',
+      betaFinished: 'jiayou-beta-finished-v1',
+      personalLists: 'jiayou-personal-lists-v1',
       myWords: 'jiayou-my-words',
       studyLists: 'jiayou-study-lists',
       characterDeck: 'hsk-flashcards-progress',

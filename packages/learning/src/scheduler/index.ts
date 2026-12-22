@@ -26,4 +26,4 @@ export {
   rebuildItem,
   type SchedulerRegistry,
 } from './rebuild.ts';
-export { isDue, isMastered, isWeak, pendingToday, pendingTomorrow, tomorrowLoad, tomorrowLoadFull } from './rules.ts';
+export { isDue, isFirm, isMastered, isWeak, pendingToday, pendingTomorrow, tomorrowLoad, tomorrowLoadFull } from './rules.ts';

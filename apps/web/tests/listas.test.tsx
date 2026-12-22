@@ -1,10 +1,16 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Listas from '../src/pages/Listas';
+import { installExtraWords, vocabularyLevels, wordCount } from '../src/data/vocabulary';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
+import type { HskLevel } from '../src/types';
 
 vi.mock('../src/utils/levelPacks', async (original) => ({ ...(await original<object>()), applyListChoice: async () => {} }));
 
+beforeEach(() => {
+  const counts = Object.fromEntries(vocabularyLevels.map((level) => [level, wordCount(level)])) as Record<HskLevel, number>;
+  installExtraWords([], counts);
+});
 afterEach(() => {
   vocabularyStore.reset();
   localStorage.clear();

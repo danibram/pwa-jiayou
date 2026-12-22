@@ -14,7 +14,7 @@ const hasHan = (text: string) => /\p{Script=Han}/u.test(text);
 
 /** Senses without notes in brackets: "agua; (líquido)" → ["agua"]. */
 const senses = (gloss: string) =>
-  foldSpanish(gloss)
+  gloss
     .replace(/\([^)]*\)/g, ' ')
     .split(/[;,/]/)
     .map((sense) => sense.trim())
@@ -32,78 +32,75 @@ export const stemSpanish = (word: string): string => {
   return word;
 };
 
-const glossScore = (gloss: string | undefined, needle: string, prefix = false): number => {
-  if (!gloss || needle.length < 2) return 0;
-  const folded = foldSpanish(gloss).trim();
-  if (folded === needle) return 100;
-  const list = senses(gloss);
-  if (list[0] === needle) return 100;
-  if (list.includes(needle)) return 90;
-  const words = foldSpanish(gloss).split(/[^a-zñ0-9]+/);
-  if (words.includes(needle)) return 70;
-  // A phrase ("agua mineral") matches as a whole, not word by word.
-  if (/[^a-zñ0-9]/.test(needle) && folded.includes(needle)) return 65;
-  // Same word in another form: "perdonar" finds "perdón", "perdón" finds "perdonar".
-  const stem = stemSpanish(needle);
-  if (stem.length >= 4 && words.some((word) => word.length >= 4 && stemSpanish(word) === stem)) return 55;
-  // Only as a last resort (see rankBy): "aguantar" must not answer "agua".
-  if (prefix && words.some((word) => word.startsWith(needle))) return 45;
-  return 0;
-};
-
-/**
- * Pinyin matches only from a syllable boundary, so "agua" does not hit bǎ guān.
- * The query may end inside a syllable ("bei j" or "beij" for Běijīng).
- */
-const pinyinScore = (pinyin: string, query: string): number => {
-  const needle = loosePinyin(query);
-  if (!needle) return 0;
-  let best = 0;
-  for (const reading of pinyin.split(/[,;/]/)) {
+/** Only syllable starts can match. "bei j" and "beij" find Běijīng, "agua" skips bǎ guān. */
+export const searchKey = (item: Searchable) => {
+  const folded = foldSpanish(item.gloss ?? '').trim();
+  const words = folded.split(/[^a-zñ0-9]+/);
+  const readings = item.pinyin.split(/[,;/]/).map((reading) => {
     const syllables = reading.trim().split(/\s+/).map(loosePinyin).filter(Boolean);
-    const whole = syllables.join('');
-    if (whole === needle) return 80;
-    for (let start = 0; start < syllables.length; start++) {
-      if (syllables.slice(start).join('').startsWith(needle)) {
-        best = Math.max(best, start === 0 ? 60 : 40);
-        break;
-      }
+    return syllables.map((_, start) => syllables.slice(start).join(''));
+  });
+  return { hanzi: item.hanzi, folded, words, stems: words.map(stemSpanish), list: senses(folded), readings };
+};
+
+type Key = ReturnType<typeof searchKey>;
+
+const scorer = (q: string, prefix: boolean) => {
+  if (hasHan(q)) return ({ hanzi }: Searchable | Key) => {
+    if (hanzi[0] === q) return 100;
+    if (hanzi.includes(q)) return 99;
+    return hanzi.some((form) => form.includes(q)) ? 80 - Math.min(20, hanzi[0].length) : 0;
+  };
+  const needle = foldSpanish(q);
+  const stem = stemSpanish(needle);
+  const phrase = /[^a-zñ0-9]/.test(needle);
+  const pinyin = loosePinyin(q);
+  const glossScore = ({ folded, list, words, stems }: Key) => {
+    if (!folded || needle.length < 2) return 0;
+    if (folded === needle || list[0] === needle) return 100;
+    if (list.includes(needle)) return 90;
+    if (words.includes(needle)) return 70;
+    if (phrase && folded.includes(needle)) return 65;
+    if (stem.length >= 4 && stems.includes(stem)) return 55;
+    if (prefix && words.some((word) => word.startsWith(needle))) return 45;
+    return 0;
+  };
+  return (item: Searchable | Key) => {
+    const key = 'readings' in item ? item : searchKey(item);
+    let best = glossScore(key);
+    if (!pinyin || best >= 80) return best;
+    for (const reading of key.readings) {
+      if (reading[0] === pinyin) return 80;
+      if (reading[0]?.startsWith(pinyin)) best = Math.max(best, 60);
+      else if (reading.some((part) => part.startsWith(pinyin))) best = Math.max(best, 40);
     }
-  }
-  return best;
+    return best;
+  };
 };
 
-/** Higher is better; 0 means no match. Exact gloss head word > gloss word > pinyin. */
-export const searchScore = (item: Searchable, query: string, prefix = false): number => {
-  const q = query.trim();
-  if (!q) return 1;
-  if (hasHan(q)) {
-    if (item.hanzi.some((form) => form === q)) return 100;
-    return item.hanzi.some((form) => form.includes(q)) ? 80 - Math.min(20, item.hanzi[0].length) : 0;
-  }
-  return Math.max(glossScore(item.gloss, foldSpanish(q), prefix), pinyinScore(item.pinyin, q));
-};
+export const searchScore = (item: Searchable, query: string, prefix = false) =>
+  query.trim() ? scorer(query.trim(), prefix)(item) : 1;
 
-/**
- * Keeps matches only, best first; ties keep their original (frequency) order.
- * With `inScope`, what the learner studies comes before the rest of HSK 1-6, each group by match quality.
- */
+/** Match quality first, then selected levels, then the original frequency order. */
 export const rankBy = <T>(
   items: readonly T[],
   query: string,
-  toSearchable: (item: T) => Searchable,
+  toSearchable: (item: T) => Searchable | Key,
   inScope?: (item: T) => boolean,
 ): T[] => {
-  if (!query.trim()) return [...items];
-  const group = (item: T) => (inScope && !inScope(item) ? 1 : 0);
-  const rank = (prefix: boolean) =>
-    items
-      .map((item, index) => ({ item, index, group: group(item), score: searchScore(toSearchable(item), query, prefix) }))
-      .filter((row) => row.score > 0)
-      .sort((a, b) => a.group - b.group || b.score - a.score || a.index - b.index)
-      .map((row) => row.item);
+  const q = query.trim();
+  if (!q) return [...items];
+  const rank = (prefix: boolean) => {
+    const score = scorer(q, prefix);
+    const matches: { item: T; score: number; inPlan: number }[] = [];
+    for (const item of items) {
+      const match = score(toSearchable(item));
+      if (match) matches.push({ item, score: match, inPlan: inScope?.(item) ? 1 : 0 });
+    }
+    return matches.sort((a, b) => b.score - a.score || b.inPlan - a.inPlan).map((row) => row.item);
+  };
   const whole = rank(false);
   // A long half-typed word ("mantequ") still finds something; a short one never sprawls.
-  if (whole.length > 0 || foldSpanish(query.trim()).length < 5 || hasHan(query)) return whole;
+  if (whole.length > 0 || foldSpanish(q).length < 5 || hasHan(q)) return whole;
   return rank(true);
 };

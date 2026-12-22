@@ -182,9 +182,12 @@ describe('bundled catalog', () => {
       ...rawWords.map((word) => { const r = contentReferenceForWord(word); return `${r.contentId} ${r.contentRevision}`; }),
       ...characters.map((character) => { const r = contentReferenceForCharacter(character); return `${r.contentId} ${r.contentRevision}`; }),
     ].sort();
-    expect(lines).toHaveLength(7655);
+    expect(lines).toHaveLength(7699);
     // Content v4 added uses to 21 HSK 1 to 3 words.
-    expect(hash64(lines.join('\n'))).toBe('a14947760567b5c2');
+    // Content v5 revises the Spanish, readings and examples of HSK 4 to 6 characters.
+    // Content v6 revises HSK 5 and 6 characters and vocabulary.
+    // Content v13 adds 44 words to Extra. Every earlier revision stays the same.
+    expect(hash64(lines.join('\n'))).toBe('719e6fa351cb162a');
   });
 });
 

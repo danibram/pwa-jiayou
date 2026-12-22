@@ -1,1 +1,888 @@
-[]
+[
+  {
+    "id": "word-9646-96e8-5e73-lu4-yu3-ping2",
+    "simplified": "陆雨平",
+    "traditional": "陸雨平",
+    "pinyin": "lù yǔ píng",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un periodista chino"
+      }
+    ],
+    "characters": [
+      "陆",
+      "雨",
+      "平"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-529b-6ce2-li4-bo",
+    "simplified": "力波",
+    "traditional": "力波",
+    "pinyin": "lì bō",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un estudiante canadiense"
+      }
+    ],
+    "characters": [
+      "力",
+      "波"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-6797-5a1c-lin2-na4",
+    "simplified": "林娜",
+    "traditional": "林娜",
+    "pinyin": "lín nà",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de una estudiante británica"
+      }
+    ],
+    "characters": [
+      "林",
+      "娜"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4ed6-4eec-ta-men5",
+    "simplified": "他们",
+    "traditional": "他們",
+    "pinyin": "tā men",
+    "senses": [
+      {
+        "pos": "pronombre",
+        "text": "ellos"
+      }
+    ],
+    "characters": [
+      "他",
+      "们"
+    ],
+    "topicIds": [
+      "personas"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4eec-men5",
+    "simplified": "们",
+    "traditional": "們",
+    "pinyin": "men",
+    "senses": [
+      {
+        "pos": "partícula",
+        "text": "plural",
+        "note": "Se añade a los pronombres y a algunos nombres."
+      }
+    ],
+    "characters": [
+      "们"
+    ],
+    "topicIds": [
+      "gramatica"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-7537-nan2",
+    "simplified": "男",
+    "traditional": "男",
+    "pinyin": "nán",
+    "senses": [
+      {
+        "pos": "adjetivo",
+        "text": "varón"
+      }
+    ],
+    "characters": [
+      "男"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-56fd-guo2",
+    "simplified": "国",
+    "traditional": "國",
+    "pinyin": "guó",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "país"
+      }
+    ],
+    "characters": [
+      "国"
+    ],
+    "topicIds": [
+      "lugares"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5916-8bed-wai4-yu3",
+    "simplified": "外语",
+    "traditional": "外語",
+    "pinyin": "wài yǔ",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "lengua extranjera"
+      }
+    ],
+    "characters": [
+      "外",
+      "语"
+    ],
+    "topicIds": [
+      "idioma"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5916-5a46-wai4-po2",
+    "simplified": "外婆",
+    "traditional": "外婆",
+    "pinyin": "wài pó",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "abuela materna"
+      }
+    ],
+    "characters": [
+      "外",
+      "婆"
+    ],
+    "topicIds": [
+      "familia"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-9648-chen2",
+    "simplified": "陈",
+    "traditional": "陳",
+    "pinyin": "chén",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "apellido Chen"
+      }
+    ],
+    "characters": [
+      "陈"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8fdb-6765-jin4-lai2",
+    "simplified": "进来",
+    "traditional": "進來",
+    "pinyin": "jìn lái",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "entrar"
+      }
+    ],
+    "characters": [
+      "进",
+      "来"
+    ],
+    "topicIds": [
+      "verbos",
+      "movimiento"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8bf7-95ee-qing3-wen4",
+    "simplified": "请问",
+    "traditional": "請問",
+    "pinyin": "qǐng wèn",
+    "senses": [
+      {
+        "pos": "expresión",
+        "text": "disculpe",
+        "note": "Se usa para pedir una información."
+      }
+    ],
+    "characters": [
+      "请",
+      "问"
+    ],
+    "topicIds": [
+      "saludos",
+      "conversacion"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8d35-59d3-gui4-xing4",
+    "simplified": "贵姓",
+    "traditional": "貴姓",
+    "pinyin": "guì xìng",
+    "senses": [
+      {
+        "pos": "expresión",
+        "text": "su apellido",
+        "note": "Pregunta de cortesía por el apellido."
+      }
+    ],
+    "characters": [
+      "贵",
+      "姓"
+    ],
+    "topicIds": [
+      "conversacion"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-6768-yang2",
+    "simplified": "杨",
+    "traditional": "楊",
+    "pinyin": "yáng",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "apellido Yang"
+      }
+    ],
+    "characters": [
+      "杨"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5b66-9662-xue2-yuan4",
+    "simplified": "学院",
+    "traditional": "學院",
+    "pinyin": "xué yuàn",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "instituto"
+      }
+    ],
+    "characters": [
+      "学",
+      "院"
+    ],
+    "topicIds": [
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-82f1-56fd-ying-guo2",
+    "simplified": "英国",
+    "traditional": "英國",
+    "pinyin": "yīng guó",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "Reino Unido"
+      }
+    ],
+    "characters": [
+      "英",
+      "国"
+    ],
+    "topicIds": [
+      "lugares"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-9a6c-5927-4e3a-ma3-da4-wei2",
+    "simplified": "马大为",
+    "traditional": "馬大為",
+    "pinyin": "mǎ dà wéi",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un estudiante estadounidense"
+      }
+    ],
+    "characters": [
+      "马",
+      "大",
+      "为"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-52a0-62ff-5927-jia-na2-da4",
+    "simplified": "加拿大",
+    "traditional": "加拿大",
+    "pinyin": "jiā ná dà",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "Canadá"
+      }
+    ],
+    "characters": [
+      "加",
+      "拿",
+      "大"
+    ],
+    "topicIds": [
+      "lugares"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-7f8e-56fd-mei3-guo2",
+    "simplified": "美国",
+    "traditional": "美國",
+    "pinyin": "měi guó",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "Estados Unidos"
+      }
+    ],
+    "characters": [
+      "美",
+      "国"
+    ],
+    "topicIds": [
+      "lugares"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5973-nv3",
+    "simplified": "女",
+    "traditional": "女",
+    "pinyin": "nǚ",
+    "senses": [
+      {
+        "pos": "adjetivo",
+        "text": "mujer"
+      }
+    ],
+    "characters": [
+      "女"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-738b-5c0f-4e91-wang2-xiao3-yun2",
+    "simplified": "王小云",
+    "traditional": "王小雲",
+    "pinyin": "wáng xiǎo yún",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de una estudiante china"
+      }
+    ],
+    "characters": [
+      "王",
+      "小",
+      "云"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4e0d-7528-bu4-yong4",
+    "simplified": "不用",
+    "traditional": "不用",
+    "pinyin": "bù yòng",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "no necesitar"
+      }
+    ],
+    "characters": [
+      "不",
+      "用"
+    ],
+    "topicIds": [
+      "verbos"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-665a-wan3",
+    "simplified": "晚",
+    "traditional": "晚",
+    "pinyin": "wǎn",
+    "senses": [
+      {
+        "pos": "adjetivo",
+        "text": "tarde"
+      }
+    ],
+    "characters": [
+      "晚"
+    ],
+    "topicIds": [
+      "fechas"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5b8b-534e-song4-hua2",
+    "simplified": "宋华",
+    "traditional": "宋華",
+    "pinyin": "sòng huá",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un estudiante chino"
+      }
+    ],
+    "characters": [
+      "宋",
+      "华"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-6709-610f-601d-you3-yi4-si5",
+    "simplified": "有意思",
+    "traditional": "有意思",
+    "pinyin": "yǒu yì si",
+    "senses": [
+      {
+        "pos": "adjetivo",
+        "text": "interesante"
+      }
+    ],
+    "characters": [
+      "有",
+      "意",
+      "思"
+    ],
+    "topicIds": [
+      "ideas"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5929-tian",
+    "simplified": "天",
+    "traditional": "天",
+    "pinyin": "tiān",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "día"
+      }
+    ],
+    "characters": [
+      "天"
+    ],
+    "topicIds": [
+      "fechas"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-6253-7403-da3-qiu2",
+    "simplified": "打球",
+    "traditional": "打球",
+    "pinyin": "dǎ qiú",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "jugar a la pelota"
+      }
+    ],
+    "characters": [
+      "打",
+      "球"
+    ],
+    "topicIds": [
+      "verbos",
+      "deportes"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-6253-da3",
+    "simplified": "打",
+    "traditional": "打",
+    "pinyin": "dǎ",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "jugar",
+        "note": "A la pelota y en otros deportes."
+      }
+    ],
+    "characters": [
+      "打"
+    ],
+    "topicIds": [
+      "verbos"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-7403-qiu2",
+    "simplified": "球",
+    "traditional": "球",
+    "pinyin": "qiú",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "pelota"
+      }
+    ],
+    "characters": [
+      "球"
+    ],
+    "topicIds": [
+      "deportes"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4f60-4eec-ni3-men5",
+    "simplified": "你们",
+    "traditional": "你們",
+    "pinyin": "nǐ men",
+    "senses": [
+      {
+        "pos": "pronombre",
+        "text": "vosotros"
+      }
+    ],
+    "characters": [
+      "你",
+      "们"
+    ],
+    "topicIds": [
+      "personas"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5f00-5b66-kai-xue2",
+    "simplified": "开学",
+    "traditional": "開學",
+    "pinyin": "kāi xué",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "empezar el curso"
+      }
+    ],
+    "characters": [
+      "开",
+      "学"
+    ],
+    "topicIds": [
+      "verbos",
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4e00-4e0b-yi-xia4",
+    "simplified": "一下",
+    "traditional": "一下",
+    "pinyin": "yī xià",
+    "senses": [
+      {
+        "pos": "expresión",
+        "text": "un momento",
+        "note": "Detrás de un verbo, una acción breve."
+      }
+    ],
+    "characters": [
+      "一",
+      "下"
+    ],
+    "topicIds": [
+      "gramatica"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-554a-a4",
+    "simplified": "啊",
+    "traditional": "啊",
+    "pinyin": "à",
+    "senses": [
+      {
+        "pos": "interjección",
+        "text": "ah",
+        "note": "Cuarto tono: sorpresa, o que ya se ha entendido."
+      }
+    ],
+    "characters": [
+      "啊"
+    ],
+    "topicIds": [
+      "gramatica"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-4e01-529b-6ce2-ding-li4-bo",
+    "simplified": "丁力波",
+    "traditional": "丁力波",
+    "pinyin": "dīng lì bō",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un estudiante canadiense"
+      }
+    ],
+    "characters": [
+      "丁",
+      "力",
+      "波"
+    ],
+    "topicIds": [
+      "gente"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5b66-xue2",
+    "simplified": "学",
+    "traditional": "學",
+    "pinyin": "xué",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "estudiar"
+      }
+    ],
+    "characters": [
+      "学"
+    ],
+    "topicIds": [
+      "verbos",
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-7f8e-mei3",
+    "simplified": "美",
+    "traditional": "美",
+    "pinyin": "měi",
+    "senses": [
+      {
+        "pos": "adjetivo",
+        "text": "bello"
+      }
+    ],
+    "characters": [
+      "美"
+    ],
+    "topicIds": [
+      "cualidades"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-9009-4fee-xuan3-xiu",
+    "simplified": "选修",
+    "traditional": "選修",
+    "pinyin": "xuǎn xiū",
+    "senses": [
+      {
+        "pos": "verbo",
+        "text": "elegir una optativa"
+      }
+    ],
+    "characters": [
+      "选",
+      "修"
+    ],
+    "topicIds": [
+      "verbos",
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8d1d-8d1d-bei4-bei5",
+    "simplified": "贝贝",
+    "traditional": "貝貝",
+    "pinyin": "bèi bei",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "nombre de un perro"
+      }
+    ],
+    "characters": [
+      "贝",
+      "贝"
+    ],
+    "topicIds": [
+      "animales"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8bed-yu3",
+    "simplified": "语",
+    "traditional": "語",
+    "pinyin": "yǔ",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "lengua"
+      }
+    ],
+    "characters": [
+      "语"
+    ],
+    "topicIds": [
+      "idioma"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5916-56fd-wai4-guo2",
+    "simplified": "外国",
+    "traditional": "外國",
+    "pinyin": "wài guó",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "país extranjero"
+      }
+    ],
+    "characters": [
+      "外",
+      "国"
+    ],
+    "topicIds": [
+      "lugares"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-8f66-che",
+    "simplified": "车",
+    "traditional": "車",
+    "pinyin": "chē",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "coche"
+      }
+    ],
+    "characters": [
+      "车"
+    ],
+    "topicIds": [
+      "vehiculos"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-5916-516c-wai4-gong",
+    "simplified": "外公",
+    "traditional": "外公",
+    "pinyin": "wài gōng",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "abuelo materno"
+      }
+    ],
+    "characters": [
+      "外",
+      "公"
+    ],
+    "topicIds": [
+      "familia"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-7cfb-4e3b-4efb-xi4-zhu3-ren4",
+    "simplified": "系主任",
+    "traditional": "系主任",
+    "pinyin": "xì zhǔ rèn",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "director de departamento"
+      }
+    ],
+    "characters": [
+      "系",
+      "主",
+      "任"
+    ],
+    "topicIds": [
+      "trabajos",
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  },
+  {
+    "id": "word-52a9-6559-zhu4-jiao4",
+    "simplified": "助教",
+    "traditional": "助教",
+    "pinyin": "zhù jiào",
+    "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "profesor ayudante"
+      }
+    ],
+    "characters": [
+      "助",
+      "教"
+    ],
+    "topicIds": [
+      "trabajos",
+      "escuela"
+    ],
+    "sourceId": "curated-extra"
+  }
+]

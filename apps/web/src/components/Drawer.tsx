@@ -11,6 +11,7 @@ interface DrawerProps {
   /** Hands the caller a dismiss that slides the panel out first, for its own close buttons. */
   dismissRef?: (dismiss: () => void) => void;
   'aria-labelledby'?: string;
+  durationMs?: number;
   class?: string;
   style?: JSX.CSSProperties;
 }
@@ -19,7 +20,6 @@ interface DrawerProps {
 const CLOSE_THRESHOLD = 0.25;
 /** A downward flick faster than this (px/ms) closes it whatever the distance. */
 const FLICK_VELOCITY = 0.4;
-const DURATION = 500;
 
 /**
  * A bottom sheet that slides up, follows the finger and closes on a drag down,
@@ -33,6 +33,7 @@ const Drawer: ParentComponent<DrawerProps> = (props) => {
   const [offset, setOffset] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reduced ? 0 : props.durationMs ?? 500;
   const root = document.getElementById('root');
   let disposed = false;
 
@@ -43,7 +44,7 @@ const Drawer: ParentComponent<DrawerProps> = (props) => {
     return Math.max(0, Math.min(1, 1 - offset() / height));
   };
 
-  const transition = () => (dragging() || reduced ? 'none' : `${DURATION}ms cubic-bezier(0.32, 0.72, 0, 1)`);
+  const transition = () => (dragging() || reduced ? 'none' : `${duration}ms cubic-bezier(0.32, 0.72, 0, 1)`);
 
   // The page behind scales by the same progress as the panel, so it eases back as you drag.
   const paintBackground = () => {
@@ -64,7 +65,7 @@ const Drawer: ParentComponent<DrawerProps> = (props) => {
     setDragging(false);
     setShown(false);
     paintBackground();
-    setTimeout(() => props.onClose(), reduced ? 0 : DURATION);
+    setTimeout(() => props.onClose(), duration);
   };
   props.dismissRef?.(dismiss);
   // The backdrop lives inside the container, so making the container the dialog keeps it out of the inert set.
@@ -177,13 +178,13 @@ const Drawer: ParentComponent<DrawerProps> = (props) => {
             onPointerCancel={onPointerUp}
           >
             {/* A visible way out, one thumb away, besides the drag and the backdrop. */}
-            <div class="sticky top-0 z-10 -mb-11 flex h-11 justify-between">
+            <div class="pointer-events-none sticky top-0 z-10 -mb-11 flex h-11 justify-between">
               <Show when={props.onBack} fallback={<span />}>
-                <button type="button" class="btn-ghost mt-2 h-11 w-11 rounded-full bg-surface/90" aria-label="Atrás" onClick={() => props.onBack?.()}>
+                <button type="button" class="btn-ghost pointer-events-auto mt-2 h-11 w-11 rounded-full bg-surface/90" aria-label="Atrás" onClick={() => props.onBack?.()}>
                   <Icon name="back" size={18} />
                 </button>
               </Show>
-              <button type="button" class="btn-ghost mt-2 h-11 w-11 rounded-full bg-surface/90" aria-label="Cerrar" onClick={dismiss}>
+              <button type="button" class="btn-ghost pointer-events-auto mt-2 h-11 w-11 rounded-full bg-surface/90" aria-label="Cerrar" onClick={dismiss}>
                 <Icon name="close" size={18} />
               </button>
             </div>

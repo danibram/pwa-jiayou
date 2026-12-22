@@ -18,6 +18,16 @@ describe('learning settings persistence', () => {
     expect(settings.sessionSettings()).toEqual(DEFAULT_SESSION_SETTINGS);
   });
 
+  it('can opt into checking a word before its lesson', () => {
+    const kv = createMemoryKeyValue();
+    const store = createLearningSettings(kv);
+    render(() => <StudySettings store={store} />);
+    const check = screen.getByRole('checkbox', { name: /si ya sé/ });
+    expect(check).not.toBeChecked();
+    fireEvent.click(check);
+    expect(createLearningSettings(kv).settings().checkKnown).toBe(true);
+  });
+
   it('saves a change and reads it back in a new instance', () => {
     const kv = createMemoryKeyValue();
     const first = createLearningSettings(kv);
@@ -82,6 +92,18 @@ describe('study settings UI', () => {
     const today = screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' });
     expect([...today.querySelectorAll('[role="radio"]')].map((radio) => radio.textContent)).toEqual(['5', '10']);
     expect(screen.getByText(/El resto queda para Más palabras y Temas/)).toBeTruthy();
+  });
+
+  it('shows today\'s number while the pace grows, and a pick fixes it', () => {
+    const store = createLearningSettings(createMemoryKeyValue());
+    store.update({ growPace: true });
+    render(() => <StudySettings store={store} dev={false} newToday={6} />);
+    const today = screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' });
+    expect(today.querySelector('[aria-checked="true"]')).toHaveTextContent('6');
+    expect(screen.getByText(/Subes poco a poco hasta 10/)).toBeTruthy();
+    fireEvent.click([...today.querySelectorAll('[role="radio"]')].find((radio) => radio.textContent === '10')!);
+    expect(store.settings()).toMatchObject({ todayNewPerDay: 10, growPace: false });
+    expect(screen.queryByText(/Subes poco a poco/)).toBeNull();
   });
 
   it('shows a stored value that is not a preset as selected', () => {

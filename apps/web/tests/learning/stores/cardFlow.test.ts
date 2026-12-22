@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { LearningSession } from '../../../src/stores/learningSessionStore';
-import { advanceTo, answerCard, environment, isMultipleChoice, rightOption, until, wrongOption, type Env } from './fixtures';
+import { advanceTo, answerCard, environment, finish, isMultipleChoice, itemOf, POOL_WORDS, rightOption, until, wrongOption, type Env } from './fixtures';
 
 let env: Env;
 afterEach(() => env?.closeAll());
@@ -12,6 +12,23 @@ const isTeach = (session: LearningSession) => session.card()?.intent === 'teach'
  * and a timer can race on, so no card is skipped or shown in a step it never reached.
  */
 describe('card flow', () => {
+  it('opens the lesson directly and gives another try after a revealing hint', async () => {
+    env = environment();
+    const store = env.store({ speechAvailable: () => false });
+    const session = await env.session(store, { mode: 'today', checkKnown: false });
+    expect(session.view.lesson?.mode).toBe('open');
+    session.actions.knowIt(session.view.cardKey);
+    expect(isTeach(session)).toBe(true);
+    await advanceTo(session, s => s.view.selection?.kind === 'exercise' && s.view.selection.prompt === 'pick');
+    const left = session.view.words?.left;
+    session.actions.hint({ kind: 'pinyin', revealsAnswer: true, value: 'x' });
+    await answerCard(session);
+    expect(session.view.willRepeat).toBe(true);
+    expect(session.view.words?.left).toBe(left);
+    await finish(session);
+    expect(store.pendingTomorrow()).toBe(10);
+  });
+
   it('a second continue meant for the answered card does not skip the teaching card after it', async () => {
     env = environment();
     const store = env.store();
@@ -137,6 +154,26 @@ describe('card flow', () => {
     expect(session.view.position).toBe(at + 1);
   });
 
+  it('counts unassisted answers across lessons and restores the streak on undo', async () => {
+    env = environment();
+    const session = await env.session(env.store(), { mode: 'more-words' });
+    for (let n = 1; n <= 2; n++) {
+      await advanceTo(session, isMultipleChoice);
+      await answerCard(session);
+      expect(session.summary()).toMatchObject({ consecutive: n, bestStreak: n });
+    }
+    await advanceTo(session, isMultipleChoice);
+    await answerCard(session, 'wrong');
+    expect(session.summary()).toMatchObject({ consecutive: 0, bestStreak: 2 });
+    expect(session.view.willRepeat).toBe(true);
+    session.actions.undoLast();
+    await session.idle();
+    expect(session.summary()).toMatchObject({ consecutive: 2, bestStreak: 2 });
+    session.actions.hint({ kind: 'pinyin', revealsAnswer: false, value: 'x' });
+    await answerCard(session);
+    expect(session.summary()).toMatchObject({ consecutive: 0, bestStreak: 2 });
+  });
+
   it('a paused flash waits for Continuar', async () => {
     env = environment();
     const store = env.store();
@@ -148,6 +185,25 @@ describe('card flow', () => {
     await session.idle();
     session.actions.resume();
     expect(session.view.state).toBe('feedback');
+    expect(session.view.after).toBe('wait');
+    const key = session.view.cardKey;
+    session.actions.continue(key);
+    await session.idle();
+    expect(session.view.cardKey).not.toBe(key);
+  });
+
+  it('shows the answer once when No lo sé leads straight to the same lesson', async () => {
+    env = environment();
+    const store = env.store();
+    const scope = { kind: 'item' as const, itemId: itemOf(POOL_WORDS[0]) };
+    const session = await env.session(store, { mode: 'more-words', scope });
+    await advanceTo(session, isMultipleChoice);
+    await answerCard(session, 'wrong');
+    expect(session.view.lesson).toEqual({ mode: 'open', again: true });
+    expect(session.view.canUndo).toBe(true);
+    await answerCard(session);
+    expect(isMultipleChoice(session)).toBe(true);
+    expect(store.events().map((e) => e.type)).toEqual(['exposure', 'practice', 'exposure']);
   });
 
   it('stops after a miss until Continuar', async () => {

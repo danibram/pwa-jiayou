@@ -1,8 +1,8 @@
-import { Component, createEffect, For, JSX, on, Show } from 'solid-js';
+import { Component, For, JSX, Show } from 'solid-js';
 import type { Exercise } from '@jiayou/learning/types';
-import { speakWord } from '../../utils/speech';
 import Pinyin from '../Pinyin';
-import { AnswerPanel, AudioButton, CardScroll, ContinueButton, FeedbackNote, HanziBlock, HintButton, TakenHints } from './parts';
+import Icon from '../Icon';
+import { AnswerPanel, AudioPrompt, CardScroll, ContinueButton, FeedbackNote, HanziBlock, HintButton, TakenHints } from './parts';
 import { askedGloss, correctOptionId, offeredHint, takenHints, wrongOptionIds } from './present';
 import type { LearningSessionActions, LearningSessionView } from './types';
 
@@ -32,23 +32,22 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
   const cue = () => props.exercise.cue;
   /** Recognition lists meanings; the other two list words. */
   const meaningTiles = () => cue() === 'characters';
-  const hint = () => offeredHint(props.exercise);
+  const hint = () => props.view.claimedCheck ? null : offeredHint(props.exercise);
   const taken = () => takenHints(props.view.actions);
   const key = props.view.cardKey;
   const unknown = () => props.view.actions.some((action) => action.type === 'answer' && action.selectedOptionId === null);
   const optionText = (id: string) => props.exercise.options.find((option) => option.id === id)?.text ?? '';
 
-  createEffect(on(() => props.exercise.id, () => {
-    const audio = props.exercise.audio;
-    if (cue() !== 'audio' || !audio || !props.view.speechAvailable || showAnswer()) return;
-    speakWord(audio.pinyin, audio.hanzi, () => props.actions.audioFailed());
-  }));
-
   /** After a wrong tile the mix-up is the lesson: what was tapped, and what the answer is. */
   const mixUp = () => {
     const [first] = wrong();
     const answer = props.exercise.answer;
-    if (!first || !answer) return undefined;
+    if (!answer) return undefined;
+    if (first && found()) return <>¡Ahora sí! <span lang="zh-CN">{answer.characters}</span> significa «{answer.meaning}».</>;
+    if (taken().length && props.view.feedback?.outcome === 'correct' && props.view.feedback.recorded === 'practice') {
+      return 'Has acertado con una pista.';
+    }
+    if (!first) return undefined;
     const right = meaningTiles() ? answer.meaning : answer.characters;
     return (
       <>
@@ -75,21 +74,14 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
       <CardScroll showDetails={showAnswer()} details={props.details}>
         {/* Once answered, the result leads: what happened comes before the word. */}
         <Show when={answered() && props.view.feedback} fallback={<p class="eyebrow mb-3">{props.view.claimedCheck ? 'Compruébalo' : EYEBROW[cue()]}</p>}>{(feedback) => (
-          <FeedbackNote feedback={feedback()} audioCue={cue() === 'audio'} mixUp={mixUp()} unknown={unknown()} />
+          <FeedbackNote feedback={feedback()} audioCue={cue() === 'audio'} mixUp={mixUp()} corrected={!!found()} willRepeat={props.view.willRepeat} unknown={unknown()} />
         )}</Show>
 
         <Show when={cue() === 'gloss' && !showAnswer()}>
           <p class="text-[1.75rem] font-semibold leading-snug text-balance first-letter:uppercase">{askedGloss(props.exercise.prompt)}</p>
-          <Show when={props.exercise.context}>{(context) => <p class="mt-1 text-sm text-ink-soft">{context()}</p>}</Show>
         </Show>
         <Show when={cue() === 'audio' && !showAnswer()}>
-          <AudioButton
-            audio={props.exercise.audio}
-            speechAvailable={props.view.speechAvailable}
-            size="lg"
-            label="Escuchar otra vez"
-            onUnavailable={() => props.actions.audioFailed()}
-          />
+          <AudioPrompt audio={props.exercise.audio} view={props.view} actions={props.actions} />
         </Show>
         <Show when={(cue() === 'characters' || showAnswer()) && props.exercise.answer}>{(answer) => (
           <HanziBlock characters={answer().characters} compact={showAnswer()} onCharacter={showAnswer() ? props.onCharacter : undefined} />
@@ -106,7 +98,9 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
           <TakenHints hints={taken()} />
           {/* The hint sits beside the question, so the options keep the room on a short screen. */}
           <div class="mt-2 flex min-h-11 items-center justify-center gap-1">
-            <p class="text-sm text-ink-soft">{props.exercise.prompt}</p>
+            <Show when={open() && wrong().length > 0} fallback={<p class="text-sm text-ink-soft">{cue() === 'gloss' ? 'Elige la palabra' : props.exercise.prompt}</p>}>
+              <p role="status" class="text-sm text-seal">{meaningTiles() ? 'Ese no.' : 'Esa no.'} Prueba otra vez.</p>
+            </Show>
             <Show when={hint() && !taken().some((taken) => taken.kind === 'pinyin')}>
               <HintButton hint={hint()!} disabled={!open()} onHint={(value) => props.actions.hint(value)} class="-my-1 px-2.5 text-ink-soft" />
             </Show>
@@ -120,12 +114,14 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
             <For each={props.exercise.options}>{(option) => (
               <button
                 type="button"
-                class="tile flex items-center px-2 transition active:scale-[0.97]"
+                class="tile relative flex items-center px-2 transition active:scale-[0.97]"
                 classList={{
+                  'last:col-span-2': !meaningTiles() && props.exercise.options.length === 3,
+                  '[@media(max-height:700px)]:last:col-span-2': meaningTiles() && props.exercise.options.length === 3,
                   'min-h-12 justify-between gap-3 px-4 text-left [@media(max-height:700px)]:px-3': meaningTiles(),
                   'min-h-[4.5rem] flex-col justify-center': !meaningTiles(),
                   'border-seal/60 bg-seal-soft': tileState(option.id).wrong,
-                  'border-jade bg-jade/20 text-jade': tileState(option.id).right,
+                  'study-hit border-jade bg-jade/20 text-jade': tileState(option.id).right,
                 }}
                 disabled={!open() || tileState(option.id).wrong}
                 aria-label={tileState(option.id).wrong ? `${option.text}, incorrecta` : option.text}
@@ -136,18 +132,18 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
                 }>
                   <span class="text-base font-medium first-letter:uppercase" classList={{ 'text-ink-faint': tileState(option.id).wrong }}>{option.text}</span>
                 </Show>
+                <Show when={tileState(option.id).right || tileState(option.id).wrong}>
+                  <Icon name={tileState(option.id).right ? 'check' : 'close'} size={17}
+                    class={`shrink-0 ${meaningTiles() ? '' : 'absolute top-2 right-2'} ${tileState(option.id).right ? 'text-jade' : 'text-seal'}`} />
+                </Show>
               </button>
             )}</For>
           </div>
-          <Show when={open() && wrong().length > 0}>
-            <p role="status" class="mt-3 text-sm text-seal">{meaningTiles() ? 'Ese no.' : 'Esa no.'} Prueba otra vez.</p>
-          </Show>
         </Show>
-
       </CardScroll>
 
-      <Show when={!answered()} fallback={
-        <ContinueButton disabled={props.view.state !== 'feedback'} onContinue={() => props.actions.continue(key)} />
+      <Show when={!answered() && !flashing()} fallback={
+        <ContinueButton flash={flashing()} disabled={props.view.state !== 'feedback'} onContinue={() => props.actions.continue(key)} />
       }>
         <button
           type="button"

@@ -37,7 +37,7 @@ export const answerOnScreen = async (store: LearningStore, outcome: 'right' | 'w
     // A first lesson opens with "Enséñamela" before its Continuar.
     const teach = enabled('Enséñamela');
     if (teach) fireEvent.click(teach);
-    const go = enabled('Continuar');
+    const go = enabled(/^(Continuar|Practicar)$/);
     if (go) return void fireEvent.click(go);
     if (screen.queryByRole('textbox') && enabled('No lo sé')) {
       if (outcome === 'wrong') return void fireEvent.click(enabled('No lo sé')!);
@@ -78,6 +78,7 @@ export const answerOnScreen = async (store: LearningStore, outcome: 'right' | 'w
   }
   await waitFor(() => {
     if (document.body.textContent === before) throw new Error('Nothing changed yet');
+    if (screen.queryByText('¡Bien!')) throw new Error('Still showing the automatic result');
     if (screen.queryByText('Guardando…')) throw new Error('Still saving');
   });
 };

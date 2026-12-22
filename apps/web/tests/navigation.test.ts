@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { screenToUrl, urlToScreen } from '../src/navigation';
-import { homeScreen, type Screen } from '../src/screen';
+import { homeScreen, initialBrowse, type Screen } from '../src/screen';
 
 describe('screen urls', () => {
   // Every variant of Screen, as the URL gives it back.
   const canonical: Screen[] = [
     homeScreen,
+    { page: 'vocabulario', topic: true },
+    { page: 'vocabulario', browse: initialBrowse(false, 'restaurante') },
+    { page: 'vocabulario', browse: initialBrowse(false, 'my-favorites') },
+    { page: 'vocabulario', browse: initialBrowse(false, 'level-3') },
     { page: 'vocabulario' },
     { page: 'vocabulario', wordId: 'word-7231-ai4' },
     { page: 'vocabulary-review', resume: true },
@@ -16,7 +20,8 @@ describe('screen urls', () => {
     { page: 'opciones' },
     { page: 'trazos', focus: { kind: 'level' }, from: homeScreen },
     { page: 'trazos', focus: { kind: 'character', char: '爱' }, from: homeScreen },
-    { page: 'trazos', focus: { kind: 'topic', char: '吃', topicId: 'food' }, from: homeScreen },
+    { page: 'trazos', focus: { kind: 'group', key: 'practicouno' }, from: { page: 'vocabulario', browse: { ...initialBrowse(false, 'practicouno'), filter: [] } } },
+    { page: 'trazos', focus: { kind: 'group', key: 'comida~23' }, from: { page: 'vocabulario', browse: { ...initialBrowse(false, 'comida'), filter: [2, 3] } } },
   ];
 
   it.each(canonical.map((screen) => [screenToUrl(screen), screen]))('reads %s back', (url, screen) => {
@@ -45,6 +50,8 @@ describe('screen urls', () => {
   });
 
   it.each([
+    '/temas/comida/restaurante',
+    '/temas/a%2Fb',
     '/nada',
     '/palabras/a/b',
     '/palabras/%',
@@ -52,6 +59,8 @@ describe('screen urls', () => {
     '/mis-palabras/w',
     '/home',
     '/vocabulary-review',
+    '/trazos?tema=a%2Fb',
+    '/trazos?tema=comida~9',
   ])('rejects %s', (url) => {
     expect(urlToScreen(url)).toBeUndefined();
   });

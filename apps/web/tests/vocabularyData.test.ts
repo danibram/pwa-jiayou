@@ -18,7 +18,7 @@ import hsk6 from '../src/data/vocabulary/hsk6.json';
 import extra from '../src/data/vocabulary/extra.json';
 import publishedRegistry from '../src/data/vocabulary/published-ids.json';
 import { wordId } from '@jiayou/chinese';
-import { topics } from '../src/data/topics';
+import { topics, topicScope } from '../src/data/topics';
 import { parseCharacterList } from '../src/stores/characterStore';
 import type { HskLevel } from '../src/types';
 import { characterContentId, characterRevision, wordRevision } from '@jiayou/content';
@@ -62,6 +62,25 @@ const pilotIds = [
 ].map((simplified) => expectedId(rawWordFor(simplified)));
 
 describe('HSK 2.0 vocabulary', () => {
+  it('shows the meaning for the selected reading first in HSK 5 and 6', () => {
+    expect(rawWordFor('节')).toMatchObject({ pinyin: 'jié' });
+    expect(rawWordFor('台风')).toMatchObject({ traditional: '颱風' });
+    expect(rawWordFor('台风').senses.map((s) => s.text)).toEqual(['tifón', 'presencia escénica']);
+    expect(rawWordFor('裁缝').pinyin).toBe('cái feng');
+    expect(rawWordFor('裁缝').senses[0].text).toContain('sastre');
+    expect(rawWordFor('琢磨').senses[0].text).toContain('darle vueltas');
+    expect(rawWordFor('敷衍')).toMatchObject({ pinyin: 'fū yan', id: 'word-6577-884d-fu-yan3' });
+    expect(rawWordFor('敷衍').senses[0].text).toContain('por cumplir');
+    expect(rawWordFor('难得').senses.some((s) => s.pos === 'adverbio' && s.text.includes('rara vez'))).toBe(true);
+  });
+
+  it('preserves the scope of 并非 and distinguishes 总算 from a summary', () => {
+    expect(rawWordFor('并非').senses[0]).toMatchObject({ note: expect.stringContaining('no todo el mundo') });
+    const meanings = rawWordFor('总算').senses.map((sense) => sense.text);
+    expect(meanings[0]).toContain('por fin');
+    expect(meanings.join(' ')).not.toContain('en resumen');
+  });
+
   it('keeps the added PDF words and their characters in the catalog', async () => {
     const { default: levels } = await import('../src/data/characterLevels.json');
     for (const simplified of ['饭店', '没有', '哪儿', '那儿', '说', '一点儿', '踢足球', '这儿', '电子邮件', '刮风', '刷牙']) {
@@ -135,7 +154,7 @@ describe('HSK 2.0 vocabulary', () => {
       expect(new Set(entry.topicIds).size).toBe(entry.topicIds.length);
       for (const id of entry.topicIds) expect(topicIds.has(id), `${entry.simplified}: ${id}`).toBe(true);
     }
-    expect(vocabulary.find((entry) => entry.simplified === '飞机')?.topicIds).toContain('transporte');
+    expect(vocabulary.find((entry) => entry.simplified === '飞机')?.topicIds.some(id => topicScope('transporte').includes(id))).toBe(true);
     expect(vocabulary.find((entry) => entry.simplified === '东西')?.topicIds).not.toContain('direcciones');
   });
 

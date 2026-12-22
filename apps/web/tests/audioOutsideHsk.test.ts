@@ -73,7 +73,7 @@ describe('offline media for Extra words', () => {
       if (/\/packs\/hsk\d\.json\?v=\w+$/.test(url)) return new Response(readFileSync(`public${url.split('?')[0]}`, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
       if (url.endsWith('syllables.json')) return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
       if (url.endsWith('.mp3')) return new Response('audio', { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
-      return new Response('{"strokes":[],"medians":[]}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response('{"strokes":["M0 0"],"medians":[[[0,0],[1,1]]]}', { status: 200, headers: { 'Content-Type': 'application/json' } });
     });
     const { prepareListMedia, remoteStrokeUrl } = await import('../src/utils/levelPacks');
     characterStore.reset();

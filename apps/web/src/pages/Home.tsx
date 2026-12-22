@@ -6,8 +6,8 @@ import ThemeToggle from '../components/ThemeToggle';
 import HomeProgress from '../components/HomeProgress';
 import LevelChips from '../components/LevelChips';
 import { summarizeLearning } from '../utils/progressSummary';
-import { activityStreak, studyStatusOf } from '@jiayou/learning/progress';
-import { liveEvents } from '@jiayou/learning/scheduler';
+import { activityStreak, firstRecalls, recallSummary, studyStatusOf } from '@jiayou/learning/progress';
+import { addLocalDays, liveEvents } from '@jiayou/learning/scheduler';
 import { readHomeSnapshot, rememberHomeSnapshot } from '../utils/homeSnapshot';
 import { agree, countNoun, type NounKind } from '../utils/countNoun';
 import ActivityCalendar from '../components/ActivityCalendar';
@@ -16,6 +16,7 @@ import type { HomeTarget } from '../screen';
 import { levelWords, wordCount } from '../data/vocabulary';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { wordItemId } from '@jiayou/learning/items';
+import { wordProgress } from '@jiayou/learning/sessions';
 import { useLearningStore } from '../components/LearningStoreContext';
 import { downloadState, prepareListMedia } from '../utils/levelPacks';
 import { hskListId } from '../data/lists';
@@ -93,12 +94,15 @@ const Home: Component<HomeProps> = (props) => {
   const dueN = () => today()?.counts.scheduled ?? 0;
   const freshN = () => today()?.counts.newItems ?? 0;
   const wordPending = () => today()?.cards.length ?? 0;
+  const comeback = () => !!today()?.comeback && dueN() > 0 && !pausedWord();
   /** The chips show the HSK lists. */
   const wordLevels = vocabularyStore.getLists().flatMap((list) => list.hskLevel ?? []);
   const levelOn = (lvl: HskLevel) => vocabularyStore.isSelected(hskListId(lvl));
   /** Words and characters share one calendar, read from the learning log. */
   const activity = createMemo(() => store.activityByDay());
-  const streak = () => activityStreak(activity(), store.today());
+  const week = createMemo(() => recallSummary(firstRecalls(store.events()), store.today()));
+  const streak = createMemo(() => activityStreak(activity(), store.today()));
+  const savedYesterday = () => streak().saved.at(-1) === addLocalDays(store.today(), -1);
   const wordSummary = createMemo(() => summarizeLearning(itemIds(), store));
   const wordScope = () => [...vocabularyStore.state.selectedLists].sort().join(',');
   const previousWords = readHomeSnapshot('vocabulary', untrack(wordScope));
@@ -109,7 +113,7 @@ const Home: Component<HomeProps> = (props) => {
    */
   const [paused] = createResource(() => store.ready(), async () => {
     const session = (await store.activeSessions()).find((candidate) => candidate.mode !== 'strokes');
-    return session ? practiceIdOf(session) : null;
+    return session ? { ...practiceIdOf(session), left: wordProgress(session).left, cards: session.queue.length - session.position } : null;
   });
   const pausedWord = () => (paused.state === 'ready' ? paused() : null);
   const wordClosed = () => !pausedWord() && wordPending() === 0;
@@ -118,7 +122,7 @@ const Home: Component<HomeProps> = (props) => {
   const missingLabel = () => vocabularyStore.missingLabel();
   const newPerDay = () => store.settings().newPerDay['word-meaning'];
   /** The whole day's budget is spent, not only Hoy's share. */
-  const capReached = () => store.newLeftToday('other') === 0;
+  const capReached = () => store.newBudget('more-words').left === 0;
 
   /** What the CTA offers once nothing is pending today. Más palabras' own plan decides whether "more" is possible. */
   const wordNext = (): Step => {
@@ -152,19 +156,22 @@ const Home: Component<HomeProps> = (props) => {
    * About 12 seconds a card: a lesson or a self-assessed recall takes longer than a pick, and the plan
    * leaves out the cards a miss adds back. Simulated runs of Hoy ended 10 to 20% above the plan.
    */
-  const sessionMinutes = () => Math.max(1, Math.round((wordPending() * 12) / 60));
+  const cards = () => pausedWord()?.cards ?? wordPending();
+  const sessionMinutes = () => Math.max(1, Math.round(cards() / 5));
   const practisedToday = () => (activity()[store.today()] ?? 0) > 0;
 
   const wordTodayLine = () => {
+    const paused = pausedWord();
+    if (paused) return paused.left === 1 ? 'Te queda 1 palabra' : `Te quedan ${paused.left} palabras`;
     const due = dueN();
     const fresh = freshN();
     if (wordPending() === 0) return restLine(wordNext(), true);
-    if (due === 0 && fresh === 0) return `Hoy: ${countNoun(wordPending(), 'word')}.`;
+    if (due === 0 && fresh === 0) return `Practica ${countNoun(today()?.counts.teach ?? 0, 'word')}`;
     const total = store.pendingToday();
     // A session takes a limited number of cards; the line says how many are really waiting.
-    const review = total > due ? `${due} de ${total} repasos` : due === 1 ? '1 repaso' : `${due} repasos`;
+    const review = total > due && !comeback() ? `${due} de ${total} repasos` : due === 1 ? '1 repaso' : `${due} repasos`;
     const freshText = `${fresh} ${agree(fresh, 'word', 'nuev')}`;
-    if (due === 0) return `Hoy: ${freshText}.`;
+    if (due === 0) return `${countNoun(fresh, 'word')} ${agree(fresh, 'word', 'nuev')}`;
     if (fresh === 0) return `Hoy: ${review}.`;
     return `Hoy: ${review} y ${freshText}.`;
   };
@@ -200,7 +207,7 @@ const Home: Component<HomeProps> = (props) => {
     {
       glyph: '类',
       title: 'Temas',
-      body: 'Familia, comida, verbos…',
+      body: 'Favoritas, listas y niveles HSK',
       go: () => props.onNavigate({ page: 'vocabulario', topic: true }),
     },
     {
@@ -298,13 +305,13 @@ const Home: Component<HomeProps> = (props) => {
           <div class="font-sans text-[1.375rem] font-semibold tracking-tight">Jiāyóu</div>
           <div class="truncate text-xs text-ink-faint">Vocabulario chino HSK</div>
         </div>
-        <Show when={streak() > 0}>
+        <Show when={streak().days > 0}>
           <div
             class="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 text-sm font-medium tabular-nums text-ink-soft"
-            aria-label={`Racha de ${streak()} ${streak() === 1 ? 'día' : 'días'}`}
+            aria-label={`Racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}`}
           >
-            <span class="text-ink-faint">Racha</span>
-            <span class="text-ink">{streak()}</span>
+            <Icon name="flame" size={16} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />
+            <span class="text-ink">{streak().days} {streak().days === 1 ? 'día' : 'días'}</span>
           </div>
         </Show>
         <ThemeToggle />
@@ -315,9 +322,19 @@ const Home: Component<HomeProps> = (props) => {
           <p class="font-display text-[1.65rem] font-semibold leading-snug text-balance">
             {wordTodayLine()}
           </p>
-          <p class="mt-0.5 text-sm text-ink-soft">De {wordLevelLabel()}<Show when={wordPending() > 0}> · unos {sessionMinutes()} min</Show></p>
-          <Show when={streak() > 0 && !practisedToday()}>
-            <p class="mt-1 text-sm font-medium text-ink">Practica hoy para llegar a {streak() + 1} días seguidos.</p>
+          <p class="mt-0.5 text-sm text-ink-soft">
+            <Show when={pausedWord()} fallback={<>De {wordLevelLabel()}</>}>
+              Sesión en pausa
+            </Show>
+            <Show when={cards() > 0}> · {sessionMinutes()} min</Show>
+          </p>
+          <Show when={streak().days > 0 && !practisedToday()}>
+            <p class="mt-1 text-sm font-medium text-ink">
+              {savedYesterday() ? 'Ayer un comodín guardó tu racha. ' : ''}Practica hoy para llegar a {streak().days + 1} días de racha.
+            </p>
+          </Show>
+          <Show when={comeback()}>
+            <p class="mt-1 text-sm font-medium text-ink">Vuelve con calma. Empiezas por las palabras que mejor recuerdas{(today()?.leftOutCounts['work-limit'] ?? 0) > 0 ? ' y el resto puede esperar' : ''}.</p>
           </Show>
           <HomeProgress summary={wordSummary()} feminine previous={previousWords} today={wordToday()} onWeak={() => props.onNavigate({ page: 'vocabulary-review', resume: false, practiceId: WEAK_ID })} />
           <div class="mt-4">
@@ -350,7 +367,7 @@ const Home: Component<HomeProps> = (props) => {
           <Show when={capReached() && unseen() > 0}>
             <CapNote limit={newPerDay()} kind="word" />
           </Show>
-          <Show when={!capReached() && freshN() === 0 && unseen() > 0 && ((today()?.leftOutCounts['work-limit'] ?? 0) > 0 || (today()?.leftOutCounts['tomorrow-load'] ?? 0) > 0)}>
+          <Show when={!comeback() && !capReached() && freshN() === 0 && unseen() > 0 && ((today()?.leftOutCounts['work-limit'] ?? 0) > 0 || (today()?.leftOutCounts['tomorrow-load'] ?? 0) > 0)}>
             <p class="mt-3 rounded-tile bg-line/30 px-3 py-2.5 text-sm text-ink-soft">
               Hoy toca ponerse al día. Las palabras nuevas vuelven cuando bajen los repasos.
             </p>
@@ -365,7 +382,16 @@ const Home: Component<HomeProps> = (props) => {
           </Show>
         </section>
 
-        <ActivityCalendar activity={activity()} today={new Date(store.now())} />
+        <button type="button" class="mt-4 flex min-h-12 items-center justify-between gap-3 text-left" onClick={() => props.onNavigate({ page: 'progreso' })}>
+          <span>
+            <span class="font-display text-lg font-semibold">Mi progreso</span>
+            <span class="block text-sm text-ink-soft">
+              {week().total ? `A la primera en ${week().recalled} de ${week().total} repasos · 7 días` : 'Consulta tu práctica y las palabras que has visto'}
+            </span>
+          </span>
+          <Icon name="next" size={18} />
+        </button>
+        <ActivityCalendar activity={activity()} streak={streak()} today={new Date(store.now())} />
 
         <button
           type="button"

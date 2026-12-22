@@ -22,8 +22,8 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ### Browse
 
-- Buscar finds words by Chinese, pinyin or Spanish in the lists you study, and characters of the HSK levels you study. Nothing from a list that is off shows anywhere: not in Buscar, Temas, a word page or a character sheet. Temas is the one exception: it also lists Extra words that have a topic. [docs/vision/como-funciona.md](docs/vision/como-funciona.md) has the details.
-- Temas groups characters into 22 topics (verbs, questions, family, food, …) and lets you practise one topic on its own.
+- Buscar searches the study plan by Chinese, pinyin or Spanish. The plan combines active levels, Extra if selected and individual words from Favoritas.
+- [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners save personal lists locally and can practise words outside their plan without scheduling reviews.
 - Every word opens its characters. A character sheet shows the gloss HSK uses, the dictionary definition, radical, stroke count, an example word, and the other words that use it.
 - Home shows a word of the day.
 
@@ -90,6 +90,10 @@ npm run check         # app tests and build, then editor tests and typecheck
 npm run editor        # content editor at http://127.0.0.1:4318
 ```
 
+## Deployment
+
+We deploy Jiāyóu only to [Konae](https://jiayou.konae.app/). Follow the [Konae deployment guide](konae/README.md) to release the app and editor. Code deployments preserve the live dictionary. Publish catalogue changes separately through the [Konae editor](https://jiayou.konae.app/editor.html).
+
 ## Content pipelines
 
 Run these after changing data. None of them run at build time.
@@ -120,7 +124,9 @@ Two Python scripts refresh the two voice sources, and [docs/audio.md](docs/audio
 
 ### Font
 
-`scripts/hanzi-chars.mjs` prints every character the app can display. Feed it to pyftsubset to rebuild `apps/web/public/fonts/wenkai-hsk.woff2`. The script header has the exact command.
+`scripts/hanzi-chars.mjs` lists the HSK and interface characters. Its header shows how to rebuild `apps/web/public/fonts/wenkai-hsk.woff2` with pyftsubset.
+
+The dictionary loads `wenkai-general.woff2` for additional characters. To rebuild it, collect the Han characters from `apps/web/src/data/commonCharacters.json` and `content/snapshot.json`, including traditional forms, radicals and notes. Exclude the code points in the HSK font with FontTools' `TTFont.getBestCmap()`. Run the same pyftsubset command on LXGW WenKai Medium 1.530 with the remaining characters and the new output filename.
 
 ### Content editor
 
@@ -154,7 +160,9 @@ docs/                      audio, vocabulary data, specs, vision, research
 
 ## Analytics
 
-Production builds send screen views and exceptions to PostHog (EU host), cookieless, with no autocapture, no person profiles and no session recording. Development builds send nothing.
+Production builds send page and screen views, list choices and download failures, study starts and completions, exceptions, and Web Vitals to PostHog EU. Jiāyóu uses cookieless analytics and disables autocapture, person profiles, and session recording. The study events carry counts and study modes. Development and loopback builds send nothing.
+
+The Konae study dashboard filters events to `jiayou.konae.app`. A session starts when the app saves its first study card and completes when the learner reaches the summary. Resuming a saved session adds no start. The one-hour funnel uses PostHog's cookieless visitor estimates.
 
 ## Licences and credits
 

@@ -10,7 +10,7 @@ interface TopBarProps {
 }
 
 const TopBar: Component<TopBarProps> = (props) => (
-  <header class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 h-12 flex-shrink-0">
+  <header class="grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 h-12 flex-shrink-0">
     <button
       onClick={props.onBack}
       class="btn-ghost h-11 px-2 -ml-2 justify-self-start gap-0.5"

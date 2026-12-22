@@ -1,6 +1,8 @@
 # Editor de contenidos
 
-Herramienta de escritorio para editar el vocabulario, los caracteres y los temas de Jiāyóu. Funciona en el navegador, guarda borradores locales y promueve cada borrador a la siguiente versión del contenido escribiendo los archivos del repo. No toca el código de la app.
+Herramienta de escritorio para editar el vocabulario, los caracteres, los temas y las listas públicas de Jiāyóu. Funciona en el navegador, guarda borradores locales y promueve cada borrador a la siguiente versión del contenido escribiendo los archivos del repo. No toca el código de la app.
+
+En Konae, el mismo editor publica desde `/editor.html` con una cuenta autorizada. Consulta la [guía de publicación en Konae](../../konae/README.md).
 
 ## Abrir el editor
 
@@ -16,14 +18,15 @@ Abre `http://127.0.0.1:4318`. El comando copia `content/snapshot.json`, `content
 
 - **Palabras**: busca por chino, pinyin o traducción, filtra por nivel HSK y corrige la lectura, la traducción y los temas. En la ficha, el pinyin se edita sílaba a sílaba con su tono (o como texto, para lecturas con erhua) y los temas son fichas que se marcan con un clic. La escritura de una palabra publicada no cambia. "Lista" elige entre Extra y HSK 1 a 6, también para palabras publicadas: el identificador se conserva, así que el progreso sigue. "Nueva palabra" crea la entrada en el nivel del filtro activo, la pone arriba de la lista con la etiqueta "Nueva" y, si esa palabra ya existe, muestra sus datos con un botón para editarla en vez de duplicarla. El filtro Extra muestra las palabras sin nivel.
 - **Caracteres**: significado breve, definición y ejemplo (palabra, pinyin y traducción van juntos).
-- **Temas**: nombre, carácter representativo, caracteres como fichas (pega varios de golpe) y palabras del tema con búsqueda, filtro "solo asignadas" y asignación en bloque. Un tema nuevo toma su identificador del nombre hasta que se publica. Cada tema necesita al menos cinco caracteres de las listas.
+- En **Temas** puedes crear y modificar temas y subtemas, cambiar su orden, elegir el tema padre y asignar palabras en bloque o una a una. El recuento incluye las palabras de los subtemas. En la ficha se editan las asignaciones directas. Solo las etiquetas necesitan un mínimo de cinco caracteres.
+- En **Listas** puedes crear, modificar y ocultar listas públicas. Combina filtros por tema, subtema y nivel HSK, pulsa "Añadir resultados" y ajusta la selección con las casillas. La lista conserva las palabras elegidas aunque cambien los temas o los niveles. Las listas personales y Favoritas pertenecen al perfil del navegador de cada alumno.
 - Las flechas recorren la lista activa. El borrador se guarda solo un momento después de cada cambio; Cmd+S lo guarda al instante. Un punto dorado marca las entradas modificadas.
 
 "Guardar borrador" conserva el trabajo en este navegador. "Exportar borrador" descarga una copia que puedes importar en otro. Si el navegador no permite guardar o el borrador corresponde a otra versión de la base, el editor muestra el error y permite descargar la copia guardada antes de descartarla.
 
 ## Revisar y promover
 
-Revisar muestra una entrada cada vez con las columnas Publicado y Propuesta. Puedes filtrar por HSK 1 a 6 o Extra, elegir palabras, caracteres o temas, y buscar en el texto anterior y propuesto. El filtro usa el nivel del borrador. Anterior y Siguiente recorren las entradas visibles; Editar ficha abre la entrada seleccionada.
+Revisar muestra una entrada cada vez con las columnas Publicado y Propuesta. Puedes filtrar por HSK 1 a 6 o Extra, elegir palabras, caracteres, temas o listas, y buscar en el texto anterior y propuesto. El filtro usa el nivel del borrador. Anterior y Siguiente recorren las entradas visibles; Editar ficha abre la entrada seleccionada.
 
 La comparación incluye traducciones, frases propias y relaciones, como sinónimos y antónimos. Las frases y relaciones sin cambios aparecen en Se conserva. Un borrador puede incluir frases de referencia por palabra; el editor las muestra al revisar y no las publica.
 

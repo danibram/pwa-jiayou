@@ -18,11 +18,11 @@ const curated = {};
 for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith('#')) continue;
-  const [ch, gloss, word, pinyin, es] = trimmed.split('\t');
+  const [ch, gloss, word, pinyin, es, definition] = trimmed.split('\t');
   if (!ch || !gloss) throw new Error(`bad line: ${trimmed}`);
   curated[ch] = {
     gloss,
-    definition: gloss,
+    definition: definition || gloss,
     example: { word: word || ch, pinyin: pinyin || '', es: es || gloss },
   };
 }

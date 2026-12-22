@@ -5,13 +5,19 @@ import { rankBy, searchScore } from '../src/utils/searchRank';
 import { vocabulary } from './fixtures/levelWords';
 
 const firstChars = (query: string) =>
-  searchCharacters(query, []).slice(0, 3).map((hit) => (hit.kind === 'listed' ? hit.row.character : hit.character.character));
+  searchCharacters(query, []).slice(0, 3).map((hit) => hit.character);
 
 const words = (query: string) =>
   rankBy(vocabulary, query, (word) => ({ hanzi: [word.simplified, word.traditional], pinyin: word.pinyin, gloss: sensesText(word.senses) }))
     .map((word) => word.simplified);
 
 describe('search ranking', () => {
+  it('uses the study plan to break ties after matching the query', () => {
+    const items = ['水龙头', '龙', '龙头', '火龙'].map((value) => ({ hanzi: [value], pinyin: '', gloss: '' }));
+    const ranked = rankBy(items, '龙', (item) => item, (item) => ['火龙', '水龙头'].includes(item.hanzi[0]));
+    expect(ranked.map((item) => item.hanzi[0])).toEqual(['龙', '火龙', '龙头', '水龙头']);
+  });
+
   it('puts the gloss head word first', () => {
     expect(firstChars('agua')[0]).toBe('水');
     expect(words('agua')[0]).toBe('水');

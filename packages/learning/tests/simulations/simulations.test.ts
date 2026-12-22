@@ -38,8 +38,10 @@ const expectSessionBounds = (world: World) => {
   const { workLimit, requeueLimit, requeuesPerItem } = world.settings;
   for (const s of world.sessions) {
     const where = `${s.mode} session on ${s.localDay}`;
-    expect(s.initialCards, where).toBeLessThanOrEqual(workLimit);
-    expect(s.finalCards, where).toBeLessThanOrEqual(workLimit + requeueLimit);
+    const limit = s.plan.comeback ? STUDY_RULES.comebackWorkLimit : workLimit;
+    const closingCards = s.plan.comeback ? 0 : STUDY_RULES.closingCards;
+    expect(s.initialCards, where).toBeLessThanOrEqual(limit + closingCards);
+    expect(s.finalCards, where).toBeLessThanOrEqual(limit + closingCards + requeueLimit);
     expect(s.added, where).toBeLessThanOrEqual(requeueLimit);
     const perItem = new Map<ItemId, number>();
     for (const card of s.plan.cards) {
@@ -50,7 +52,8 @@ const expectSessionBounds = (world: World) => {
     expect(max([...perItem.values()]), where).toBeLessThanOrEqual(requeuesPerItem);
     // The plan and the evaluator agree on what is pending.
     expect(s.scheduledNotRated, where).toBe(0);
-    if (RATING_MODES.includes(s.mode)) expect(s.plan.counts.scheduled, where).toBe(Math.min(s.pendingAtStart, workLimit));
+    const planned = s.plan.cards.filter((card) => card.intent === 'scheduled' && card.reason !== 'requeue').length;
+    if (RATING_MODES.includes(s.mode)) expect(planned, where).toBe(Math.min(s.pendingAtStart, limit));
     else expect(s.scheduledWritten, where).toBe(0);
   }
 };
@@ -106,9 +109,10 @@ describe('absence', () => {
     const back = world.sessions.find((s) => s.dayIndex === BACK_ON)!;
     // Seed 2: 73 pending on return, more than the tomorrow-load limit.
     expect(back.backlogAtStart).toBeGreaterThan(STUDY_RULES.tomorrowLoadLimit);
-    expect(back.initialCards).toBe(workLimit);
+    const { comebackWorkLimit } = STUDY_RULES;
+    expect(back.initialCards).toBe(comebackWorkLimit);
     expect(back.plan.counts.newItems).toBe(0);
-    expect(back.plan.leftOutCounts['work-limit']).toBe(back.backlogAtStart - workLimit);
+    expect(back.plan.leftOutCounts['work-limit']).toBe(back.backlogAtStart - comebackWorkLimit);
 
     for (const s of world.sessions) if (s.backlogAtStart >= workLimit) expect(s.plan.counts.newItems, s.localDay).toBe(0);
 
@@ -248,9 +252,10 @@ describe('daylight saving time in Europe/Madrid', () => {
   };
 
   /** Scheduled reviews per item and local day, any state. */
+  /** Ratings per item and day, steps left out: a word failed in a session may rate its step the same day. */
   const reviewsPerItemDay = (world: World) => {
     const out = new Map<string, number>();
-    for (const r of world.reviews) out.set(`${r.itemId}@${r.reviewedOn}`, (out.get(`${r.itemId}@${r.reviewedOn}`) ?? 0) + 1);
+    for (const r of world.reviews) if (r.before === 'review' || r.before === 'new') out.set(`${r.itemId}@${r.reviewedOn}`, (out.get(`${r.itemId}@${r.reviewedOn}`) ?? 0) + 1);
     return out;
   };
 
@@ -315,7 +320,7 @@ describe('daylight saving time in Europe/Madrid', () => {
   const extraOn = (change: LocalDay) => (day: LocalDay) => (day === change ? [0.5, 23.75] : [0.5]);
 
   it('with a second Hoy on the spring change day, no review-state item is rated twice that day', () => {
-    const world = runAround('2026-03-15', extraOn('2026-03-29'));
+    const world = runAround('2026-03-12', extraOn('2026-03-29'));
     expectSessionBounds(world);
     const extra = world.sessions.find((s) => s.localDay === '2026-03-29' && s.startedAt === madridZone.at('2026-03-29', 23.75))!;
     expect(extra.scheduledWritten).toBeGreaterThan(0);
@@ -324,7 +329,7 @@ describe('daylight saving time in Europe/Madrid', () => {
 
   // Policy finding, see the 3C report. On 25 October 2026 (25 hours), a review at 00:30 with a one-day
   // interval is due at 23:30 the same local day, so `pendingToday` holds again right after it is
-  // rated and a second Hoy that day rates it a second time. Seed 5 from 11 October: word-meaning:sim-0069 leaves relearning with Good at 00:30 on the
+  // rated and a second Hoy that day rates it a second time. Seed 5 from 11 October: word-meaning:sim-0060 is rated at 00:30 on the
   // 25th, falls due at 23:30 the same day and is rated again at 23:45.
   it('with a second Hoy on the autumn change day, no review-state item is rated twice that day', () => {
     const world = runAround('2026-10-11', extraOn('2026-10-25'));

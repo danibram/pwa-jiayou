@@ -209,7 +209,8 @@ const buildWordExercise = (prompt: LegacyPrompt, word: WordEntry, itemId: ItemId
  * supported rungs above it when the card starts lower. Within a rung the skill observed longest ago
  * goes first, so practice moves between meaning, production, tones and listening; a skill never
  * observed counts as the oldest, and the generator breaks ties. A format that cannot be built
- * gives way to the next one, so a card never takes away more aids than its rung allows.
+ * gives way to the next one, so a card never takes away more aids than its rung allows. The closing
+ * of Hoy is always among options, listening or picking the word first: it is a light end, not a test.
  */
 const practiceOrder = (card: PlannedCardInput, context: ExerciseContext): PracticePrompt[] => {
   const rung = practiceRung(card, context.recentEvidence);
@@ -219,9 +220,15 @@ const practiceOrder = (card: PlannedCardInput, context: ExerciseContext): Practi
   }
   const seenAt = (prompt: PracticePrompt) => lastSeen.get(skillOf(prompt)) ?? -Infinity;
   const rungs: number[] = [];
-  for (let below = rung; below >= 0; below--) rungs.push(below);
-  for (let above = rung + 1; above <= SUPPORTED_TOP; above++) rungs.push(above);
-  return rungs.flatMap((index) => shuffleWith(PRACTICE_LADDER[index], context.random).sort((a, b) => seenAt(a) - seenAt(b)));
+  if (card.reason === 'closing') rungs.push(SUPPORTED_TOP, 0);
+  else {
+    for (let below = rung; below >= 0; below--) rungs.push(below);
+    for (let above = rung + 1; above <= SUPPORTED_TOP; above++) rungs.push(above);
+  }
+  const order = rungs
+    .flatMap((index) => shuffleWith(PRACTICE_LADDER[index], context.random).sort((a, b) => seenAt(a) - seenAt(b)));
+  const first = card.reason === 'new-practice' && context.firstPractice;
+  return first ? [first, ...order.filter(prompt => prompt !== first)] : order;
 };
 
 const buildPractice = (prompt: ExercisePrompt, word: WordEntry, itemId: ItemId, context: ExerciseContext): Built => {
@@ -260,7 +267,7 @@ const selectCharacter = (card: PlannedCardInput, character: CharacterContent, co
     return { kind: 'exposure', itemId, content, card: exposureCard(itemId, { kind: 'character', character }, 'teaching', context) };
   }
   const answer = characterAnswer(character);
-  const memory = card.intent !== 'practice';
+  const memory = card.intent !== 'practice' || card.reason === 'from-memory';
   const prompt: ExercisePrompt = memory ? 'write-memory' : 'write-trace';
   const exercise: Exercise = {
     id: exerciseId(itemId, prompt, context.random),

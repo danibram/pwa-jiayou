@@ -1,14 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSession,
+  canResume,
   DEFAULT_SESSION_SETTINGS,
   markAlreadyKnown,
+  newBudget,
+  nextNewItem,
+  replaceKnown,
   requeueAfterAgain,
   seededShuffle,
+  summarizeSession,
   type PlannedCard,
   type SessionPlan,
+  type SessionScope,
 } from '../../src/sessions/index.ts';
 import { effectiveItemEvents, eligibleFromEvents } from '../../src/scheduler/index.ts';
+import { characterItemId } from '../../src/items.ts';
 import { STUDY_RULES, type ItemId, type LearningEvent } from '../../src/types.ts';
 import { exposure, practice, review } from '../scheduler/fixtures.ts';
 import {
@@ -24,6 +31,7 @@ import {
   statesOf,
   TODAY,
   TOMORROW,
+  utcRule,
   word,
   words,
   YESTERDAY,
@@ -63,8 +71,8 @@ describe('work is counted in cards', () => {
       pool: poolOf([...due, ...unseen]),
       states: statesOf(...due.map((id, i) => reviewed(id, on(6) - i * HOUR))),
     }));
-    // 30 cards: 15 reviews and 7 pairs is 29; an eighth pair would be 31.
-    expect(plan.counts).toMatchObject({ scheduled: 15, teach: 7, practice: 7, cards: 29 });
+    // 30 cards: 15 reviews and 7 pairs is 29; an eighth pair would be 31. The closing goes on top.
+    expect(plan.counts).toMatchObject({ scheduled: 15, teach: 7, practice: 7 + STUDY_RULES.closingCards, cards: 29 + STUDY_RULES.closingCards });
     expect(plan.leftOut.filter((left) => left.reason === 'new-budget-session').map((left) => left.itemId)).toEqual(unseen.slice(7));
   });
 
@@ -77,6 +85,7 @@ describe('work is counted in cards', () => {
       'teach', 'teach', 'teach',
       'practice', 'practice', 'practice',
       'scheduled', 'scheduled', 'scheduled',
+      'practice', 'practice', 'practice',
     ]);
     // The practice never opens on the word just taught.
     expect(plan.cards[6].itemId).not.toBe(unseen[2]);
@@ -86,6 +95,7 @@ describe('work is counted in cards', () => {
 describe('priority', () => {
   it('puts learning steps first, then reviews by due time, then first ratings', () => {
     const plan = buildSession(input({
+      mode: 'more-words',
       pool: poolOf([word(1), word(2), word(3), word(4), word(5)]),
       states: statesOf(
         reviewed(word(1), on(20)),
@@ -278,13 +288,23 @@ describe('first rating', () => {
 });
 
 describe('requeue after Again', () => {
-  it('brings the item back requeueGap cards later as practice', () => {
+  it('brings a scheduled item back requeueGap cards later, still scheduled', () => {
     const ids = words(1, 8);
     const plan = buildSession(input({ pool: poolOf(ids), states: statesOf(...ids.map((id) => reviewed(id, on(7)))) }));
     const next = requeueAfterAgain(plan, 0, ids[0]);
-    expect(next.cards[1 + STUDY_RULES.requeueGap]).toEqual({ itemId: ids[0], intent: 'practice', reason: 'requeue' });
-    expect(next.counts.cards).toBe(9);
-    expect(next.counts.practice).toBe(1);
+    expect(next.cards[1 + STUDY_RULES.requeueGap]).toEqual({ itemId: ids[0], intent: 'scheduled', reason: 'requeue' });
+    expect(next.counts.scheduled).toBe(9);
+    // The missed word comes back as its own review, so it leaves the closing: same length.
+    expect(plan.cards.filter((card) => card.reason === 'closing').map((card) => card.itemId)).toEqual(ids.slice(0, 3));
+    expect(next.cards.filter((card) => card.reason === 'closing').map((card) => card.itemId)).toEqual(ids.slice(1, 3));
+    expect(next.counts.cards).toBe(plan.counts.cards);
+  });
+
+  it('brings a practised item back as practice', () => {
+    const ids = words(1, 3);
+    const plan = { ...buildSession(input({ pool: poolOf(ids) })), cards: ids.map((itemId) => ({ itemId, intent: 'practice' as const, reason: 'seen' as const })) };
+    const next = requeueAfterAgain(plan, 0, ids[0]);
+    expect(next.cards.at(-1)).toEqual({ itemId: ids[0], intent: 'practice', reason: 'requeue' });
   });
 
   it('re-teaches after a failed first practice (P1)', () => {
@@ -394,6 +414,94 @@ describe('modes', () => {
     expect(plan.counts.newLeftAfter).toBe(0);
   });
 
+  describe('writing a list', () => {
+    const chars = Array.from({ length: 14 }, (_, i) => char((0x4e00 + i).toString(16)));
+    const list = (ids: readonly ItemId[], extra: object = {}) => poolOf(ids, { topicIds: ['lesson'], ...extra });
+    const write = (over: Parameters<typeof input>[0]) => buildSession(input({
+      mode: 'strokes', scope: { kind: 'topics', topicIds: ['lesson'] }, shuffle: seededShuffle(3), ...over,
+    }));
+    const steps = (plan: SessionPlan, id: ItemId) => ofItem(plan.cards, id).map(({ intent, reason, outsidePlan }) => [intent, reason, !!outsidePlan]);
+    const order = (plan: SessionPlan) => [...new Set(plan.cards.map((card) => card.itemId))];
+
+    it('watches, traces and writes each character from memory before the next, in list order', () => {
+      const plan = write({ pool: list(chars, { outsidePlan: true }) });
+      expect(plan.cards.map((card) => card.itemId)).toEqual(chars.slice(0, 10).flatMap((id) => [id, id, id]));
+      expect(steps(plan, chars[0])).toEqual([['teach', 'reteach', true], ['practice', 'new-practice', true], ['practice', 'from-memory', true]]);
+      expect(plan.counts.newItems).toBe(0);
+      expect(plan.leftOutCounts['practice-limit']).toBe(4);
+    });
+
+    it('moves on to the characters not written yet, then to the ones written longest ago', () => {
+      const written = chars.slice(0, 10).map((itemId, i) => practice({ id: `w${i}`, itemId, occurredAt: on(8) - i * HOUR }));
+      const plan = write({ pool: list(chars, { outsidePlan: true }), events: written });
+      expect(order(plan)).toEqual([...chars.slice(10), ...chars.slice(4, 10).reverse()]);
+      expect(steps(plan, chars[9])).toEqual([['practice', 'from-memory', true]]);
+      expect(plan.writing).toEqual({ unwritten: 4, unavailable: 0 });
+    });
+
+    it('keeps a character that was only watched among the ones to write, with its tracing step', () => {
+      const plan = write({ pool: list(chars, { outsidePlan: true }), events: [exposure({ id: 'w', itemId: chars[0], occurredAt: on(8) })] });
+      expect(plan.writing).toEqual({ unwritten: 14, unavailable: 0 });
+      expect(order(plan)[0]).toBe(chars[0]);
+      expect(steps(plan, chars[0]).map(([, reason]) => reason)).toEqual(['reteach', 'new-practice', 'from-memory']);
+    });
+
+    it('teaches a plan character written as free practice once there is allowance again', () => {
+      const plan = write({ pool: list(chars.slice(0, 2)), events: [practice({ id: 'w', itemId: chars[0], occurredAt: on(8) - 48 * HOUR })] });
+      expect(steps(plan, chars[0])[0]).toEqual(['teach', 'new', false]);
+      expect(plan.counts.newItems).toBe(2);
+    });
+
+    it('takes ten characters whatever the length chosen for word sessions', () => {
+      for (const over of [{ workLimit: 20 }, { workLimit: 60, newPerSession: 15 }, { newPerSession: 3 }]) {
+        expect(order(write({ pool: list(chars, { outsidePlan: true }), settings: { ...DEFAULT_SESSION_SETTINGS, ...over } }))).toHaveLength(10);
+      }
+    });
+
+    it('teaches nothing new when the reviews of the whole plan already fill tomorrow', () => {
+      const busy = Array.from({ length: 60 }, (_, i) => char((0x6000 + i).toString(16)));
+      const plan = write({ pool: [...list(chars), ...busy.map((itemId) => ({ itemId, available: true }))], states: statesOf(...busy.map((id) => reviewed(id, on(6, 1)))) });
+      expect(plan.counts).toMatchObject({ tomorrowLoadFull: true, newItems: 0 });
+      expect(order(plan)).toEqual(chars.slice(0, 10));
+    });
+
+    it('counts apart the unwritten characters that are not downloaded', () => {
+      const pool = list(chars.slice(0, 3), { outsidePlan: true }).map((item, i) => ({ ...item, available: i > 1 }));
+      const plan = write({ pool, events: [practice({ id: 'w', itemId: chars[0], occurredAt: on(8) })] });
+      expect(plan.writing).toEqual({ unwritten: 2, unavailable: 1 });
+    });
+
+    it('plans the round again on another day, and lets the other writing sessions go on', () => {
+      const session = (scope: SessionScope) => ({ mode: 'strokes' as const, scope, startedAt: on(8) });
+      const lesson: SessionScope = { kind: 'topics', topicIds: ['lesson'] };
+      expect(canResume(session(lesson), on(9), utcRule)).toBe(true);
+      expect(canResume(session(lesson), on(9, 1), utcRule)).toBe(false);
+      expect(canResume(session({ kind: 'all' }), on(9, 1), utcRule)).toBe(true);
+    });
+
+    it('teaches plan characters while the allowance lasts and goes on as free practice', () => {
+      const plan = write({ pool: list(chars) });
+      expect(plan.counts.newItems).toBe(8);
+      expect(steps(plan, chars[7])[0]).toEqual(['teach', 'new', false]);
+      expect(steps(plan, chars[8])[0]).toEqual(['teach', 'reteach', true]);
+      expect(order(plan)).toEqual(chars.slice(0, 10));
+    });
+
+    it('rates a character already due and is never held back by reviews elsewhere', () => {
+      const elsewhere = char('5b57');
+      const plan = write({ pool: [...list(chars), { itemId: elsewhere, available: true }], states: statesOf(reviewed(chars[5], on(7)), reviewed(elsewhere, on(6))) });
+      expect(plan.cards[0]).toEqual({ itemId: chars[5], intent: 'scheduled', reason: 'due-review' });
+      expect(ofItem(plan.cards, elsewhere)).toEqual([]);
+      expect(order(plan)).toHaveLength(10);
+    });
+
+    it('keeps a missed free character free when it comes back', () => {
+      const plan = write({ pool: list(chars.slice(0, 1), { outsidePlan: true }) });
+      const after = requeueAfterAgain(plan, 2, chars[0]);
+      expect(after.cards.at(-1)).toEqual({ itemId: chars[0], intent: 'practice', reason: 'requeue', outsidePlan: true });
+    });
+  });
+
   it('leaves out items whose content is not available', () => {
     const plan = buildSession(input({
       pool: [{ itemId: word(1), available: false }, { itemId: word(2), available: true }],
@@ -437,5 +545,138 @@ describe('determinism', () => {
     expect(buildSession(scenario()).today).toBe(TODAY);
     expect(buildSession({ ...scenario(), now: on(23, -1) }).today).toBe(YESTERDAY);
     expect(NOW).toBe(on(9));
+  });
+});
+
+describe('Hoy opens easy and closes in another format', () => {
+  const strength = (itemId: ItemId, stability: number) => ({ ...reviewed(itemId, on(7)), stability });
+
+  it('opens with the three reviews best remembered and keeps the priority order after them', () => {
+    const ids = words(1, 6);
+    const stabilities = [2, 40, 3, 30, 4, 20];
+    const states = statesOf(...ids.map((id, i) => strength(id, stabilities[i])));
+    const reviews = (mode: 'today' | 'more-words') => buildSession(input({ mode, pool: poolOf(ids), states })).cards
+      .filter((card) => card.intent === 'scheduled').map((card) => card.itemId);
+    expect(reviews('today')).toEqual([word(2), word(4), word(6), word(1), word(3), word(5)]);
+    expect(reviews('more-words')).toEqual(ids);
+  });
+
+  it('closes with practice of words already reviewed in the session, only in Hoy', () => {
+    const ids = words(1, 6);
+    const states = statesOf(...ids.map((id) => reviewed(id, on(7))));
+    const plan = buildSession(input({ pool: poolOf(ids), states }));
+    const closing = plan.cards.slice(-STUDY_RULES.closingCards);
+    for (const card of closing) {
+      expect(card).toMatchObject({ intent: 'practice', reason: 'closing' });
+      const review = plan.cards.findIndex((other) => other.itemId === card.itemId && other.intent === 'scheduled');
+      expect(review).toBeGreaterThanOrEqual(0);
+      expect(plan.cards.indexOf(card) - review).toBeGreaterThan(1);
+    }
+    expect(buildSession(input({ mode: 'more-words', pool: poolOf(ids), states })).cards.some((card) => card.reason === 'closing')).toBe(false);
+  });
+
+  it('adds no closing to a short review, so an empty Hoy stays empty', () => {
+    const ids = words(1, 3);
+    expect(buildSession(input({ pool: poolOf(ids), states: statesOf(...ids.map((id) => reviewed(id, on(7)))) })).cards).toHaveLength(3);
+    expect(buildSession(input({})).cards).toEqual([]);
+  });
+
+  it('does not repeat a missed closing card', () => {
+    const ids = words(1, 6);
+    const plan = buildSession(input({ pool: poolOf(ids), states: statesOf(...ids.map((id) => reviewed(id, on(7)))) }));
+    const last = plan.cards.length - 1;
+    expect(requeueAfterAgain(plan, last, plan.cards[last].itemId)).toBe(plan);
+  });
+});
+
+describe('the first day back', () => {
+  const ids = words(1, 40);
+  const states = statesOf(...ids.map((id, i) => ({ ...reviewed(id, on(7, -2)), stability: 1 + i })));
+  const backAfter = (days: number, extra: LearningEvent[] = []) =>
+    buildSession(input({ pool: poolOf([...ids, ...words(100, 10)]), states, events: [...taughtAndPassed([word(1)], 9, -days), ...extra] }));
+
+  it('is short and starts from the best remembered words after a week without practice', () => {
+    const plan = backAfter(8);
+    expect(plan.comeback).toBe(true);
+    expect(plan.cards).toHaveLength(STUDY_RULES.comebackWorkLimit);
+    expect(plan.cards.map((card) => card.itemId)).toEqual(ids.slice(-STUDY_RULES.comebackWorkLimit).reverse());
+    expect(plan.leftOutCounts['work-limit']).toBe(ids.length - STUDY_RULES.comebackWorkLimit);
+  });
+
+  it('stays short for the rest of that day and ends the next one', () => {
+    const today = practice({ id: 'today', itemId: word(40), occurredAt: on(8) });
+    expect(backAfter(8, [today]).comeback).toBe(true);
+    const tomorrow = buildSession(input({ pool: poolOf(ids), states, now: on(9, 1), events: [...taughtAndPassed([word(1)], 9, -8), today] }));
+    expect(tomorrow.comeback).toBe(false);
+  });
+
+  it('leaves a normal session to someone who studies once a week', () => {
+    expect(backAfter(7).comeback).toBe(false);
+    expect(buildSession(input({ pool: poolOf(ids), states })).comeback).toBe(false);
+  });
+});
+
+describe('starting pace', () => {
+  const settings = { ...DEFAULT_SESSION_SETTINGS, growPace: true };
+  const after = (days: number, overrides = {}) =>
+    newBudget({ ...settings, ...overrides }, Array.from({ length: days }, (_, i) => practice({ id: `p${i}`, itemId: word(1), occurredAt: on(9, -1 - i) })), TODAY, 'today', 'word-meaning').cap;
+
+  it('grows from five to the learner\'s own number over the first practice days', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 30].map((days) => after(days))).toEqual([5, 5, 6, 6, 8, 8, 10, 10]);
+    expect(after(0, { todayNewPerDay: { 'word-meaning': 3, 'character-writing': 8 } })).toBe(3);
+  });
+
+  it('counts days with words, so weeks of Trazos neither raise the pace nor hide a return', () => {
+    const strokes = Array.from({ length: 8 }, (_, i) => practice({ id: `s${i}`, itemId: characterItemId('你'), occurredAt: on(9, -1 - i) }));
+    expect(newBudget(settings, strokes, TODAY, 'today', 'word-meaning').cap).toBe(5);
+    const plan = buildSession(input({ pool: poolOf(words(1, 3)), events: [practice({ id: 'old', itemId: word(1), occurredAt: on(9, -20) }), ...strokes] }));
+    expect(plan.comeback).toBe(true);
+  });
+
+  it('does not change during the day, nor in the other modes', () => {
+    const today = [practice({ id: 'now', itemId: word(1), occurredAt: on(8) })];
+    expect(newBudget(settings, today, TODAY, 'today', 'word-meaning').cap).toBe(5);
+    expect(newBudget(settings, today, TODAY, 'more-words', 'word-meaning').cap).toBe(20);
+    expect(newBudget(settings, today, TODAY, 'today', 'character-writing').cap).toBe(8);
+  });
+});
+
+describe('a new word in the place of a known one', () => {
+  const settings = { ...DEFAULT_SESSION_SETTINGS, todayNewPerDay: { 'word-meaning': 3, 'character-writing': 8 } };
+  const base = input({ pool: poolOf(words(1, 6)), settings });
+
+  it('takes the next word in order and keeps the day at its budget', () => {
+    const plan = buildSession(base);
+    const claimed = markAlreadyKnown(plan, 0, word(1));
+    const next = nextNewItem(base, claimed.cards, 1)!;
+    expect(next).toBe(word(4));
+    const replaced = replaceKnown(claimed, 0, next);
+    expect(replaced.cards[1]).toEqual({ itemId: word(4), intent: 'teach', reason: 'new' });
+    expect(replaced.cards.filter((card) => card.reason === 'new')).toHaveLength(3);
+    expect(replaced.cards.filter((card) => card.itemId === word(4)).map((card) => card.intent)).toEqual(['teach', 'practice']);
+    expect(nextNewItem(base, replaced.cards, 1)).toBeNull();
+  });
+
+  it('counts what was already taught today and never offers a word met before', () => {
+    const events = taughtAndPassed([word(9), word(2)], 7);
+    const states = statesOf(fresh(word(2), TOMORROW));
+    const plan = buildSession({ ...base, events, states });
+    expect(plan.counts.newItems).toBe(1);
+    const claimed = markAlreadyKnown(plan, 0, word(1));
+    expect(nextNewItem({ ...base, events, states }, claimed.cards, 1)).toBe(word(3));
+    expect(nextNewItem({ ...base, states, events: [...events, ...taughtAndPassed([word(8)], 8)] }, claimed.cards, 1)).toBeNull();
+    expect(nextNewItem({ ...base, mode: 'word', scope: { kind: 'item', itemId: word(1) } }, claimed.cards, 1)).toBeNull();
+  });
+});
+
+describe('summarizeSession', () => {
+  it('tells a word seen for the first time from one taught again', () => {
+    const lesson = (id: string, itemId: ItemId, sessionId: string, days: number) => ({ ...exposure({ id, itemId, occurredAt: on(9, days) }), sessionId });
+    const events = [lesson('a', word(1), 'yesterday', -1), lesson('b', word(1), 'today', 0), lesson('c', word(2), 'today', 0), lesson('d', word(2), 'today', 0)];
+    const items = summarizeSession(events, 'today', new Map()).items;
+    expect(items.map(({ itemId, taught, firstSeen }) => ({ itemId, taught, firstSeen }))).toEqual([
+      { itemId: word(1), taught: true, firstSeen: false },
+      { itemId: word(2), taught: true, firstSeen: true },
+    ]);
   });
 });

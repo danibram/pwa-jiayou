@@ -10,24 +10,18 @@ import { StatusTag, type StudyStatus } from './TopicProgress';
 import type { VocabularyEntry } from '../data/vocabulary';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { levelRank } from '../utils/wordOrder';
-import type { KnownCharacter } from '../utils/wordCharacter';
-import { charactersWithRadical, indexRowFor } from '../utils/characterSearch';
+import { charactersWithRadical, indexRowFor, type KnownCharacter } from '../utils/characterSearch';
 import { displayGloss, glossHead } from '@jiayou/chinese';
 import { mainMeaning, otherMeanings } from '@jiayou/chinese';
 import { leadSense } from '@jiayou/content';
 import { canSpeak } from '../utils/speech';
+import { hasStrokeData } from '../utils/levelPacks';
 
 interface CharacterDetailSheetProps {
   /** Without `hsk_level` the character is outside HSK: no badge, and its strokes load online rather than from a list. */
   character: KnownCharacter;
-  /** The character's list is on this device. */
-  installed: boolean;
   /** Undefined until the character is studied; a search result may be unseen. */
   status?: StudyStatus;
-  busy?: boolean;
-  error?: string;
-  /** Asking first is the caller's job; this only reports the tap. Without it the sheet says where to download. */
-  onDownload?: () => void;
   onStrokes?: () => void;
   /** Opens a word from the list of words with this character. */
   onOpenWord?: (wordId: string) => void;
@@ -68,7 +62,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   const headline = () => glossHead(mainMeaning(char()));
   const fold = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
   /** The extra senses, minus any the headline already says. */
-  const more = () => {
+  const more = createMemo(() => {
     const said = new Set(headline().split(/[;,]/).map(fold));
     const rest = [...displayGloss(mainMeaning(char())).split('; ').slice(1), ...otherMeanings(char()).split(' · ').map(displayGloss)];
     const out: string[] = [];
@@ -79,7 +73,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
       if (parts.length) out.push(parts.join(', '));
     }
     return out.join(' · ');
-  };
+  });
   let header: HTMLDivElement | undefined;
   let info: HTMLDivElement | undefined;
   /** Square side for the glyph: the info column's height, never more than 45% of the row. */
@@ -96,17 +90,16 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
     onCleanup(() => observer.disconnect());
   });
   const strokes = () => forms.swapped() ? loadedStrokes() : char().stroke_count || loadedStrokes();
-  /** Outside HSK there is no list to download, and the strokes come from the network fallback. */
-  const strokesReady = () => props.installed || char().hsk_level === undefined;
-  const radical = () => {
+  const radical = createMemo(() => {
     const r = char().radical;
     if (!r || r === char().character) return undefined;
     const row = indexRowFor(r);
     return { char: r, pinyin: row?.pinyin, gloss: row ? glossHead(row.gloss) : undefined, siblings: charactersWithRadical(r, char().character, vocabularyStore.studiedLevels()).slice(0, 6) };
-  };
+  });
 
   return (
     <Drawer
+      durationMs={200}
       aria-labelledby="character-detail-title"
       class="px-4"
       style={{ 'padding-bottom': 'max(env(safe-area-inset-bottom), 1.25rem)' }}
@@ -121,7 +114,6 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
           lang={forms.lang()}
           class="shrink-0"
           style={{ width: `${glyphSize()}px`, height: `${glyphSize()}px` }}
-          animate
           onStrokeCount={setLoadedStrokes}
         />
         <div ref={(element) => (info = element)} class="min-w-0 flex-1">
@@ -162,7 +154,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
                   <Show when={r().pinyin}>{(p) => <Pinyin text={p()} class="text-sm" />}</Show>
                   <Show when={r().gloss}>{(g) => <span class="min-w-0 truncate text-sm text-ink-soft">{g()}</span>}</Show>
                 </span>
-                <span class="block text-xs text-ink-faint">{forms.swapped() ? `Radical de ${char().character} en simplificado` : 'En verde dentro del carácter.'}</span>
+                <span class="block text-xs text-ink-faint">{forms.swapped() ? `Radical de ${char().character} en simplificado` : loadedStrokes() > 0 && 'En verde dentro del carácter.'}</span>
               </span>
             </div>
             <Show when={r().siblings.length > 0}>
@@ -191,12 +183,12 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
       <Show when={words().length > 0 || char().example}>
         <h3 class="eyebrow mt-5">Palabras con <span class="font-hanzi text-sm normal-case tracking-normal" lang="zh-CN">{char().character}</span></h3>
         <ul class="tile mt-2 divide-y divide-line/70 px-3">
-          <Show when={words().length === 0 ? char().example : undefined}>
+          <Show when={!words().some((word) => word.simplified === char().example?.word) && char().example}>
             {(example) => (
-              <li class="flex items-baseline gap-3 py-2">
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
                 <span class="font-hanzi text-xl" lang="zh-CN">{example().word}</span>
                 <Pinyin word text={example().pinyin} class="shrink-0 text-sm" />
-                <span class="min-w-0 flex-1 truncate text-right text-sm text-ink-soft first-letter:uppercase">{example().es}</span>
+                <span class="grow basis-32 text-right text-sm text-ink-soft first-letter:uppercase">{example().es}</span>
               </li>
             )}
           </Show>
@@ -226,29 +218,11 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
 
       <ToneNeighbors character={char().character} pinyin={char().pinyin} onOpenWord={props.onOpenWord} onOpenCharacter={props.onOpenCharacter} />
 
-      <Show when={props.error}>
-        <p role="alert" class="mt-3 text-sm text-seal">{props.error}</p>
-      </Show>
-
-      <Show
-        when={strokesReady()}
-        fallback={
-          <Show
-            when={props.onDownload}
-            fallback={<p class="mt-5 text-center text-sm text-ink-soft">Sus trazos se descargarán la próxima vez que abras la app con conexión.</p>}
-          >
-            <button type="button" class="btn-quiet mt-5 h-12 w-full text-sm" disabled={props.busy} onClick={() => props.onDownload?.()}>
-              {props.busy ? 'Descargando…' : `Descargar HSK ${char().hsk_level} para practicar sus trazos`}
-            </button>
-          </Show>
-        }
-      >
-        <Show when={props.onStrokes}>
-          <button type="button" class={`${props.quietStrokes ? 'btn-quiet' : 'btn-ink'} mt-5 h-12 w-full text-sm`} onClick={() => props.onStrokes?.()}>
-            <Icon name="brush" size={16} />
-            {forms.swapped() ? `Ver trazos y escribir ${char().character} en simplificado` : 'Ver trazos y escribirlo'}
-          </button>
-        </Show>
+      <Show when={props.onStrokes && hasStrokeData(char().character)}>
+        <button type="button" class={`${props.quietStrokes ? 'btn-quiet' : 'btn-ink'} mt-5 h-12 w-full text-sm`} onClick={() => props.onStrokes?.()}>
+          <Icon name="brush" size={16} />
+          {forms.swapped() ? `Ver trazos y escribir ${char().character} en simplificado` : 'Ver trazos y escribirlo'}
+        </button>
       </Show>
     </Drawer>
   );

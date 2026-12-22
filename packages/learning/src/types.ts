@@ -172,7 +172,7 @@ export interface Exercise {
 /** A teaching card or an "already known" claim: shown, not answered. */
 export interface ExposureCard {
   id: string;
-  reason: 'teaching' | 'already-known';
+  reason: 'teaching' | 'already-known' | 'preview';
   answer: RevealedAnswer;
   audio: SpeechAudio | null;
 }
@@ -219,6 +219,18 @@ export const STUDY_RULES = {
   /** ...until this many correct scheduled reviews in a row follow it. */
   weakRecoveryStreak: 2,
   masteredStabilityDays: 21,
+  /** The step before mastered: the word holds for a week. */
+  firmStabilityDays: 7,
+  /** Hoy opens with this many of the reviews most likely to go well. */
+  easyStart: 3,
+  /** Characters in one round of writing a list, whatever the length chosen for word sessions. */
+  writingRound: 10,
+  /** Full days without practice after which Hoy comes back short and easy... */
+  comebackAfterDays: 7,
+  /** ...with this many cards at most. */
+  comebackWorkLimit: 12,
+  /** Practice in another format that ends Hoy, on words reviewed earlier in the session. */
+  closingCards: 3,
   /** No more new words while this many items fall due in the next 24 hours. */
   tomorrowLoadLimit: 60,
   tomorrowWindowMs: 86_400_000,
@@ -298,7 +310,7 @@ export type ScheduledRating =
 /** Event IDs are idempotency keys. Events are append-only. */
 export type LearningEvent =
   | (EventBase & { type: 'exposure'; itemId: ItemId; content: ContentReference; card: ExposureCard })
-  | (AttemptEvent & { type: 'practice'; evaluation: ValidEvaluation })
+  | (AttemptEvent & { type: 'practice'; outsidePlan?: true; evaluation: ValidEvaluation })
   | (AttemptEvent & { type: 'scheduled-review'; configId: ConfigId } & ScheduledRating)
   | (AttemptEvent & { type: 'invalid-attempt'; evaluation: InvalidEvaluation })
   | (EventBase & {
@@ -379,7 +391,10 @@ export type CardReason =
   | 'new-practice'
   /** Teaching again an item taught before that has no correct practice yet. Free. */
   | 'reteach'
-  /** A practice card added `requeueGap` cards after an Again. */
+  /**
+   * A card added `requeueGap` cards after an Again: scheduled after a word's scheduled card, so it
+   * rates once its step is due, and practice after any other (a character comes back as tracing).
+   */
   | 'requeue'
   /**
    * Added after a failed first practice (P1) or a failed "Ya la sé": a teach card and, later, its
@@ -393,7 +408,11 @@ export type CardReason =
   /** Practice on a seen item that is not pending. */
   | 'seen'
   /** The one item a single-word session was opened for, when it is neither pending nor new. */
-  | 'chosen';
+  | 'chosen'
+  /** Practice in another format at the end of Hoy, after the word's own review. A miss does not bring it back. */
+  | 'closing'
+  /** A character of a list written without its outline, right after tracing it or on a later round. Practice, never a review. */
+  | 'from-memory';
 
 export interface SessionAttempt {
   id: string;
@@ -427,6 +446,7 @@ export interface SessionState {
     intent: CardIntent;
     reason: CardReason;
     content: ContentReference;
+    outsidePlan?: true;
     exercise: Exercise | null;
     exposure: ExposureCard | null;
     evaluatorVersion: string;

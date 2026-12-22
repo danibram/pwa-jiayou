@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js';
 import raw from '../../../../content/version.json';
 
 /** The editorial release the app was built with. The editor bumps it when a draft is promoted. */
@@ -15,7 +16,9 @@ const parse = (value: unknown): ContentVersion => {
   return { version, date, notes };
 };
 
-export const contentVersion: ContentVersion = parse(raw);
+export const contentVersion = parse(raw);
+const [publishedVersion, setContentVersion] = createSignal(contentVersion);
+export { setContentVersion };
 
 /** "3 de noviembre de 2026", or the raw value when it is not a date. */
 export const formatContentDate = (iso: string): string => {
@@ -26,7 +29,8 @@ export const formatContentDate = (iso: string): string => {
 
 /** "Contenido v3, del 3 de noviembre de 2026" for Opciones and Acerca. */
 export const contentVersionLabel = (): string => {
-  if (!contentVersion.version) return 'Contenido sin versión';
-  const date = contentVersion.date ? `, del ${formatContentDate(contentVersion.date)}` : '';
-  return `Contenido v${contentVersion.version}${date}`;
+  const version = publishedVersion();
+  if (!version.version) return 'Contenido sin versión';
+  const date = version.date ? `, del ${formatContentDate(version.date)}` : '';
+  return `Contenido v${version.version}${date}`;
 };
