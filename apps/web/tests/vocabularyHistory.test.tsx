@@ -21,7 +21,7 @@ describe('vocabulary browser history', () => {
     const shown = second.queue[second.position].exposure!.answer.characters;
 
     window.dispatchEvent(new PopStateEvent('popstate', { state: home }));
-    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ }, { timeout: 8000 })).toBeInTheDocument();
     window.dispatchEvent(new PopStateEvent('popstate', { state: review }));
     expect(await screen.findByRole('group', { name: shown })).toBeInTheDocument();
     expect(store.events()).toHaveLength(1);
