@@ -140,6 +140,28 @@ describe('the section menu', () => {
     expect(location.pathname).toBe('/');
   });
 
+  it('leaves nothing under Hoy after Volver from a search opened above a topic', async () => {
+    renderWithStore(() => <App />);
+    const start = history.state;
+    await open(/^Temas/);
+    fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
+    await title('Comida y bebida');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
+    await title('Buscar');
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+    expect(history.state).toEqual(start);
+  });
+
+  it('still opens Hoy when the browser has dropped the entries below', async () => {
+    history.replaceState({ jiayou: true, screen: { page: 'progreso' }, previous: 'vocabulary-review', depth: 9999 }, '', '/progreso');
+    renderWithStore(() => <App />);
+    await title('Mi progreso');
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
+  });
+
   it('loads every level when Temas opens from Buscar', async () => {
     history.replaceState(null, '', '/palabras');
     renderWithStore(() => <App />);

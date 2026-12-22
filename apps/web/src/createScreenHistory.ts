@@ -16,7 +16,12 @@ export function practiceOrigin(practiceId?: string): Screen {
   return groupScreen(practiceId.slice('topic:'.length).split(',')[0]) ?? { page: 'vocabulario', topic: true };
 }
 
-const readDepth = (value: unknown) => (typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined);
+const readDepth = (state: { depth?: unknown; previous?: unknown }) => {
+  const { depth } = state;
+  if (typeof depth === 'number' && Number.isInteger(depth) && depth > 0) return depth;
+  // Entries saved before `depth` existed still say when Home is right below.
+  return state.previous === 'home' ? 1 : undefined;
+};
 
 /**
  * A reload keeps history.state and the URL, so the saved screen wins when both agree: it still knows
@@ -26,7 +31,7 @@ const startScreen = () => {
   const fromUrl = urlToScreen(location.href);
   const saved = history.state?.jiayou ? parseScreen(history.state.screen) : undefined;
   if (saved && fromUrl && screenToUrl(saved) === screenToUrl(fromUrl)) {
-    return { screen: reviewOrFallback(saved), previous: history.state.previous, depth: readDepth(history.state.depth) };
+    return { screen: reviewOrFallback(saved), previous: history.state.previous, depth: readDepth(history.state) };
   }
   return { screen: reviewOrFallback(fromUrl ?? homeScreen), previous: undefined, depth: undefined };
 };
@@ -78,6 +83,8 @@ export function createScreenHistory() {
     returning = true;
     history.back();
   };
+  /** Browsers drop old entries. A jump past the first one never fires popstate and would block navigation. */
+  const canJump = (steps: number) => steps < history.length;
   const jump = (steps: number, next?: Screen) => {
     if (timer !== undefined) save();
     returning = true;
@@ -86,15 +93,15 @@ export function createScreenHistory() {
   };
   const goHome = () => {
     if (returning) return;
-    if (depth) jump(depth);
+    if (depth && canJump(depth)) jump(depth);
     else replace(homeScreen);
   };
   /** Opens a section right above Home, so Back from it goes to Home and not through what was open. */
   const openSection = (next: Screen) => {
     if (returning) return;
     if (depth === 0) push(next);
-    else if (depth === undefined || depth === 1) replace(next);
-    else jump(depth - 1, next);
+    else if (depth && depth > 1 && canJump(depth - 1)) jump(depth - 1, next);
+    else replace(next);
   };
 
   onMount(() => {
@@ -104,7 +111,7 @@ export function createScreenHistory() {
       returning = false;
       const saved = event.state?.jiayou;
       previous = saved ? event.state.previous : undefined;
-      depth = saved ? readDepth(event.state.depth) : undefined;
+      depth = saved ? readDepth(event.state) : undefined;
       let next = saved ? parseScreen(event.state.screen) : urlToScreen(location.href);
       if (landing) {
         const target = landing;

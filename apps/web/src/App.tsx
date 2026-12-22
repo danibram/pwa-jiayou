@@ -214,7 +214,7 @@ const App: Component = () => {
         </Match>
         <Match when={screen().page === 'vocabulario'}>
           <Vocabulario
-            onBack={parent => back(parent ? { page: 'vocabulario', browse: parent } : homeScreen)}
+            onBack={parent => parent ? back({ page: 'vocabulario', browse: parent }) : goHome()}
             onStrokes={openStrokes}
             browse={browse()}
             onBrowse={changeBrowse}
@@ -239,7 +239,9 @@ const App: Component = () => {
             resume={review.resume}
             onBack={() => {
               // Home owns __all__, __more__ and __weak__. A topic session returns to its saved list.
-              back(practiceOrigin(review.practiceId));
+              const origin = practiceOrigin(review.practiceId);
+              if (origin.page === 'home') goHome();
+              else back(origin);
             }}
             onStrokes={openStrokes}
           />}
