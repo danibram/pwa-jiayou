@@ -254,7 +254,8 @@ const Vocabulario: Component<Props> = (props) => {
     return {
       fresh: preview?.counts.teach ?? 0,
       review: (preview?.counts.scheduled ?? 0) + (preview?.counts.practice ?? 0) - (preview?.counts.teach ?? 0),
-      unseen: preview?.unseen ?? 0,
+      unseen: preview?.round?.unseen ?? 0,
+      blocked: !!preview?.round?.blockedBy,
       words: new Set(preview?.cards.map(card => card.itemId)).size,
       capped: (preview?.leftOutCounts['new-budget-day'] ?? 0) > 0,
       waiting: (preview?.leftOutCounts['pending-elsewhere'] ?? 0) > 0,
@@ -263,7 +264,8 @@ const Vocabulario: Component<Props> = (props) => {
   const meaningDetail = () => {
     const { fresh, review } = plan();
     if (fresh + review === 0) return plan().waiting ? 'Primero, los repasos de Hoy' : 'Nuevas mañana';
-    const { unseen, words } = plan();
+    const { unseen, words, blocked } = plan();
+    if (blocked) return `${plural(words)} de repaso`;
     const total = counts().total;
     return unseen && unseen < total ? `${unseen} de ${total} por ver` : plural(words);
   };
@@ -489,6 +491,9 @@ const Vocabulario: Component<Props> = (props) => {
                 </button>
               </Show>
             </div>
+            <Show when={plan().waiting && plan().fresh + plan().review > 0}>
+              <p class="mt-1.5 text-center text-xs text-ink-soft">Las palabras nuevas de tu plan esperan a los repasos de Hoy.</p>
+            </Show>
             <Show when={plan().capped && plan().fresh + plan().review > 0}>
               <p class="mt-1.5 text-center text-xs text-ink-soft">Ya alcanzaste el cupo de hoy. Mañana podrás aprender más palabras del plan.</p>
             </Show>

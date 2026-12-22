@@ -293,32 +293,37 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   };
 
   /**
-   * A topic or a list moves forward in its own order, like writing one: first the words never met, on
-   * the plan or not, and then the ones met longest ago. A word the plan cannot teach yet is skipped
+   * A topic or a list moves forward in its own order, like writing one. After the due reviews come the
+   * words never met, on the plan or not. Then the words of the plan met without a rating, which Hoy
+   * also teaches again, and last the ones met longest ago. A word the plan cannot teach yet is skipped
    * and waits for a later round.
    */
-  const takeRound = (unrated: Candidate[], planBlocked: boolean) => {
+  const takeRound = (unrated: Candidate[], planBlocked: boolean): SessionPlan['round'] => {
     const lastMet = (c: Candidate) => Math.max(...c.events.map((event) => event.occurredAt));
-    const again: Candidate[] = [];
-    for (const c of inOrder) {
-      if (unrated.includes(c)) {
-        if (planBlocked) leave(c.item.itemId, 'pending-elsewhere');
-        else teach(c);
-      } else if (c.seen) {
-        if (c.item.outsidePlan || !isPending(c)) again.push(c);
-      } else if (c.item.outsidePlan) {
-        if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
-        else {
-          teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
-          used += 2;
-        }
+    const teachPlanned = (c: Candidate) => (planBlocked ? leave(c.item.itemId, 'pending-elsewhere') : teach(c));
+    const unseen = inOrder.filter((c) => !c.seen);
+    for (const c of unseen) {
+      if (!c.item.outsidePlan) {
+        // One waiting for its first rating is already in with the due reviews.
+        if (unrated.includes(c)) teachPlanned(c);
+      } else if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
+      else {
+        teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
+        used += 2;
       }
     }
+    const teaches = teachings.length;
+    for (const c of unrated) if (c.seen) teachPlanned(c);
+    const again = inOrder.filter((c) => c.seen && !unrated.includes(c) && (c.item.outsidePlan || !isPending(c)));
     again.sort((a, b) => lastMet(a) - lastMet(b));
     const taken = again.slice(0, Math.min(settings.practiceLimit, room()));
     for (const c of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
     for (const c of practiceOrder(taken)) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: c.item.outsidePlan ? 'chosen' : 'seen' });
     used += taken.length;
+    const waiting = new Set(unseen.map((c) => c.item.itemId));
+    const blockedBy = teaches ? undefined : (['pending-elsewhere', 'new-budget-day', 'tomorrow-load'] as const)
+      .find((reason) => leftOut.some((left) => left.reason === reason && waiting.has(left.itemId)));
+    return { unseen: unseen.length, teaches, ...(blockedBy ? { blockedBy } : {}) };
   };
 
   switch (mode) {
@@ -360,10 +365,11 @@ export const buildSession = (input: SessionInput): SessionPlan => {
         return !item.outsidePlan && item.available && state !== undefined && !scheduledHere.has(item.itemId) && pendingToday(state, now, dayRule);
       });
       if (scope.kind === 'topics') {
-        takeRound(unrated, pendingOutside);
-        return { ...finish(interleave(reviews, teachings, shuffle)), unseen: inOrder.filter((c) => !c.seen).length };
+        const round = takeRound(unrated, pendingOutside);
+        return { ...finish(interleave(reviews, teachings, shuffle)), round };
       }
       if (pendingOutside) for (const c of unrated) leave(c.item.itemId, 'pending-elsewhere');
+      // Free reteaches go before the new words that spend the budget.
       else for (const c of [...unrated.filter((c) => c.taught), ...unrated.filter((c) => !c.taught)]) teach(c);
       // A session of one item goes on with practice of what the learner has met; Hoy and Más palabras stop.
       if (scope.kind !== 'all') {

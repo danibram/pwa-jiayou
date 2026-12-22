@@ -8,9 +8,9 @@ If a word already has a review due in Hoy, grading it during list practice count
 
 ## Rounds of words
 
-Word practice of a topic or a list moves forward round by round. It takes the words never met first, in the order of the list, or from HSK 1 up in a topic. After those it repeats the ones met longest ago. The learning log says which words were met, so no position is stored. A round used to pick words outside the plan at random. A simulation of 139 words needed about 35 rounds to show them all, against 10 in order.
+Word practice of a topic or a list moves forward round by round. After the reviews due in the list, it takes the words never met, in the order of the list, or from HSK 1 up in a topic. Words of the plan met without a rating come next, and Hoy also teaches those again. The ones met longest ago fill what is left. The learning log says which words were met, so no position is stored. A round used to pick words outside the plan at random. A simulation of 139 words needed about 35 rounds to show them all, against 10 in order.
 
-Words of the plan still follow the plan's rules here. They spend the daily allowance and wait while reviews are pending in Hoy. A round skips the ones that must wait and goes on with the rest.
+Words of the plan still follow the plan's rules here. They spend the daily allowance and wait while reviews are pending in Hoy. A round skips the ones that must wait and goes on with the rest. When no new word can come, the app says why and calls the round a review.
 
 ## Writing a list
 

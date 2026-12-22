@@ -205,7 +205,7 @@ describe('priority', () => {
       const pool = ids.flatMap((id, i) => list([id], i % 2 === 0));
       const plan = round({ pool });
       expect(taught(plan)).toEqual(ids.slice(0, 15));
-      expect(plan.unseen).toBe(20);
+      expect(plan.round).toEqual({ unseen: 20, teaches: 15 });
       expect(plan.counts.newItems).toBe(7);
     });
 
@@ -214,9 +214,27 @@ describe('priority', () => {
       const met = ids.slice(0, 30).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8) + i * 1000 }));
       const plan = round({ pool: list(ids), events: met });
       expect(taught(plan)).toEqual(ids.slice(30));
-      expect(plan.unseen).toBe(10);
+      expect(plan.round).toEqual({ unseen: 10, teaches: 10 });
       const again = plan.cards.filter((card) => card.reason === 'chosen').map((card) => card.itemId);
       expect(again.sort()).toEqual(ids.slice(0, 10).sort());
+    });
+
+    it('reaches words never met before the ones of the plan met without a rating', () => {
+      const ids = words(1, 30);
+      const met = ids.slice(0, 10).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8) + i * 1000 }));
+      const plan = round({ pool: list(ids, false), events: met });
+      expect(taught(plan)).toEqual(ids.slice(10, 20));
+    });
+
+    it('says what holds back the words never met when a round only reviews', () => {
+      const [met, planned, elsewhere] = words(1, 3);
+      const plan = round({
+        pool: [...list([met]), ...list([planned], false), ...poolOf([elsewhere], { topicIds: ['other'] })],
+        events: [exposure({ id: 'met', itemId: met, occurredAt: on(8) })],
+        states: statesOf(reviewed(elsewhere, on(7))),
+      });
+      expect(plan.cards.map((card) => card.itemId)).toEqual([met]);
+      expect(plan.round).toEqual({ unseen: 1, teaches: 0, blockedBy: 'pending-elsewhere' });
     });
 
     it('skips a word the plan cannot teach yet and keeps the free ones coming', () => {
@@ -227,7 +245,7 @@ describe('priority', () => {
       });
       expect(taught(plan)).toEqual([free]);
       expect(plan.leftOut).toEqual([{ itemId: planned, reason: 'pending-elsewhere' }]);
-      expect(plan.unseen).toBe(2);
+      expect(plan.round).toEqual({ unseen: 2, teaches: 1 });
     });
   });
 

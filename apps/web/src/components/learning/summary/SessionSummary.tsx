@@ -61,7 +61,7 @@ export interface SessionSummaryProps {
   onClose: () => void;
   onPractice?: () => void;
   /** In a topic or a list: what is left of it, and the round that goes on from here. */
-  nextRound?: { note: string; words: number; onStart: () => void };
+  nextRound?: { note: string; words: number; teaches: boolean; onStart: () => void };
   practiceCount?: number;
   /** Label for the button that leaves the summary. */
   exitLabel?: string;
@@ -345,7 +345,7 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
               <p class="mb-2 text-center text-sm text-ink-soft" data-testid="summary-round">{round().note}</p>
               <Show when={round().words}>
                 <button type="button" class="btn-ink h-14 w-full" onClick={() => round().onStart()}>
-                  {round().words === 1 ? 'Seguir con 1 palabra' : `Seguir con ${round().words} palabras`} <Icon name="next" size={18} />
+                  {round().teaches ? 'Seguir con' : 'Repasar'} {plural(round().words, 'palabra', 'palabras')} <Icon name="next" size={18} />
                 </button>
               </Show>
             </>

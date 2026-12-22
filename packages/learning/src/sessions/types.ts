@@ -51,7 +51,7 @@ export interface SessionSettings {
 export interface SessionInput {
   mode: SessionMode;
   scope: SessionScope;
-  /** Every active item, in learning order: new items are taught in this order. */
+  /** The active items in learning order. For a topic or list, first its words in its own order, also the ones outside the plan. */
   pool: readonly PoolItem[];
   /** Cached scheduler state by item. A missing item is new and never taught. */
   states: ReadonlyMap<ItemId, SchedulerState>;
@@ -114,8 +114,11 @@ export interface SessionPlan {
   counts: SessionCounts;
   leftOut: readonly { itemId: ItemId; reason: LeftOutReason }[];
   leftOutCounts: Readonly<Record<LeftOutReason, number>>;
-  /** Only for the words of a topic or list: how many the learner has never met. */
-  unseen?: number;
+  /**
+   * Only for the words of a topic or list: how many the learner has never met and how many of those
+   * this round teaches. When it teaches none because of the plan, `blockedBy` says why.
+   */
+  round?: { unseen: number; teaches: number; blockedBy?: 'pending-elsewhere' | 'new-budget-day' | 'tomorrow-load' };
   /** Only when writing a list: its characters never written, and how many of those are not downloaded. */
   writing?: { unwritten: number; unavailable: number };
   /** Hoy after a long break: short, and the best remembered words first. */

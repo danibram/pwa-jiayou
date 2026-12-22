@@ -21,9 +21,9 @@ Cada nivel HSK, lista, tema y subtema ofrece dos ejercicios.
 - "Recordar significado" pregunta qué significa cada palabra.
 - "Escribir caracteres" enseña los trazos de cada carácter, pide calcarlo y después escribirlo de memoria. Luego pasa al siguiente.
 
-El significado también avanza por rondas, de unas quince palabras nuevas. Un tema o un nivel empieza por HSK 1 y sube. Una lista sigue su propio orden, así que un libro va lección a lección. Primero salen las palabras que nunca se han visto y, cuando no queda ninguna, las que hace más tiempo que se vieron. Al terminar, la app dice cuántas quedan y ofrece seguir. Una palabra vista en un tema cuenta como vista en todos los demás.
+El significado también avanza por rondas, de quince palabras nuevas como mucho, o diez si todas están en el plan. Un tema o un nivel empieza por HSK 1 y sube. Una lista sigue su propio orden, así que un libro va lección a lección. Primero salen los repasos pendientes de esa lista, después las palabras que nunca se han visto y, cuando no queda ninguna, las que hace más tiempo que se vieron. Al terminar, la app dice cuántas quedan y ofrece seguir. Una palabra vista en un tema cuenta como vista en todos los demás.
 
-Las palabras que están en el plan gastan el cupo de nuevas del día. Cuando se acaba, o si quedan repasos en Hoy, la ronda sigue con las que están fuera del plan y las otras esperan. En el libro entero, 78 de las 187 palabras son de HSK 1.
+Las palabras que están en el plan gastan el cupo de nuevas del día. Cuando se acaba, o si quedan repasos en Hoy, la ronda sigue con las que están fuera del plan y las otras esperan. Si solo hay palabras para repasar, la app lo dice y explica cuándo siguen las nuevas. En el libro entero, 78 de las 187 palabras son de HSK 1.
 
 La escritura va en rondas de diez caracteres como máximo. Empieza por los que nunca se han escrito, en el orden de la lista. Al terminar, la app dice cuántos quedan y ofrece la ronda siguiente. Un nivel HSK usa solo los caracteres de ese nivel. Los caracteres fuera de HSK, como 娜, no entran en la ronda y la app lo indica cuando ya no queda ninguno por escribir.
 

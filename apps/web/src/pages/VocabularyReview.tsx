@@ -124,8 +124,10 @@ type Peek = { kind: 'char'; char: string } | { kind: 'word'; id: string };
 const VocabularyReview: Component<Props> = (props) => {
   const store = useLearningStore();
   const target = sessionTarget(props.practiceId);
+  /** Some level could not download, so a topic may hold more words than this device knows of. */
+  const [wordsMissing, setWordsMissing] = createSignal(false);
   const prepareWords = target.topicIds || (target.wordId && !findWord(target.wordId))
-    ? loadLevelWords(vocabularyLevels).catch(() => undefined) : undefined;
+    ? loadLevelWords(vocabularyLevels).catch(() => { setWordsMissing(true); }) : undefined;
   const session = createLearningSession({
     mode: target.mode, scope: target.scope, store, resume: props.resume, prepareWords,
     checkKnown: learningSettings.settings().checkKnown,
@@ -222,12 +224,12 @@ const VocabularyReview: Component<Props> = (props) => {
   const nextRound = createMemo(() => {
     if (!target.topicIds || !props.onPractice || session.view.state !== 'finished' || empty()) return undefined;
     const plan = store.previewPlan(target.mode, target.scope);
-    if (!plan) return undefined;
-    const left = plan.unseen ?? 0;
+    if (!plan?.round) return undefined;
+    const { unseen: left, teaches, blockedBy } = plan.round;
     const words = new Set(plan.cards.map((card) => card.itemId)).size;
-    const waits = words || !left ? '' : plan.leftOutCounts['pending-elsewhere'] ? ' Siguen después de los repasos de Hoy.' : ' Siguen mañana.';
-    const note = left === 0 ? 'Has visto todas las palabras.' : left === 1 ? 'Queda 1 palabra por ver.' : `Quedan ${left} palabras por ver.`;
-    return { note: note + waits, words, onStart: () => props.onPractice?.(props.practiceId) };
+    const waits = blockedBy ? { 'pending-elsewhere': ' Siguen después de los repasos de Hoy.', 'new-budget-day': ' Siguen mañana.', 'tomorrow-load': ' Siguen cuando bajen los repasos.' }[blockedBy] : '';
+    const note = left === 0 ? (wordsMissing() ? 'Has visto todas las palabras que hay en este dispositivo.' : 'Has visto todas las palabras.') : left === 1 ? 'Queda 1 palabra por ver.' : `Quedan ${left} palabras por ver.`;
+    return { note: note + waits, words, teaches: teaches > 0, onStart: () => props.onPractice?.(props.practiceId) };
   });
   const sessionRecalls = createMemo(() => session.view.state === 'finished'
     ? firstRecalls(store.events()).filter(row => row.sessionId === session.sessionId())
