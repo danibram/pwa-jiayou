@@ -63,13 +63,15 @@ const askOrder = <T>(taught: readonly T[], shuffle?: <U>(items: readonly U[]) =>
   return rotated;
 };
 
+type Teaching = Omit<PlannedCard, 'intent'>;
+
 /**
  * A few reviews, then a group of new items and their practice, and again. A long session never opens
  * with all its introductions.
  */
 const interleave = (
   reviews: readonly PlannedCard[],
-  teachings: readonly { itemId: ItemId; reason: CardReason }[],
+  teachings: readonly Teaching[],
   shuffle?: <T>(items: readonly T[]) => T[],
 ): PlannedCard[] => {
   const out: PlannedCard[] = [];
@@ -78,8 +80,8 @@ const interleave = (
   for (const group of groups) {
     out.push(...reviews.slice(r, r + GROUP));
     r += GROUP;
-    out.push(...group.map(({ itemId, reason }) => ({ itemId, intent: 'teach' as const, reason })));
-    out.push(...askOrder(group.map(({ itemId }) => itemId), shuffle).map((itemId) => ({ itemId, intent: 'practice' as const, reason: 'new-practice' as const })));
+    out.push(...group.map((item) => ({ ...item, intent: 'teach' as const })));
+    out.push(...askOrder(group, shuffle).map((item) => ({ ...item, intent: 'practice' as const, reason: 'new-practice' as const })));
   }
   out.push(...reviews.slice(r));
   return out;
@@ -192,7 +194,7 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   const practiceOrder = (list: Candidate[]) => (shuffle ? shuffle(list) : list);
 
   const reviews: PlannedCard[] = [];
-  const teachings: { itemId: ItemId; reason: CardReason }[] = [];
+  const teachings: Teaching[] = [];
   let closing: PlannedCard[] = [];
   let newItems = 0;
   /** Units the plan has spent so far. */
@@ -294,36 +296,40 @@ export const buildSession = (input: SessionInput): SessionPlan => {
 
   /**
    * A topic or a list moves forward in its own order, like writing one. After the due reviews come the
-   * words never met, on the plan or not. Then the words of the plan met without a rating, which Hoy
-   * also teaches again, and last the ones met longest ago. A word the plan cannot teach yet is skipped
-   * and waits for a later round.
+   * words never met, then the words of the plan met without a rating, and last the ones met longest ago.
+   * A word the plan cannot teach now, for the allowance, tomorrow's load or reviews pending in Hoy, is
+   * free practice, because the learner came for this list. Hoy teaches it when it has room.
    */
   const takeRound = (unrated: Candidate[], planBlocked: boolean): SessionPlan['round'] => {
     const lastMet = (c: Candidate) => Math.max(...c.events.map((event) => event.occurredAt));
-    const teachPlanned = (c: Candidate) => (planBlocked ? leave(c.item.itemId, 'pending-elsewhere') : teach(c));
+    const planTeaches = (c: Candidate) =>
+      !c.item.outsidePlan && !planBlocked && (c.taught || (taughtToday + newItems < dayCap && !loadFull));
+    const freely = (c: Candidate) => (c.item.outsidePlan ? {} : { outsidePlan: true as const });
     const unseen = inOrder.filter((c) => !c.seen);
     for (const c of unseen) {
-      if (!c.item.outsidePlan) {
-        // One waiting for its first rating is already in with the due reviews.
-        if (unrated.includes(c)) teachPlanned(c);
-      } else if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
+      if (planTeaches(c)) teach(c);
+      else if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
       else {
-        teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
+        teachings.push({ itemId: c.item.itemId, reason: 'reteach', ...freely(c) });
         used += 2;
       }
     }
     const teaches = teachings.length;
-    for (const c of unrated) if (c.seen) teachPlanned(c);
-    const again = inOrder.filter((c) => c.seen && !unrated.includes(c) && (c.item.outsidePlan || !isPending(c)));
-    again.sort((a, b) => lastMet(a) - lastMet(b));
+    const again: { c: Candidate; free: boolean }[] = [];
+    for (const c of inOrder) {
+      if (!c.seen || (!c.item.outsidePlan && isPending(c))) continue;
+      if (!unrated.includes(c)) again.push({ c, free: false });
+      else if (planTeaches(c)) teach(c);
+      else again.push({ c, free: true });
+    }
+    again.sort((a, b) => lastMet(a.c) - lastMet(b.c));
     const taken = again.slice(0, Math.min(settings.practiceLimit, room()));
-    for (const c of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
-    for (const c of practiceOrder(taken)) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: c.item.outsidePlan ? 'chosen' : 'seen' });
+    for (const { c } of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
+    for (const { c, free } of shuffle ? shuffle(taken) : taken) {
+      reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: free || c.item.outsidePlan ? 'chosen' : 'seen', ...(free ? freely(c) : {}) });
+    }
     used += taken.length;
-    const waiting = new Set(unseen.map((c) => c.item.itemId));
-    const blockedBy = teaches ? undefined : (['pending-elsewhere', 'new-budget-day', 'tomorrow-load'] as const)
-      .find((reason) => leftOut.some((left) => left.reason === reason && waiting.has(left.itemId)));
-    return { unseen: unseen.length, teaches, ...(blockedBy ? { blockedBy } : {}) };
+    return { unseen: unseen.length, teaches, free: [...teachings, ...reviews].filter((card) => card.outsidePlan).length };
   };
 
   switch (mode) {

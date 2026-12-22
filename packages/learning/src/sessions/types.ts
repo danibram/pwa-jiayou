@@ -115,10 +115,10 @@ export interface SessionPlan {
   leftOut: readonly { itemId: ItemId; reason: LeftOutReason }[];
   leftOutCounts: Readonly<Record<LeftOutReason, number>>;
   /**
-   * Only for the words of a topic or list: how many the learner has never met and how many of those
-   * this round teaches. When it teaches none because of the plan, `blockedBy` says why.
+   * Only for the words of a topic or list: how many the learner has never met, how many of those this
+   * round shows, and how many of its words belong to the plan but come as free practice.
    */
-  round?: { unseen: number; teaches: number; blockedBy?: 'pending-elsewhere' | 'new-budget-day' | 'tomorrow-load' };
+  round?: { unseen: number; teaches: number; free: number };
   /** Only when writing a list: its characters never written, and how many of those are not downloaded. */
   writing?: { unwritten: number; unavailable: number };
   /** Hoy after a long break: short, and the best remembered words first. */

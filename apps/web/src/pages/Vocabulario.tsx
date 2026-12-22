@@ -248,24 +248,17 @@ const Vocabulario: Component<Props> = (props) => {
   });
   const countsOf = (id: string): TopicCounts =>
     listCounts().get(id) ?? topicCounts().get(id) ?? noCounts();
-  /** What the session will do today, after the daily cap, said before the tap. */
+  /** What the next round holds, said before the tap. */
   const plan = createMemo(() => {
     const preview = topic() ? store.previewPlan('topic', { kind: 'topics', topicIds: chosenTopics() }) : undefined;
     return {
-      fresh: preview?.counts.teach ?? 0,
-      review: (preview?.counts.scheduled ?? 0) + (preview?.counts.practice ?? 0) - (preview?.counts.teach ?? 0),
       unseen: preview?.round?.unseen ?? 0,
-      blocked: !!preview?.round?.blockedBy,
+      free: preview?.round?.free ?? 0,
       words: new Set(preview?.cards.map(card => card.itemId)).size,
-      capped: (preview?.leftOutCounts['new-budget-day'] ?? 0) > 0,
-      waiting: (preview?.leftOutCounts['pending-elsewhere'] ?? 0) > 0,
     };
   });
   const meaningDetail = () => {
-    const { fresh, review } = plan();
-    if (fresh + review === 0) return plan().waiting ? 'Primero, los repasos de Hoy' : 'Nuevas mañana';
-    const { unseen, words, blocked } = plan();
-    if (blocked) return `${plural(words)} de repaso`;
+    const { unseen, words } = plan();
     const total = counts().total;
     return unseen && unseen < total ? `${unseen} de ${total} por ver` : plural(words);
   };
@@ -479,7 +472,7 @@ const Vocabulario: Component<Props> = (props) => {
           </div>
           <Show when={chosenTopics().length > 0 && counts().total > 0}>
             <div class="mt-3 grid shrink-0 auto-cols-fr grid-flow-col gap-2">
-              <button type="button" class="btn-ink h-16 flex-col gap-0.5 px-2" disabled={plan().fresh + plan().review === 0}
+              <button type="button" class="btn-ink h-16 flex-col gap-0.5 px-2" disabled={plan().words === 0}
                 onClick={() => { rememberGroup(practiceKey()); props.onPractice(`topic:${practiceKey()}`); }}>
                 <span class="text-[0.9375rem] leading-tight">Recordar significado</span>
                 <span class="text-xs font-normal leading-tight tabular-nums opacity-80">{meaningDetail()}</span>
@@ -491,11 +484,8 @@ const Vocabulario: Component<Props> = (props) => {
                 </button>
               </Show>
             </div>
-            <Show when={plan().waiting && plan().fresh + plan().review > 0}>
-              <p class="mt-1.5 text-center text-xs text-ink-soft">Las palabras nuevas de tu plan esperan a los repasos de Hoy.</p>
-            </Show>
-            <Show when={plan().capped && plan().fresh + plan().review > 0}>
-              <p class="mt-1.5 text-center text-xs text-ink-soft">Ya alcanzaste el cupo de hoy. Mañana podrás aprender más palabras del plan.</p>
+            <Show when={plan().free}>
+              <p class="mt-1.5 text-center text-xs text-ink-soft">Hoy no caben más palabras nuevas en tu plan. Estas salen como práctica libre y tu plan te las enseñará más adelante.</p>
             </Show>
           </Show>
         </Show>

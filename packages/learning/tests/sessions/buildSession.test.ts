@@ -126,7 +126,7 @@ describe('priority', () => {
     expect(plan.leftOut.every((left) => firsts.includes(left.itemId) && left.reason === 'work-limit')).toBe(true);
   });
 
-  it('a topic or Más palabras teaches nothing while a pending word is left out of the plan', () => {
+  it('while a pending word is left out, a topic goes on as free practice and Más palabras teaches nothing', () => {
     const inTopic = words(1, 2);
     const outside = word(50);
     const unseen = words(100, 3);
@@ -134,8 +134,11 @@ describe('priority', () => {
     const states = statesOf(...inTopic.map((id) => reviewed(id, on(7))), reviewed(outside, on(7)));
     const topic = buildSession(input({ mode: 'topic', scope: { kind: 'topics', topicIds: ['comida'] }, pool, states }));
     // Its own pending words still come first.
-    expect(topic.cards).toEqual(inTopic.map((itemId) => ({ itemId, intent: 'scheduled', reason: 'due-review' })));
-    expect(topic.leftOut).toEqual(unseen.map((itemId) => ({ itemId, reason: 'pending-elsewhere' })));
+    expect(topic.cards.slice(0, 2)).toEqual(inTopic.map((itemId) => ({ itemId, intent: 'scheduled', reason: 'due-review' })));
+    const free = topic.cards.slice(2);
+    expect([...new Set(free.map((card) => card.itemId))].sort()).toEqual([...unseen].sort());
+    expect(free.every((card) => card.outsidePlan)).toBe(true);
+    expect(topic.counts.newItems).toBe(0);
 
     // Más palabras covers everything pending, so with room it teaches.
     const more = buildSession(input({ mode: 'more-words', pool, states }));
@@ -205,7 +208,7 @@ describe('priority', () => {
       const pool = ids.flatMap((id, i) => list([id], i % 2 === 0));
       const plan = round({ pool });
       expect(taught(plan)).toEqual(ids.slice(0, 15));
-      expect(plan.round).toEqual({ unseen: 20, teaches: 15 });
+      expect(plan.round).toEqual({ unseen: 20, teaches: 15, free: 0 });
       expect(plan.counts.newItems).toBe(7);
     });
 
@@ -214,7 +217,7 @@ describe('priority', () => {
       const met = ids.slice(0, 30).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8) + i * 1000 }));
       const plan = round({ pool: list(ids), events: met });
       expect(taught(plan)).toEqual(ids.slice(30));
-      expect(plan.round).toEqual({ unseen: 10, teaches: 10 });
+      expect(plan.round).toEqual({ unseen: 10, teaches: 10, free: 0 });
       const again = plan.cards.filter((card) => card.reason === 'chosen').map((card) => card.itemId);
       expect(again.sort()).toEqual(ids.slice(0, 10).sort());
     });
@@ -223,29 +226,30 @@ describe('priority', () => {
       const ids = words(1, 30);
       const met = ids.slice(0, 10).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8) + i * 1000 }));
       const plan = round({ pool: list(ids, false), events: met });
-      expect(taught(plan)).toEqual(ids.slice(10, 20));
+      // Ten were taught today, so the allowance covers ten more and five come as free practice.
+      expect(taught(plan)).toEqual(ids.slice(10, 25));
+      expect(plan.round).toEqual({ unseen: 20, teaches: 15, free: 5 });
     });
 
-    it('says what holds back the words never met when a round only reviews', () => {
-      const [met, planned, elsewhere] = words(1, 3);
-      const plan = round({
-        pool: [...list([met]), ...list([planned], false), ...poolOf([elsewhere], { topicIds: ['other'] })],
-        events: [exposure({ id: 'met', itemId: met, occurredAt: on(8) })],
-        states: statesOf(reviewed(elsewhere, on(7))),
-      });
-      expect(plan.cards.map((card) => card.itemId)).toEqual([met]);
-      expect(plan.round).toEqual({ unseen: 1, teaches: 0, blockedBy: 'pending-elsewhere' });
+    it('keeps the order of the list when the plan cannot teach: its words come as free practice', () => {
+      const ids = words(1, 6);
+      const pool = ids.flatMap((id, i) => list([id], i % 2 === 0));
+      const blocked = { settings: { ...DEFAULT_SESSION_SETTINGS, newPerDay: { 'word-meaning': 1, 'character-writing': 8 } } };
+      const plan = round({ pool, ...blocked });
+      expect(taught(plan)).toEqual(ids);
+      // ids[1] is the only one the allowance covers; the words outside the plan need no mark.
+      expect(plan.cards.filter((card) => card.outsidePlan).map((card) => card.itemId).sort()).toEqual([ids[3], ids[3], ids[5], ids[5]].sort());
+      expect(plan.counts.newItems).toBe(1);
+      expect(plan.round).toEqual({ unseen: 6, teaches: 6, free: 2 });
     });
 
-    it('skips a word the plan cannot teach yet and keeps the free ones coming', () => {
-      const [planned, free, elsewhere] = words(1, 3);
-      const plan = round({
-        pool: [...list([planned], false), ...list([free]), ...poolOf([elsewhere], { topicIds: ['other'] })],
-        states: statesOf(reviewed(elsewhere, on(7))),
-      });
-      expect(taught(plan)).toEqual([free]);
-      expect(plan.leftOut).toEqual([{ itemId: planned, reason: 'pending-elsewhere' }]);
-      expect(plan.round).toEqual({ unseen: 2, teaches: 1 });
+    it('repeats a word met as free practice for free while the plan is full, and teaches it when it has room', () => {
+      const [met] = words(1, 1);
+      const shown = exposure({ id: 'met', itemId: met, occurredAt: on(8) });
+      const events = shown.type === 'exposure' ? [{ ...shown, card: { ...shown.card, reason: 'preview' as const } }] : [];
+      const settings = { ...DEFAULT_SESSION_SETTINGS, newPerDay: { 'word-meaning': 0, 'character-writing': 8 } };
+      expect(round({ pool: list([met], false), events, settings }).cards).toEqual([{ itemId: met, intent: 'practice', reason: 'chosen', outsidePlan: true }]);
+      expect(taught(round({ pool: list([met], false), events }))).toEqual([met]);
     });
   });
 

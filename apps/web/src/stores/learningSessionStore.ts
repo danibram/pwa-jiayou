@@ -1080,14 +1080,10 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const members = new Map(pool.map(item => [item.itemId, item]));
     const validMembership = (entry: QueueEntry) => {
       const item = members.get(entry.itemId);
-      if (mode === 'strokes') {
-        if (!item) return false;
-        // A list may write a character of the plan as free practice; the opposite would schedule it.
-        return scope.kind !== 'topics'
-          || (!!item.topicIds?.some(id => scope.topicIds.includes(id)) && (!item.outsidePlan || !!entry.outsidePlan));
-      }
-      if (!item || !!item.outsidePlan !== !!entry.outsidePlan) return false;
-      return scope.kind !== 'topics' || item.topicIds?.some(id => scope.topicIds.includes(id));
+      if (!item) return false;
+      // A list may ask an item of the plan as free practice; the opposite would schedule it.
+      if (scope.kind === 'topics') return !!item.topicIds?.some(id => scope.topicIds.includes(id)) && (!item.outsidePlan || !!entry.outsidePlan);
+      return mode === 'strokes' || !!item.outsidePlan === !!entry.outsidePlan;
     };
     if (stored && canResume(stored, rt.clock(), rt.dayRule) && stored.scope && sameScope(stored.scope, scope) && stored.queue.slice(stored.position).every(validMembership)) {
       const checked = revalidate(stored);

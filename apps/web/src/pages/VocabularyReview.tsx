@@ -225,11 +225,10 @@ const VocabularyReview: Component<Props> = (props) => {
     if (!target.topicIds || !props.onPractice || session.view.state !== 'finished' || empty()) return undefined;
     const plan = store.previewPlan(target.mode, target.scope);
     if (!plan?.round) return undefined;
-    const { unseen: left, teaches, blockedBy } = plan.round;
+    const { unseen: left, teaches } = plan.round;
     const words = new Set(plan.cards.map((card) => card.itemId)).size;
-    const waits = blockedBy ? { 'pending-elsewhere': ' Siguen después de los repasos de Hoy.', 'new-budget-day': ' Siguen mañana.', 'tomorrow-load': ' Siguen cuando bajen los repasos.' }[blockedBy] : '';
     const note = left === 0 ? (wordsMissing() ? 'Has visto todas las palabras que hay en este dispositivo.' : 'Has visto todas las palabras.') : left === 1 ? 'Queda 1 palabra por ver.' : `Quedan ${left} palabras por ver.`;
-    return { note: note + waits, words, teaches: teaches > 0, onStart: () => props.onPractice?.(props.practiceId) };
+    return { note, words, teaches: teaches > 0, onStart: () => props.onPractice?.(props.practiceId) };
   });
   const sessionRecalls = createMemo(() => session.view.state === 'finished'
     ? firstRecalls(store.events()).filter(row => row.sessionId === session.sessionId())

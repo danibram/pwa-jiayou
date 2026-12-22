@@ -23,7 +23,7 @@ Cada nivel HSK, lista, tema y subtema ofrece dos ejercicios.
 
 El significado también avanza por rondas, de quince palabras nuevas como mucho, o diez si todas están en el plan. Un tema o un nivel empieza por HSK 1 y sube. Una lista sigue su propio orden, así que un libro va lección a lección. Primero salen los repasos pendientes de esa lista, después las palabras que nunca se han visto y, cuando no queda ninguna, las que hace más tiempo que se vieron. Al terminar, la app dice cuántas quedan y ofrece seguir. Una palabra vista en un tema cuenta como vista en todos los demás.
 
-Las palabras que están en el plan gastan el cupo de nuevas del día. Cuando se acaba, o si quedan repasos en Hoy, la ronda sigue con las que están fuera del plan y las otras esperan. Si solo hay palabras para repasar, la app lo dice y explica cuándo siguen las nuevas. En el libro entero, 78 de las 187 palabras son de HSK 1.
+Las palabras que están en el plan gastan el cupo de nuevas del día. Cuando se acaba, si quedan repasos en Hoy o si mañana ya hay muchos, salen como práctica libre. Así una lección aparece siempre entera y en su orden. Esa práctica no gasta cupo ni programa repasos, y el plan enseña esas palabras más adelante. La app lo avisa antes de empezar.
 
 La escritura va en rondas de diez caracteres como máximo. Empieza por los que nunca se han escrito, en el orden de la lista. Al terminar, la app dice cuántos quedan y ofrece la ronda siguiente. Un nivel HSK usa solo los caracteres de ese nivel. Los caracteres fuera de HSK, como 娜, no entran en la ronda y la app lo indica cuando ya no queda ninguno por escribir.
 

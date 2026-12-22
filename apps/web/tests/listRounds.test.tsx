@@ -79,12 +79,31 @@ it('ends a round of the book with what is left and starts the next one', async (
   expect(onPractice).toHaveBeenCalledWith(`topic:${BOOK}`);
 }, 15_000);
 
-it('says why no new word comes when the allowance is spent, and calls the round a review', async () => {
-  store = testLearningStore({ speechAvailable: () => false, settings: { ...DEFAULT_SESSION_SETTINGS, newPerDay: { 'word-meaning': 3, 'character-writing': 8 } } });
+it('keeps going through a level as free practice once the allowance is spent, and spends nothing', async () => {
+  store = testLearningStore({ settings: { ...DEFAULT_SESSION_SETTINGS, workLimit: 6, newPerDay: { 'word-meaning': 3, 'character-writing': 8 } } });
   await store.init();
-  render(withStore(store, () => <VocabularyReview onBack={() => {}} onStrokes={() => {}} onPractice={() => {}} resume={false} practiceId="topic:level-1" />));
-  await screen.findByRole('progressbar');
-  for (let guard = 0; guard < 80 && !screen.queryByTestId('session-summary'); guard++) await answerOnScreen(store);
-  expect(screen.getByTestId('summary-round')).toHaveTextContent(/^Quedan 155 palabras por ver\. Siguen mañana\.$/);
-  expect(screen.queryByRole('button', { name: /^Seguir con/ })).toBeNull();
-}, 15_000);
+  await round(store, 'level-1');
+  expect(store.newBudget('topic').left).toBe(0);
+  const next = store.previewPlan('topic', scope('level-1'));
+  const words = taught(next);
+  expect(next!.round).toEqual({ unseen: 155, teaches: 3, free: 3 });
+  await round(store, 'level-1');
+  expect(store.previewPlan('topic', scope('level-1'))!.round!.unseen).toBe(152);
+  expect(store.newBudget('topic').taught).toBe(3);
+  for (const word of words) expect(store.state(wordItemId(word.id))).toMatchObject({ state: 'new', eligibleFrom: null });
+});
+
+it('resumes a round of free practice where it was left', async () => {
+  store = testLearningStore({ settings: { ...DEFAULT_SESSION_SETTINGS, workLimit: 6, newPerDay: { 'word-meaning': 0, 'character-writing': 8 } } });
+  await store.init();
+  const open = async (resume: boolean) => {
+    const session = createLearningSession({ store, mode: 'topic', scope: scope('level-1'), checkKnown: false, resume });
+    await session.ready;
+    return session;
+  };
+  const first = await open(false);
+  first.actions.continue();
+  await first.idle();
+  const id = first.sessionId();
+  expect((await open(true)).sessionId()).toBe(id);
+});
