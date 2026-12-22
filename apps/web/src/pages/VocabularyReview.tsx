@@ -218,6 +218,17 @@ const VocabularyReview: Component<Props> = (props) => {
     return undefined;
   };
 
+  /** A finished topic or list says what is left of it and offers the next round. */
+  const nextRound = createMemo(() => {
+    if (!target.topicIds || !props.onPractice || session.view.state !== 'finished' || empty()) return undefined;
+    const plan = store.previewPlan(target.mode, target.scope);
+    if (!plan) return undefined;
+    const left = plan.unseen ?? 0;
+    const words = new Set(plan.cards.map((card) => card.itemId)).size;
+    const waits = words || !left ? '' : plan.leftOutCounts['pending-elsewhere'] ? ' Siguen después de los repasos de Hoy.' : ' Siguen mañana.';
+    const note = left === 0 ? 'Has visto todas las palabras.' : left === 1 ? 'Queda 1 palabra por ver.' : `Quedan ${left} palabras por ver.`;
+    return { note: note + waits, words, onStart: () => props.onPractice?.(props.practiceId) };
+  });
   const sessionRecalls = createMemo(() => session.view.state === 'finished'
     ? firstRecalls(store.events()).filter(row => row.sessionId === session.sessionId())
     : []);
@@ -280,6 +291,7 @@ const VocabularyReview: Component<Props> = (props) => {
               bestStreak={summary().bestStreak}
               onPractice={session.practiceAgain}
               practiceCount={session.view.practiceCount}
+              nextRound={nextRound()}
               days={activityStreak(store.activityByDay(), store.today()).days}
               dueTomorrow={store.pendingTomorrow('word-meaning')}
               nextDueAt={summary().nextReviews[0]?.dueAt ?? null}

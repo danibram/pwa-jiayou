@@ -26,7 +26,7 @@ const PANES: { value: ExplorerPane; label: string }[] = [
 ];
 
 const Progress: Component<{ counts: TopicCounts }> = (props) => (
-  <Show when={props.counts.learning + props.counts.mastered}>
+  <Show when={props.counts.learning + props.counts.mastered + (props.counts.seen ?? 0)}>
     <TopicBar counts={props.counts} class="mt-1" />
   </Show>
 );
@@ -49,6 +49,8 @@ export default function ExplorerGroups(props: Props) {
     let item!: HTMLLIElement;
     const counts = createMemo(() => props.counts(row.group.id));
     const inside = createMemo(() => (row.path === undefined ? childGroups(row.group.id).filter(shown) : []));
+    /** The whole group comes first, so it can be practised without knowing that its own row opens it. */
+    const choices = createMemo(() => [{ id: row.group.id, title: 'Todas las palabras' }, ...inside()]);
     const expanded = () => inside().length > 0 && props.browse.expanded === row.group.id;
     const detail = () => row.path || (inside().length ? `${counts().total} · ${inside().map((child) => child.title).join(', ')}` : countsLine(row.group.id, counts()));
     return (
@@ -76,14 +78,14 @@ export default function ExplorerGroups(props: Props) {
         </div>
         <Show when={expanded()}>
           <ul aria-label={row.group.title} class="mb-2 ml-4 border-l-2 border-line pl-3">
-            <For each={inside()}>{(child) => {
+            <For each={choices()}>{(child) => {
               const childCounts = createMemo(() => props.counts(child.id));
               return (
                 <li>
                   <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-tile px-2 text-left active:bg-ink/5"
-                    aria-label={`${child.title}, ${topicCountsLine(childCounts(), true)}`} onClick={() => props.open(child.id)}>
+                    aria-label={`${child.title}${child.id === row.group.id ? ` de ${row.group.title}` : ''}, ${topicCountsLine(childCounts(), true)}`} onClick={() => props.open(child.id)}>
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm leading-tight">{child.title}</span>
+                      <span class="block text-sm leading-tight" classList={{ 'font-medium': child.id === row.group.id }}>{child.title}</span>
                       <Progress counts={childCounts()} />
                     </span>
                     <span class="shrink-0 text-xs tabular-nums text-ink-soft">{childCounts().total}</span>

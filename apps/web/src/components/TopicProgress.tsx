@@ -32,6 +32,8 @@ export interface TopicCounts {
   total: number;
   learning: number;
   mastered: number;
+  /** Met only in practice outside the plan, so they have no reviews and still count as new. */
+  seen?: number;
 }
 
 const pct = (part: number, total: number) => (total ? (part / total) * 100 : 0);
@@ -41,6 +43,7 @@ export const TopicBar: Component<{ counts: TopicCounts; class?: string }> = (pro
   <span class={`flex h-1 overflow-hidden rounded-full bg-line/70 ${props.class ?? ''}`} aria-hidden="true">
     <span class="h-full bg-jade" style={{ width: `${pct(props.counts.mastered, props.counts.total)}%` }} />
     <span class="h-full bg-gold" style={{ width: `${pct(props.counts.learning, props.counts.total)}%` }} />
+    <span class="h-full bg-gold/40" style={{ width: `${pct(props.counts.seen ?? 0, props.counts.total)}%` }} />
   </span>
 );
 
@@ -48,12 +51,14 @@ export const TopicBar: Component<{ counts: TopicCounts; class?: string }> = (pro
 export const topicCountsLine = (counts: TopicCounts, feminine: boolean) => {
   const noun = feminine ? (counts.total === 1 ? 'palabra' : 'palabras') : counts.total === 1 ? 'carácter' : 'caracteres';
   const head = `${counts.total} ${noun}`;
-  const started = counts.learning + counts.mastered;
+  const seen = counts.seen ?? 0;
+  const started = counts.learning + counts.mastered + seen;
   if (started === 0) return `${head}, sin empezar`;
   if (counts.mastered === counts.total) return `${head}, ${feminine ? 'todas dominadas' : 'todos dominados'}`;
   const parts: string[] = [];
   if (counts.mastered > 0) parts.push(`${counts.mastered} ${statusWord('mastered', feminine, counts.mastered)}`);
   if (counts.learning > 0) parts.push(`${counts.learning} aprendiendo`);
+  if (seen > 0) parts.push(`${seen} ${feminine ? (seen === 1 ? 'vista' : 'vistas') : seen === 1 ? 'visto' : 'vistos'}`);
   return `${head}: ${parts.join(', ')}`;
 };
 

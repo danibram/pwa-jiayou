@@ -42,3 +42,9 @@ export const orderForLearning = <T extends OrderableWord>(words: T[], frequencyO
   }
   return out;
 };
+
+/** The words of a topic in the order its rounds teach them: HSK 1 first, words outside HSK last. */
+export const orderByLevel = <T extends OrderableWord>(words: T[], frequencyOrder: readonly string[]): T[] => {
+  const levels = [...new Set(words.map(levelRank))].sort((a, b) => a - b);
+  return levels.flatMap((level) => orderForLearning(words.filter((word) => levelRank(word) === level), frequencyOrder));
+};

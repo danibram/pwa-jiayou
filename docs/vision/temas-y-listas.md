@@ -6,7 +6,7 @@ Konae publicó la versión 12 del catálogo el 15 de diciembre de 2026. La revis
 
 El explorador permite consultar palabras por nivel, por tema y en listas públicas o personales. En Temas se ven por defecto las palabras de todos los niveles. Las listas de nivel incluyen también las que aún no tienen tema. Extra agrupa las palabras sin nivel HSK.
 
-La portada de Temas tiene tres partes, Temas, Listas y HSK. Las filas con subtemas o lecciones los nombran, y la flecha de su derecha los despliega ahí mismo. Tocar la fila abre el tema entero. Solo hay una fila desplegada a la vez.
+La portada de Temas tiene tres partes, Temas, Listas y HSK. Las filas con subtemas o lecciones los nombran, y la flecha de su derecha los despliega ahí mismo. Tocar la fila abre el tema entero, igual que "Todas las palabras", la primera opción al desplegarla. Solo hay una fila desplegada a la vez.
 
 El campo de arriba busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede buscar entre las palabras del plan. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
 
@@ -20,6 +20,10 @@ Cada nivel HSK, lista, tema y subtema ofrece dos ejercicios.
 
 - "Recordar significado" pregunta qué significa cada palabra.
 - "Escribir caracteres" enseña los trazos de cada carácter, pide calcarlo y después escribirlo de memoria. Luego pasa al siguiente.
+
+El significado también avanza por rondas, de unas quince palabras nuevas. Un tema o un nivel empieza por HSK 1 y sube. Una lista sigue su propio orden, así que un libro va lección a lección. Primero salen las palabras que nunca se han visto y, cuando no queda ninguna, las que hace más tiempo que se vieron. Al terminar, la app dice cuántas quedan y ofrece seguir. Una palabra vista en un tema cuenta como vista en todos los demás.
+
+Las palabras que están en el plan gastan el cupo de nuevas del día. Cuando se acaba, o si quedan repasos en Hoy, la ronda sigue con las que están fuera del plan y las otras esperan. En el libro entero, 78 de las 187 palabras son de HSK 1.
 
 La escritura va en rondas de diez caracteres como máximo. Empieza por los que nunca se han escrito, en el orden de la lista. Al terminar, la app dice cuántos quedan y ofrece la ronda siguiente. Un nivel HSK usa solo los caracteres de ese nivel. Los caracteres fuera de HSK, como 娜, no entran en la ronda y la app lo indica cuando ya no queda ninguno por escribir.
 

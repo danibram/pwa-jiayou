@@ -108,6 +108,17 @@ describe('Temas on mobile', () => {
     expect(screen.getByRole('button', { name: /^Restaurante,/ })).toBeTruthy();
   });
 
+  it('offers the whole theme first when it expands', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    const inside = within(screen.getByRole('list', { name: 'Comida y bebida' }));
+    expect(inside.getAllByRole('button')[0]).toHaveAccessibleName(/^Todas las palabras de Comida y bebida,/);
+    fireEvent.click(inside.getAllByRole('button')[0]);
+    await title('Comida y bebida');
+    expect(screen.getByRole('button', { name: /^Recordar significado/ })).toBeTruthy();
+  });
+
   it('opens the whole theme from "Todas" in a subtopic opened from the index', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);

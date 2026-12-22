@@ -210,19 +210,23 @@ const Vocabulario: Component<Props> = (props) => {
     const words = plural(found.length - chars);
     return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`}` : words;
   });
+  const noCounts = () => ({ total: 0, learning: 0, mastered: 0, seen: 0 });
+  const count = (counts: ReturnType<typeof noCounts>, word: VocabularyEntry) => {
+    const itemId = wordItemId(word.id);
+    const status = studyStatusOf(store.status(itemId));
+    counts.total++;
+    if (status !== 'new') counts[status]++;
+    else if (store.met(itemId)) counts.seen++;
+  };
   const countsFor = (entries: VocabularyEntry[]): TopicCounts => {
-    const counts = { total: entries.length, learning: 0, mastered: 0 };
-    for (const word of entries) {
-      const status = studyStatusOf(store.status(wordItemId(word.id)));
-      if (status === 'mastered') counts.mastered++;
-      else if (status === 'learning') counts.learning++;
-    }
+    const counts = noCounts();
+    for (const word of entries) count(counts, word);
     return counts;
   };
   const counts = createMemo(() => countsFor(source().flatMap(row => row.kind === 'word' ? [row.word] : [])));
   /** Every topic and level at once, reading each word a single time. */
   const topicCounts = createMemo(() => {
-    const result = new Map<string, TopicCounts>();
+    const result = new Map<string, ReturnType<typeof noCounts>>();
     if (!choosingTopic()) return result;
     const holders = new Map<string, string[]>();
     for (const group of currentTopics()) {
@@ -230,11 +234,9 @@ const Vocabulario: Component<Props> = (props) => {
       for (const member of topicMembers(currentTopics(), group.id)) holders.set(member, [...(holders.get(member) ?? []), group.id]);
     }
     for (const word of words()) {
-      const status = studyStatusOf(store.status(wordItemId(word.id)));
       for (const id of new Set(['level-' + (word.level ?? 0), ...word.topicIds.flatMap(id => holders.get(id) ?? [])])) {
-        const counts = result.get(id) ?? { total: 0, learning: 0, mastered: 0 };
-        counts.total++;
-        if (status !== 'new') counts[status]++;
+        const counts = result.get(id) ?? noCounts();
+        count(counts, word);
         result.set(id, counts);
       }
     }
@@ -245,14 +247,15 @@ const Vocabulario: Component<Props> = (props) => {
     return new Map(lists.map(list => [list.id, countsFor(words().filter(groupFilter(list.id)))]));
   });
   const countsOf = (id: string): TopicCounts =>
-    listCounts().get(id) ?? topicCounts().get(id) ?? { total: 0, learning: 0, mastered: 0 };
+    listCounts().get(id) ?? topicCounts().get(id) ?? noCounts();
   /** What the session will do today, after the daily cap, said before the tap. */
   const plan = createMemo(() => {
     const preview = topic() ? store.previewPlan('topic', { kind: 'topics', topicIds: chosenTopics() }) : undefined;
     return {
       fresh: preview?.counts.teach ?? 0,
       review: (preview?.counts.scheduled ?? 0) + (preview?.counts.practice ?? 0) - (preview?.counts.teach ?? 0),
-      free: preview?.cards.some(card => card.intent === 'teach' && card.reason === 'reteach'),
+      unseen: preview?.unseen ?? 0,
+      words: new Set(preview?.cards.map(card => card.itemId)).size,
       capped: (preview?.leftOutCounts['new-budget-day'] ?? 0) > 0,
       waiting: (preview?.leftOutCounts['pending-elsewhere'] ?? 0) > 0,
     };
@@ -260,11 +263,9 @@ const Vocabulario: Component<Props> = (props) => {
   const meaningDetail = () => {
     const { fresh, review } = plan();
     if (fresh + review === 0) return plan().waiting ? 'Primero, los repasos de Hoy' : 'Nuevas mañana';
-    if (plan().free || !activeTopic() || activeTopic()?.kind === 'collection') return plural(fresh + review);
-    const repasos = review === 1 ? '1 repaso' : `${review} repasos`;
-    if (fresh === 0) return repasos;
-    const nuevas = fresh === 1 ? '1 nueva' : `${fresh} nuevas`;
-    return review > 0 ? `${nuevas} + ${repasos}` : nuevas;
+    const { unseen, words } = plan();
+    const total = counts().total;
+    return unseen && unseen < total ? `${unseen} de ${total} por ver` : plural(words);
   };
   const characters = createMemo(() => {
     const total = topic() && browsing() ? groupCharacters(practiceKey()).study.length : 0;

@@ -60,6 +60,8 @@ export interface SessionSummaryProps {
   now?: number;
   onClose: () => void;
   onPractice?: () => void;
+  /** In a topic or a list: what is left of it, and the round that goes on from here. */
+  nextRound?: { note: string; words: number; onStart: () => void };
   practiceCount?: number;
   /** Label for the button that leaves the summary. */
   exitLabel?: string;
@@ -165,6 +167,7 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
   const claimed = () => props.alreadyKnown ?? 0;
   const lessons = () => exposures() - claimed();
   const answered = () => scheduled() + practice();
+  const goesOn = () => !!props.nextRound?.words;
   const another = () => props.onPractice && props.practiceCount;
 
   const ratings = createMemo(() => {
@@ -337,15 +340,25 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
           </div>
         </div>
         <div class="relative shrink-0 pt-3">
+          <Show when={props.nextRound}>{(round) => (
+            <>
+              <p class="mb-2 text-center text-sm text-ink-soft" data-testid="summary-round">{round().note}</p>
+              <Show when={round().words}>
+                <button type="button" class="btn-ink h-14 w-full" onClick={() => round().onStart()}>
+                  {round().words === 1 ? 'Seguir con 1 palabra' : `Seguir con ${round().words} palabras`} <Icon name="next" size={18} />
+                </button>
+              </Show>
+            </>
+          )}</Show>
           <Show when={props.onContinueToday}>
             <button type="button" class="btn-ink h-14 w-full" onClick={() => props.onContinueToday?.()}>Continuar con Hoy</button>
           </Show>
           <Show when={!props.onContinueToday && another()}>{(n) => (
-            <button type="button" onClick={props.onPractice} class={props.todaySession ? 'btn-ghost h-11 w-full' : 'btn-ink h-14 w-full'}>
-              {n() === 1 ? 'Practicar otra vez' : `Otra ronda · ${n()} palabras`} <Icon name="next" size={18} />
+            <button type="button" onClick={props.onPractice} class={props.todaySession || goesOn() ? 'btn-ghost h-11 w-full' : 'btn-ink h-14 w-full'}>
+              {n() === 1 ? 'Practicar otra vez' : goesOn() ? `Repetir ${n()} de esta ronda` : `Otra ronda · ${n()} palabras`} <Icon name="next" size={18} />
             </button>
           )}</Show>
-          <button type="button" onClick={() => props.onClose()} class={props.onContinueToday || (another() && !props.todaySession) ? 'btn-ghost mt-1 h-11 w-full' : 'btn-ink h-14 w-full'}>
+          <button type="button" onClick={() => props.onClose()} class={props.onContinueToday || goesOn() || (another() && !props.todaySession) ? 'btn-ghost mt-1 h-11 w-full' : 'btn-ink h-14 w-full'}>
             {props.exitLabel ?? 'Volver al inicio'}
           </button>
         </div>

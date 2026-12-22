@@ -278,34 +278,47 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     }
   };
 
-  /** Free reteaches, then budget-spending new items, in pool order. */
-  const takeNew = (list: Candidate[]) => {
-    let pairs = 0;
-    const reteach = list.filter((c) => c.taught);
-    const fresh = list.filter((c) => !c.taught);
-    for (const c of reteach) {
-      if (pairs >= settings.newPerSession || room() < 2) {
-        leave(c.item.itemId, 'new-budget-session');
-        continue;
+  let pairs = 0;
+  /** Teaches a word of the plan. Teaching it again is free; the first time spends the budget. */
+  const teach = (c: Candidate) => {
+    let reason: LeftOutReason | null = null;
+    if (!c.taught && taughtToday + newItems >= dayCap) reason = 'new-budget-day';
+    else if (!c.taught && loadFull) reason = 'tomorrow-load';
+    else if (pairs >= settings.newPerSession || room() < 2) reason = 'new-budget-session';
+    if (reason) return leave(c.item.itemId, reason);
+    teachings.push({ itemId: c.item.itemId, reason: c.taught ? 'reteach' : 'new' });
+    used += 2;
+    pairs += 1;
+    if (!c.taught) newItems += 1;
+  };
+
+  /**
+   * A topic or a list moves forward in its own order, like writing one: first the words never met, on
+   * the plan or not, and then the ones met longest ago. A word the plan cannot teach yet is skipped
+   * and waits for a later round.
+   */
+  const takeRound = (unrated: Candidate[], planBlocked: boolean) => {
+    const lastMet = (c: Candidate) => Math.max(...c.events.map((event) => event.occurredAt));
+    const again: Candidate[] = [];
+    for (const c of inOrder) {
+      if (unrated.includes(c)) {
+        if (planBlocked) leave(c.item.itemId, 'pending-elsewhere');
+        else teach(c);
+      } else if (c.seen) {
+        if (c.item.outsidePlan || !isPending(c)) again.push(c);
+      } else if (c.item.outsidePlan) {
+        if (room() < 2 || teachings.length >= settings.practiceLimit) leave(c.item.itemId, 'practice-limit');
+        else {
+          teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
+          used += 2;
+        }
       }
-      teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
-      used += 2;
-      pairs += 1;
     }
-    for (const c of fresh) {
-      let reason: LeftOutReason | null = null;
-      if (taughtToday + newItems >= dayCap) reason = 'new-budget-day';
-      else if (loadFull) reason = 'tomorrow-load';
-      else if (pairs >= settings.newPerSession || room() < 2) reason = 'new-budget-session';
-      if (reason) {
-        leave(c.item.itemId, reason);
-        continue;
-      }
-      teachings.push({ itemId: c.item.itemId, reason: 'new' });
-      used += 2;
-      pairs += 1;
-      newItems += 1;
-    }
+    again.sort((a, b) => lastMet(a) - lastMet(b));
+    const taken = again.slice(0, Math.min(settings.practiceLimit, room()));
+    for (const c of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
+    for (const c of practiceOrder(taken)) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: c.item.outsidePlan ? 'chosen' : 'seen' });
+    used += taken.length;
   };
 
   switch (mode) {
@@ -346,9 +359,13 @@ export const buildSession = (input: SessionInput): SessionPlan => {
         const state = states.get(item.itemId);
         return !item.outsidePlan && item.available && state !== undefined && !scheduledHere.has(item.itemId) && pendingToday(state, now, dayRule);
       });
+      if (scope.kind === 'topics') {
+        takeRound(unrated, pendingOutside);
+        return { ...finish(interleave(reviews, teachings, shuffle)), unseen: inOrder.filter((c) => !c.seen).length };
+      }
       if (pendingOutside) for (const c of unrated) leave(c.item.itemId, 'pending-elsewhere');
-      else takeNew(unrated);
-      // A scoped session goes on with practice of what the learner has met; Hoy and Más palabras stop.
+      else for (const c of [...unrated.filter((c) => c.taught), ...unrated.filter((c) => !c.taught)]) teach(c);
+      // A session of one item goes on with practice of what the learner has met; Hoy and Más palabras stop.
       if (scope.kind !== 'all') {
         const rest = candidates.filter((c) => c.seen && !isPending(c) && !unrated.includes(c));
         takePractice([...rest.filter(weak), ...rest.filter((c) => !weak(c))], 'seen');

@@ -193,6 +193,44 @@ describe('priority', () => {
     expect(plan.cards.filter((card) => card.reason === 'seen').map((card) => card.itemId)).toEqual(met.slice(1));
   });
 
+  describe('rounds of a topic or a list', () => {
+    const list = (ids: readonly ItemId[], outsidePlan = true) => poolOf(ids, { topicIds: ['lesson'], ...(outsidePlan ? { outsidePlan } : {}) });
+    const round = (over: Partial<Parameters<typeof buildSession>[0]>) => buildSession(input({
+      mode: 'topic', scope: { kind: 'topics', topicIds: ['lesson'] }, shuffle: seededShuffle(3), ...over,
+    }));
+    const taught = (plan: SessionPlan) => plan.cards.filter((card) => card.intent === 'teach').map((card) => card.itemId);
+
+    it('takes the words never met in the order of the list, whether or not they are on the plan', () => {
+      const ids = words(1, 20);
+      const pool = ids.flatMap((id, i) => list([id], i % 2 === 0));
+      const plan = round({ pool });
+      expect(taught(plan)).toEqual(ids.slice(0, 15));
+      expect(plan.unseen).toBe(20);
+      expect(plan.counts.newItems).toBe(7);
+    });
+
+    it('goes on past the words already met, however many there are, and ends with the ones met longest ago', () => {
+      const ids = words(1, 40);
+      const met = ids.slice(0, 30).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8) + i * 1000 }));
+      const plan = round({ pool: list(ids), events: met });
+      expect(taught(plan)).toEqual(ids.slice(30));
+      expect(plan.unseen).toBe(10);
+      const again = plan.cards.filter((card) => card.reason === 'chosen').map((card) => card.itemId);
+      expect(again.sort()).toEqual(ids.slice(0, 10).sort());
+    });
+
+    it('skips a word the plan cannot teach yet and keeps the free ones coming', () => {
+      const [planned, free, elsewhere] = words(1, 3);
+      const plan = round({
+        pool: [...list([planned], false), ...list([free]), ...poolOf([elsewhere], { topicIds: ['other'] })],
+        states: statesOf(reviewed(elsewhere, on(7))),
+      });
+      expect(taught(plan)).toEqual([free]);
+      expect(plan.leftOut).toEqual([{ itemId: planned, reason: 'pending-elsewhere' }]);
+      expect(plan.unseen).toBe(2);
+    });
+  });
+
   it('Hoy and Más palabras stop after new words: no practice filler', () => {
     const plan = buildSession(input({ mode: 'more-words', pool: poolOf([word(1)]), states: statesOf(reviewed(word(1), on(9, 5))) }));
     expect(plan.cards).toEqual([]);

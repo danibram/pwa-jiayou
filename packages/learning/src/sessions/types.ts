@@ -114,6 +114,8 @@ export interface SessionPlan {
   counts: SessionCounts;
   leftOut: readonly { itemId: ItemId; reason: LeftOutReason }[];
   leftOutCounts: Readonly<Record<LeftOutReason, number>>;
+  /** Only for the words of a topic or list: how many the learner has never met. */
+  unseen?: number;
   /** Only when writing a list: its characters never written, and how many of those are not downloaded. */
   writing?: { unwritten: number; unavailable: number };
   /** Hoy after a long break: short, and the best remembered words first. */

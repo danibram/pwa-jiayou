@@ -6,6 +6,12 @@ Practice outside the plan stays available after the daily allowance runs out. It
 
 If a word already has a review due in Hoy, grading it during list practice counts as that review. The word has one review history across all lists, so switching lists cannot create a second copy of the same task.
 
+## Rounds of words
+
+Word practice of a topic or a list moves forward round by round. It takes the words never met first, in the order of the list, or from HSK 1 up in a topic. After those it repeats the ones met longest ago. The learning log says which words were met, so no position is stored. A round used to pick words outside the plan at random. A simulation of 139 words needed about 35 rounds to show them all, against 10 in order.
+
+Words of the plan still follow the plan's rules here. They spend the daily allowance and wait while reviews are pending in Hoy. A round skips the ones that must wait and goes on with the rest.
+
 ## Writing a list
 
 Any level, list or topic can also be written: each new character is watched, traced and written from memory before the next one. New characters of the plan are taught while the daily allowance for characters lasts. After that, and for every character outside the plan, writing is free practice. It spends no allowance and schedules nothing. A character already due counts as its review.
