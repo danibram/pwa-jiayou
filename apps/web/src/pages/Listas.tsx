@@ -146,7 +146,7 @@ const Listas: Component<ListasProps> = (props) => {
       <Show when={!hasWords()}>
         <p class="mt-3 text-sm text-ink-soft">{chosen().length === 0 ? 'Marca al menos una lista para empezar.' : 'Extra aún no tiene palabras. Marca también un nivel HSK para empezar.'}</p>
       </Show>
-      <button type="button" class="btn-ink mt-3 h-14 w-full shrink-0 text-base" disabled={!hasWords() || loading()} onClick={save}>
+      <button type="button" class="btn-ink mt-3 h-14 w-full shrink-0" disabled={!hasWords() || loading()} onClick={save}>
         {loading() ? 'Descargando palabras…' : failed() ? 'Reintentar' : 'Empezar con ' + startLabel()}
         <Show when={props.firstSession && hasWords() && !loading() && !failed()}>
           · {Math.min(props.firstSession!.limit, chosen().reduce((n, id) => n + (studyList(id)?.total ?? 0), 0))} palabras

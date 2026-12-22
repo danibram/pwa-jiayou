@@ -15,7 +15,8 @@ export const CardForms = createContext<HanziForms>();
  * The word written large, one rice-grid square per character, as the review card draws it. Each
  * square takes the card's width divided by the characters (container units, so any phone and any
  * word length fill the card), capped by a height that leaves room for the rest: on a 568 px screen
- * the question and its options keep their space. Once the answer is shown (`onCharacter`), each
+ * the question and its options keep their space. From 700 px of height the word sits on a porcelain
+ * plate instead (`.word-row`). Once the answer is shown (`onCharacter`), each
  * character opens its sheet.
  */
 export const HanziBlock: Component<{ characters: string; compact?: boolean; onCharacter?: (char: string) => void }> = (props) => {
@@ -24,21 +25,20 @@ export const HanziBlock: Component<{ characters: string; compact?: boolean; onCh
   const chars = createMemo(() => Array.from(props.characters));
   const shown = (index: number) => forms?.at(index) ?? chars()[index];
   // Answered, the card no longer holds the question, so the word may take more of the height.
-  const tallest = () => (props.compact ? 'max(5rem, min(30dvh, 100dvh - 26rem))' : 'max(5rem, min(38dvh, 100dvh - 30rem))');
-  const side = () => `min(calc(100cqw / ${chars().length}), ${tallest()})`;
+  const tallest = () => (props.compact ? 'max(5rem, min(32dvh, 100dvh - 26rem))' : 'max(5rem, min(40dvh, 100dvh - 30rem))');
   const glyph = (index: () => number) => (
     <>
-      <RiceGrid class="absolute inset-0 h-full w-full" frame={false} />
-      <span ref={forms?.animate} aria-hidden="true" class="relative font-hanzi leading-none" style={{ 'font-size': 'calc(var(--side) * 0.88)' }}>{shown(index())}</span>
+      <RiceGrid class="word-grid absolute inset-0 h-full w-full" frame={false} />
+      <span ref={forms?.animate} aria-hidden="true" class="word-glyph relative font-hanzi leading-none">{shown(index())}</span>
     </>
   );
-  const cell = 'relative flex shrink-0 items-center justify-center';
+  const cell = 'word-cell relative flex shrink-0 items-center justify-center';
   return (
     // The outer box is the container the squares measure; the row inside holds them.
     <div class="w-full shrink-0 [container-type:inline-size]">
       <div
-        class="flex w-full items-center justify-center"
-        style={{ '--side': side() }}
+        class="word-row flex items-center justify-center"
+        style={{ '--n': chars().length, '--tallest': tallest() }}
         role={openCharacter() ? 'group' : 'img'}
         aria-label={forms?.text() || props.characters}
         lang={forms?.lang() ?? 'zh-CN'}
@@ -120,7 +120,7 @@ export const AnswerPanel: Component<{
         <Pinyin word text={props.answer.pinyin} class="text-2xl font-medium" />
         <AudioButton audio={props.audio} speechAvailable={props.speechAvailable} size="sm" onUnavailable={() => setAudioFailed(true)} />
       </div>
-      <p class="mt-1 text-2xl font-semibold leading-snug text-balance first-letter:uppercase">{props.answer.meaning}</p>
+      <p class="mt-1 font-display text-[2rem] leading-tight text-balance first-letter:uppercase">{props.answer.meaning}</p>
       <Show when={audioFailed()}>
         <p role="status" class="mt-2 text-sm text-seal">No se pudo reproducir el audio. Comprueba la voz china del dispositivo.</p>
       </Show>
@@ -292,7 +292,7 @@ export const CardScroll: Component<{ showDetails: boolean; details?: JSX.Element
       data-testid="card-scroll"
     >
       <div
-        class="sheet my-3 flex flex-col items-center p-4 text-center [@media(max-height:640px)]:my-2 [@media(max-height:640px)]:p-3"
+        class="my-3 flex flex-col items-center p-4 text-center [@media(max-height:640px)]:my-2 [@media(max-height:640px)]:p-3"
         classList={{ 'min-h-[calc(100%-1.5rem)] justify-start [justify-content:safe_center]': !withDetails() }}
       >
         {props.children}

@@ -65,23 +65,25 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
             <img src="/icon.svg" alt="" class="h-9 w-9 rotate-[-3deg] rounded-tile" /> Jiāyóu
           </header>
           <main class="mx-auto my-auto w-full max-w-sm py-6 text-center animate-rise">
-            <div class="flex justify-center gap-2" lang="zh-CN">
-              {['你', '好'].map(char => (
-                <div class="relative grid h-24 w-24 place-items-center">
-                  <RiceGrid class="absolute inset-0 h-full w-full" />
-                  <span class="relative font-hanzi text-[5rem] leading-none">{char}</span>
-                </div>
-              ))}
+            <div class="[container-type:inline-size]">
+              <div class="word-row flex items-center justify-center" style={{ '--n': 2, '--tallest': 'max(6rem, 30dvh)' }} lang="zh-CN">
+                {['你', '好'].map(char => (
+                  <span class="word-cell relative flex items-center justify-center" style={{ width: 'var(--side)', height: 'var(--side)' }}>
+                    <RiceGrid class="word-grid absolute inset-0 h-full w-full" frame={false} />
+                    <span class="word-glyph relative font-hanzi leading-none">{char}</span>
+                  </span>
+                ))}
+              </div>
             </div>
-            <p class="mt-2 text-sm text-ink-soft">nǐ hǎo · hola</p>
-            <h1 class="mt-8 text-balance font-display text-3xl font-semibold">Tus primeras palabras en chino</h1>
+            <p class="mt-3 text-sm text-ink-soft">nǐ hǎo · hola</p>
+            <h1 class="mt-6 text-balance font-display text-3xl font-semibold">Tus primeras palabras en chino</h1>
             <p class="mx-auto mt-3 max-w-xs text-balance text-ink-soft">Hoy aprenderás cinco palabras. Cuando vuelvas, repasaremos las que te toquen.</p>
             {safariTab && (
               <p class="mt-4 rounded-tile bg-jade-soft p-3 text-left text-sm leading-relaxed">
                 Si vas a usar el icono de inicio, pulsa Compartir y elige "Añadir a pantalla de inicio" antes de empezar. Abre Jiāyóu desde el icono y vuelve a entrar. Safari guarda el progreso por separado.
               </p>
             )}
-            <button type="button" class="btn-ink mt-8 h-14 w-full" onClick={() => begin([DEFAULT_LIST], false)}>Empezar con 5 palabras</button>
+            <button type="button" class="btn-ink mt-6 h-14 w-full" onClick={() => begin([DEFAULT_LIST], false)}>Empezar con 5 palabras</button>
             <button type="button" class="btn-quiet mt-3 h-12 w-full" onClick={() => setStep('levels')}>Ya estudio chino</button>
           </main>
           <footer class="mx-auto max-w-xs text-center text-sm text-ink-soft">

@@ -8,10 +8,10 @@ export type SealState = StudyStatus | 'due';
  * (learn it, review it today); gold and jade are the app's colours for learning and mastered.
  */
 const SEAL: Record<SealState, { glyph: string; label: string; detail: string; class: string }> = {
-  new: { glyph: '新', label: 'Nueva', detail: 'Aún no la has estudiado.', class: 'bg-seal text-white' },
-  due: { glyph: '复', label: 'Para repasar hoy', detail: 'Toca repasarla hoy.', class: 'bg-seal text-white' },
+  new: { glyph: '新', label: 'Nueva', detail: 'Aún no la has estudiado.', class: 'bg-seal text-raised dark:text-paper' },
+  due: { glyph: '复', label: 'Para repasar hoy', detail: 'Toca repasarla hoy.', class: 'bg-seal text-raised dark:text-paper' },
   learning: { glyph: '学', label: 'Aprendiendo', detail: 'La estás aprendiendo.', class: 'border-2 border-gold text-gold' },
-  mastered: { glyph: '熟', label: 'Dominada', detail: 'La recuerdas con soltura.', class: 'bg-jade text-white' },
+  mastered: { glyph: '熟', label: 'Dominada', detail: 'La recuerdas con soltura.', class: 'bg-jade text-raised dark:text-paper' },
 };
 
 /** Tap shows what the chop means; it hides again by itself. */

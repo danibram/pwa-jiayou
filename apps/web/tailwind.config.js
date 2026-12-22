@@ -16,6 +16,8 @@ export default {
           faint: token('ink-faint'),
         },
         line: token('line'),
+        action: token('action'),
+        'on-action': token('on-action'),
         seal: {
           DEFAULT: token('seal'),
           soft: token('seal-soft'),
@@ -36,7 +38,7 @@ export default {
       fontFamily: {
         // Kai matches the handwritten stroke shapes learners copy; Song does not.
         hanzi: ['"WenKai HSK"', '"WenKai General"', '"Kaiti SC"', 'STKaiti', 'KaiTi', 'serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        display: ['Marcellus', 'Georgia', 'serif'],
         sans: ['Figtree', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {

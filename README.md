@@ -49,7 +49,7 @@ Opciones exports a JSON file with word progress, character progress and daily co
 
 ### Look and feel
 
-- Rice paper and ink palette with light and dark themes. A header button cycles system, dark and light.
+- Blue and green on silk, painted by day (light theme) and by night (dark theme). New words sit on a porcelain plate on screens at least 700 px tall. A header button cycles system, dark and light.
 - Pinyin is coloured by tone.
 - Characters render in LXGW WenKai, subset to the app's characters, so printed shapes match handwritten strokes.
 - Installable PWA, portrait first, judged at a 390px viewport.

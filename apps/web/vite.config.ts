@@ -87,8 +87,8 @@ export default defineConfig({
         name: '加油 · Hanzi HSK',
         short_name: '加油',
         description: 'Aprende y repasa caracteres chinos HSK: tarjetas, repaso y orden de trazos',
-        theme_color: '#f4efe6',
-        background_color: '#f4efe6',
+        theme_color: '#ecdcb8',
+        background_color: '#ecdcb8',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
@@ -116,7 +116,7 @@ export default defineConfig({
           ? [{ url: '/runtime.js', revision: JSON.parse(readFileSync('../../konae/konae.json', 'utf8')).kernel }]
           : [],
         navigateFallbackDenylist: [/^\/editor(?:\.html)?$/, /^\/_konae(?:\/|$)/],
-        globPatterns: ['**/*.{js,css,html,json,png,svg,ico,woff2,mp3}'],
+        globPatterns: ['**/*.{js,css,html,json,png,webp,svg,ico,woff2,mp3}'],
         // Optional HSK lists are fetched into their own cache after the user asks for them.
         globIgnores: ['**/packs/**', '**/audio/**', ...(konae ? ['strokes/**'] : [])],
         runtimeCaching: [

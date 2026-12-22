@@ -65,5 +65,5 @@ Round 3 judged the visual design finished; its remaining items were content and 
 ## Known gaps
 
 - Glosses and examples were written by agents and checked mechanically (coverage, length, example contains the character), not reviewed by a person. Entries worth a look: 长 (data says zhǎng, learners first meet cháng), 得 (dé rather than the particle de), 谁 (shuí), 绩 (data says jī, standard is jì), tone sandhi on 一 and 不 (textbook tones), neutral tones in 学生, 认识, 时候.
-- Latin fonts (Fraunces, Figtree) load from Google Fonts and work offline only after the first visit. The hanzi font is self-hosted and precached.
+- Latin fonts (Marcellus, Figtree) load from Google Fonts and work offline only after the first visit. The hanzi font is self-hosted and precached.
 - `docs/specs/functional-specifications.md` describes the old app and was not updated.

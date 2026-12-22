@@ -284,7 +284,7 @@ const Home: Component<HomeProps> = (props) => {
         onAll={() => wordPractice(ALL_ID)}
       />}
     >
-      <button type="button" class="btn-ink h-14 w-full text-base" onClick={() => wordPractice()}>
+      <button type="button" class="btn-ink h-14 w-full" onClick={() => wordPractice()}>
         {wordTodayAction()}
         <Icon name="next" size={18} />
       </button>
@@ -294,20 +294,23 @@ const Home: Component<HomeProps> = (props) => {
   return (
     <div class="h-[100dvh] w-full overflow-y-auto overscroll-contain">
     <div
-      class="mx-auto flex min-h-full w-full max-w-[40rem] min-w-0 flex-col px-4"
+      class="relative mx-auto flex min-h-full w-full max-w-[40rem] min-w-0 flex-col px-4"
       style={{ 'padding-top': 'max(env(safe-area-inset-top), 1.25rem)' }}
     >
-      {/* Wordmark, streak, and the Palabras / Caracteres switch */}
-      <div>
+      <div class="landscape pointer-events-none absolute inset-x-0 top-0 h-[clamp(14rem,46dvh,25rem)]" aria-hidden="true">
+        <div class="h-36 bg-gradient-to-b from-paper from-35% to-paper/0" />
+      </div>
+      {/* Wordmark, streak and theme, over the sky */}
+      <div class="relative">
       <header class="flex items-center gap-3 animate-rise">
         <img src="/icon.svg" alt="" class="h-10 w-10 shrink-0 rounded-[0.7rem] shadow-lift rotate-[-3deg]" />
         <div class="min-w-0 flex-1 leading-tight">
           <div class="font-sans text-[1.375rem] font-semibold tracking-tight">Jiāyóu</div>
-          <div class="truncate text-xs text-ink-faint">Vocabulario chino HSK</div>
+          <div class="truncate text-xs text-ink-soft">Vocabulario chino HSK</div>
         </div>
         <Show when={streak().days > 0}>
           <div
-            class="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 text-sm font-medium tabular-nums text-ink-soft"
+            class="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface/80 px-3 text-sm font-medium tabular-nums text-ink-soft"
             aria-label={`Racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}`}
           >
             <Icon name="flame" size={16} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />
@@ -318,7 +321,7 @@ const Home: Component<HomeProps> = (props) => {
       </header>
       </div>
 
-        <section class="sheet mt-4 p-5 animate-rise [animation-delay:60ms]">
+        <section class="sheet relative mt-[clamp(6rem,27dvh,15rem)] p-5 animate-rise max-[359px]:p-4 [animation-delay:60ms]">
           <p class="font-display text-[1.65rem] font-semibold leading-snug text-balance">
             {wordTodayLine()}
           </p>
@@ -449,7 +452,7 @@ const Home: Component<HomeProps> = (props) => {
               <>
                 <button
                   type="button"
-                  class="btn-ink h-14 w-full text-base"
+                  class="btn-ink h-14 w-full"
                   onClick={() => props.onNavigate({ page: 'vocabulary-review', resume: true, ...(session().practiceId ? { practiceId: session().practiceId } : {}) })}
                 >
                   Continuar sesión · {session().title}
