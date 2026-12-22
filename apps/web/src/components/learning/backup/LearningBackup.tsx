@@ -52,13 +52,20 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
     setBusy(true);
     try {
       const text = await props.exportBackup();
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const name = props.fileName ?? 'jiayou-progreso.json';
+      const file = new File([text], name, { type: 'application/json' });
+      if ('standalone' in navigator && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+      const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       link.href = url;
-      link.download = props.fileName ?? 'jiayou-progreso.json';
+      link.download = name;
       link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-    } catch {
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       say('No se pudo exportar la copia. Inténtalo de nuevo.');
     } finally {
       setBusy(false);
@@ -127,7 +134,7 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
   return (
     <section class="sheet mt-5 p-4">
       <h2 class="font-display text-lg font-semibold">Copia de seguridad</h2>
-      <p class="mt-2 text-sm leading-relaxed text-ink-soft">Guarda tu historial de aprendizaje en un archivo para recuperarlo más adelante o llevarlo a otro dispositivo.</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink-soft">La copia guarda tu historial de aprendizaje. No incluye tus listas personales, Favoritas ni los ajustes de estudio.</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void download()}>Exportar progreso</button>
         <label class="btn-quiet relative inline-flex h-11 cursor-pointer items-center px-4 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">

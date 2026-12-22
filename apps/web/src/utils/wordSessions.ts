@@ -1,4 +1,4 @@
-import { topicById } from '../data/topics';
+import { groupTitle } from '../data/explorer';
 import type { SessionScope } from '@jiayou/learning/sessions';
 import type { SessionMode, SessionState } from '@jiayou/learning/types';
 import { wordIdOf, wordItemId } from '@jiayou/learning/items';
@@ -23,7 +23,7 @@ export interface WordSessionTarget {
 }
 
 export const topicTitle = (topicIds: readonly string[]) => {
-  const titles = topicIds.map((id) => topicById(id)?.title).filter((title): title is string => !!title);
+  const titles = topicIds.map(groupTitle).filter((title): title is string => !!title);
   if (titles.length === 0) return 'Tema';
   if (titles.length <= 2) return titles.join(' y ');
   return `${titles.length} temas`;

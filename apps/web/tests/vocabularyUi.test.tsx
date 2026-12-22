@@ -16,35 +16,31 @@ afterEach(() => {
 });
 
 describe('vocabulary screens', () => {
-  /** Typing waits for a pause before the list filters. */
   const search = (value: string) => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value } });
-    vi.advanceTimersByTime(300);
   };
 
   it('searches by meaning and opens a word', () => {
-    vi.useFakeTimers();
     const onSelect = vi.fn();
     const [browse, setBrowse] = createSignal({ query: '', topic: '', scroll: 0, choosingTopic: false });
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={onSelect} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={onSelect} onWrite={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
     const word = vocabulary.find((entry) => entry.characters.length > 1)!;
     search(sensesText(word.senses));
     fireEvent.click(screen.getByText(word.simplified));
     expect(onSelect).toHaveBeenCalledWith(word.id);
-    vi.useRealTimers();
   });
 
-  it('opens a one-character word on its word page, not the character sheet', () => {
-    vi.useFakeTimers();
+  it('offers the word and character from one result', () => {
     const onSelect = vi.fn();
     const [browse, setBrowse] = createSignal({ query: '', topic: '', scroll: 0, choosingTopic: false });
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={onSelect} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={onSelect} onWrite={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
     const word = vocabulary.find((entry) => entry.simplified === '水')!;
     search('水');
-    fireEvent.click(screen.getAllByText('水')[0]);
+    fireEvent.click(screen.getByText('水'));
     expect(onSelect).toHaveBeenCalledWith(word.id);
     expect(screen.queryByRole('dialog')).toBeNull();
-    vi.useRealTimers();
+    fireEvent.click(screen.getByLabelText('Ver el carácter 水'));
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
   it('lists each character of a word once and opens its sheet', () => {
@@ -55,7 +51,7 @@ describe('vocabulary screens', () => {
         onStrokes={() => {}}
         wordId={word.id}
         onSelect={() => {}}
-        onPractice={() => {}}
+        onWrite={() => {}} onPractice={() => {}}
         browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }}
         onBrowse={() => {}}
       />
@@ -68,7 +64,7 @@ describe('vocabulary screens', () => {
 
   it('shows tappable sentences on a one-character word without repeating the character', () => {
     const word = vocabulary.find((entry) => entry.simplified === '喝')!;
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={word.id} onSelect={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={word.id} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
     // The sentence it had comes first; content v4 added two more, with their reading.
     const sentence = screen.getByRole('region', { name: 'En frases' });
     expect(sentence.querySelectorAll('figure').length).toBeGreaterThanOrEqual(2);
@@ -85,23 +81,35 @@ describe('vocabulary screens', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('waits for a pause before filtering', () => {
-    vi.useFakeTimers();
+  it('filters immediately except during IME composition', () => {
     const [browse, setBrowse] = createSignal({ query: '', topic: '', scroll: 0, choosingTopic: false });
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'xue' } });
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'xuesheng' } });
-    expect(browse().query).toBe('');
-    vi.advanceTimersByTime(300);
-    expect(browse().query).toBe('xuesheng');
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
+    const input = screen.getByRole('searchbox');
+    fireEvent.input(input, { target: { value: 'xue' } });
+    expect(browse().query).toBe('xue');
+    fireEvent.input(input, { target: { value: 'xuesheng' }, isComposing: true });
+    expect(browse().query).toBe('xue');
+    fireEvent.compositionEnd(input, { target: { value: '学生' } });
+    expect(browse().query).toBe('学生');
     expect(screen.getByText('学生')).toBeTruthy();
-    vi.useRealTimers();
+  });
+
+  it('renders only the current window and scrolls back to the first match', () => {
+    const [browse, setBrowse] = createSignal({ query: '', topic: '', scroll: 0, choosingTopic: false });
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
+    const list = screen.getByLabelText('Resultados');
+    expect(list.querySelectorAll('button[aria-label^="Guardar "]').length).toBeLessThan(30);
+    expect(screen.getByText('爱')).toBeTruthy();
+    fireEvent.scroll(list, { target: { scrollTop: 5000 } });
+    expect(screen.queryByText('爱')).toBeNull();
+    search('爱');
+    expect(list.scrollTop).toBe(0);
+    expect(screen.getByText('爱')).toBeTruthy();
   });
 
   it('teaches a new word before asking and saves the lesson', async () => {
     const { store } = renderWithStore(() => <VocabularyReview onBack={() => {}} onStrokes={() => {}} resume={false} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Enséñamela' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events().map((event) => event.type)).toEqual(['exposure']));
     const session = await store.activeSession('today');
     expect(session?.queue.some((entry) => entry.intent === 'practice')).toBe(true);

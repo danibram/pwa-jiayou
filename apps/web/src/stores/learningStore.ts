@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
-import { topicById, topics } from '../data/topics';
+import { groupCharacters, groupFilter } from '../data/explorer';
+import { topicById } from '../data/topics';
 import { allWords, findWord } from '../data/vocabulary';
 import { contentReferenceForCharacter, contentReferenceForWord } from '@jiayou/content';
 import { characterItemId, characterOf, itemKind, wordIdOf, wordItemId } from '@jiayou/learning/items';
@@ -9,7 +10,6 @@ import {
   createScheduler,
   DEFAULT_SCHEDULER_CONFIG,
   deviceLocalDayRule,
-  effectiveItemEvents,
   pendingToday as isPendingToday,
   tomorrowLoad as countTomorrowLoad,
   pendingTomorrow as countPendingTomorrow,
@@ -18,11 +18,14 @@ import {
   type Scheduler,
   voidedEventIds,
 } from '@jiayou/learning/scheduler';
-import { activityByDay, itemStatus, type ItemStatus } from '@jiayou/learning/progress';
+import { activityByDay, itemStatus, recalledItems, stepsUp, type ItemStatus, type StepUp } from '@jiayou/learning/progress';
 import {
   buildSession,
+  canResume,
   DEFAULT_SESSION_SETTINGS,
+  newBudget,
   type ItemKind,
+  type NewBudget,
   type PoolItem,
   type SessionPlan,
   type SessionScope,
@@ -119,7 +122,7 @@ export interface LearningRuntime {
   events(): readonly LearningEvent[];
   itemEvents(itemId: ItemId): readonly LearningEvent[];
   contentFor(itemId: ItemId): ItemContent | null;
-  pool(): PoolItem[];
+  pool(scope?: SessionScope, mode?: SessionMode): PoolItem[];
   vocabulary(): readonly WordEntry[];
   /** Commits through the repository and folds the result into the store. */
   commit(input: CommitAnswerInput): Promise<CommitResult>;
@@ -151,8 +154,7 @@ const characterRows = (() => {
 /**
  * A character resolves only to its catalog row, which `characterStore` already merged with its gloss
  * sidecar, so the content and its c1 revision are the ones Trazos shows and the published registry
- * holds. A character outside HSK has no row: the stub `characterOrWordStub` builds takes its gloss
- * from whichever studied word uses it, so it has no stable c1 and stays out of every session.
+ * holds. Dictionary entries without an HSK level have no study item or c1 revision.
  */
 const defaultResolve = (itemId: ItemId): ItemContent | null => {
   const wordId = wordIdOf(itemId);
@@ -174,21 +176,6 @@ const withThemes = (topicIds: readonly string[]): string[] => [
   })),
 ];
 
-/** The topics that list a character, with their themes, as Trazos picks a topic's characters. */
-const topicsByCharacter = (() => {
-  let index: Map<string, string[]> | null = null;
-  return (char: string): string[] => {
-    if (!index) {
-      const built = new Map<string, string[]>();
-      for (const topic of topics) {
-        for (const listed of topic.characters) built.set(listed, [...(built.get(listed) ?? []), topic.id]);
-      }
-      index = new Map([...built].map(([key, ids]) => [key, withThemes(ids)]));
-    }
-    return index.get(char) ?? [];
-  };
-})();
-
 /**
  * Words of the selected lists, in learning order, then the characters of the selected levels in
  * catalog order. Trazos plans only the characters, every other mode only the words.
@@ -201,7 +188,7 @@ const defaultPool = (resolve: (itemId: ItemId) => ItemContent | null) => (): Poo
   });
   const characterItems = characterStore.getCharactersByLevel().map((row) => {
     const itemId = characterItemId(row.character);
-    return { itemId, available: resolve(itemId) !== null, topicIds: topicsByCharacter(row.character) };
+    return { itemId, available: resolve(itemId) !== null };
   });
   return [...wordItems, ...characterItems];
 };
@@ -233,6 +220,41 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
   const resolveContent = options.resolveContent ?? defaultResolve;
   const pool = options.pool ?? defaultPool(resolveContent);
   const vocabulary = options.vocabulary ?? allWords;
+
+  function sessionPool(scope?: SessionScope, mode?: SessionMode): PoolItem[] {
+    const plan = [...pool()];
+    if (options.pool || !scope || scope.kind === 'all') return plan;
+    if (mode === 'strokes') return scope.kind === 'topics' ? writingPool(scope.topicIds, plan) : plan;
+    const groups = scope.kind === 'topics' ? scope.topicIds.map(id => ({ id, matches: groupFilter(id) })) : [];
+    const byId = new Map(plan.map(item => [item.itemId, item]));
+    for (const word of allWords()) {
+      const itemId = wordItemId(word.id);
+      const topicIds = groups.filter(group => group.matches(word)).map(group => group.id);
+      if (scope.kind === 'item' ? scope.itemId !== itemId : !topicIds.length) continue;
+      const active = byId.get(itemId);
+      if (active) byId.set(itemId, { ...active, topicIds });
+      else byId.set(itemId, { itemId, topicIds, outsidePlan: true, available: !!resolveContent(itemId) });
+    }
+    return [...byId.values()];
+  }
+
+  /**
+   * The characters of some groups in the order their words use them, on the plan or not. The rest of
+   * the plan follows without a group, because tomorrow's load counts all of it.
+   */
+  function writingPool(groups: readonly string[], plan: readonly PoolItem[]): PoolItem[] {
+    const active = new Set(plan.map(item => item.itemId));
+    const members = new Map<ItemId, PoolItem & { topicIds: string[] }>();
+    for (const group of groups) {
+      for (const char of groupCharacters(group).study) {
+        const itemId = characterItemId(char);
+        const known = members.get(itemId);
+        if (known) known.topicIds.push(group);
+        else members.set(itemId, { itemId, topicIds: [group], outsidePlan: !active.has(itemId), available: !!resolveContent(itemId) });
+      }
+    }
+    return [...members.values(), ...plan.filter(item => !members.has(item.itemId)).map(item => ({ ...item, topicIds: [] }))];
+  }
 
   const [version, setVersion] = createSignal(0);
   const [ready, setReady] = createSignal(false);
@@ -352,7 +374,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     events: () => events,
     itemEvents: (itemId) => byItem.get(itemId) ?? [],
     contentFor,
-    pool: () => [...pool()],
+    pool: sessionPool,
     vocabulary,
     async commit(input) {
       const result = await runtime!.repo.commitAnswer(input);
@@ -393,12 +415,8 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
 
   const kindPool = (kind: ItemKind) => pool().filter((item) => item.available && itemKind(item.itemId) === kind);
 
-  const firstTeachingDay = (itemId: ItemId) => {
-    const first = effectiveItemEvents(byItem.get(itemId) ?? [], itemId).find(
-      (event) => event.type === 'exposure' && event.card.reason === 'teaching',
-    );
-    return first ? first.localDay : null;
-  };
+  /** `recalledItems` reads the whole log, so it is kept until the log changes. */
+  let recalled: { log: readonly LearningEvent[]; items: ReadonlySet<ItemId> } | null = null;
 
   const status = (itemId: ItemId): ItemStatus => {
     version();
@@ -440,18 +458,23 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
       return statesOf(kindPool(kind)).filter((state) => isPendingToday(state, now, dayRule)).length;
     },
 
-    /**
-     * New items the daily budget still allows, counting first teaching exposures with today's local
-     * day. `today` uses Hoy's own share; any other mode the whole daily cap.
-     */
-    newLeftToday(mode: 'today' | 'other' = 'today', kind: ItemKind = 'word-meaning'): number {
+    /** The new-item budget of the day for `mode`, the one its next session will use. */
+    newBudget(mode: SessionMode = 'today', kind: ItemKind = 'word-meaning'): NewBudget {
       version();
-      const today = dayRule.localDay(clock());
-      let taught = 0;
-      for (const itemId of byItem.keys()) if (itemKind(itemId) === kind && firstTeachingDay(itemId) === today) taught += 1;
-      const settings = currentSettings();
-      const cap = mode === 'today' ? Math.min(settings.todayNewPerDay[kind], settings.newPerDay[kind]) : settings.newPerDay[kind];
-      return Math.max(0, cap - taught);
+      return newBudget(currentSettings(), events, dayRule.localDay(clock()), mode, kind);
+    },
+
+    /** Words recalled unaided on a day after they were taught. */
+    recalledItems(): ReadonlySet<ItemId> {
+      version();
+      if (recalled?.log !== events) recalled = { log: events, items: recalledItems(events) };
+      return recalled.items;
+    },
+
+    /** The words this session moved up a memory step. */
+    stepsUp(sessionId: string): StepUp[] {
+      version();
+      return stepsUp(events, sessionId, dayRule.localDay(clock()), runtime!.repo.rebuild);
     },
 
     /**
@@ -489,7 +512,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     previewPlan(mode: SessionMode, scope: SessionScope = { kind: 'all' }): SessionPlan | null {
       version();
       if (!ready()) return null;
-      return buildSession({ mode, scope, pool: pool(), states, events, now: clock(), dayRule, settings: currentSettings() });
+      return buildSession({ mode, scope, pool: sessionPool(scope, mode), states, events, now: clock(), dayRule, settings: currentSettings() });
     },
 
     /** The whole log, as loaded and written so far. */
@@ -510,11 +533,11 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
       return active.loadSession(mode);
     },
 
-    /** Every stored active session, one per mode at most, the most recently started first. */
+    /** Every stored session that can go on, one per mode at most, the most recently started first. */
     async activeSessions(): Promise<SessionState[]> {
       const { repo: active } = await init();
       const { sessions } = await active.loadAll();
-      return [...sessions.values()].sort((a, b) => b.startedAt - a.startedAt);
+      return [...sessions.values()].filter((session) => canResume(session, clock(), dayRule)).sort((a, b) => b.startedAt - a.startedAt);
     },
 
     /** The session settings in force now. */
@@ -558,6 +581,8 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
 
     /** Whether the active pool holds the item with its content available, so a session can plan it. */
     inPool(itemId: ItemId): boolean {
+      const id = wordIdOf(itemId);
+      if (!options.pool && id !== null) return !!vocabularyStore.findSelectedWord(id);
       return pool().some((item) => item.itemId === itemId && item.available);
     },
 

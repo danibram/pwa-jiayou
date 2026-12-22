@@ -92,11 +92,11 @@ export const feedbackTone = (feedback: NonNullable<LearningSessionView['feedback
  * Whether the answer moved the schedule, said plainly. Practice says it changes nothing, so a
  * learner never takes an options card for a review.
  */
-export const scheduleNote = (feedback: NonNullable<LearningSessionView['feedback']>, audioCue: boolean): string | null => {
+export const scheduleNote = (feedback: NonNullable<LearningSessionView['feedback']>, audioCue: boolean, willRepeat = true): string | null => {
   switch (feedback.recorded) {
     case 'scheduled-review':
       return feedback.rating === 'again'
-        ? 'Cuenta como repaso. Vuelve dentro de unas tarjetas.'
+        ? (willRepeat ? 'Cuenta como repaso. La practicarás otra vez en esta sesión.' : 'Cuenta como repaso.')
         : 'Cuenta como repaso y decide cuándo vuelve.';
     case 'practice':
       return 'Esta práctica no cambia cuándo vuelve.';

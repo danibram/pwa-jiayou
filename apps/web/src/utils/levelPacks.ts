@@ -1,9 +1,9 @@
 import { BUNDLED_LEVEL, catalogLevels, characterLevel } from '../data/catalog';
 import { hskLevelsOf, type ListId } from '../data/lists';
-import { wordsInLists } from '../stores/studyLists';
-import { BUNDLED_WORD_LEVEL, hasLevelWords, installLevelWords, removeLevelWords, type VocabularyEntry } from '../data/vocabulary';
+import { personalLists } from '../stores/personalLists';
+import { BUNDLED_WORD_LEVEL, allWords, hasLevelWords, installLevelWords, vocabularyLevels, removeLevelWords, setLevelWords, type VocabularyEntry } from '../data/vocabulary';
 import { characterStore, parseCharacterList } from '../stores/characterStore';
-import { vocabularyStore } from '../stores/vocabularyStore';
+import { vocabularyStore, planWords } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
 import { isHskLevel } from './parse';
 import { KEYS } from '../persistence/keys';
@@ -14,6 +14,10 @@ import { CDN_CACHE, LEGACY_CACHE_PREFIX, packCacheName, packCachePrefix } from '
 import { usablePacks, type PackEntry } from '@jiayou/content';
 import clips from '../data/syllable-clips.json';
 import cmnClips from '../data/syllable-clips-cmn.json';
+import { hostedCharacters, hostedWords, openHostedDictionary, waitForHostedDictionary } from './hostedDictionary';
+import characterLevels from '../data/characterLevels.json';
+import { batchSize } from './betaMedia';
+import { fetchStroke, fetchStudyMedia } from './studyMedia';
 
 /** Built from the files by vite.config.ts. A run without it (none today) has no downloadable packs. */
 const content = usablePacks(typeof __CONTENT__ === 'object' ? __CONTENT__ : { packs: [] });
@@ -26,7 +30,7 @@ export { downloadState };
 const USED_KEYS = [KEYS.characterDeck];
 const VOICES = ['f', 'm', 'c'] as const;
 /** Parallel media requests. Thousands at once stall a phone on a slow connection. */
-const PARALLEL = 6;
+const PARALLEL = import.meta.env.VITE_PRIVATE_BETA === '1' && import.meta.env.VITE_KONAE_MEDIA_ROOT ? batchSize : 6;
 
 /** Files saved so far and files to save, for a progress bar. */
 export type PackProgress = (done: number, total: number) => void;
@@ -47,6 +51,18 @@ export const packMediaRoot = (level: HskLevel) => `${base()}packs/hsk${level}/`;
 
 /** The same stroke data the packs copy, for characters no pack holds. Must match the hanzi-writer-data in package.json. */
 export const remoteStrokeUrl = (char: string) => `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(char)}.json`;
+
+export const hasStrokeData = (char: string) => !__MISSING_STROKES__.includes(char);
+
+export const strokeUrl = (char: string) => {
+  const level = characterLevel(char);
+  if (!level) return remoteStrokeUrl(char);
+  const root = level === BUNDLED_LEVEL ? base() : packMediaRoot(level);
+  return `${root}strokes/${encodeURIComponent(char)}.json`;
+};
+
+const strokePrefix = (level: HskLevel) => `jiayou-strokes-hsk${level}-`;
+export const strokePackName = (level: HskLevel) => strokePrefix(level) + packEntry(level)?.hash;
 
 /**
  * Character packs that `words` draw on. Packs follow character levels, words do not:
@@ -142,6 +158,38 @@ const previousCopy = async (url: string, cache: Cache | null): Promise<Response 
   return undefined;
 };
 
+let bundledStrokes: Promise<Record<string, unknown>> | undefined;
+
+// Older installs also precached some HSK 2 to 4 files under /strokes/.
+export const bundledStrokeCopy = async (url: string) => {
+  const path = url.replace(/packs\/hsk[2-4]\//, '');
+  if (!path.startsWith(`${base()}strokes/`)) return;
+  if (import.meta.env.VITE_KONAE_MEDIA_ROOT) {
+    if (!bundledStrokes) {
+      const pack = await globalThis.caches?.match?.(`${base()}base/strokes.json`, { ignoreSearch: true });
+      if (pack) bundledStrokes ??= pack.json().catch(() => {
+        bundledStrokes = undefined;
+        return {};
+      });
+    }
+    const data = (await bundledStrokes)?.[path.slice(path.lastIndexOf('/') + 1)];
+    if (data) return Response.json(data);
+  }
+  if (path !== url) return globalThis.caches?.match?.(path, { ignoreSearch: true });
+};
+
+async function mediaFile(url: string, target?: string) {
+  const level = packOf(url)?.level;
+  if (url.endsWith('.json') && isHskLevel(level)) {
+    const cacheName = target ? cacheNameFor(url) : strokePackName(level);
+    const copy = await caches.match?.(url, { cacheName }) ?? await bundledStrokeCopy(url);
+    if (copy && !copy.headers.get('x-jiayou-stale')) return copy;
+  }
+  if (navigator.onLine === false) throw new Error('Sin conexión');
+  if (!url.endsWith('.json')) return fetchStudyMedia(url, 'low');
+  return Response.json(await fetchStroke(url, 'low'));
+}
+
 const isCacheableMedia = (url: string, response: Response) => {
   if (!response.ok) return false;
   const type = response.headers.get('content-type') ?? '';
@@ -155,11 +203,11 @@ const isCacheableMedia = (url: string, response: Response) => {
 };
 
 /** Save `urls` that are not cached yet, a few at a time. A missing stroke or clip does not stop the rest. */
-const cacheUrls = async (urls: string[], onProgress?: PackProgress) => {
+const cacheUrls = async (urls: string[], onProgress?: PackProgress, target?: string) => {
   if (!('caches' in globalThis)) throw new Error('El navegador no permite guardar archivos sin conexión.');
   const opened = new Map<string, Promise<Cache>>();
   const cacheOf = (url: string) => {
-    const name = cacheNameFor(url);
+    const name = target ?? cacheNameFor(url);
     if (!opened.has(name)) opened.set(name, caches.open(name));
     return opened.get(name)!;
   };
@@ -175,12 +223,13 @@ const cacheUrls = async (urls: string[], onProgress?: PackProgress) => {
         cache = await cacheOf(url);
         const hit = await cache.match(url);
         if (!hit || hit.headers.get('x-jiayou-stale')) {
-          const response = await fetch(url);
+          const response = await mediaFile(url, target);
           if (!isCacheableMedia(url, response)) throw new Error('Archivo no disponible');
-          await cache.put(url, response.clone());
+          await cache.put(url, response);
         }
       } catch {
         try { if (!(await previousCopy(url, cache))) failed++; } catch { failed++; }
+        if (failed && navigator.onLine === false) break;
       }
       onProgress?.(++done, urls.length);
     }
@@ -188,6 +237,18 @@ const cacheUrls = async (urls: string[], onProgress?: PackProgress) => {
   await Promise.all(Array.from({ length: Math.min(PARALLEL, urls.length) }, worker));
   if (failed) throw new Error(`No se pudieron guardar ${failed} archivos.`);
 };
+
+export const strokeUrlsFor = (level: HskLevel) =>
+  Object.keys(characterLevels).filter((char) => characterLevel(char) === level).map(strokeUrl);
+
+export const forgetStrokePack = (level: HskLevel) =>
+  deleteCaches((name) => name.startsWith(strokePrefix(level)));
+
+export async function saveStrokePack(level: HskLevel, progress?: PackProgress) {
+  const current = strokePackName(level);
+  await cacheUrls(strokeUrlsFor(level), progress, current);
+  await deleteCaches((name) => name.startsWith(strokePrefix(level)) && name !== current);
+}
 
 /** The clip list of a pack, from the cache first so audio still resolves offline. */
 const registerSyllables = async (level: HskLevel) => {
@@ -251,10 +312,9 @@ const wordMediaUrls = (words: readonly VocabularyEntry[]): string[] => {
         }
       }
       // Outside HSK: no pack and no clip, but the strokes can still be saved for offline use.
-      if (!level) urls.add(remoteStrokeUrl(char));
+      if (level !== BUNDLED_LEVEL && hasStrokeData(char)) urls.add(strokeUrl(char));
       if (!level || !downloadable(level)) return;
       const root = packMediaRoot(level);
-      urls.add(`${root}strokes/${encodeURIComponent(char)}.json`);
       for (const key of new Set(keys)) {
         if (!key || bundledClips.has(key) || !packHasClip(level, key)) continue;
         for (const voice of VOICES) {
@@ -290,24 +350,37 @@ const readPackJson = async (path: string, level: HskLevel): Promise<unknown> => 
   return body;
 };
 
-const readPack = async (level: HskLevel) => parseCharacterList(await readPackJson(packPath(level), level), level);
+const readPack = async (level: HskLevel) => {
+  await waitForHostedDictionary();
+  return hostedCharacters(level) ?? parseCharacterList(await readPackJson(packPath(level), level), level);
+};
 
 /** The level's word list, at a URL that changes with its pack so no HTTP cache hands back an old one. */
 export const wordsPath = (level: HskLevel) => `${packMediaRoot(level)}words.json?v=${packEntry(level)?.hash ?? '0'}`;
 
-/** HSK 2 to 6 words are not in the app until their list is activated. HSK 1 always is. */
+/** HSK 1 ships with the app. Study and exploration share the other word packs. */
 const wordsDownloadable = (level: HskLevel) => level !== BUNDLED_WORD_LEVEL && !!packEntry(level);
+
+const loadingWords = new Map<HskLevel, Promise<void>>();
+async function readWords(level: HskLevel) {
+  const published = hostedWords(level);
+  if (published) setLevelWords(level, await published);
+  else installLevelWords(level, await readPackJson(wordsPath(level), level));
+}
 
 /**
  * Put the words of these levels on the device: from the cache, or downloaded the first time.
  * One level that fails does not stop the others; the first failure is thrown once all were tried.
  */
 export const loadLevelWords = async (levels: readonly HskLevel[]) => {
+  await waitForHostedDictionary();
   let failure: unknown;
   for (const level of levels) {
     if (!wordsDownloadable(level) || hasLevelWords(level)) continue;
     try {
-      installLevelWords(level, await readPackJson(wordsPath(level), level));
+      const pending = loadingWords.get(level) ?? readWords(level).finally(() => loadingWords.delete(level));
+      loadingWords.set(level, pending);
+      await pending;
     } catch (error) {
       failure ??= error;
     }
@@ -316,7 +389,11 @@ export const loadLevelWords = async (levels: readonly HskLevel[]) => {
 };
 
 /** The words of the lists being studied, at start-up. Must run before the first screen reads them. */
-export const loadSelectedWords = () => loadLevelWords(hskLevelsOf(vocabularyStore.state.selectedLists));
+export const loadSelectedWords = async () => {
+  const levels = vocabularyStore.dictionaryLevels();
+  await openHostedDictionary(levels);
+  await loadLevelWords(levels);
+};
 
 /** Deletes the caches whose names `drop` picks. A browser without Cache Storage has none. */
 const deleteCaches = async (drop: (name: string) => boolean) => {
@@ -355,6 +432,14 @@ export const loadInstalledPacks = async (levels: readonly HskLevel[]) => {
 };
 
 /**
+ * Put the characters of `words` in memory so they can be written now. Levels the learner does not
+ * study stay out of the saved list choice, and a pack that cannot arrive does not stop the rest.
+ */
+export const loadCharactersOf = async (words: readonly VocabularyEntry[]): Promise<void> => {
+  await Promise.allSettled(packsForWords(words).map((level) => loadInstalledPacks([level])));
+};
+
+/**
  * Download what the words of `lists` need to work offline: the character packs, then their strokes and clips.
  * The packs of HSK lists themselves must arrive; a pack only borrowed from (HSK 2 for HSK 1 words) may wait.
  * Returns the packs now on the device.
@@ -362,7 +447,7 @@ export const loadInstalledPacks = async (levels: readonly HskLevel[]) => {
 export const prepareListMedia = async (lists: readonly ListId[], onProgress?: PackProgress): Promise<HskLevel[]> => {
   // Words first, since they decide which packs and media are needed. A list whose words fail keeps the rest going.
   const wordsFailed = await loadLevelWords(hskLevelsOf(lists)).then(() => undefined, (error: unknown) => error ?? new Error('Sin palabras'));
-  const words = wordsInLists(lists);
+  const words = planWords(lists);
   const needed = packsForWords(words);
   packSyllables.clear();
   for (const level of needed) {
@@ -415,16 +500,17 @@ export const applyListChoice = async (wanted: readonly ListId[], onProgress?: Pa
   const run = pendingMedia.catch(() => {}).then(async () => {
     const installed = await downloadLists(selection, onProgress);
     if (vocabularyStore.state.selectedLists.join('|') !== selection.join('|')) return;
-    const studied = hskLevelsOf(selection);
+    const saved = new Set(personalLists.lists().flatMap(list => list.wordIds));
+    const retained = new Set(levels);
+    for (const word of allWords()) if (word.level && saved.has(word.id)) retained.add(word.level);
     // Every pack these lists do not use goes, also one left half-saved by a download that failed.
     for (const level of [2, 3, 4, 5, 6] as const) {
-      if (!downloadable(level) || installed.includes(level)) continue;
+      if (!downloadable(level) || installed.includes(level) || retained.has(level)) continue;
       characterStore.removeLevel(level);
       await forgetPack(level);
     }
-    // Words of a list no longer studied leave the device with it; the pack holds them.
-    for (const level of [2, 3, 4, 5, 6] as const) {
-      if (!studied.includes(level)) removeLevelWords(level);
+    for (const level of vocabularyLevels) {
+      if (!retained.has(level)) removeLevelWords(level);
     }
     writeInstalledLevels(installed);
   });

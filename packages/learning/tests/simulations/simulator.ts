@@ -1,6 +1,7 @@
 // Deterministic multi-day study simulator: session policy (buildSession, requeueAfterAgain),
 // evaluator and FSRS together. No Math.random, no Date.now: every instant is explicit and every
 // draw comes from a seeded generator.
+import { STUDY_RULES } from '../../src/types.ts';
 import { evaluateAttempt } from '../../src/evaluation/index.ts';
 import {
   addLocalDays,
@@ -404,7 +405,7 @@ export const createWorld = (options: WorldOptions): World => {
     };
 
     let clock = startedAt;
-    const guard = settings.workLimit + settings.requeueLimit + 1;
+    const guard = settings.workLimit + settings.requeueLimit + STUDY_RULES.closingCards + 1;
     for (let position = 0; position < plan.cards.length; position++) {
       if (position >= guard) throw new Error(`Session ${sessionId} passed ${guard} cards`);
       const card = plan.cards[position];
@@ -485,7 +486,8 @@ export const createWorld = (options: WorldOptions): World => {
       } else if (result.kind === 'practice') {
         push({ ...attempt, type: 'practice', evaluation: result.evaluation });
         record.practiceWritten += 1;
-        if (card.intent === 'scheduled') record.scheduledNotRated += 1;
+        // A requeued word rates only once its step is due; before that, practice is expected.
+        if (card.intent === 'scheduled' && card.reason !== 'requeue') record.scheduledNotRated += 1;
         refreshNew(card.itemId);
         failed = result.evaluation.outcome !== 'correct';
       } else {

@@ -76,6 +76,13 @@ const GROUPS: { title: string; credits: Credit[] }[] = [
       },
       {
         kind: 'source',
+        title: 'Caracteres de uso general',
+        body: 'Las fichas fuera del HSK adaptan al castellano lecturas, acepciones y ejemplos de CC-CEDICT con licencia CC BY-SA 4.0. El orden de la tabla china y los radicales proceden de Unihan.',
+        href: 'https://www.mdbg.net/chinese/dictionary?page=cc-cedict',
+        source: 'CC-CEDICT',
+      },
+      {
+        kind: 'source',
         title: 'Trazos',
         body: 'El orden de cada trazo sale de Make Me a Hanzi.',
         href: 'https://github.com/skishore/makemeahanzi',

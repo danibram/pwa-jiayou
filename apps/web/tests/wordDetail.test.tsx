@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@solidjs/testing-library';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import WordRelations from '../src/components/WordRelations';
 import CharacterDetailSheet from '../src/components/CharacterDetailSheet';
+import StrokeCanvas from '../src/components/StrokeCanvas';
 import { allWords, findWord, type VocabularyEntry } from '../src/data/vocabulary';
 import { vocabulary } from './fixtures/levelWords';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
@@ -60,15 +61,48 @@ describe('palabras cercanas', () => {
 });
 
 describe('character drawer', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('keeps the glyph and count without offering unavailable stroke data', () => {
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    render(() => <CharacterDetailSheet character={characterRecord('𥻗', [])!} onClose={vi.fn()} onStrokes={vi.fn()} />);
+    expect(screen.getByRole('img', { name: '𥻗' })).toHaveTextContent('𥻗');
+    expect(screen.getByText('15', { selector: 'dd' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /trazos/i })).toBeNull();
+    expect(screen.queryByText(/En verde/)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it('shows the radical with other characters that carry it', () => {
     const open = vi.fn();
     const record = characterRecord('妈', [])!;
-    render(() => <CharacterDetailSheet character={record} installed={false} onOpenCharacter={open} onClose={() => {}} />);
+    render(() => <CharacterDetailSheet character={record} onOpenCharacter={open} onClose={() => {}} />);
     const card = screen.getByRole('region', { name: 'Radical' });
     expect(card.textContent).toContain('女');
     const sister = within(card).getByRole('button', { name: /^姐,/ });
     fireEvent.click(sister);
     expect(open).toHaveBeenCalledWith('姐');
+  });
+
+  it('opens strokes from an uninstalled level and keeps the entry visible if the download fails', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const open = vi.fn();
+    render(() => <CharacterDetailSheet character={characterRecord('龙', [])!} onStrokes={open} onClose={() => {}} />);
+    const retry = await screen.findByRole('button', { name: 'Reintentar los trazos de 龙' });
+    expect(screen.getByRole('button', { name: 'Mostrar 龍 en grande, chino tradicional' })).toBeTruthy();
+    fetch.mockRestore();
+    fireEvent.click(retry);
+    await screen.findByRole('button', { name: 'Repetir los trazos de 龙' });
+    fireEvent.click(screen.getByRole('button', { name: 'Ver trazos y escribirlo' }));
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it('can retry from the stroke canvas after a failed download', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const ready = vi.fn();
+    render(() => <StrokeCanvas char="哀" mode="watch" step={null} showOutline onReady={ready} />);
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    fetch.mockRestore();
+    fireEvent.click(retry);
+    await vi.waitFor(() => expect(ready).toHaveBeenCalledWith(9));
   });
 });
 
@@ -98,7 +132,7 @@ describe('significados', () => {
   it('lists every use under the card, grouped by part of speech, with its note', () => {
     const entry = vocabulary.find((row) => row.senses[0].pos === 'verbo' && row.senses.some((sense) => sense.pos === 'sustantivo') && row.senses.some((sense) => sense.note))!;
     vocabularyStore.selectLists([`hsk-${entry.level}`]);
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={entry.id} onSelect={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={entry.id} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
     const uses = screen.getByRole('region', { name: 'Significados' });
     expect(within(uses).getByRole('group', { name: 'Verbo' })).toBeTruthy();
     expect(within(uses).getByRole('group', { name: 'Sustantivo' })).toBeTruthy();
@@ -108,7 +142,7 @@ describe('significados', () => {
 
   it('marks a new word with a seal that explains itself', () => {
     const entry = vocabulary.find((row) => row.simplified === '书')!;
-    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={entry.id} onSelect={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} wordId={entry.id} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} />);
     const seal = screen.getByRole('button', { name: /^Nueva\./ });
     expect(seal.textContent).toBe('新');
     fireEvent.click(seal);

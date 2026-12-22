@@ -9,6 +9,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'WenKai General';
+  src: url('/fonts/wenkai-general.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 @layer base {
   /* Rice paper and ink. Values are RGB triplets so Tailwind can apply alpha. */
   :root {
@@ -368,3 +375,44 @@
     .home-about { grid-area: about; margin: 0; justify-self: end; }
   }
 
+
+@media (prefers-reduced-motion: no-preference) {
+  .study-reward {
+    animation: study-pop 410ms cubic-bezier(.2,.8,.25,1) both;
+  }
+  .study-hit {
+    animation: study-pop 320ms ease-out;
+  }
+  .study-check, .study-sparks {
+    position: relative;
+  }
+  .study-check path {
+    stroke-dasharray: 24;
+    animation: study-draw 300ms ease-out both;
+  }
+  .study-check::before, .study-sparks::before {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    color: rgb(var(--gold));
+    pointer-events: none;
+    box-shadow: -20px -8px, -10px -20px, 8px -20px, 19px -10px, 13px 15px, -6px 21px, -20px 10px;
+    animation: study-sparks 560ms ease-out both;
+  }
+  @keyframes study-pop {
+    0% { transform: scale(.88); }
+    45% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  @keyframes study-draw {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes study-sparks {
+    0% { opacity: 0; transform: scale(.55); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.32) rotate(12deg); }
+  }
+}

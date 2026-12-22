@@ -20,7 +20,13 @@ export interface StudySettings {
   workLimit: number;
   /** Practice cards a session starts with, inside `workLimit`. */
   practiceLimit: number;
+  checkKnown: boolean;
+  /** Hoy starts with fewer new words and grows to `todayNewPerDay`. Choosing a number turns it off. */
+  growPace: boolean;
 }
+
+/** The settings that hold a number. */
+export type StudyNumber = Exclude<keyof StudySettings, 'checkKnown' | 'growPace'>;
 
 export const DEFAULT_STUDY_SETTINGS: StudySettings = {
   newPerDay: DEFAULT_SESSION_SETTINGS.newPerDay['word-meaning'],
@@ -28,10 +34,12 @@ export const DEFAULT_STUDY_SETTINGS: StudySettings = {
   newPerSession: DEFAULT_SESSION_SETTINGS.newPerSession,
   workLimit: DEFAULT_SESSION_SETTINGS.workLimit,
   practiceLimit: DEFAULT_SESSION_SETTINGS.practiceLimit,
+  checkKnown: false,
+  growPace: DEFAULT_SESSION_SETTINGS.growPace,
 };
 
 /** Accepted range per field. A stored value outside it falls back to the default for that field. */
-export const STUDY_SETTING_RANGES: Record<keyof StudySettings, { min: number; max: number }> = {
+export const STUDY_SETTING_RANGES: Record<StudyNumber, { min: number; max: number }> = {
   newPerDay: { min: 0, max: 100 },
   todayNewPerDay: { min: 0, max: 100 },
   newPerSession: { min: 1, max: 50 },
@@ -39,9 +47,9 @@ export const STUDY_SETTING_RANGES: Record<keyof StudySettings, { min: number; ma
   practiceLimit: { min: 0, max: 200 },
 };
 
-const FIELDS = Object.keys(DEFAULT_STUDY_SETTINGS) as (keyof StudySettings)[];
+const FIELDS = Object.keys(STUDY_SETTING_RANGES) as (keyof typeof STUDY_SETTING_RANGES)[];
 
-const inRange = (field: keyof StudySettings, value: unknown): value is number =>
+const inRange = (field: keyof typeof STUDY_SETTING_RANGES, value: unknown): value is number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
   value >= STUDY_SETTING_RANGES[field].min &&
@@ -59,7 +67,7 @@ export const parseStudySettings = (value: unknown): StudySettings => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return DEFAULT_STUDY_SETTINGS;
   const record = value as Record<string, unknown>;
   if (record.version !== 1) return DEFAULT_STUDY_SETTINGS;
-  const settings = { ...DEFAULT_STUDY_SETTINGS };
+  const settings = { ...DEFAULT_STUDY_SETTINGS, checkKnown: record.checkKnown === true, growPace: record.growPace === true };
   for (const field of FIELDS) {
     if (inRange(field, record[field])) settings[field] = record[field];
   }
@@ -71,6 +79,7 @@ export const toSessionSettings = (study: StudySettings): SessionSettings => ({
   ...DEFAULT_SESSION_SETTINGS,
   newPerDay: { ...DEFAULT_SESSION_SETTINGS.newPerDay, 'word-meaning': study.newPerDay },
   todayNewPerDay: { ...DEFAULT_SESSION_SETTINGS.todayNewPerDay, 'word-meaning': study.todayNewPerDay },
+  growPace: study.growPace,
   newPerSession: study.newPerSession,
   workLimit: study.workLimit,
   practiceLimit: study.practiceLimit,
@@ -112,9 +121,12 @@ export const createLearningSettings = (kv: KeyValueStore = storage): LearningSet
     sessionSettings: () => toSessionSettings(settings()),
     update: (patch) => {
       const next = { ...settings() };
+      if (typeof patch.checkKnown === 'boolean') next.checkKnown = patch.checkKnown;
       for (const field of FIELDS) {
         if (inRange(field, patch[field])) next[field] = patch[field];
       }
+      if (inRange('todayNewPerDay', patch.todayNewPerDay)) next.growPace = false;
+      if (typeof patch.growPace === 'boolean') next.growPace = patch.growPace;
       return save(clampRelations(next));
     },
     reset: () => {

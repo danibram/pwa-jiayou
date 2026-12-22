@@ -39,6 +39,7 @@ export interface ExerciseContext {
   familiar?: (contentId: string) => boolean;
   /** Whether speech synthesis can speak right now. The caller checks it; this module never does. */
   speechAvailable: boolean;
+  firstPractice?: 'recognize' | 'pick' | 'hear';
   /**
    * The item's evidence from non-voided events, in any order. It sets the practice rung and
    * decides which skill practice trains.

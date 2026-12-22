@@ -17,13 +17,14 @@ describe('the streak', () => {
   const now = '2026-11-02';
 
   it('counts calendar days, not sessions', () => {
-    expect(activityStreak({ [day(0)]: 40 }, now)).toBe(1);
-    expect(activityStreak({ [day(0)]: 3, [day(-1)]: 9, [day(-2)]: 1 }, now)).toBe(3);
+    expect(activityStreak({ [day(0)]: 40 }, now).days).toBe(1);
+    expect(activityStreak({ [day(0)]: 3, [day(-1)]: 9, [day(-2)]: 1 }, now).days).toBe(3);
   });
 
-  it('keeps yesterday\'s streak until today is practised, and breaks on a gap', () => {
-    expect(activityStreak({ [day(-1)]: 5, [day(-2)]: 5 }, now)).toBe(2);
-    expect(activityStreak({ [day(0)]: 5, [day(-2)]: 5 }, now)).toBe(1);
+  it('keeps yesterday\'s streak until today is practised, and a freeze covers one missed day', () => {
+    expect(activityStreak({ [day(-1)]: 5, [day(-2)]: 5 }, now).days).toBe(2);
+    expect(activityStreak({ [day(0)]: 5, [day(-2)]: 5 }, now)).toEqual({ days: 2, freezes: 0, saved: [day(-1)] });
+    expect(activityStreak({ [day(0)]: 5, [day(-3)]: 5 }, now).days).toBe(1);
   });
 
 });
@@ -48,7 +49,7 @@ describe('Home counts from the learning log', () => {
 });
 
 describe('when the next reviews come', () => {
-  const base: ProgressSummary = { total: 0, fresh: 0, learning: 0, mastered: 0, weak: 0, laterToday: 0, tomorrow: 0, nextDay: null, metElsewhere: 0 };
+  const base: ProgressSummary = { total: 0, fresh: 0, learning: 0, mastered: 0, weak: 0, laterToday: 0, tomorrow: 0, nextDay: null, metElsewhere: 0, recalled: 0, firm: 0 };
 
   it('names later today, tomorrow or the weekday', () => {
     expect(nextReviewsLabel({ ...base, laterToday: 3, tomorrow: 5 })).toBe('Más tarde hoy: 3 repasos');

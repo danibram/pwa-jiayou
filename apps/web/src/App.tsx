@@ -1,19 +1,29 @@
-import { Component, createEffect, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from 'solid-js';
+import { Component, createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from 'solid-js';
 import { captureScreen } from './analytics';
 import Acerca from './pages/Acerca';
 import Opciones from './pages/Opciones';
+import Progreso from './pages/Progreso';
 import Home from './pages/Home';
+import { recordBetaDay } from './utils/betaReport';
+import Welcome from './pages/Welcome';
+import { KEYS } from './persistence/keys';
+import { storage } from './persistence/keyValue';
+import { LEARNING_SETTINGS_KEY } from './persistence/learningSettings';
 import Listas from './pages/Listas';
 import Trazos from './pages/Trazos';
-import Vocabulario, { type VocabularyBrowseState } from './pages/Vocabulario';
+import Vocabulario from './pages/Vocabulario';
+import { topicById } from './data/topics';
 import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
+  initialBrowse,
   trazosScreen,
   type HomeTarget,
-  type Screen,
+  type VocabularyBrowseState,
+  type VocabularyPanel,
+  type VocabularyScreen,
 } from './screen';
-import { createScreenHistory } from './createScreenHistory';
+import { createScreenHistory, practiceOrigin } from './createScreenHistory';
 import { BUNDLED_LEVEL } from './data/catalog';
 import { hasUsedApp, loadInstalledPacks, readInstalledLevels, saveStudyMedia, writeInstalledLevels } from './utils/levelPacks';
 import RiceGrid from './components/RiceGrid';
@@ -56,34 +66,78 @@ const LearningGate: Component<{ children: JSX.Element }> = (props) => {
 
 const installedChoice = () => readInstalledLevels();
 
-const initialGate = (): 'choose' | 'app' => {
-  const saved = installedChoice();
-  return saved === null && !hasUsedApp() ? 'choose' : 'app';
+const initialGate = (): 'welcome' | 'choose' | 'app' => {
+  if (installedChoice() || hasUsedApp()) return 'app';
+  try {
+    if ([KEYS.studyLists, KEYS.personalLists, LEARNING_SETTINGS_KEY].some(key => storage.read(key) !== null)) return 'app';
+  } catch {
+    return 'app';
+  }
+  return 'welcome';
 };
 
 const App: Component = () => {
-  const [browse, setBrowse] = createSignal<VocabularyBrowseState>({ query: '', topic: '', scroll: 0, choosingTopic: false });
-  const [screen, setScreen] = createSignal<Screen>(homeScreen);
-  const { goHome } = createScreenHistory(screen, setScreen);
-  const [gate, setGate] = createSignal(initialGate());
-  const [canCancelLists, setCanCancelLists] = createSignal(false);
-  createEffect(() => captureScreen(gate() === 'choose' ? 'listas' : screen().page));
-  const openStrokes = (char: string) =>
-    setScreen((current) => ({ page: 'trazos', focus: { kind: 'character', char }, from: current }));
-
-  const navigate = (target: HomeTarget) => {
-    if (target.page === 'vocabulario') {
-      setBrowse({ query: '', topic: '', scroll: 0, choosingTopic: target.topic === true });
-    }
-    if (target.page === 'trazos') {
-      setScreen({ page: 'trazos', focus: target.focus, from: homeScreen });
+  const store = useLearningStore();
+  onMount(() => recordBetaDay(store.today()));
+  const { screen, push, replace, back, goHome } = createScreenHistory();
+  const vocabulary = createMemo(() => {
+    const current = screen();
+    return current.page === 'vocabulario' ? current : undefined;
+  });
+  const browse = createMemo(() => vocabulary()?.browse ?? initialBrowse(vocabulary()?.topic));
+  const changeBrowse = (next: VocabularyBrowseState) => {
+    const current = vocabulary();
+    if (!current || current.wordId || current.panel) return;
+    const target: VocabularyScreen = { page: 'vocabulario', browse: next };
+    const before = browse();
+    if (before.topic === next.topic && before.choosingTopic === next.choosingTopic) {
+      replace(target, before.filter === next.filter);
       return;
     }
-    setScreen(target.page === 'vocabulario' && target.wordId ? { ...target, returnTo: 'home' } : target);
+    const parent = topicById(before.topic)?.parentId;
+    if (parent && parent === next.topic) back(target);
+    else if (parent && parent === topicById(next.topic)?.parentId) replace(target);
+    else push(target);
+  };
+  const changePanel = (panel?: VocabularyPanel) => {
+    const current = vocabulary();
+    if (!current) return;
+    if (!panel) {
+      if (current.panel) back({ ...current, panel: undefined });
+    } else if (current.panel) replace({ ...current, panel });
+    else push({ ...current, panel });
+  };
+  const selectWord = (wordId?: string) => {
+    const current = vocabulary();
+    if (!current) return;
+    if (!wordId) {
+      back(current.returnTo ? homeScreen : { page: 'vocabulario', browse: browse() });
+      return;
+    }
+    const next: VocabularyScreen = { page: 'vocabulario', wordId, browse: browse() };
+    if (current.panel) replace(next);
+    else push(next);
+  };
+  const [gate, setGate] = createSignal(initialGate());
+
+  const visiblePage = createMemo(() => gate() === 'choose' ? 'listas' : screen().page);
+  createEffect(() => { if (gate() !== 'welcome') captureScreen(visiblePage()); });
+  const openStrokes = (char: string) => {
+    const current = screen();
+    const from = current.page === 'vocabulario' && current.panel ? { ...current, panel: undefined } : current;
+    const open = from === current ? push : replace;
+    open({ page: 'trazos', focus: { kind: 'character', char }, from });
+  };
+
+  const navigate = (target: HomeTarget) => {
+    if (target.page === 'trazos') {
+      push({ page: 'trazos', focus: target.focus, from: homeScreen });
+      return;
+    }
+    push(target.page === 'vocabulario' && target.wordId ? { ...target, returnTo: 'home' } : target);
   };
 
   const openLists = () => {
-    setCanCancelLists(true);
     setGate('choose');
   };
 
@@ -108,10 +162,17 @@ const App: Component = () => {
       <Show
         when={gate() === 'app'}
         fallback={
-            <Listas
-              onDone={() => setGate('app')}
-              onCancel={canCancelLists() ? () => setGate('app') : undefined}
-            />
+          <Show when={gate() === 'choose'} fallback={
+            <LearningGate>
+              <Welcome onFinish={(study) => {
+                if (study && screen().page === 'home') push({ page: 'vocabulary-review', resume: false });
+                setGate('app');
+                if (!study) void saveStudyMedia();
+              }} />
+            </LearningGate>
+          }>
+            <Listas onDone={() => setGate('app')} onCancel={() => setGate('app')} />
+          </Show>
         }
       >
       <Switch>
@@ -122,7 +183,7 @@ const App: Component = () => {
               // A word session returns to its card; anything else goes back where it came from.
               onBack={() => {
                 const from = s.from;
-                setScreen(from.page === 'vocabulary-review' ? { ...from, resume: true } : from);
+                back(from.page === 'vocabulary-review' ? { ...from, resume: true } : from);
               }}
               backLabel="Volver"
             />
@@ -138,34 +199,43 @@ const App: Component = () => {
         <Match when={true}>
         <LearningGate>
         <Switch>
+        <Match when={screen().page === 'progreso'}>
+          <Progreso onBack={goHome} onNavigate={navigate} />
+        </Match>
         <Match when={screen().page === 'home'}>
           <Home onNavigate={navigate} />
         </Match>
         <Match when={screen().page === 'vocabulario'}>
-          <Vocabulario onBack={goHome} onStrokes={openStrokes} browse={browse()} onBrowse={setBrowse} wordId={(() => { const s = screen(); return s.page === 'vocabulario' ? s.wordId : undefined; })()} onSelect={(wordId) => {
-            const current = screen();
-            if (!wordId && current.page === 'vocabulario' && current.returnTo) {
-              setScreen(homeScreen);
-              return;
-            }
-            setScreen({ page: 'vocabulario', wordId });
-          }} onPractice={(practiceId) => setScreen({ page: 'vocabulary-review', resume: false, practiceId })} />
+          <Vocabulario
+            onBack={parent => back(parent ? { page: 'vocabulario', browse: parent } : homeScreen)}
+            onStrokes={openStrokes}
+            browse={browse()}
+            onBrowse={changeBrowse}
+            panel={vocabulary()?.panel}
+            onPanel={changePanel}
+            wordId={vocabulary()?.wordId}
+            onSelect={selectWord}
+            onPractice={practiceId => push({ page: 'vocabulary-review', resume: true, practiceId })}
+            onWrite={key => push({ page: 'trazos', focus: { kind: 'group', key }, from: screen() })}
+          />
         </Match>
         <Match when={screen().page === 'vocabulary-review'}>
           {/* Keyed so "Aprender 10 palabras" from an ended session starts a fresh one. */}
-          <Show when={(() => { const s = screen(); return s.page === 'vocabulary-review' ? s.practiceId ?? 'today' : undefined; })()} keyed>
-          {(_key: string) => <VocabularyReview onPractice={(practiceId) => setScreen({ page: 'vocabulary-review', resume: false, ...(practiceId ? { practiceId } : {}) })} practiceId={(() => { const s = screen(); return s.page === 'vocabulary-review' ? s.practiceId : undefined; })()} resume={(() => { const s = screen(); return s.page === 'vocabulary-review' && s.resume; })()} onBack={() => {
-            const s = screen();
-            const practiceId = s.page === 'vocabulary-review' ? s.practiceId : undefined;
-            // `__all__`, `__more__` and `__weak__` are Home's sessions, not a word.
-            if (!practiceId || practiceId.startsWith('__')) {
-              setBrowse({ query: '', topic: '', scroll: 0, choosingTopic: false });
-              setScreen(homeScreen);
-            }
-            // A topic session returns to the topic's word list, which `browse` still holds.
-            else if (practiceId.startsWith('topic:')) setScreen({ page: 'vocabulario' });
-            else setScreen({ page: 'vocabulario', wordId: practiceId });
-          }} onStrokes={openStrokes} />}
+          <Show when={(() => { const s = screen(); return s.page === 'vocabulary-review' ? s : undefined; })()} keyed>
+          {review => <VocabularyReview
+            onProgress={() => replace({ page: 'progreso' })}
+            onPractice={practiceId => {
+              const open = practiceId === review.practiceId ? replace : push;
+              open({ page: 'vocabulary-review', resume: false, ...(practiceId ? { practiceId } : {}) });
+            }}
+            practiceId={review.practiceId}
+            resume={review.resume}
+            onBack={() => {
+              // Home owns __all__, __more__ and __weak__. A topic session returns to its saved list.
+              back(practiceOrigin(review.practiceId));
+            }}
+            onStrokes={openStrokes}
+          />}
           </Show>
         </Match>
         </Switch>

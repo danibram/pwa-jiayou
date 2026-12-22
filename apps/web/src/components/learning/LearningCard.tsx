@@ -41,7 +41,7 @@ const InvalidCard: Component<{ view: LearningSessionView; actions: LearningSessi
     </div>
     <Show when={props.view.state === 'feedback'} fallback={
       <Show when={props.audioCue}>
-        <button type="button" class="btn-ink h-14 w-full" disabled={props.view.state !== 'presenting'} onClick={() => props.actions.audioFailed()}>Saltar tarjeta</button>
+        <button type="button" class="btn-ink h-14 w-full" disabled={props.view.state !== 'presenting'} onClick={() => props.actions.audioFailed()}>Continuar sin audio</button>
       </Show>
     }>
       <button type="button" class="btn-ink h-14 w-full" onClick={() => props.actions.continue(props.view.cardKey)}>Continuar</button>
@@ -55,7 +55,7 @@ const InvalidCard: Component<{ view: LearningSessionView; actions: LearningSessi
  */
 const Armed: Component<{ children: JSX.Element }> = (props) => {
   const armed = createArmed();
-  return <div class="flex min-h-0 flex-1 flex-col" classList={{ 'pointer-events-none': !armed() }}>{props.children}</div>;
+  return <div class="flex min-h-0 flex-1 flex-col motion-safe:animate-rise" classList={{ 'pointer-events-none': !armed() }}>{props.children}</div>;
 };
 
 /**

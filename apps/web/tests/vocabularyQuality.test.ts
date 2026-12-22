@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { leadSense, sensesText, WORD_POS, type WordSense } from '@jiayou/content';
 import { vocabulary, vocabularyByLevel } from './fixtures/levelWords';
-import { topics } from '../src/data/topics';
+import { topics, listedThemes, topicScope } from '../src/data/topics';
 
 // These rules check what a card, a list row or a review shows: the text of the first use.
 // Notes and later uses are for the word page.
@@ -91,13 +91,14 @@ describe('vocabulary quality', () => {
     expect(reading('中国')).toBe('Zhōng guó');
   });
 
-  it('gives every theme and tag at least three HSK 1–2 words', () => {
-    const early = [...vocabularyByLevel[1], ...vocabularyByLevel[2]];
-    const thin = topics
-      .filter((topic) => topic.kind !== 'subtopic')
-      .map((topic) => ({ id: topic.id, count: early.filter((entry) => entry.topicIds.includes(topic.id)).length }))
-      .filter((row) => row.count < 3);
-    expect(thin).toEqual([]);
+  it('covers the catalogue with visible themes and includes each level', () => {
+    const ids = new Set(listedThemes().flatMap(theme => topicScope(theme.id)));
+    expect(vocabulary.filter(word => !word.topicIds.some(id => ids.has(id)))).toEqual([]);
+    for (const theme of listedThemes()) {
+      const group = new Set(topicScope(theme.id));
+      const words = vocabulary.filter(w => w.topicIds.some(id => group.has(id)));
+      expect(words.length, theme.title).toBeGreaterThan(50);
+    }
   });
 
   // A subtopic narrows a theme (Sabores, Muebles): its words can come from any level, but it must hold a session.

@@ -25,7 +25,7 @@ describe('learning session shell', () => {
   it('shows progress around the card and reports pause and undo', () => {
     const { actions } = mount(view({ selection: meaningSelection(), position: 2, total: 10, canUndo: true }));
     expect(screen.getByText('Tarjeta')).toBeTruthy();
-    expect(screen.getByText('Quedan 8')).toBeTruthy();
+    expect(screen.getByText('Quedan 8 tarjetas')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Pausar la sesión' }));
     expect(actions.pause).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer la última respuesta' }));

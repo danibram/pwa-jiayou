@@ -1,5 +1,5 @@
 import type { HskLevel } from '../types';
-import { extraVocabulary, levelWords, vocabularyLevels, wordCount, type VocabularyEntry } from './vocabulary';
+import { extraWordsOnDevice, levelWords, vocabularyLevels, wordCount, type VocabularyEntry } from './vocabulary';
 
 /** What the learner studies: the HSK levels and the Extra list, all curated in the content editor. */
 export type ListId = string;
@@ -25,11 +25,11 @@ export const hskLists: StudyList[] = vocabularyLevels.map((level) => ({
   id: hskListId(level),
   title: `HSK ${level}`,
   get words() { return levelWords(level); },
-  total: wordCount(level),
+  get total() { return wordCount(level); },
   hskLevel: level,
 }));
 
-const extraList: StudyList = { id: EXTRA_LIST, title: 'Extra', words: extraVocabulary, total: extraVocabulary.length };
+const extraList: StudyList = { id: EXTRA_LIST, title: 'Extra', get words() { return extraWordsOnDevice(); }, get total() { return extraWordsOnDevice().length; } };
 
 /** Every list, Extra last. */
 export const studyLists = (): StudyList[] => [

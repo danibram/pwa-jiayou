@@ -1,3 +1,4 @@
+import { agree, countNoun } from '../utils/countNoun';
 import { Component, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import TopBar from '../components/TopBar';
 import Pinyin from '../components/Pinyin';
@@ -14,22 +15,26 @@ import type { StudyStatus } from '../components/TopicProgress';
 import { characterStore } from '../stores/characterStore';
 import { characterOrWordStub } from '../utils/wordCharacter';
 import { characterItemId } from '@jiayou/learning/items';
-import { studyStatusOf } from '@jiayou/learning/progress';
+import { activityStreak, firstRecalls, studyStatusOf } from '@jiayou/learning/progress';
 import { LearningCard, LearningSessionShell } from '../components/learning';
-import SessionSummary, { type SummaryItemResult } from '../components/learning/summary/SessionSummary';
+import SessionSummary, { wordChip, type SummaryItemResult } from '../components/learning/summary/SessionSummary';
 import { useLearningStore } from '../components/LearningStoreContext';
-import { catalogWords, findWord, type VocabularyEntry } from '../data/vocabulary';
+import { topicById } from '../data/topics';
+import { loadLevelWords } from '../utils/levelPacks';
+import { catalogWords, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { leadSense } from '@jiayou/content';
 import { characterExample, characterGloss } from '../utils/wordParts';
 import { levelRank } from '../utils/wordOrder';
 import { stopSpeech } from '../utils/speech';
 import { ALL_ID, MORE_ID, sessionTarget } from '../utils/wordSessions';
-import { createLearningSession } from '../stores/learningSessionStore';
+import { learningSettings } from '../persistence/learningSettings';
+import { createLearningSession, createSessionSummary } from '../stores/learningSessionStore';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import type { ItemId } from '@jiayou/learning/types';
 import { wordIdOf } from '@jiayou/learning/items';
 
 interface Props {
+  onProgress?: () => void;
   onBack: () => void;
   onStrokes: (char: string) => void;
   /** Continue the stored session when it matches. False builds a new one; answers already given stay. */
@@ -62,7 +67,7 @@ const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: strin
   return (
     <div class="mx-auto w-full max-w-[34rem] pt-2 text-left" data-testid="word-details">
       {/* The whole meaning first: every use by part of speech, with how it is used. */}
-      <WordSenses word={props.entry} compact heading="Significado" class="border-t border-line pt-4" />
+      <WordSenses word={props.entry} compact omitLead={!props.entry.senses[0]?.note} heading={props.entry.senses[0]?.note ? 'Significado' : undefined} class="border-t border-line pt-4" />
       <WordExample word={props.entry} onCharacter={props.onCharacter} class="mt-4 border-t border-line pt-4" />
       <section class="mt-4 border-t border-line pt-4" aria-label="Caracteres">
         <h3 class="eyebrow">{count() > 1 ? 'Sus caracteres' : 'El carácter'}</h3>
@@ -119,7 +124,13 @@ type Peek = { kind: 'char'; char: string } | { kind: 'word'; id: string };
 const VocabularyReview: Component<Props> = (props) => {
   const store = useLearningStore();
   const target = sessionTarget(props.practiceId);
-  const session = createLearningSession({ mode: target.mode, scope: target.scope, store, resume: props.resume });
+  const prepareWords = target.topicIds || (target.wordId && !findWord(target.wordId))
+    ? loadLevelWords(vocabularyLevels).catch(() => undefined) : undefined;
+  const session = createLearningSession({
+    mode: target.mode, scope: target.scope, store, resume: props.resume, prepareWords,
+    checkKnown: learningSettings.settings().checkKnown,
+  });
+  const summary = createSessionSummary(session);
   onCleanup(stopSpeech);
   /** Sheets opened one from another, so the back arrow returns to the one before. */
   const [stack, setStack] = createSignal<Peek[]>([]);
@@ -155,8 +166,11 @@ const VocabularyReview: Component<Props> = (props) => {
     return target.mode === 'topic' ? target.heading : undefined;
   };
 
-  const exitLabel = () => (target.wordId ? 'Volver a la palabra' : target.topicIds ? 'Volver al tema' : 'Volver al inicio');
-  const newPerDay = () => store.settings().newPerDay['word-meaning'];
+  const group = target.topicIds?.[0]?.split('~')[0];
+  const list = group && (group.startsWith('level-') || group.startsWith('my-') || topicById(group)?.kind === 'collection');
+  const exitLabel = () => target.wordId ? 'Volver a la palabra' : list ? 'Volver a la lista' : target.topicIds ? 'Volver al tema' : 'Volver al inicio';
+
+  const taughtToday = () => store.newBudget(target.mode).taught;
 
   /** Nothing to plan: the plan that would start now says why. */
   const empty = () => session.view.state === 'finished' && session.view.total === 0;
@@ -166,9 +180,10 @@ const VocabularyReview: Component<Props> = (props) => {
   const many = !!target.topicIds && target.topicIds.length > 1;
   const emptyTitle = () => {
     if (leftOut('not-in-pool')) return 'Esta palabra no está en tus niveles';
-    if (leftOut('new-budget-day')) return `Ya has aprendido ${newPerDay()} palabras nuevas hoy`;
+    if (leftOut('new-budget-day')) return `Ya has aprendido ${countNoun(taughtToday(), 'word')} ${agree(taughtToday(), 'word', 'nuev')} hoy`;
     if (leftOut('pending-elsewhere')) return 'Primero, los repasos de hoy';
     if (leftOut('tomorrow-load')) return 'Mañana ya tienes muchos repasos';
+    if (list) return 'Nada que practicar en esta lista';
     if (target.mode === 'topic') return `Nada que estudiar en ${many ? 'estos temas' : 'este tema'}`;
     if (target.mode === 'review-all') return 'Aún no hay palabras que repasar';
     if (target.mode === 'weak') return 'No tienes palabras flojas';
@@ -179,7 +194,7 @@ const VocabularyReview: Component<Props> = (props) => {
     if (leftOut('not-in-pool')) return 'Marca su nivel en Inicio para estudiarla.';
     if (leftOut('new-budget-day')) {
       return target.topicIds
-        ? (many ? 'Estos temas te esperan mañana.' : 'Este tema te espera mañana.')
+        ? (list ? 'Esta lista te espera mañana.' : many ? 'Estos temas te esperan mañana.' : 'Este tema te espera mañana.')
         : 'Más palabras nuevas hoy se olvidan antes de mañana. Repasa las que ya conoces.';
     }
     if (leftOut('pending-elsewhere')) return 'Tienes palabras pendientes en Hoy. Repásalas y después sigue aquí con las nuevas.';
@@ -188,7 +203,7 @@ const VocabularyReview: Component<Props> = (props) => {
     // None of the words of a checked level that never arrived is in the plan, so nothing above says so.
     const missing = vocabularyStore.missingLabel();
     if (missing && target.mode !== 'weak') return `Las palabras de ${missing} no están descargadas en este dispositivo. Se descargarán cuando haya conexión.`;
-    if (target.mode === 'topic') return `Marca otro nivel en Inicio para traer más palabras de ${many ? 'estos temas' : 'este tema'}.`;
+    if (target.mode === 'topic') return 'Prueba a cambiar los filtros o comprueba la conexión para cargar las palabras.';
     if (target.mode === 'review-all') return 'El repaso solo pregunta las palabras que ya has visto. Empieza aprendiendo unas pocas.';
     if (target.mode === 'weak') return 'Ninguna palabra que hayas fallado sigue floja.';
     if (target.mode === 'more-words') return 'Has visto todas las palabras de los niveles marcados. Marca otro nivel en Inicio.';
@@ -203,14 +218,25 @@ const VocabularyReview: Component<Props> = (props) => {
     return undefined;
   };
 
+  const sessionRecalls = createMemo(() => session.view.state === 'finished'
+    ? firstRecalls(store.events()).filter(row => row.sessionId === session.sessionId())
+    : []);
+  const stepsUp = createMemo(() => {
+    const id = session.sessionId();
+    if (session.view.state !== 'finished' || !id) return [];
+    return store.stepsUp(id).flatMap(({ itemId, to }) => {
+      const word = entryOf(itemId);
+      return word ? [{ label: word.simplified, to }] : [];
+    });
+  });
   const summaryItems = (): SummaryItemResult[] =>
-    session.summary().items.map((item) => {
+    summary().items.map((item) => {
       const entry = entryOf(item.itemId);
-      return { itemId: item.itemId, label: entry?.simplified ?? item.content.contentId, pinyin: entry?.pinyin, gloss: entry ? leadSense(entry.senses) : undefined, taught: item.taught, results: item.results };
+      return { itemId: item.itemId, label: entry?.simplified ?? item.content.contentId, pinyin: entry?.pinyin, gloss: entry ? leadSense(entry.senses) : undefined, firstSeen: item.firstSeen, results: item.results };
     });
   const newWords = () => {
-    const budget = newPerDay();
-    return { taught: Math.max(0, budget - store.newLeftToday('other')), budget };
+    const { taught, cap } = store.newBudget(target.mode);
+    return { taught, budget: cap };
   };
 
   return (
@@ -238,14 +264,25 @@ const VocabularyReview: Component<Props> = (props) => {
           view={session.view}
           actions={session.actions}
           note={note()}
+          streak={summary().consecutive}
           onBack={props.onBack}
           finished={
             <SessionSummary
-              recorded={session.summary().recorded}
+              recalls={sessionRecalls()}
+              stepsUp={stepsUp()}
+              todaySession={target.mode === 'today'}
+              onContinueToday={target.mode === 'today' && session.view.state === 'finished' && store.previewPlan('today')?.cards.length
+                ? props.onPractice : undefined}
+              onProgress={props.onProgress}
+              recorded={summary().recorded}
               items={summaryItems()}
-              alreadyKnown={session.summary().alreadyKnown}
+              alreadyKnown={summary().alreadyKnown}
+              bestStreak={summary().bestStreak}
+              onPractice={session.practiceAgain}
+              practiceCount={session.view.practiceCount}
+              days={activityStreak(store.activityByDay(), store.today()).days}
               dueTomorrow={store.pendingTomorrow('word-meaning')}
-              nextDueAt={session.summary().nextReviews[0]?.dueAt ?? null}
+              nextDueAt={summary().nextReviews[0]?.dueAt ?? null}
               newWords={newWords()}
               now={store.now()}
               onClose={() => props.onBack()}
@@ -253,9 +290,9 @@ const VocabularyReview: Component<Props> = (props) => {
               onOpenItem={(itemId) => {
                 const wordId = wordIdOf(itemId as ItemId);
                 if (wordId === null) return;
-                const item = session.summary().items.find((candidate) => candidate.itemId === itemId);
-                const missed = item?.results.filter((answer) => answer.recorded !== 'invalid-attempt' && (answer.outcome === 'incorrect' || answer.rating === 'again')).length ?? 0;
-                setPeekNotes({ [wordId]: missed > 0 ? `En esta sesión: ${missed} ${missed === 1 ? 'fallo' : 'fallos'}` : 'En esta sesión: bien' });
+                const item = summary().items.find((candidate) => candidate.itemId === itemId);
+                const result = item && wordChip(item);
+                setPeekNotes({ [wordId]: result ? `En esta sesión: ${result.text.toLowerCase()}` : 'Vista por primera vez' });
                 setPeek({ kind: 'word', id: wordId });
               }}
             />
@@ -286,7 +323,6 @@ const VocabularyReview: Component<Props> = (props) => {
         }>{(record) => (
           <CharacterDetailSheet
             character={record()}
-            installed={charInstalled(record().character)}
             currentWord={parentWord()}
             quietStrokes
             status={charStatus(record().character)}

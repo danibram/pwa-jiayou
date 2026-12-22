@@ -38,14 +38,36 @@ describe('session summary', () => {
 
     // One chip per word: a miss counts, whatever else happened.
     const review = screen.getByRole('region', { name: 'Para repasar' });
-    expect(within(review).getByText('谢谢').closest('li')).toHaveTextContent('1 fallo');
+    expect(within(review).getByText('谢谢').closest('li')).toHaveTextContent('Acertada al repetir');
     expect(within(review).getByText('再见').closest('li')).toHaveTextContent('1 fallo');
 
     const good = screen.getByRole('region', { name: 'Bien' });
     expect(within(good).getByText('你好').closest('li')).toHaveTextContent('Bien');
-    expect(within(good).getByText('朋友').closest('li')).toHaveTextContent('No contó');
+    expect(within(screen.getByRole('region', { name: 'Sin evaluar' })).getByText('朋友').closest('li')).toHaveTextContent('No contó');
 
     expect(within(screen.getByRole('region', { name: 'Vistas por primera vez' })).getByText('老师')).toBeTruthy();
+  });
+
+  it('does not call a word new when an earlier day already taught it', () => {
+    const retaught = [
+      { itemId: 'word-a', label: '你好', firstSeen: true, results: [] },
+      { itemId: 'word-b', label: '谢谢', firstSeen: false, results: [] },
+    ];
+    const recorded = { 'scheduled-review': 0, practice: 0, exposure: 2, 'invalid-attempt': 0 };
+    const { unmount } = render(() => <SessionSummary {...props({ items: retaught, recorded })} />);
+    expect(screen.getByText(/^Has visto 1 palabra nueva\./)).toBeTruthy();
+    unmount();
+    render(() => <SessionSummary {...props({ items: retaught.slice(1), recorded: { ...recorded, exposure: 1 } })} />);
+    expect(screen.getByText('Has vuelto a ver 1 palabra.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Vistas por primera vez' })).toBeNull();
+  });
+
+  it('names the words that moved up a step, the highest step first', () => {
+    render(() => <SessionSummary {...props({ stepsUp: [{ label: '你好', to: 'recalled' }, { label: '谢谢', to: 'firm' }] })} />);
+    const steps = screen.getByTestId('summary-steps');
+    expect(steps).toHaveTextContent('2 palabras suben de escalón');
+    expect(steps.textContent!.indexOf('谢谢')).toBeLessThan(steps.textContent!.indexOf('你好'));
+    expect(steps).toHaveTextContent('firme · aguanta una semana');
   });
 
   it('shows no rating bar for a practice-only session', () => {
@@ -71,7 +93,7 @@ describe('session summary', () => {
   it('counts "Ya la sé" claims apart from lessons', () => {
     render(() => <SessionSummary {...props({ alreadyKnown: 2, recorded: { 'scheduled-review': 2, practice: 0, exposure: 3, 'invalid-attempt': 0 } })} />);
     expect(screen.getByText('Has visto 1 palabra nueva y has repasado 2.')).toBeTruthy();
-    expect(screen.getByTestId('summary-already-known')).toHaveTextContent('Ya sabías 2 palabras');
+    expect(screen.getByTestId('summary-already-known')).toHaveTextContent('Marcaste «Ya la sé» 2 veces');
   });
 
   it('reads a lesson-only session as words for tomorrow', () => {

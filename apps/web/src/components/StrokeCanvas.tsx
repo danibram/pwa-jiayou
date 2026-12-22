@@ -1,8 +1,7 @@
-import HanziWriter from 'hanzi-writer';
+import HanziWriter, { type CharacterJson } from 'hanzi-writer';
 import {
   Component,
   createEffect,
-  createResource,
   createSignal,
   For,
   on,
@@ -107,10 +106,10 @@ const StrokeCanvas: Component<StrokeCanvasProps> = (props) => {
     idleTimer = setTimeout(() => setIdle(true), 3000);
   };
 
-  const [data] = createResource(() => props.char, loadStrokeData);
+  const [data, setData] = createSignal<CharacterJson | null>();
 
   const startQuiz = () => {
-    if (!writer) return;
+    if (!writer || data() === null) return;
     quizStroke = 0;
     quizMistakes = 0;
     setCurrentStroke(0);
@@ -184,7 +183,7 @@ const StrokeCanvas: Component<StrokeCanvasProps> = (props) => {
   };
 
   const play = async () => {
-    if (!writer) return;
+    if (!writer || !data()) return;
     const run = ++animationRun;
     const total = data()?.strokes.length ?? 0;
     props.onAnimating?.(true);
@@ -232,10 +231,12 @@ const StrokeCanvas: Component<StrokeCanvasProps> = (props) => {
       strokeAnimationSpeed: props.slow ? 0.72 : 1.1,
       delayBetweenStrokes: props.slow ? 420 : 280,
       strokeFadeDuration: 250,
-      charDataLoader: (char, onLoad, onError) => {
-        loadStrokeData(char).then(onLoad, onError);
+      charDataLoader: loadStrokeData,
+      onLoadCharDataSuccess: (d) => {
+        setData(d);
+        props.onReady?.(d.strokes.length);
       },
-      onLoadCharDataSuccess: (d) => props.onReady?.(d.strokes.length),
+      onLoadCharDataError: () => setData(null),
     });
     // quiz() waits for the character data internally.
     if (props.mode === 'write') startQuiz();
@@ -284,19 +285,15 @@ const StrokeCanvas: Component<StrokeCanvasProps> = (props) => {
     onCleanup(() => observer.disconnect());
   });
 
-  createEffect(
-    on(
-      () => props.char,
-      (char) => {
-        if (!writer) return;
-        animationRun++;
-        props.onAnimating?.(false);
-        writer.cancelQuiz();
-        writer.setCharacter(char).then(enterMode);
-      },
-      { defer: true }
-    )
-  );
+  const load = () => {
+    animationRun++;
+    setData(undefined);
+    props.onAnimating?.(false);
+    writer?.setCharacter(props.char).then(() => {
+      if (props.mode === 'write') startQuiz();
+    });
+  };
+  createEffect(on(() => props.char, load, { defer: true }));
 
   createEffect(on(() => props.mode, enterMode, { defer: true }));
 
@@ -712,9 +709,10 @@ const StrokeCanvas: Component<StrokeCanvasProps> = (props) => {
         )}
       </Show>
 
-      <Show when={data.error}>
-        <div class="absolute inset-0 flex items-center justify-center text-ink-soft text-sm p-6 text-center">
-          No hay datos de trazos para este carácter.
+      <Show when={data() === null}>
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-ink-soft text-sm p-6 text-center">
+          No se pudieron cargar los trazos de {props.char}.
+          <button type="button" class="btn-quiet h-11 px-4" onClick={load}>Reintentar</button>
         </div>
       </Show>
     </div>

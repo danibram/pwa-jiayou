@@ -163,9 +163,9 @@ export const characterStore = {
   },
 
   /** Replace any characters already stored for the levels inside `incoming`. */
-  installCharacters(incoming: HSKCharacter[]) {
+  installCharacters(incoming: HSKCharacter[], { published = false } = {}) {
     const levels = new Set(incoming.map((character) => character.hsk_level));
-    if (incoming.length === 0 || levels.has(BUNDLED_LEVEL)) {
+    if (incoming.length === 0 || (!published && levels.has(BUNDLED_LEVEL))) {
       throw new Error('Esa lista no se puede instalar.');
     }
     const kept = store.characters.filter((character) => !levels.has(character.hsk_level));

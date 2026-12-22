@@ -8,6 +8,8 @@ export interface PlannedCard {
   itemId: ItemId;
   intent: CardIntent;
   reason: CardReason;
+  /** Free practice: it spends no allowance and schedules nothing, even for an item the plan holds. */
+  outsidePlan?: true;
 }
 
 import type { ItemKind } from '../items.ts';
@@ -19,6 +21,7 @@ export interface PoolItem {
   itemId: ItemId;
   /** False when the content is retired or its pack is not downloaded. */
   available: boolean;
+  outsidePlan?: boolean;
   /** Topics the item belongs to, for a topic scope. */
   topicIds?: readonly string[];
 }
@@ -31,6 +34,8 @@ export interface SessionSettings {
   newPerDay: Record<ItemKind, number>;
   /** Hoy's own share of `newPerDay`; Más palabras, topics and Trazos reach the rest. */
   todayNewPerDay: Record<ItemKind, number>;
+  /** Hoy starts with fewer new words and grows to `todayNewPerDay` over the first practice days. */
+  growPace: boolean;
   /** New items one session may introduce. */
   newPerSession: number;
   /** Cards a session starts with: every card is one unit, so a new item costs two. */
@@ -109,6 +114,10 @@ export interface SessionPlan {
   counts: SessionCounts;
   leftOut: readonly { itemId: ItemId; reason: LeftOutReason }[];
   leftOutCounts: Readonly<Record<LeftOutReason, number>>;
+  /** Only when writing a list: its characters never written, and how many of those are not downloaded. */
+  writing?: { unwritten: number; unavailable: number };
+  /** Hoy after a long break: short, and the best remembered words first. */
+  comeback: boolean;
   /** Copied from settings so `requeueAfterAgain` needs only the plan. */
   limits: { requeueGap: number; requeueLimit: number; requeuesPerItem: number };
 }

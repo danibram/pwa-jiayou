@@ -145,6 +145,8 @@ export interface LearningRepository {
   open(): Promise<void>;
   close(): void;
   loadAll(): Promise<LoadedLearningData>;
+  /** An item's state from these events alone, with the configs they cite. Writes nothing. */
+  rebuild(events: readonly LearningEvent[], itemId: ItemId): SchedulerState;
   /** The active session of `mode`, or null. */
   loadSession(mode: SessionMode): Promise<SessionState | null>;
   /** Events matching one index, in replay order. All events without a query. */

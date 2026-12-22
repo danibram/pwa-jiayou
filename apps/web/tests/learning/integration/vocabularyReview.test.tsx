@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { removeLevelWords } from '../../../src/data/vocabulary';
 import VocabularyReview from '../../../src/pages/VocabularyReview';
 import type { ItemContent } from '@jiayou/learning/exercises';
 import type { PoolItem } from '@jiayou/learning/sessions';
@@ -27,7 +28,7 @@ const open = (store: LearningStore, props: { practiceId?: string; resume?: boole
   return { onBack, onStrokes, onPractice };
 };
 
-const left = () => screen.getByText(/^Quedan \d+$|^Queda 1$/).textContent;
+const progress = () => screen.getByRole('progressbar', { name: 'Progreso de palabras' }).getAttribute('aria-valuenow');
 
 const finishOnScreen = async (store: LearningStore) => {
   for (let guard = 0; guard < 80 && !screen.queryByTestId('session-summary'); guard++) await answerOnScreen(store);
@@ -76,13 +77,9 @@ describe('the word review page over the learning store', () => {
     const first = env.store({ speechAvailable: () => false });
     const { onStrokes } = open(first);
 
-    // Hoy opens on a new word with only its characters: "Ya la sé" must not follow the answer.
-    expect(await screen.findByText('Palabra nueva', { selector: '.eyebrow' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: POOL_WORDS[0].simplified })).toBeTruthy();
-    expect(screen.queryByTestId('word-details')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Ya la sé' })).toBeTruthy();
-    // Enséñamela opens the lesson: the reading, the meaning and the page's own details.
-    fireEvent.click(screen.getByRole('button', { name: 'Enséñamela' }));
+    expect(await screen.findByRole('group', { name: POOL_WORDS[0].simplified })).toBeTruthy();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
+    expect(screen.queryByRole('button', { name: 'Enséñamela' })).toBeNull();
     expect(screen.getByTestId('word-details')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ya la sé' })).toBeNull();
     // A character opens over the card; its strokes are one more tap, and the session waits meanwhile.
@@ -96,7 +93,7 @@ describe('the word review page over the learning store', () => {
     await answerOnScreen(first);
     expect(first.status(itemOf(POOL_WORDS[0]))).toBe('learning');
     for (let i = 0; i < 4; i++) await answerOnScreen(first);
-    const before = left();
+    const before = progress();
     const card = document.body.textContent;
     cleanup();
     first.close();
@@ -104,7 +101,7 @@ describe('the word review page over the learning store', () => {
     // A reload: a new store over the same database continues at the same card.
     const second = env.store({ speechAvailable: () => false });
     open(second);
-    await waitFor(() => expect(left()).toBe(before));
+    await waitFor(() => expect(progress()).toBe(before));
     expect(document.body.textContent).toBe(card);
 
     const summary = await finishOnScreen(second);
@@ -112,11 +109,22 @@ describe('the word review page over the learning store', () => {
     expect(summary).not.toHaveTextContent('La práctica no cambia');
     // The ten words taught today get their first rating tomorrow.
     expect(summary).toHaveTextContent('Mañana10 repasos');
-    expect(second.newLeftToday()).toBe(0);
+    expect(screen.getByTestId('summary-new')).toHaveTextContent('10 de 10');
+    expect(summary).toHaveTextContent('10 aciertos seguidos');
+    expect(summary).toHaveTextContent('1 día de práctica');
+    expect(second.newBudget().left).toBe(0);
     const events = second.events();
     expect(events.filter((event) => event.type === 'exposure')).toHaveLength(10);
     expect(events.filter((event) => event.type === 'practice')).toHaveLength(10);
     expect(events.some((event) => event.type === 'scheduled-review')).toBe(false);
+    expect(new Set(events.flatMap((e) => e.type === 'practice' ? [e.exercise.cue] : []))).toEqual(new Set(['characters', 'gloss']));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Otra ronda · 5 palabras' }));
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+    expect(screen.queryByText(/seguidos/)).toBeNull();
+    await finishOnScreen(second);
+    expect(second.events().slice(20).map((e) => e.type)).toEqual(Array(5).fill('practice'));
+    expect(second.pendingTomorrow('word-meaning')).toBe(10);
   });
 
   it('rates the words the next day with meaning cards and reports the reviews in the summary', async () => {
@@ -161,12 +169,15 @@ describe('the word review page over the learning store', () => {
     env = environment();
     // The session's pool is empty, as when a topic's words all belong to a level still to download.
     const store = env.store({ speechAvailable: () => false, pool: () => [] });
+    removeLevelWords(2);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     vocabularyStore.selectLists(['hsk-1', 'hsk-2']);
     try {
       open(store, { practiceId: 'topic:colores', resume: false });
       expect(await screen.findByText('Nada que estudiar en este tema')).toBeTruthy();
       expect(screen.getByText('Las palabras de HSK 2 no están descargadas en este dispositivo. Se descargarán cuando haya conexión.')).toBeTruthy();
     } finally {
+      vi.unstubAllGlobals();
       vocabularyStore.reset();
     }
   });

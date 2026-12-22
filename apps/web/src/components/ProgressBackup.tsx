@@ -22,13 +22,18 @@ export const applyUserBackup = async (store: LearningStore, raw: string, replace
 };
 
 /** The backup section of Opciones. */
-export default function ProgressBackup() {
+export default function ProgressBackup(props: { onImported?: () => void }) {
   const store = useLearningStore();
+  const apply = async (raw: string, replace: boolean) => {
+    const result = await applyUserBackup(store, raw, replace);
+    if (result.ok && result.added > 0) props.onImported?.();
+    return result;
+  };
   return (
     <LearningBackup
       exportBackup={() => exportUserBackup(store)}
-      mergeBackup={(raw) => applyUserBackup(store, raw, false)}
-      replaceBackup={(raw) => applyUserBackup(store, raw, true)}
+      mergeBackup={(raw) => apply(raw, false)}
+      replaceBackup={(raw) => apply(raw, true)}
     />
   );
 }

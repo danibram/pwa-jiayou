@@ -246,9 +246,9 @@ const eventShape = variant<unknown>('type', {
     type: literal('exposure'),
     itemId,
     content: contentReference,
-    card: object({ id, reason: oneOf(['teaching', 'already-known'] as const), answer: revealedAnswer, audio: nullable(speechAudio) }),
+    card: object({ id, reason: oneOf(['teaching', 'already-known', 'preview'] as const), answer: revealedAnswer, audio: nullable(speechAudio) }),
   }),
-  practice: object({ ...attemptBase, type: literal('practice'), evaluation: validEvaluation }),
+  practice: object({ ...attemptBase, type: literal('practice'), evaluation: validEvaluation }, { outsidePlan: literal(true) }),
   // Whether the rating fits the basis and the actions is the evaluator's rule, checked when planning.
   'scheduled-review': object({
     ...attemptBase,

@@ -200,7 +200,9 @@ const DrawCard: Component<{ exercise: Exercise; view: WritingCardProps['view']; 
                   Contorno
                 </button>
               </div>
-              <p class="text-center text-xs text-ink-soft">Con una pista, este repaso cuenta como Olvidada.</p>
+              <Show when={props.view.scheduled}>
+                <p class="text-center text-xs text-ink-soft">Con una pista, este repaso cuenta como Olvidada.</p>
+              </Show>
             </Show>
           </div>
         }
@@ -238,7 +240,7 @@ type ExerciseKind = Extract<ExerciseSelection, { kind: 'exercise' }>;
 
 /**
  * The card of a Trazos session: watch on a teaching exposure, trace on practice, write from memory
- * on a scheduled card. It reports what the learner does and never decides a result. Space continues
+ * on a scheduled card or after tracing a list's character. It reports what the learner does and never decides a result. Space continues
  * from a watched character or a result.
  */
 const WritingCard: Component<WritingCardProps> = (props) => {

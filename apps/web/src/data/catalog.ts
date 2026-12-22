@@ -41,6 +41,9 @@ export const catalogLevel = (level: HskLevel): CatalogLevel => {
   return found;
 };
 
+export const charactersOfLevel = (level: number): string[] =>
+  Object.keys(characterLevels).filter((char) => characterLevels[char] === level);
+
 export const characterLevel = (char: string): HskLevel | undefined => {
   const level = characterLevels[char];
   return isHskLevel(level) ? level : undefined;

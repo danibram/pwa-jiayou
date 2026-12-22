@@ -20,12 +20,12 @@ const sample = {
 
 describe('activity calendar and streak', () => {
   it('count the same days', () => {
-    expect(activityStreak(sample, '2026-11-01')).toBe(4);
+    expect(activityStreak(sample, '2026-11-01').days).toBe(4);
     const view = render(() => <ActivityCalendar activity={sample} today={today} />);
     expect(view.getByText('Esta semana has practicado 4 días')).toBeTruthy();
   });
 
   it('count nothing for an empty log', () => {
-    expect(activityStreak({}, '2026-11-01')).toBe(0);
+    expect(activityStreak({}, '2026-11-01').days).toBe(0);
   });
 });

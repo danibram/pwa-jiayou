@@ -10,10 +10,10 @@ afterEach(() => {
 });
 
 describe('strokes outside the studied deck', () => {
-  it('opens a character outside HSK with the reading and meaning of the word that brought it', () => {
+  it('opens a character outside HSK with its own dictionary example', () => {
     render(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />);
     expect(screen.getByTestId('canvas')).toHaveTextContent('喱');
-    expect(screen.getByText('En 咖喱: curry')).toBeTruthy();
+    expect(screen.getByText('Curry')).toBeTruthy();
     expect(screen.queryByText('No hay caracteres en este nivel.')).toBeNull();
   });
 

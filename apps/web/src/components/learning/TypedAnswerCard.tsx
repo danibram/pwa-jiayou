@@ -1,7 +1,7 @@
 import { Component, createEffect, createSignal, For, JSX, on, Show } from 'solid-js';
 import type { Exercise, SpeechAudio } from '@jiayou/learning/types';
 import { speakWord } from '../../utils/speech';
-import { AnswerPanel, AudioButton, CardScroll, ContinueButton, FeedbackNote, HanziBlock } from './parts';
+import { AnswerPanel, AudioPrompt, CardScroll, ContinueButton, FeedbackNote, HanziBlock } from './parts';
 import { askedGloss, pinyinPreview, typedField, typedReport, type TypedField } from './present';
 import type { LearningSessionActions, LearningSessionView } from './types';
 
@@ -64,12 +64,6 @@ const TypedAnswerCard: Component<TypedAnswerCardProps> = (props) => {
     return answer ? { source: 'speech-synthesis', hanzi: answer.characters, pinyin: answer.pinyin } : null;
   };
 
-  createEffect(on(() => props.exercise.id, () => {
-    const audio = props.exercise.audio;
-    if (cue() !== 'audio' || !audio || !props.view.speechAvailable || answered()) return;
-    speakWord(audio.pinyin, audio.hanzi, () => props.actions.audioFailed());
-  }));
-
   createEffect(on(answered, (now, before) => {
     if (!now || before || kind() !== 'pinyin' || !props.view.speechAvailable) return;
     const audio = answerAudio();
@@ -96,21 +90,15 @@ const TypedAnswerCard: Component<TypedAnswerCardProps> = (props) => {
   return (
     <>
       <CardScroll showDetails={answered() && !flashing()} details={props.details}>
-        <Show when={answered() && props.view.feedback} fallback={<p class="eyebrow mb-3">{EYEBROW[cue()]}</p>}>{(feedback) => (
-          <FeedbackNote feedback={feedback()} audioCue={cue() === 'audio'} unknown={unknown()} />
+        <Show when={answered() && !flashing() && props.view.feedback} fallback={<p class="eyebrow mb-3">{EYEBROW[cue()]}</p>}>{(feedback) => (
+          <FeedbackNote feedback={feedback()} willRepeat={props.view.willRepeat} audioCue={cue() === 'audio'} unknown={unknown()} />
         )}</Show>
 
         <Show when={cue() === 'gloss' && !answered()}>
           <p class="text-[1.75rem] font-semibold leading-snug text-balance first-letter:uppercase">{askedGloss(props.exercise.prompt)}</p>
         </Show>
         <Show when={cue() === 'audio' && !answered()}>
-          <AudioButton
-            audio={props.exercise.audio}
-            speechAvailable={props.view.speechAvailable}
-            size="lg"
-            label="Escuchar otra vez"
-            onUnavailable={() => props.actions.audioFailed()}
-          />
+          <AudioPrompt audio={props.exercise.audio} view={props.view} actions={props.actions} />
         </Show>
         <Show when={(cue() === 'characters' || answered()) && props.exercise.answer}>{(answer) => (
           <HanziBlock characters={answer().characters} compact={answered()} onCharacter={answered() ? props.onCharacter : undefined} />
@@ -182,8 +170,8 @@ const TypedAnswerCard: Component<TypedAnswerCardProps> = (props) => {
 
       </CardScroll>
 
-      <Show when={!answered() || flashing()} fallback={
-        <ContinueButton disabled={props.view.state !== 'feedback'} onContinue={() => props.actions.continue(key)} />
+      <Show when={!answered()} fallback={
+        <ContinueButton flash={flashing()} disabled={props.view.state !== 'feedback'} onContinue={() => props.actions.continue(key)} />
       }>
         <div class="grid grid-cols-2 gap-2">
           <button

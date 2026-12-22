@@ -1,8 +1,11 @@
 import { Component, For, Show, createMemo, createSignal } from 'solid-js';
+import type { Streak } from '@jiayou/learning/progress';
 
 interface ActivityCalendarProps {
   /** Answers and first looks per local day, "2026-11-01" → 34. Only whether a day has any is shown. */
   activity: Record<string, number>;
+  /** Marks the days a freeze covered and says how many are left. */
+  streak?: Streak;
   /** Today's date, injectable for tests. */
   today?: Date;
 }
@@ -28,6 +31,8 @@ interface Day {
   count: number;
   future: boolean;
   today: boolean;
+  /** Missed, but a freeze kept the streak. */
+  saved: boolean;
   date: Date;
 }
 
@@ -48,7 +53,7 @@ const ActivityCalendar: Component<ActivityCalendarProps> = (props) => {
     const days: Day[] = Array.from({ length: count * 7 }, (_, i) => {
       const date = new Date(start.getTime() + i * DAY_MS + 12 * 3_600_000);
       const day = key(date);
-      return { day, date, count: props.activity[day] ?? 0, future: date.getTime() > today.getTime() + DAY_MS / 2, today: day === key(today) };
+      return { day, date, count: props.activity[day] ?? 0, future: date.getTime() > today.getTime() + DAY_MS / 2, today: day === key(today), saved: !!props.streak?.saved.some((other) => other === day) };
     });
     return Array.from({ length: count }, (_, w) => days.slice(w * 7, w * 7 + 7));
   });
@@ -65,7 +70,11 @@ const ActivityCalendar: Component<ActivityCalendarProps> = (props) => {
   const [picked, setPicked] = createSignal<Day | null>(null);
   /** "domingo 2 nov: practicaste", read aloud for each day and shown under the grid when tapped. */
   const describe = (d: Day) =>
-    `${d.today ? 'Hoy, ' : ''}${WEEKDAYS[d.date.getDay()]} ${d.date.getDate()} ${MONTHS[d.date.getMonth()]}: ${d.count > 0 ? 'practicaste' : 'sin práctica'}`;
+    `${d.today ? 'Hoy, ' : ''}${WEEKDAYS[d.date.getDay()]} ${d.date.getDate()} ${MONTHS[d.date.getMonth()]}: ${d.count > 0 ? 'practicaste' : d.saved ? 'un comodín guardó tu racha' : 'sin práctica'}`;
+  const freezesLeft = () => {
+    const left = props.streak?.freezes ?? 0;
+    return left === 0 ? 'No te quedan comodines.' : `Tienes ${left} ${left === 1 ? 'comodín' : 'comodines'}.`;
+  };
   const summary = () =>
     activeDays() === 0 ? 'Esta semana aún no has practicado' : `Esta semana has practicado ${activeDays()} ${activeDays() === 1 ? 'día' : 'días'}`;
 
@@ -92,7 +101,7 @@ const ActivityCalendar: Component<ActivityCalendarProps> = (props) => {
                       onClick={() => setPicked((p) => (p?.day === d.day ? null : d))}
                     >
                       <span
-                        class={`h-3 w-full rounded-[3px] ${TINT[level(d.count)]}`}
+                        class={`h-3 w-full rounded-[3px] ${d.saved ? 'border border-gold bg-gold/25' : TINT[level(d.count)]}`}
                         classList={{ 'ring-2 ring-ink ring-offset-1 ring-offset-paper': d.today, 'outline outline-1 outline-ink/50': picked()?.day === d.day && !d.today }}
                       />
                     </button>
@@ -111,6 +120,11 @@ const ActivityCalendar: Component<ActivityCalendarProps> = (props) => {
           <span />
           <For each={current()}>{(d) => <span class="text-center font-medium">{d.today ? 'hoy' : ''}</span>}</For>
         </div>
+      </Show>
+      <Show when={props.streak && props.streak.days > 0}>
+        <p class="mt-2 text-xs leading-relaxed text-ink-soft">
+          {freezesLeft()} Un comodín guarda tu racha un día sin practicar. Ganas otro cada 7 días de práctica, hasta tener 2.
+        </p>
       </Show>
     </section>
   );

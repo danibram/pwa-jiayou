@@ -216,14 +216,12 @@ describe('character content in the learning store', () => {
     expect(store.inPool(characterItemId('喱'))).toBe(false);
   });
 
-  it('puts the selected levels in the pool, with the topics that list each character', async () => {
+  it('puts the selected levels in the pool, and writes a topic with the characters of its words', async () => {
     const store = createLearningStore({ indexedDB: new IDBFactory(), channel: null, locks: null, deviceId: () => 'device-a' });
     expect(store.inPool(characterItemId('爸'))).toBe(false);
     characterStore.selectLevels([1]);
     expect(store.inPool(characterItemId('爸'))).toBe(true);
-    const runtime = await store.init();
-    const dad = runtime.pool().find((item) => item.itemId === characterItemId('爸'));
-    expect(dad?.topicIds).toEqual(expect.arrayContaining(['familia', 'personas']));
+    await store.init();
     const plan = store.previewPlan('strokes', { kind: 'topics', topicIds: ['personas'] })!;
     const named = [...plan.cards.map((card) => card.itemId), ...plan.leftOut.map((left) => left.itemId)];
     expect(named).toContain(characterItemId('爸'));

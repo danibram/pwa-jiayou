@@ -1,12 +1,16 @@
 import { addLocalDays, pendingToday, type LocalDayRule } from '../scheduler/index.ts';
 import type { LocalDay, SchedulerState, Timestamp } from '../types.ts';
 import type { ItemStatus } from './status.ts';
+import { memoryStep } from './steps.ts';
 
 export interface ProgressSummary {
   total: number;
   fresh: number;
   learning: number;
   mastered: number;
+  /** Of the learning ones, how many are on each step. The rest have no recall on a later day yet. */
+  recalled: number;
+  firm: number;
   /** A scheduled Again in the last 30 days not yet followed by two passes. */
   weak: number;
   /** Comes due later today, not counting what is due now. */
@@ -25,21 +29,23 @@ export interface ProgressSummary {
  * from `rule`, the same local day every other count uses.
  */
 export const summarizeProgress = (
-  items: readonly { status: ItemStatus; state: SchedulerState | null }[],
+  items: readonly { status: ItemStatus; state: SchedulerState | null; recalled: boolean }[],
   now: Timestamp,
   rule: LocalDayRule,
 ): ProgressSummary => {
   const today = rule.localDay(now);
   const tomorrow = addLocalDays(today, 1);
-  const summary: ProgressSummary = { total: items.length, fresh: 0, learning: 0, mastered: 0, weak: 0, laterToday: 0, tomorrow: 0, nextDay: null, metElsewhere: 0 };
+  const summary: ProgressSummary = { total: items.length, fresh: 0, learning: 0, mastered: 0, recalled: 0, firm: 0, weak: 0, laterToday: 0, tomorrow: 0, nextDay: null, metElsewhere: 0 };
   const later: LocalDay[] = [];
-  for (const { status, state } of items) {
+  for (const { status, state, recalled } of items) {
     if (status === 'new') {
       summary.fresh++;
       continue;
     }
     if (status === 'mastered') summary.mastered++;
     else summary.learning++;
+    const step = memoryStep(status, state, recalled);
+    if (step === 'recalled' || step === 'firm') summary[step]++;
     if (status === 'weak') summary.weak++;
     if (!state || pendingToday(state, now, rule)) continue;
     const day = state.state === 'new' ? state.eligibleFrom : rule.localDay(state.dueAt);

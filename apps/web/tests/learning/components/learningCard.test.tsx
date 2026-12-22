@@ -25,6 +25,22 @@ beforeEach(() => {
   vi.mocked(speakWord).mockClear();
 });
 
+it.each(['lesson', 'listen'])('waits for the first tap on a reopened %s card', kind => {
+  vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
+  try {
+    const selection = kind === 'lesson' ? teachSelection() : practiceSelection('listen');
+    const { actions } = mount(view({ selection }));
+    expect(speakWord).not.toHaveBeenCalled();
+    const [listen] = listenButtons();
+    expect(listen).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(listen);
+    expect(speakWord).toHaveBeenCalledOnce();
+    expect(actions.audioFailed).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 describe('teach card', () => {
   it('shows only the characters while the lesson asks first, and the lesson once open', () => {
     const selection = teachSelection();
@@ -233,7 +249,7 @@ describe('self-assessed recall', () => {
 });
 
 describe('multiple choice', () => {
-  it('keeps the options on a right first pick, the right one marked, with nothing to tap', () => {
+  it('keeps the options on a right first pick, the right one marked, and lets the learner advance', () => {
     const selection = practiceSelection('recognize');
     const right = selection.exercise.options.find((option) => option.contentId === selection.content.contentId)!;
     const answered = (after: 'wait' | 'flash') => view({
@@ -246,7 +262,8 @@ describe('multiple choice', () => {
     const flashing = mount(answered('flash'));
     expect(screen.getByRole('group', { name: /^Elige/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'No lo sé' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /¡Bien!.*Continuar/ }));
+    expect(flashing.actions.continue).toHaveBeenCalledWith('card-1');
     flashing.unmount();
     const waiting = mount(answered('wait'));
     expect(screen.queryByRole('group', { name: /^Elige/ })).toBeNull();
@@ -284,7 +301,7 @@ describe('multiple choice', () => {
       feedback: { outcome: 'incorrect', rating: null, recorded: 'practice' },
     });
     const status = screen.getByRole('status');
-    expect(status.textContent).toContain(`Has elegido ${wrong.text}. Era 你好.`);
+    expect(status.textContent).toContain('¡Ahora sí! 你好 significa');
     expect(status.textContent).not.toContain('Esta práctica no cambia cuándo vuelve.');
   });
 
@@ -315,7 +332,7 @@ describe('multiple choice', () => {
     expect(listenButtons()).toHaveLength(0);
     expect(speakWord).not.toHaveBeenCalled();
     expect(screen.queryByRole('group', { name: 'Elige la palabra' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Saltar tarjeta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar sin audio' }));
     expect(actions.audioFailed).toHaveBeenCalledOnce();
   });
 
@@ -440,7 +457,7 @@ describe('typed answers', () => {
   it('turns an audio typed card into a skippable card when speech is unavailable', () => {
     const { actions } = mount(view({ selection: practiceSelection('characters-from-audio'), speechAvailable: false }));
     expect(screen.queryByRole('textbox')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Saltar tarjeta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar sin audio' }));
     expect(actions.audioFailed).toHaveBeenCalledOnce();
   });
 });

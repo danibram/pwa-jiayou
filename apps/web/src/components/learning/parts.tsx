@@ -1,11 +1,12 @@
-import { Component, createContext, createEffect, createMemo, createSignal, For, JSX, onCleanup, Show, useContext } from 'solid-js';
+import { Component, createContext, createEffect, createMemo, createSignal, For, JSX, onCleanup, onMount, Show, useContext } from 'solid-js';
 import Icon from '../Icon';
 import Pinyin from '../Pinyin';
 import type { HanziForms } from '../ScriptSwitch';
 import RiceGrid from '../RiceGrid';
 import SpeakButton from '../SpeakButton';
 import type { Hint, Rating, RevealedAnswer, SpeechAudio } from '@jiayou/learning/types';
-import type { LearningSessionView } from './types';
+import { speakWord, stopSpeech } from '../../utils/speech';
+import type { LearningSessionActions, LearningSessionView } from './types';
 import { RATING_CAPTION, RATING_KEY, RATING_LABEL, feedbackLabel, feedbackTone, scheduleNote } from './present';
 
 export const CardForms = createContext<HanziForms>();
@@ -79,6 +80,30 @@ export const AudioButton: Component<{
     />
   )}</Show>
 );
+
+export const canAutoplayCard = () => navigator.userActivation?.hasBeenActive !== false;
+
+export const AudioPrompt: Component<{
+  audio: SpeechAudio | null;
+  view: LearningSessionView;
+  actions: LearningSessionActions;
+}> = (props) => {
+  const key = props.view.cardKey;
+  const failed = () => props.actions.audioFailed(key);
+  onMount(() => {
+    const audio = props.audio;
+    if (audio && props.view.speechAvailable && canAutoplayCard()) speakWord(audio.pinyin, audio.hanzi, failed);
+  });
+  onCleanup(stopSpeech);
+  return (
+    <>
+      <AudioButton audio={props.audio} speechAvailable={props.view.speechAvailable} size="lg" label="Escuchar otra vez" onUnavailable={failed} />
+      <Show when={props.view.state === 'presenting' && !props.view.actions.length}>
+        <button type="button" class="btn-ghost h-11 px-3 text-sm" onClick={() => props.actions.audioFailed(key, 'muted')}>Seguir sin audio</button>
+      </Show>
+    </>
+  );
+};
 
 /** The answer as the card stored it: reading, meaning and its sound. The page's details go under the result. */
 export const AnswerPanel: Component<{
@@ -186,6 +211,8 @@ export const FeedbackNote: Component<{
   unknown?: boolean;
   /** A sentence that names the mix-up, shown instead of the pill after a wrong option. */
   mixUp?: JSX.Element;
+  corrected?: boolean;
+  willRepeat?: boolean;
 }> = (props) => (
   <div role="status" class="mb-2 flex flex-col items-center gap-1.5 animate-pop">
     <Show when={props.mixUp} fallback={
@@ -195,18 +222,35 @@ export const FeedbackNote: Component<{
         </p>
       </Show>
     }>
-      <p class="max-w-[19rem] rounded-xl bg-seal-soft/60 px-4 py-2 text-sm leading-snug text-ink">{props.mixUp}</p>
+      <p class="max-w-[19rem] rounded-xl px-4 py-2 text-sm leading-snug text-ink" classList={{ 'bg-jade-soft': props.corrected, 'bg-seal-soft/60': !props.corrected }}>{props.mixUp}</p>
     </Show>
     {/* Practice says so once, in the summary: on every card it is noise. A miss only says it comes back. */}
-    <Show when={props.feedback.recorded === 'practice' ? (props.feedback.outcome === 'incorrect' ? 'Vuelve en unas tarjetas.' : null) : scheduleNote(props.feedback, props.audioCue)}>{(note) => <p class="text-sm text-ink-soft">{note()}</p>}</Show>
+    <Show when={props.feedback.recorded === 'practice'
+      ? (props.willRepeat ? 'La practicarás otra vez en esta sesión.' : null)
+      : scheduleNote(props.feedback, props.audioCue, props.willRepeat)}>{(note) => <p class="text-sm text-ink-soft">{note()}</p>}</Show>
   </div>
+);
+
+const SuccessButton: Component<{ onContinue: () => void }> = (props) => (
+  <button type="button" class="btn h-14 w-full border border-jade/25 bg-jade-soft text-jade" onClick={props.onContinue}>
+    <span class="study-reward study-check grid h-7 w-7 place-items-center rounded-full bg-jade text-surface">
+      <Icon name="check" size={19} />
+    </span>
+    <span role="status">¡Bien!</span>
+    <span class="sr-only">Continuar</span>
+    <Icon name="next" size={17} />
+  </button>
 );
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Continuar after a result. A right answer also moves on by itself; this skips the wait. */
-export const ContinueButton: Component<{ disabled: boolean; onContinue: () => void }> = (props) => (
-  <button type="button" class="btn-ink h-14 w-full" disabled={props.disabled} onClick={() => props.onContinue()}>Continuar</button>
+export const ContinueButton: Component<{ disabled: boolean; flash?: boolean; onContinue: () => void }> = (props) => (
+  <Show when={props.flash} fallback={
+    <button type="button" class="btn-ink h-14 w-full" disabled={props.disabled} onClick={() => props.onContinue()}>Continuar</button>
+  }>
+    <SuccessButton onContinue={props.onContinue} />
+  </Show>
 );
 
 /**

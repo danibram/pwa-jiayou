@@ -55,7 +55,7 @@ describe('learning session controller', () => {
     const { store, session } = await teachDay(e);
     const summary = session.summary();
     expect(summary.recorded).toEqual({ exposure: 10, practice: 10, 'scheduled-review': 0, 'invalid-attempt': 0 });
-    expect(store.newLeftToday()).toBe(0);
+    expect(store.newBudget().left).toBe(0);
     const first = itemOf(POOL_WORDS[0]);
     expect(store.status(first)).toBe('learning');
     expect(store.state(first)).toMatchObject({ state: 'new', eligibleFrom: '2026-11-06' });
@@ -122,15 +122,15 @@ describe('learning session controller', () => {
   it('resumes a topic session after a reload when the topics match in any order', async () => {
     const e = fresh();
     const store = e.store();
-    const session = await e.session(store, { mode: 'topic', scope: { kind: 'topics', topicIds: ['comida', 'casa'] } });
+    const session = await e.session(store, { mode: 'topic', scope: { kind: 'topics', topicIds: ['alimentos', 'tecnologia'] } });
     expect(session.view.selection?.kind).toBe('exposure');
     await answerCard(session);
     const position = session.view.position;
     const selection = JSON.stringify(session.view.selection);
-    expect((await store.runtime().loadSession('topic'))?.scope).toEqual({ kind: 'topics', topicIds: ['comida', 'casa'] });
+    expect((await store.runtime().loadSession('topic'))?.scope).toEqual({ kind: 'topics', topicIds: ['alimentos', 'tecnologia'] });
     store.close();
 
-    const resumed = await e.session(e.store(), { mode: 'topic', scope: { kind: 'topics', topicIds: ['casa', 'comida'] } });
+    const resumed = await e.session(e.store(), { mode: 'topic', scope: { kind: 'topics', topicIds: ['tecnologia', 'alimentos'] } });
     expect(resumed.sessionId()).toBe(session.sessionId());
     expect(resumed.view.position).toBe(position);
     expect(JSON.stringify(resumed.view.selection)).toBe(selection);
@@ -139,17 +139,17 @@ describe('learning session controller', () => {
   it('starts fresh when the stored session is for another topic', async () => {
     const e = fresh();
     const store = e.store();
-    const session = await e.session(store, { mode: 'topic', scope: { kind: 'topics', topicIds: ['comida'] } });
+    const session = await e.session(store, { mode: 'topic', scope: { kind: 'topics', topicIds: ['alimentos'] } });
     await answerCard(session);
     store.close();
 
     const reloaded = e.store();
-    const other = await e.session(reloaded, { mode: 'topic', scope: { kind: 'topics', topicIds: ['casa'] } });
+    const other = await e.session(reloaded, { mode: 'topic', scope: { kind: 'topics', topicIds: ['tecnologia'] } });
     expect(other.sessionId()).not.toBe(session.sessionId());
     expect(other.view.position).toBe(0);
-    const casa = new Set(POOL_WORDS.filter((word) => word.topicIds?.includes('casa')).map(itemOf));
-    expect(casa.has(other.view.selection!.itemId)).toBe(true);
-    expect((await reloaded.runtime().loadSession('topic'))?.scope).toEqual({ kind: 'topics', topicIds: ['casa'] });
+    const tecnologia = new Set(POOL_WORDS.filter((word) => word.topicIds?.includes('tecnologia')).map(itemOf));
+    expect(tecnologia.has(other.view.selection!.itemId)).toBe(true);
+    expect((await reloaded.runtime().loadSession('topic'))?.scope).toEqual({ kind: 'topics', topicIds: ['tecnologia'] });
   });
 
   it.each(['before-write', 'after-write'] as const)('retries a failed answer write (%s) and stores exactly one event', async (mode) => {
@@ -271,7 +271,7 @@ describe('learning session controller', () => {
     await expectCacheMatchesLog(store);
   });
 
-  it('requeues an item four cards after Again, as practice', async () => {
+  it('requeues a scheduled item four cards after Again, still scheduled', async () => {
     const e = fresh();
     const { store } = await teachDay(e);
     e.clock.advance(DAY);
@@ -279,8 +279,37 @@ describe('learning session controller', () => {
     const itemId = session.view.selection!.itemId;
     await answerCard(session, 'wrong');
     const entries = (await store.runtime().loadSession('today'))!.queue;
-    expect(entries[5]).toMatchObject({ itemId, intent: 'practice', reason: 'requeue' });
+    expect(entries[5]).toMatchObject({ itemId, intent: 'scheduled', reason: 'requeue' });
     expect(entries.filter((entry) => entry.itemId === itemId)).toHaveLength(2);
+  });
+
+  it('rates the requeued card once its learning step is due, and practises it before', async () => {
+    const e = fresh();
+    const { store } = await teachDay(e);
+    e.clock.advance(DAY);
+    const session = await e.session(store, { mode: 'today' });
+    const itemId = session.view.selection!.itemId;
+    await answerCard(session, 'wrong');
+    session.actions.continue();
+    const after = store.state(itemId)!;
+    expect(after).toMatchObject({ state: 'learning' });
+    const dueAt = (after as { dueAt: number }).dueAt;
+
+    // Missed again before the step is due: practice, FSRS does not move, and it comes back once more.
+    await advanceTo(session, (s) => s.view.selection?.itemId === itemId);
+    expect(session.card()).toMatchObject({ intent: 'scheduled', reason: 'requeue' });
+    e.clock.set(dueAt - 1);
+    await answerCard(session, 'wrong');
+    session.actions.continue();
+    expect(store.history(itemId).at(-1)?.event).toMatchObject({ type: 'practice' });
+    expect(store.state(itemId)).toEqual(after);
+
+    // Right once the step is due: the item's next FSRS rating, inside the same session.
+    await advanceTo(session, (s) => s.view.selection?.itemId === itemId);
+    e.clock.set(dueAt);
+    await answerCard(session);
+    expect(store.history(itemId).at(-1)?.event).toMatchObject({ type: 'scheduled-review', rating: 'good' });
+    expect(store.state(itemId)).toMatchObject({ reps: 2 });
   });
 
   it('"Ya la sé" with a clean recall writes the already-known rating', async () => {
@@ -305,7 +334,7 @@ describe('learning session controller', () => {
     // FSRS graduates a first Good straight to review.
     expect(store.status(itemId)).toBe('review');
     // An already-known claim does not spend the new-word budget.
-    expect(store.newLeftToday()).toBe(10);
+    expect(store.newBudget().left).toBe(10);
   });
 
   it('"Ya la sé" with a miss writes practice and teaches the word again', async () => {
@@ -393,9 +422,14 @@ describe('learning session controller', () => {
     const audioCue = (s: typeof session) => s.view.selection?.kind === 'exercise' && s.view.selection.exercise.cue === 'audio';
     await advanceTo(session, audioCue);
     expect(session.view.speechAvailable).toBe(true);
-    session.actions.audioFailed();
+    const { cardKey, position, selection } = session.view;
+    session.actions.audioFailed(cardKey);
     await session.idle();
-    expect(session.view.feedback?.recorded).toBe('invalid-attempt');
+    expect(session.view.position).toBe(position);
+    expect(session.view.selection?.itemId).toBe(selection?.itemId);
+    expect(audioCue(session)).toBe(false);
+    session.actions.audioFailed(cardKey);
+    expect(session.view.state).toBe('presenting');
     expect(session.view.speechAvailable).toBe(false);
     const stored = await store.runtime().loadSession('review-all');
     expect(stored!.queue.slice(stored!.position).filter((entry) => entry.exercise?.cue === 'audio')).toEqual([]);
@@ -480,7 +514,7 @@ describe('learning store', () => {
     await store.resetLearningData();
     expect(store.status(itemOf(POOL_WORDS[0]))).toBe('new');
     expect(await log(store)).toHaveLength(0);
-    expect(store.newLeftToday()).toBe(10);
+    expect(store.newBudget().left).toBe(10);
   });
 
   it('gives the device a new id on reset, so merging an older backup never repeats a (deviceId, sequence) pair', async () => {

@@ -111,8 +111,8 @@ export const effectiveItemEvents = (events: readonly LearningEvent[], itemId: It
  * A practice that shows the learner recalled the item alone: correct, with no hint that gave the
  * answer away before the first answer (any hint, for writing). Decision P1 waits for one.
  */
-export const passesPractice = (event: { type: string; evaluation?: { outcome: string }; evidence?: readonly { assisted: boolean }[] }): boolean =>
-  event.type === 'practice' && event.evaluation?.outcome === 'correct' && (event.evidence ?? []).every((evidence) => !evidence.assisted);
+export const passesPractice = (event: { type: string; outsidePlan?: boolean; evaluation?: { outcome: string }; evidence?: readonly { assisted: boolean }[] }): boolean =>
+  event.type === 'practice' && !event.outsidePlan && event.evaluation?.outcome === 'correct' && (event.evidence ?? []).every((evidence) => !evidence.assisted);
 
 /**
  * Decision P1: the local day after the first unassisted correct practice that follows the first

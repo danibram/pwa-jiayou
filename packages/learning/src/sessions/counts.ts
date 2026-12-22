@@ -1,3 +1,4 @@
+import type { SessionState } from '../types.ts';
 import type { PlannedCard, SessionCounts } from './types.ts';
 
 /** Card totals by intent. Every card is one unit of work, a teaching card too. */
@@ -12,4 +13,12 @@ export const summarize = (
     else out.alreadyKnownCheck += 1;
   }
   return out;
+};
+
+/** A word fills half its step when introduced and the rest after its final question. */
+export const wordProgress = ({ queue, position }: Pick<SessionState, 'queue' | 'position'>) => {
+  const total = new Set(queue.map((card) => card.itemId)).size;
+  const left = new Set(queue.slice(position).map((card) => card.itemId)).size;
+  const seen = new Set(queue.slice(0, position).map((card) => card.itemId)).size;
+  return { total, left, done: total - left, progress: (seen + total - left) / 2 };
 };

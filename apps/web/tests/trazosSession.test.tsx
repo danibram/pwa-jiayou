@@ -138,12 +138,15 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
     expect(practices.some((event) => event.id === (voided[0] as { targetEventId: string }).targetEventId && 'actions' in event && event.actions.some((action) => action.type === 'drawing' && action.mistakes === 1))).toBe(true);
   });
 
-  it('shows the strokes of a character outside the selected levels without saving anything', async () => {
+  it('watches and traces a character outside the selected levels without saving anything', async () => {
     characterStore.selectLevels([]);
     const mine = store();
     renderWithStore(() => <Trazos focus={{ kind: 'character', char: '爱' }} onBack={() => {}} />, mine);
     expect(screen.getByText(/no está en tus niveles/)).toBeTruthy();
     expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'watch');
+    fireEvent.click(screen.getByRole('button', { name: 'Calcar' }));
+    expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'write');
+    fireEvent.click(screen.getByRole('button', { name: 'draw-0' }));
     expect(mine.events()).toHaveLength(0);
   });
 });
@@ -184,7 +187,7 @@ describe('character status from the learning log', { timeout: 20_000 }, () => {
         onBrowse={() => {}}
         onBack={() => {}}
         onSelect={() => {}}
-        onPractice={() => {}}
+        onWrite={() => {}} onPractice={() => {}}
         onStrokes={() => {}}
       />
     ), mine);

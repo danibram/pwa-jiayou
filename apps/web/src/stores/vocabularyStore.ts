@@ -1,5 +1,6 @@
+import { personalLists } from './personalLists';
 import { createStore } from 'solid-js/store';
-import { allWords, BUNDLED_WORD_LEVEL, catalogWords, hasLevelWords, levelWords, type VocabularyEntry } from '../data/vocabulary';
+import { allWords, vocabularyLevels, BUNDLED_WORD_LEVEL, catalogWords, hasLevelWords, levelWords, type VocabularyEntry } from '../data/vocabulary';
 import { DEFAULT_LIST, hskListId, hskLevelsOf, knownLists, listLabel, type ListId } from '../data/lists';
 import type { HskLevel } from '../types';
 import { studyList, studyLists, wordsInLists } from './studyLists';
@@ -26,14 +27,23 @@ const [store, setStore] = createStore<VocabularyStoreState>({
   selectedLists: loadSelection(),
 });
 
+export function planWords(lists: readonly ListId[]) {
+  const words = wordsInLists(lists);
+  const favorites = new Set(personalLists.favorites());
+  if (!favorites.size) return words;
+  for (const word of words) favorites.delete(word.id);
+  return words.concat(allWords().filter(word => favorites.has(word.id)));
+}
+
 /** The selected words and their ids, rebuilt when the selection or the words on the device change. */
-let selection: { key: string; every: VocabularyEntry[]; words: VocabularyEntry[]; byId: Map<string, VocabularyEntry> } | null = null;
+let selection: { key: string; favorites: string[]; every: VocabularyEntry[]; words: VocabularyEntry[]; byId: Map<string, VocabularyEntry> } | null = null;
 const selectedWords = () => {
   const every = allWords();
   const key = store.selectedLists.join('|');
-  if (!selection || selection.key !== key || selection.every !== every) {
-    const words = wordsInLists(store.selectedLists);
-    selection = { key, every, words, byId: new Map(words.map((word) => [word.id, word])) };
+  const favorites = personalLists.favorites();
+  if (!selection || selection.key !== key || selection.favorites !== favorites || selection.every !== every) {
+    const words = planWords(store.selectedLists);
+    selection = { key, favorites, every, words, byId: new Map(words.map((word) => [word.id, word])) };
   }
   return selection;
 };
@@ -52,7 +62,13 @@ export const vocabularyStore = {
   },
 
   listLabel(): string {
-    return listLabel(store.selectedLists);
+    const levels = listLabel(store.selectedLists);
+    return personalLists.favorites().length ? levels + ' + Favoritas' : levels;
+  },
+
+  /** Personal lists store stable ids. A new dictionary can move a word to another level. */
+  dictionaryLevels(): HskLevel[] {
+    return personalLists.lists().some(list => list.wordIds.length) ? vocabularyLevels : hskLevelsOf(store.selectedLists);
   },
 
   isSelected(id: ListId): boolean {
@@ -78,10 +94,7 @@ export const vocabularyStore = {
     return studyLists();
   },
 
-  /**
-   * The words of the checked lists, each once. Everything the learner sees draws from these:
-   * Hoy, Buscar, Temas, the word page and the character drawer.
-   */
+  /** The daily plan includes favourites even when their level is inactive. */
   getSelectedWords(): VocabularyEntry[] {
     return selectedWords().words;
   },
@@ -105,7 +118,7 @@ export const vocabularyStore = {
     return missing.length > 0 ? listLabel(missing.map(hskListId)) : '';
   },
 
-  /** A word of the checked lists by id. A word of a list that is off is not found. */
+  /** A word in the daily plan, by stable catalogue id. */
   findSelectedWord(id: string): VocabularyEntry | undefined {
     return selectedWords().byId.get(id);
   },

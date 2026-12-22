@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STUDY_RULES, type LearningEvent } from '@jiayou/learning/types';
 import type { LearningSession } from '../../../src/stores/learningSessionStore';
-import { advanceTo, environment, rightOption, type Env } from './fixtures';
+import { advanceTo, answerCard, environment, itemOf, POOL_WORDS, rightOption, type Env } from './fixtures';
 
 // The fixture pool has twelve words, fewer than the real cap, so the cap is lowered here.
 vi.mock('@jiayou/learning/types', async (importOriginal) => {
@@ -42,6 +42,45 @@ describe('"Ya la sé"', () => {
     // The lesson was never recorded: only the claim and the check.
     expect(store.events().filter((event) => event.itemId === teach.itemId).map((event) => event.type)).toEqual(['exposure', 'scheduled-review']);
     expect(claims(store.events())).toHaveLength(1);
+  });
+
+  it('puts another new word in its place, after a reload too, and undo takes it back', async () => {
+    env = environment();
+    const store = env.store();
+    const today = await env.session(store, { mode: 'today' });
+    const eleventh = itemOf(POOL_WORDS[10]);
+    const inQueue = async (from = store) => (await from.activeSession('today'))!.queue.filter((card) => card.itemId === eleventh).map((card) => card.intent);
+    expect(await inQueue()).toEqual([]);
+
+    await claim(today);
+    expect(await inQueue()).toEqual(['teach', 'practice']);
+    // The claim leaves the day's ten new words to learn.
+    expect(store.newBudget()).toMatchObject({ cap: 10, taught: 0, left: 10 });
+
+    today.actions.undoLast();
+    await today.idle();
+    expect(await inQueue()).toEqual([]);
+    today.actions.answer({ optionId: rightOption(today) });
+    await today.idle();
+    store.close();
+
+    const reopened = env.store();
+    const resumed = await env.session(reopened, { mode: 'today' });
+    expect(await inQueue(reopened)).toEqual(['teach', 'practice']);
+    await advanceTo(resumed, (s) => s.card()?.itemId === eleventh);
+    expect(resumed.card()).toMatchObject({ intent: 'teach', reason: 'new' });
+  });
+
+  it('adds no word when the check fails, because its own word comes back as a lesson', async () => {
+    env = environment();
+    const store = env.store();
+    const today = await env.session(store, { mode: 'today' });
+    today.actions.knowIt();
+    await today.idle();
+    await answerCard(today, 'wrong');
+    const queue = (await store.activeSession('today'))!.queue;
+    expect(queue.some((card) => card.itemId === itemOf(POOL_WORDS[10]))).toBe(false);
+    expect(new Set(queue.flatMap((card) => (card.intent === 'teach' ? [card.itemId] : []))).size).toBe(10);
   });
 
   it('is not offered on a reteach after a failed practice', async () => {

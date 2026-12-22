@@ -6,7 +6,18 @@ export type { ProgressSummary } from '@jiayou/learning/progress';
 
 /** `summarizeProgress` over these items as the learning store holds them. */
 export const summarizeLearning = (itemIds: readonly ItemId[], store: LearningStore, now = store.now()): ProgressSummary =>
-  summarizeProgress(itemIds.map((itemId) => ({ status: store.status(itemId), state: store.state(itemId) })), now, store.dayRule());
+  summarizeProgress(
+    itemIds.map((itemId) => ({ status: store.status(itemId), state: store.state(itemId), recalled: store.recalledItems().has(itemId) })),
+    now,
+    store.dayRule(),
+  );
+
+/** The name of each step and what it means, from the highest, for one word and for several. */
+export const STEP_LABEL = {
+  mastered: { one: ['dominada', 'aguanta tres semanas'], many: ['dominadas', 'aguantan tres semanas'] },
+  firm: { one: ['firme', 'aguanta una semana'], many: ['firmes', 'aguantan una semana'] },
+  recalled: { one: ['recordada', 'acertada otro día sin pistas'], many: ['recordadas', 'acertadas otro día sin pistas'] },
+} as const;
 
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 

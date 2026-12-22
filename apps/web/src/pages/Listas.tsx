@@ -1,14 +1,16 @@
-import { Component, createSignal, For, Show } from 'solid-js';
+import { Component, createSignal, For, onCleanup, Show } from 'solid-js';
+import { captureListDownloadFailed, captureListsSelected } from '../analytics';
 import Icon from '../components/Icon';
 import TopBar from '../components/TopBar';
 import { BUNDLED_LEVEL, catalogLevel } from '../data/catalog';
-import { DEFAULT_LIST, listLabel, type ListId } from '../data/lists';
+import { DEFAULT_LIST, hskLevelsOf, listLabel, type ListId } from '../data/lists';
 import { studyList, studyLists } from '../stores/studyLists';
 import { vocabularyStore } from '../stores/vocabularyStore';
-import { applyListChoice, hasUsedApp, readInstalledLevels } from '../utils/levelPacks';
+import { applyListChoice, loadLevelWords, hasUsedApp, readInstalledLevels } from '../utils/levelPacks';
 
 interface ListasProps {
-  onDone: () => void;
+  onDone?: () => void;
+  firstSession?: { limit: number; begin: (lists: ListId[], checkKnown: boolean) => void };
   onCancel?: () => void;
 }
 
@@ -21,11 +23,17 @@ const startingChoice = (): ListId[] => {
 
 const Listas: Component<ListasProps> = (props) => {
   const [chosen, setChosen] = createSignal<ListId[]>(startingChoice());
+  const [checkKnown, setCheckKnown] = createSignal(true);
+  const [loading, setLoading] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+  let cancelled = false;
+  onCleanup(() => { cancelled = true; });
   const on = (id: ListId) => chosen().includes(id);
   /** "HSK 1", "HSK 1 y 2" or "3 listas", so the button says what it starts. */
   const startLabel = () => (chosen().length <= 2 ? listLabel(chosen()) : `${chosen().length} listas`);
 
   const toggle = (id: ListId) => {
+    setFailed(false);
     const current = chosen();
     setChosen(current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   };
@@ -33,10 +41,26 @@ const Listas: Component<ListasProps> = (props) => {
   /** An empty Extra can be ticked to receive updates, but it alone gives nothing to study yet. */
   const hasWords = () => chosen().some((id) => (studyList(id)?.total ?? 0) > 0);
 
-  const save = () => {
-    if (!hasWords()) return;
-    void applyListChoice(chosen()).catch(() => {});
-    props.onDone();
+  const save = async () => {
+    if (!hasWords() || loading()) return;
+    const lists = chosen();
+    if (props.firstSession) {
+      setLoading(true);
+      setFailed(false);
+      try {
+        await loadLevelWords(hskLevelsOf(lists));
+      } catch {
+        captureListDownloadFailed(lists);
+        setFailed(true);
+        setLoading(false);
+        return;
+      }
+      if (!cancelled) props.firstSession.begin(lists, checkKnown());
+      return;
+    }
+    captureListsSelected(lists, !props.onCancel);
+    void applyListChoice(lists).catch(() => captureListDownloadFailed(lists));
+    props.onDone?.();
   };
 
   return (
@@ -51,6 +75,9 @@ const Listas: Component<ListasProps> = (props) => {
         <p class="mt-2 text-sm leading-relaxed text-ink-soft animate-rise [animation-delay:90ms]">
           Marca uno o varios. Puedes empezar enseguida. Los trazos y audios se descargan en segundo plano para usarlos sin conexión. Puedes cambiarlo en Opciones.
         </p>
+        <Show when={props.firstSession}>
+          <button type="button" class="btn-ghost mt-1 h-11 underline" disabled={loading()} onClick={() => props.firstSession?.begin([DEFAULT_LIST], checkKnown())}>No sé mi nivel</button>
+        </Show>
         <ul class="sheet mt-5 overflow-hidden px-4 animate-rise [animation-delay:140ms]" aria-label="Listas">
           {/* Extra shows even while empty: ticking it subscribes to the words that later releases add. */}
           <For each={studyLists()}>
@@ -76,6 +103,7 @@ const Listas: Component<ListasProps> = (props) => {
                     type="button"
                     role="checkbox"
                     aria-checked={on(list.id)}
+                    disabled={loading()}
                     onClick={() => toggle(list.id)}
                     class="flex min-h-11 w-full items-center gap-3 py-3 text-left"
                   >
@@ -108,11 +136,21 @@ const Listas: Component<ListasProps> = (props) => {
           </For>
         </ul>
       </div>
+      <Show when={props.firstSession}>
+        <label class="mt-3 flex min-h-11 items-center gap-3 text-sm">
+          <input type="checkbox" class="h-5 w-5 shrink-0 accent-jade" checked={checkKnown()} disabled={loading()} onChange={e => setCheckKnown(e.currentTarget.checked)} />
+          Preguntarme si ya sé cada palabra nueva
+        </label>
+        <Show when={failed()}><p role="alert" class="text-sm text-seal">No se pudieron descargar las palabras. Cambia de nivel o vuelve a intentarlo.</p></Show>
+      </Show>
       <Show when={!hasWords()}>
         <p class="mt-3 text-sm text-ink-soft">{chosen().length === 0 ? 'Marca al menos una lista para empezar.' : 'Extra aún no tiene palabras. Marca también un nivel HSK para empezar.'}</p>
       </Show>
-      <button type="button" class="btn-ink mt-3 h-14 w-full shrink-0 text-base" disabled={!hasWords()} onClick={save}>
-        Empezar con {startLabel()}
+      <button type="button" class="btn-ink mt-3 h-14 w-full shrink-0 text-base" disabled={!hasWords() || loading()} onClick={save}>
+        {loading() ? 'Descargando palabras…' : failed() ? 'Reintentar' : 'Empezar con ' + startLabel()}
+        <Show when={props.firstSession && hasWords() && !loading() && !failed()}>
+          · {Math.min(props.firstSession!.limit, chosen().reduce((n, id) => n + (studyList(id)?.total ?? 0), 0))} palabras
+        </Show>
       </button>
     </div>
   );

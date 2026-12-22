@@ -1,9 +1,9 @@
 import { Component, For, Show, createSignal } from 'solid-js';
 import SegmentedPicker from '../../SegmentedPicker';
-import { learningSettings as defaultStore, type LearningSettingsStore, type StudySettings as StudySettingsValue } from '../../../persistence/learningSettings';
+import { learningSettings as defaultStore, type LearningSettingsStore, type StudyNumber, type StudySettings as StudySettingsValue } from '../../../persistence/learningSettings';
 
 interface Setting {
-  field: keyof StudySettingsValue;
+  field: StudyNumber;
   title: string;
   /** One line on what the number limits. */
   help: string;
@@ -22,7 +22,7 @@ const SETTINGS: Setting[] = [
   {
     field: 'todayNewPerDay',
     title: 'Nuevas en Hoy',
-    help: 'La parte de ese tope que usa Hoy. El resto queda para Más palabras y Temas.',
+    help: 'Elige cuántas palabras nuevas quieres ver como máximo en Hoy. Los repasos van primero. El resto queda para Más palabras y Temas.',
     presets: [5, 10, 15, 20],
     cap: (settings) => settings.newPerDay,
   },
@@ -35,7 +35,7 @@ const SETTINGS: Setting[] = [
   {
     field: 'workLimit',
     title: 'Tarjetas por sesión',
-    help: 'Tamaño de la sesión. Los repasos pendientes entran primero y lo que no cabe espera a la siguiente.',
+    help: 'Tamaño de la sesión. Los repasos pendientes entran primero y lo que no cabe espera a la siguiente. Hoy puede añadir hasta 3 de cierre, y cada «Ya la sé» que aciertas trae otra palabra.',
     presets: [20, 30, 45, 60],
   },
   {
@@ -47,17 +47,22 @@ const SETTINGS: Setting[] = [
   },
 ];
 
-/** Presets under the cap, plus the stored value when it is not one of them. */
-const optionsFor = (setting: Setting, settings: StudySettingsValue) => {
+const pace = SETTINGS.find(setting => setting.field === 'todayNewPerDay')!;
+const advanced = SETTINGS.filter(setting => setting !== pace);
+
+/** Presets under the cap, plus the value in force when it is not one of them. */
+const optionsFor = (setting: Setting, settings: StudySettingsValue, current: number) => {
   const cap = setting.cap?.(settings) ?? Infinity;
   const values = new Set(setting.presets.filter((value) => value <= cap));
-  values.add(settings[setting.field]);
+  values.add(current);
   return [...values].sort((a, b) => a - b).map((value) => ({ value: String(value), label: String(value) }));
 };
 
 interface StudySettingsProps {
   /** Defaults to the app's stored settings. */
   store?: LearningSettingsStore;
+  /** Hoy's cap today, which is under the stored number while the pace grows. */
+  newToday?: number;
   /** Wipes the learning log and its caches. Without it, or outside development, the reset is hidden. */
   onReset?: () => void | Promise<void>;
   /** Shows development tools. Defaults to the Vite dev flag. */
@@ -73,9 +78,30 @@ const StudySettings: Component<StudySettingsProps> = (props) => {
   const [resetMessage, setResetMessage] = createSignal('');
   const showReset = () => (props.dev ?? import.meta.env.DEV) && !!props.onReset;
 
-  const change = (field: keyof StudySettingsValue, value: string) => {
+  const change = (field: StudyNumber, value: string) => {
     setSaveFailed(!store().update({ [field]: Number(value) }));
   };
+
+  const growing = (setting: Setting) =>
+    setting === pace && store().settings().growPace && props.newToday !== undefined && props.newToday < store().settings().todayNewPerDay;
+  const current = (setting: Setting) => (growing(setting) ? props.newToday! : store().settings()[setting.field]);
+
+  const picker = (setting: Setting) => (
+    <div class="mt-4">
+      <h3 class="text-sm font-semibold text-ink">{setting.title}</h3>
+      <p class="mt-0.5 text-sm leading-snug text-ink-soft">{setting.help}</p>
+      <SegmentedPicker
+        class="mt-2"
+        label={setting.title}
+        options={optionsFor(setting, store().settings(), current(setting))}
+        value={String(current(setting))}
+        onChange={(value) => change(setting.field, value)}
+      />
+      <Show when={growing(setting)}>
+        <p class="mt-2 text-sm leading-snug text-ink-soft">Subes poco a poco hasta {store().settings()[setting.field]} en tus primeros días de práctica. Si eliges un número, se queda fijo.</p>
+      </Show>
+    </div>
+  );
 
   const reset = async () => {
     if (!props.onReset || resetting()) return;
@@ -94,22 +120,17 @@ const StudySettings: Component<StudySettingsProps> = (props) => {
   return (
     <section class="sheet mt-5 p-4">
       <h2 class="font-display text-lg font-semibold">Estudio</h2>
-      <p class="mt-1 text-sm leading-relaxed text-ink-soft">Cuánto trabajo trae cada día y cada sesión. Los cambios se aplican a la próxima sesión.</p>
-      <For each={SETTINGS}>
-        {(setting) => (
-          <div class="mt-4">
-            <h3 class="text-sm font-semibold text-ink">{setting.title}</h3>
-            <p class="mt-0.5 text-sm leading-snug text-ink-soft">{setting.help}</p>
-            <SegmentedPicker
-              class="mt-2"
-              label={setting.title}
-              options={optionsFor(setting, store().settings())}
-              value={String(store().settings()[setting.field])}
-              onChange={(value) => change(setting.field, value)}
-            />
-          </div>
-        )}
-      </For>
+      <p class="mt-1 text-sm leading-relaxed text-ink-soft">Los cambios se aplican a la próxima sesión.</p>
+      {picker(pace)}
+      <label class="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium">
+        <input type="checkbox" class="h-5 w-5 shrink-0 accent-jade" checked={store().settings().checkKnown}
+          onChange={(event) => setSaveFailed(!store().update({ checkKnown: event.currentTarget.checked }))} />
+        Preguntarme si ya sé cada palabra nueva antes de enseñármela
+      </label>
+      <details class="mt-3 border-t border-line">
+        <summary class="cursor-pointer py-3 text-sm font-medium">Ajustes avanzados</summary>
+        <For each={advanced}>{picker}</For>
+      </details>
       <Show when={saveFailed()}>
         <p role="status" class="mt-3 text-sm">No se pudo guardar en este dispositivo. El cambio vale hasta que cierres la app.</p>
       </Show>

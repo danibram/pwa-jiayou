@@ -1,5 +1,7 @@
-import { getOwner, onCleanup, runWithOwner } from 'solid-js';
+import { createMemo, getOwner, onCleanup, runWithOwner } from 'solid-js';
 import { createStore } from 'solid-js/store';
+import { recordBetaDay } from '../utils/betaReport';
+import { captureStudyCompleted, captureStudyStarted } from '../analytics';
 import { evaluateAttempt, evaluatorVersion as currentEvaluatorVersion, type EvaluationResult } from '@jiayou/learning/evaluation';
 import { exposureCard, seededRandom, selectExercise, type ExerciseContext, type ExercisePrompt, type ExerciseSelection } from '@jiayou/learning/exercises';
 import { gradeTypedAnswer, isTypedAnswerExercise, parsePinyinInput, PRODUCTION_ROLES, TYPED_RUBRICS, type ProductionKind, type TypedGrade } from '@jiayou/learning/production';
@@ -8,16 +10,22 @@ import {
   alreadyKnownClaimsOn,
   answerOutcome,
   buildSession,
+  canResume,
   canClaimKnown,
   EMPTY_SESSION_SUMMARY,
   isClaimable,
   markAlreadyKnown,
+  nextNewItem,
+  practiceRound,
+  wordProgress,
+  replaceKnown,
   requeueAfterAgain,
   seededShuffle,
   summarizeSession,
   type AnswerOutcome,
   type PlannedCard,
   type RecordedKind,
+  type SessionInput,
   type SessionItemResult,
   type SessionPlan,
   type SessionScope,
@@ -119,6 +127,12 @@ export interface LearningSessionView {
    * or Fácil has no result step at all: the learner already saw the answer.
    */
   after: 'wait' | 'flash';
+  willRepeat?: boolean;
+  /** Whether the answer on screen can change when the item comes back. */
+  scheduled?: boolean;
+  nextIsPractice?: boolean;
+  practiceCount?: number;
+  words?: ReturnType<typeof wordProgress>;
 }
 
 /**
@@ -165,7 +179,7 @@ export interface LearningSessionActions {
   pause(): void;
   resume(): void;
   retry(): void;
-  audioFailed(): void;
+  audioFailed(cardKey?: string, reason?: 'muted'): void;
 }
 
 export type LearningSessionItemResult = SessionItemResult;
@@ -189,6 +203,9 @@ export interface LearningSessionOptions {
   seed?: number;
   /** Resume the stored active session of this mode when its scope matches. Defaults to true. */
   resume?: boolean;
+  /** A direct link to a list can open before its word packs are in memory. */
+  prepareWords?: Promise<void>;
+  checkKnown?: boolean;
   /** How long a right answer stays before the next card. Defaults to `FLASH_MS`, 0 under test. */
   flashMs?: number;
 }
@@ -200,6 +217,7 @@ export interface LearningSession {
   view: LearningSessionView;
   actions: LearningSessionActions;
   summary(): LearningSessionSummary;
+  practiceAgain(): void;
   card(): LearningSessionCard | null;
   /** The stored session id, once loaded. */
   sessionId(): string | null;
@@ -282,7 +300,9 @@ const selectionOf = (entry: QueueEntry): ExerciseSelection =>
       }
     : { kind: 'exposure', itemId: entry.itemId, content: entry.content, card: entry.exposure! };
 
-const cardOf = (entry: QueueEntry): PlannedCard => ({ itemId: entry.itemId, intent: entry.intent, reason: entry.reason });
+const cardOf = (entry: QueueEntry): PlannedCard => ({
+  itemId: entry.itemId, intent: entry.intent, reason: entry.reason, ...(entry.outsidePlan ? { outsidePlan: true } : {}),
+});
 
 /** Copies for the reactive view, so the store never wraps objects that go to IndexedDB. */
 const plain = <T>(value: T): T => (value === null || value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T));
@@ -315,7 +335,15 @@ const feedbackOutcome = (result: EvaluationResult): LearningSessionFeedback['out
 /** Again, a miss, or a failed "Ya la sé" check brings the item back later in the session. */
 const failed = (result: ValidResult, entry: QueueEntry): boolean => {
   if (result.kind === 'scheduled-review') return result.rating === 'again';
+  if (entry.exercise?.format !== 'writing' && (entry.reason === 'new-practice' || entry.reason === 'teach-again')) {
+    return !passesPractice({ type: result.kind, ...result });
+  }
   return entry.intent === 'already-known-check' || result.evaluation.outcome !== 'correct';
+};
+
+export const createSessionSummary = (session: LearningSession) => {
+  const ready = createMemo(() => session.view.state !== 'loading');
+  return createMemo(() => ready() ? session.summary() : EMPTY_SESSION_SUMMARY);
 };
 
 export const createLearningSession = (options: LearningSessionOptions): LearningSession => {
@@ -379,10 +407,11 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
   const entryAt = (index: number): QueueEntry | null => session?.queue[index] ?? null;
   const current = (): QueueEntry | null => (session ? entryAt(session.position) : null);
 
-  const context = (itemId: ItemId): ExerciseContext => ({
+  const context = (itemId: ItemId, introduced?: Set<ItemId>): ExerciseContext => ({
     vocabulary: rt.vocabulary(),
     familiar: (contentId) => {
       const id = wordItemId(contentId);
+      if (introduced?.has(id)) return true;
       const state = rt.states().get(id);
       return (state !== undefined && state.state !== 'new') || rt.itemEvents(id).some((event) => event.type === 'exposure');
     },
@@ -392,14 +421,23 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
   });
 
   /** The stored form of a planned card, or null when its content is gone. */
-  const buildEntry = (card: PlannedCard): QueueEntry | null => {
+  const buildEntry = (card: PlannedCard, ctx = context(card.itemId)): QueueEntry | null => {
     const content = rt.contentFor(card.itemId);
     if (!content) return null;
-    const selection = selectExercise(card, content, context(card.itemId));
+    const selection = selectExercise(card, content, ctx);
+    if (card.outsidePlan || (mode !== 'strokes' && !store.inPool(card.itemId))) {
+      return selection.kind === 'exposure'
+        ? { ...card, outsidePlan: true, content: selection.content, exercise: null, exposure: { ...selection.card, reason: 'preview' }, evaluatorVersion: currentEvaluatorVersion }
+        : { ...card, outsidePlan: true, content: selection.content, exercise: selection.exercise, exposure: null, evaluatorVersion: selection.evaluatorVersion };
+    }
     return selection.kind === 'exposure'
       ? { ...card, content: selection.content, exercise: null, exposure: selection.card, evaluatorVersion: currentEvaluatorVersion }
       : { ...card, content: selection.content, exercise: selection.exercise, exposure: null, evaluatorVersion: selection.evaluatorVersion };
   };
+
+  const sessionInput = (pool = rt.pool(scope, mode)): SessionInput => ({
+    mode, scope, pool, states: rt.states(), events: rt.events(), now: rt.clock(), dayRule: rt.dayRule, settings: rt.settings,
+  });
 
   const planOf = (state: SessionState): SessionPlan => {
     const cards = state.queue.map(cardOf);
@@ -410,6 +448,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       cards,
       counts: { cards: cards.length, scheduled: 0, teach: 0, practice: 0, alreadyKnownCheck: 0, newItems: 0, taughtToday: 0, newLeftAfter: 0, tomorrowLoadFull: false },
       leftOut: [],
+      comeback: false,
       // Requeue and "Ya la sé" read only the cards and the limits.
       leftOutCounts: {} as SessionPlan['leftOutCounts'],
       limits: { requeueGap: STUDY_RULES.requeueGap, requeueLimit: rt.settings.requeueLimit, requeuesPerItem: rt.settings.requeuesPerItem },
@@ -436,14 +475,14 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
   };
 
   const claimsToday = (): number => alreadyKnownClaimsOn(rt.events(), rt.dayRule.localDay(rt.clock()));
-  const claimable = (entry: QueueEntry | null): entry is QueueEntry => !!entry && isClaimable(entry);
-  const claimAvailable = (entry: QueueEntry | null): boolean => !!entry && canClaimKnown(entry, claimsToday());
+  const claimable = (entry: QueueEntry | null): entry is QueueEntry => options.checkKnown !== false && !!entry && !entry.outsidePlan && isClaimable(entry);
+  const claimAvailable = (entry: QueueEntry | null): boolean => claimable(entry) && canClaimKnown(entry, claimsToday());
 
   /** The teaching step of the card on screen, null when it is not a teaching card. */
   const lessonOf = (entry: QueueEntry | null): LearningSessionView['lesson'] => {
     if (!entry?.exposure || entry.intent !== 'teach') return null;
     const asks = claimAvailable(entry) && !lessonOpened;
-    return { mode: asks ? 'ask' : 'open', again: entry.reason === 'reteach' || entry.reason === 'teach-again' };
+    return { mode: asks ? 'ask' : 'open', again: (!entry.outsidePlan && entry.reason === 'reteach') || entry.reason === 'teach-again' };
   };
 
   /** Puts a fresh card on screen in one write, so no field of the card before shows with it. */
@@ -457,16 +496,20 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       revealed: !!attempt?.actions.some((action) => action.type === 'reveal'),
       feedback: null,
       position: index,
+      words: session && mode !== 'strokes' ? wordProgress(session) : undefined,
       total: session?.queue.length ?? 0,
       speechAvailable: speechOn(),
       error: null,
       inputError: null,
-      canClaimKnown: claimAvailable(entry),
+      canClaimKnown: claimAvailable(entry) && !lessonOpened,
       claimsUsedUp: claimable(entry) && !claimAvailable(entry),
       cardKey: `card-${presented}`,
       lesson: lessonOf(entry),
+      nextIsPractice: entry?.intent === 'teach' && session?.queue[index + 1]?.intent === 'practice',
       claimedCheck: entry?.intent === 'already-known-check',
+      scheduled: entry?.intent === 'scheduled',
       after: 'wait',
+      willRepeat: false,
     });
   };
 
@@ -483,6 +526,8 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
 
   /** Set when another tab reset the progress: this session must not write again. */
   let stopped = false;
+  let completionCaptured = false;
+  let extra: PlannedCard[] = [];
 
   /** Runs a write after the ones before it. On failure the view moves to `error` with this write to retry. */
   const run = (write: () => Promise<void>, saving: boolean): void => {
@@ -514,8 +559,15 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
         session = done;
         run(() => rt.repo.saveAttemptDraft(done), false);
       }
+      if (!completionCaptured && session.queue.length > 0) {
+        completionCaptured = true;
+        const result = summary();
+        if (mode !== 'strokes') extra = practiceRound(result.items, rt.settings, seededShuffle(rt.clock()));
+        if (mode === 'today' && result.recorded.practice + result.recorded['scheduled-review'] > 0) recordBetaDay(store.today(), true);
+        captureStudyCompleted(mode, result);
+      }
       presented += 1;
-      setView({ state: 'finished', selection: null, actions: [], revealed: false, feedback: null, position: session.queue.length, total: session.queue.length, error: null, canClaimKnown: false, claimsUsedUp: false, cardKey: `card-${presented}`, lesson: null, claimedCheck: false, after: 'wait' });
+      setView({ state: 'finished', practiceCount: extra.length, selection: null, actions: [], revealed: false, feedback: null, position: session.queue.length, total: session.queue.length, error: null, canClaimKnown: false, claimsUsedUp: false, cardKey: `card-${presented}`, lesson: null, claimedCheck: false, after: 'wait' });
       return;
     }
     attempt = null;
@@ -613,12 +665,13 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const submitted: SessionAttempt = { ...attempt, status: 'submitted' };
     const now = rt.clock();
     const itemState = rt.states().get(entry.itemId) ?? null;
+    const outsidePlan = entry.outsidePlan || (mode !== 'strokes' && !store.inPool(entry.itemId));
     let result: EvaluationResult;
     try {
       result = evaluateAttempt(submitted, exercise, {
         sessionMode: mode,
-        scheduledEligible: itemState !== null && pendingToday(itemState, now, rt.dayRule),
-        alreadyKnownCheck: entry.intent === 'already-known-check',
+        scheduledEligible: !outsidePlan && entry.intent === 'scheduled' && itemState !== null && pendingToday(itemState, now, rt.dayRule),
+        alreadyKnownCheck: !outsidePlan && entry.intent === 'already-known-check',
         invalidation,
       });
     } catch (error) {
@@ -655,7 +708,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
             : { ...base, evidence: result.evidence, type: 'scheduled-review', configId: scheduler.configId, basis: 'due', rating: result.rating, evaluation: { outcome: 'correct' } };
       nextState = (stored) => scheduler.apply(stored ?? scheduler.newState(entry.itemId), rating, occurredAt);
     } else if (result.kind === 'practice') {
-      event = { ...base, evidence: result.evidence, type: 'practice', evaluation: result.evaluation };
+      event = { ...base, ...(outsidePlan ? { outsidePlan: true } : {}), evidence: result.evidence, type: 'practice', evaluation: result.evaluation };
       nextState = practiceNextState(entry.itemId, event);
     } else {
       event = { ...base, evidence: [], type: 'invalid-attempt', evaluation: result.evaluation };
@@ -666,8 +719,15 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const advance = invalidation ? 0 : 1;
     let queueAfter = session.queue;
     if (result.kind !== 'invalid-attempt' && failed(result, entry)) {
-      const plan = requeueAfterAgain(planOf(session), session.position, entry.itemId);
-      if (plan.cards.length !== session.queue.length) queueAfter = remap(session.queue, plan.cards, buildEntry);
+      const planned = planOf(session);
+      const plan = requeueAfterAgain(planned, session.position, entry.itemId);
+      if (plan !== planned) queueAfter = remap(session.queue, plan.cards, buildEntry);
+    } else if (result.kind === 'scheduled-review' && result.basis === 'already-known') {
+      // Written with the check, not with the claim: a failed check brings its word back as a lesson,
+      // and a replacement too would pass the day's budget.
+      const plan = planOf(session);
+      const next = nextNewItem(sessionInput(), plan.cards, session.position + 1);
+      if (next) queueAfter = remap(session.queue, replaceKnown(plan, session.position, next).cards, buildEntry);
     }
     const position = session.position + advance;
     const next: SessionState = {
@@ -705,12 +765,20 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       session = next;
       attempt = submitted;
       undo = { eventId: submitted.eventId, voidId: rt.newId(), before, attemptId: submitted.id };
-      if (knewIt && !invalidation) {
+      const following = next.queue[position];
+      const lessonShowsAnswer = following?.reason === 'teach-again' && following.intent === 'teach'
+        && following.itemId === entry.itemId && result.evaluation.outcome === 'unanswered';
+      if ((knewIt || lessonShowsAnswer) && !invalidation) {
         present();
         return;
       }
       const flash = firstTry && !invalidation;
-      setView({ state: 'feedback', feedback, total: next.queue.length, position: shown, actions: plain([...submitted.actions]), error: null, after: flash ? 'flash' : 'wait' });
+      setView({
+        state: 'feedback', feedback, total: next.queue.length, position: shown, actions: plain([...submitted.actions]),
+        error: null, after: flash ? 'flash' : 'wait',
+        words: mode !== 'strokes' ? wordProgress(next) : undefined,
+        willRepeat: next.queue.some((card, index) => index >= position && card.itemId === entry.itemId),
+      });
       if (flash) moveOnAfterFlash();
     }, onStale);
   };
@@ -723,7 +791,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const key = view.cardKey;
     run(async () => {
       if (flashMs > 0) await new Promise((resolve) => setTimeout(resolve, flashMs));
-      if (view.state === 'feedback' && view.cardKey === key) present();
+      if (view.state === 'feedback' && view.after === 'flash' && view.cardKey === key) present();
     }, false);
   };
 
@@ -879,7 +947,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
         type: 'exposure',
         itemId: entry.itemId,
         content: entry.content,
-        card: entry.exposure,
+        card: mode !== 'strokes' && !store.inPool(entry.itemId) ? { ...entry.exposure, reason: 'preview' } : entry.exposure,
       };
       const before = session;
       const position = session.position + 1;
@@ -913,7 +981,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     pause() {
       if (view.state !== 'presenting' && view.state !== 'feedback') return;
       stateBeforePause = view.state;
-      setView('state', 'paused');
+      setView({ state: 'paused', after: 'wait' });
     },
     resume() {
       if (view.state !== 'paused') return;
@@ -929,18 +997,24 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
         if (view.state === 'saving') setView('state', stateBeforeError);
       }, true);
     },
-    audioFailed() {
-      if (!exercise() || !session) return;
+    audioFailed(cardKey, reason) {
+      if (staleKey(cardKey) || !exercise() || !session || !attempt) return;
       speechBroken = true;
-      setView('speechAvailable', false);
-      // The cards still to come that need audio are chosen again, now without it.
       const from = session.position;
-      session = {
-        ...session,
-        queue: session.queue.map((entry, index) =>
-          index > from && entry.exercise?.cue === 'audio' ? buildEntry(cardOf(entry)) ?? entry : entry,
-        ),
-      };
+      const replace = exercise()?.cue === 'audio' && !attempt.actions.length;
+      const rebuilt = session.queue.map((entry, index) =>
+        (index > from || (index === from && replace)) && entry.exercise?.cue === 'audio' ? buildEntry(cardOf(entry)) ?? entry : entry,
+      );
+      if (replace && rebuilt[from].exercise?.cue !== 'audio') {
+        if (reason === 'muted') {
+          session = { ...session, queue: rebuilt };
+          present();
+          draft();
+        } else submitStale(attempt, 'technical-error', rebuilt);
+        return;
+      }
+      setView('speechAvailable', false);
+      session = { ...session, queue: rebuilt };
       record({ type: 'answer', at: rt.clock(), answer: null, selectedOptionId: null, evaluation: { outcome: 'invalid', reason: 'technical-error' } }, true);
     },
   };
@@ -994,13 +1068,28 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
 
   const start = async (): Promise<void> => {
     rt = await store.init();
+    if (options.prepareWords) await options.prepareWords;
+    if (stopped) return;
     const unsubscribe = store.onExternalChange(onExternalChange);
     // The screen that made this session owns it; the subscription ends with that screen.
     if (owner) runWithOwner(owner, () => onCleanup(unsubscribe));
     const seed = options.seed ?? rt.clock();
     random = seededRandom(seed);
     const stored = options.resume === false ? null : await rt.loadSession(mode);
-    if (stored && stored.scope && sameScope(stored.scope, scope)) {
+    const pool = rt.pool(scope, mode);
+    const members = new Map(pool.map(item => [item.itemId, item]));
+    const validMembership = (entry: QueueEntry) => {
+      const item = members.get(entry.itemId);
+      if (mode === 'strokes') {
+        if (!item) return false;
+        // A list may write a character of the plan as free practice; the opposite would schedule it.
+        return scope.kind !== 'topics'
+          || (!!item.topicIds?.some(id => scope.topicIds.includes(id)) && (!item.outsidePlan || !!entry.outsidePlan));
+      }
+      if (!item || !!item.outsidePlan !== !!entry.outsidePlan) return false;
+      return scope.kind !== 'topics' || item.topicIds?.some(id => scope.topicIds.includes(id));
+    };
+    if (stored && canResume(stored, rt.clock(), rt.dayRule) && stored.scope && sameScope(stored.scope, scope) && stored.queue.slice(stored.position).every(validMembership)) {
       const checked = revalidate(stored);
       if (checked.invalid) {
         // Close the stale attempt against the card it was shown with; the commit carries the new queue.
@@ -1013,19 +1102,24 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       present();
       return;
     }
-    const plan = buildSession({
-      mode,
-      scope,
-      pool: rt.pool(),
-      states: rt.states(),
-      events: rt.events(),
-      now: rt.clock(),
-      dayRule: rt.dayRule,
-      settings: rt.settings,
-      shuffle: seededShuffle(seed),
-    });
-    const entries = plan.cards.flatMap((card) => {
-      const entry = buildEntry(card);
+    const plan = buildSession({ ...sessionInput(pool), shuffle: seededShuffle(seed) });
+    begin(plan.cards);
+  };
+
+  const begin = (cards: readonly PlannedCard[]) => {
+    undo = null;
+    completionCaptured = false;
+    extra = [];
+    const introduced = new Set<ItemId>();
+    const formats = speechOn() ? ['recognize', 'pick', 'hear'] as const : ['recognize', 'pick'] as const;
+    let question = 0;
+    const entries = cards.flatMap((card) => {
+      const ctx = context(card.itemId, introduced);
+      if (card.reason === 'new-practice' && !ctx.recentEvidence.length) {
+        ctx.firstPractice = formats[question++ % formats.length];
+      }
+      const entry = buildEntry(card, ctx);
+      if (entry?.exposure) introduced.add(card.itemId);
       return entry ? [entry] : [];
     });
     session = { schemaVersion: 1, id: rt.newId(), mode, scope, status: 'active', startedAt: rt.clock(), queue: entries, position: 0, attempts: [] };
@@ -1035,7 +1129,10 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       return;
     }
     const first = session;
-    run(() => rt.repo.saveAttemptDraft(first), false);
+    run(async () => {
+      await rt.repo.saveAttemptDraft(first);
+      captureStudyStarted(mode, first.queue.length);
+    }, false);
     present();
   };
 
@@ -1047,7 +1144,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const result = evaluateAttempt(stale, entry.exercise!, {
       sessionMode: mode,
       scheduledEligible: false,
-      alreadyKnownCheck: entry.intent === 'already-known-check',
+      alreadyKnownCheck: !entry.outsidePlan && entry.intent === 'already-known-check',
       invalidation: { outcome: 'invalid', reason },
     });
     if (result.kind !== 'invalid-attempt') return;
@@ -1082,7 +1179,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
   };
 
   const summary = (): LearningSessionSummary =>
-    session ? summarizeSession(rt.events(), session.id, rt.states()) : EMPTY_SESSION_SUMMARY;
+    session ? summarizeSession(store.events(), session.id, rt.states()) : EMPTY_SESSION_SUMMARY;
 
   const idle = async (): Promise<void> => {
     let seen: Promise<unknown>;
@@ -1104,6 +1201,11 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     view,
     actions: guarded,
     summary,
+    practiceAgain() {
+      if (stopped || view.state !== 'finished' || !extra.length) return;
+      setView('state', 'loading');
+      begin(extra);
+    },
     card() {
       const entry = current();
       if (!entry || view.state === 'feedback' || view.state === 'finished') return null;

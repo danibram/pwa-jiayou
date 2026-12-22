@@ -163,3 +163,23 @@ describe('learning backup UI', () => {
     expect(screen.getByRole('button', { name: 'Combinar con mi progreso' })).toBeTruthy();
   });
 });
+
+it('offers the JSON file in the iOS share sheet and respects cancellation', async () => {
+  const share = vi.fn().mockRejectedValue(new DOMException('Cancel', 'AbortError'));
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  vi.stubGlobal('navigator', { standalone: true, canShare: () => true, share });
+  try {
+    render(() => <LearningBackup {...mocks()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar progreso' }));
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    const [file] = share.mock.calls[0][0].files;
+    expect(file.name).toBe('jiayou-progreso.json');
+    expect(file.type).toBe('application/json');
+    expect(file.size).toBe(new Blob([learningFile]).size);
+    expect(click).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    click.mockRestore();
+  }
+});

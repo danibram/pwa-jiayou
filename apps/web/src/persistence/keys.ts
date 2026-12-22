@@ -3,6 +3,9 @@
  * learners' devices; renaming one loses what is saved under it.
  */
 export const KEYS = {
+  betaStart: 'jiayou-beta-start-v1',
+  betaFinished: 'jiayou-beta-finished-v1',
+  personalLists: 'jiayou-personal-lists-v1',
   myWords: 'jiayou-my-words',
   studyLists: 'jiayou-study-lists',
   /** Selected character levels and the place in Explorar. Not progress, despite the name. */
