@@ -108,7 +108,8 @@ export default function ExplorerGroups(props: Props) {
 
   return (
     <div ref={index} onScroll={(event) => props.onBrowse({ scroll: event.currentTarget.scrollTop })}
-      class="min-h-0 flex-1 overflow-y-auto pb-5 no-scrollbar">
+      // As wide as the screen: the tabs and the recent groups reach its edges, and would scroll it sideways.
+      class="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 pb-5 no-scrollbar">
       <SearchTabs class="mt-1"
         tabs={{ label: 'Qué ver', options: PANES, value: pane(), onChange: (next) => props.onBrowse({ pane: next, expanded: undefined }) }}
         search={{ label: 'Buscar un tema o una lista', placeholder: 'Tema, lista o nivel', value: props.browse.query, onInput: (query) => props.onBrowse({ query, scroll: 0 }) }} />
