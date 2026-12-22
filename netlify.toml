@@ -1,5 +1,4 @@
-# The PWA lives in apps/web inside an npm workspaces monorepo. Netlify installs from the root
-# lockfile and builds the web workspace.
+# We deploy only to Konae (konae/README.md). Netlify is still connected to this repository, and an
+# ignore command that exits 0 cancels its builds, previews and production alike.
 [build]
-  command = "npm run build"
-  publish = "apps/web/dist"
+  ignore = "exit 0"
