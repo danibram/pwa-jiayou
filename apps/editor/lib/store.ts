@@ -65,9 +65,12 @@ export function validateEditableDraft(value: unknown, base: ContentSnapshot, rev
   for (const t of candidate.snapshot.topics) {
     if (!t || typeof t.title !== 'string' || typeof t.glyph !== 'string') throw new Error('Tema inválido.');
     t.title ||= 'pendiente'; t.glyph ||= '字';
-    while (t.kind === 'tag' && t.characters.length < 5) t.characters.push(base.characters[t.characters.length]?.character ?? '字');
   }
   validateDraft(candidate, base, revision);
+  // Keep the normalized kinds and revision, leaving half-typed fields untouched.
+  const draft = value as ContentDraft;
+  draft.baseRevision = candidate.baseRevision;
+  draft.snapshot.topics.forEach((topic, index) => { topic.kind = candidate.snapshot.topics[index].kind; });
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -568,7 +571,8 @@ export function createEditorStore() {
     const item = s.topics.find((t) => t.id === selected());
     if (!item) return;
     if (field === 'kind') {
-      item.kind = value as Topic['kind'];
+      if (value !== 'theme' && value !== 'subtopic') return;
+      item.kind = value;
       if (item.kind !== 'subtopic') delete item.parentId;
       if (item.kind !== 'theme') delete item.listed;
       return;

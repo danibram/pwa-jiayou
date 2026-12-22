@@ -1,5 +1,5 @@
-/** Situation theme, finer subtopic, or combinable tag (verbos, preguntas…). */
-export type TopicKind = 'theme' | 'subtopic' | 'tag' | 'collection';
+/** A theme groups words by meaning or use. A collection keeps an ordered selection. */
+export type TopicKind = 'theme' | 'subtopic' | 'collection';
 
 /** A character may sit in more than one topic. 吃 is both a verb and food. */
 export interface Topic {

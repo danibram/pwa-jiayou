@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import characterLevels from '../src/data/characterLevels.json';
-import { listedThemes, topicGap, topicScope, topicTags, topicTitlesForCharacter, topics } from '../src/data/topics';
+import { listedThemes, topicGap, topicScope, topicTitlesForCharacter, topics } from '../src/data/topics';
 import { characterStore } from '../src/stores/characterStore';
 
 const known = new Set(Object.keys(characterLevels));
@@ -15,8 +15,7 @@ describe('topics', () => {
         expect(seen.has(char), `${topic.id} repeats ${char}`).toBe(false);
         seen.add(char);
       }
-      if (topic.kind === 'tag') expect(topic.characters.length).toBeGreaterThan(4);
-      expect(['theme', 'subtopic', 'tag', 'collection']).toContain(topic.kind);
+      expect(['theme', 'subtopic', 'collection']).toContain(topic.kind);
       if (topic.kind === 'subtopic') expect(topic.parentId).toBeTruthy();
     }
     expect(missing).toEqual([]);
@@ -33,9 +32,9 @@ describe('topics', () => {
     expect(titles).toContain('Verbos');
   });
 
-  it('exposes the initial sixteen themes and supports tags', () => {
-    expect(listedThemes()).toHaveLength(16);
-    expect(topicTags().map((topic) => topic.id)).toEqual(['verbos']);
+  it('lists Verbos alongside the other themes', () => {
+    expect(listedThemes()).toHaveLength(17);
+    expect(listedThemes().map((topic) => topic.id)).toContain('verbos');
     expect(topicScope('comida')).toContain('bebidas');
   });
 

@@ -1,6 +1,6 @@
 import { createMemo, For, onMount, Show, type Component } from 'solid-js';
 import { childGroups, groupLabel, groupPath, groupTitle, levelGroups, paneOf, publicLists, searchGroups, type Group } from '../data/explorer';
-import { listedThemes, topicById, topicTags } from '../data/topics';
+import { listedThemes, topicById } from '../data/topics';
 import { groupScreen, type ExplorerPane, type VocabularyBrowseState } from '../screen';
 import { FAVORITES, personalLists } from '../stores/personalLists';
 import { readRecentGroups } from '../stores/recentGroups';
@@ -134,7 +134,6 @@ export default function ExplorerGroups(props: Props) {
         </Show>
         <Show when={pane() === 'temas'}>
           <Section title="Temas" hidden rows={listedThemes().filter(shown)} />
-          <Section title="Etiquetas" rows={topicTags().filter(shown)} />
         </Show>
         <Show when={pane() === 'listas'}>
           <Section title="Mis listas" rows={personalLists.lists()} />

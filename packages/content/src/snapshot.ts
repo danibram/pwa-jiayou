@@ -45,12 +45,12 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
   const topics = value.topics as unknown[];
   const words = value.vocabulary as unknown[];
   const chars = value.characters as unknown[];
-  const kinds = new Set(['theme', 'subtopic', 'tag', 'collection']);
+  const kinds = new Set(['theme', 'subtopic', 'collection']);
   for (const topic of topics) {
     if (!object(topic)) return fail('Tema inválido.');
     if (!text(topic.id) || !/^[a-z]+$/.test(topic.id) || !text(topic.title) || !han(topic.glyph) || !Array.isArray(topic.characters) || !topic.characters.every(han)) fail('Tema inválido.');
-    // Published bases before the theme/subtopic split omit kind; treat them as themes.
-    if (topic.kind === undefined) topic.kind = 'theme';
+    // Older catalogs either omitted kind or stored themes such as Verbos as tags.
+    if (topic.kind === undefined || topic.kind === 'tag') topic.kind = 'theme';
     if (!kinds.has(topic.kind as string)) fail(`Tipo de tema inválido en ${(topic as { title?: string }).title ?? topic.id}.`);
     if (topic.listed !== undefined && typeof topic.listed !== 'boolean') fail('listed inválido.');
     if (topic.parentId !== undefined && !text(topic.parentId)) fail('parentId inválido.');
@@ -67,12 +67,11 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
       if (!strings(topic.wordIds) || topic.characters.length) return fail('Lista pública inválida.');
       unique(topic.wordIds, 'Id de palabra en la lista ' + topic.title);
     } else if (topic.wordIds !== undefined) fail('Solo las listas públicas admiten una selección fija.');
-    if (topic.kind === 'tag' && topic.characters.length < 5) fail(`El tema ${topic.title} necesita al menos 5 caracteres.`);
     if (new Set(topic.characters).size !== topic.characters.length) fail(`Carácter repetido en el tema ${topic.title}.`);
     if (topic.kind === 'subtopic') {
       if (!topic.parentId || !topicIds.has(topic.parentId)) fail(`Subtema sin padre: ${topic.title}.`);
       const parent = topicRows.find((row) => row.id === topic.parentId);
-      if (!parent || (parent.kind ?? 'theme') !== 'theme') fail(`El padre de ${topic.title} debe ser un tema.`);
+      if (parent?.kind !== 'theme') fail(`El padre de ${topic.title} debe ser un tema.`);
     } else if (topic.parentId && topic.kind !== 'collection') {
       fail(`Solo un subtema o una lista pueden tener padre (${topic.title}).`);
     } else if (topic.parentId) {
@@ -161,6 +160,10 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
 
 export function validateDraft(value: unknown, base: ContentSnapshot, revision: string, published: Iterable<string> = []): asserts value is ContentDraft {
   if (!object(value) || value.schemaVersion !== 1 || typeof value.baseRevision !== 'string') return fail('Formato de borrador inválido.');
+  // These two local snapshots differ only in the kind of Verbos. All other revisions must match.
+  const before = 'd660d943fe84e93cf24dfbfac6c7876418b4eee488281dd3fea1e006e2bfc135';
+  const after = '6dbe9920e2ddea34ab5dd3713eccc3f70a291fb5fe4753596f547f2280ee0cae';
+  if (value.baseRevision === before && revision === after) value.baseRevision = revision;
   if (value.baseRevision !== revision) fail('El borrador parte de una versión anterior.');
   validateSnapshot(value.snapshot, base, published);
   if (value.references !== undefined) {

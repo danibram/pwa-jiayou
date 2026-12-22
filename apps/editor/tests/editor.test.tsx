@@ -232,6 +232,30 @@ describe('content editor', () => {
     expect(screen.getByLabelText('Significado (el de la tarjeta)')).toHaveValue('bueno');
   });
 
+  it('restores legacy Verbos as a theme alongside other word assignments', async () => {
+    const snapshot = structuredClone(base);
+    snapshot.topics.push({ id: 'verbos', title: 'Verbos', glyph: '做', kind: 'theme', characters: [] });
+    vi.stubGlobal('fetch', mockFetch(false, snapshot));
+    const draft = structuredClone(snapshot);
+    Object.assign(draft.topics[2], { kind: 'tag' });
+    draft.vocabulary[0].topicIds = ['verbos'];
+    localStorage.setItem('jiayou-content-draft-v1', JSON.stringify({ schemaVersion: 1, baseRevision: 'rev-1', snapshot: draft }));
+    render(() => <Editor />);
+    await openWord();
+    const topics = within(screen.getByRole('group', { name: 'Temas y subtemas' }));
+    expect(topics.getByRole('checkbox', { name: 'Verbos' })).toBeChecked();
+    fireEvent.click(topics.getByRole('checkbox', { name: 'Personas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    const saved = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot;
+    expect(saved.vocabulary[0].topicIds).toEqual(['verbos', 'personas']);
+    expect(saved.topics[2]).toEqual(snapshot.topics[2]);
+    fireEvent.click(screen.getByRole('button', { name: 'Temas' }));
+    fireEvent.click(screen.getByRole('button', { name: /Verbos/ }));
+    const kind = screen.getByLabelText('Tipo de tema');
+    expect(kind).toHaveValue('theme');
+    expect(within(kind).getAllByRole('option').map(option => option.textContent)).toEqual(['Tema', 'Subtema']);
+  });
+
   it('derives a new topic id from its title and lists the change in the review', async () => {
     vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:test'), revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -273,7 +297,7 @@ describe('content editor', () => {
     expect(screen.getByText('El borrador coincide con el contenido publicado.')).toBeInTheDocument();
   });
 
-  it('edits pinyin by syllable and tone, keeps capitals and tags topics with chips', async () => {
+  it('edits pinyin by syllable and tone, keeps capitals and selects topics with chips', async () => {
     render(() => <Editor />);
     await openWord();
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Tono de 好' })).getByRole('radio', { name: '·' }));
