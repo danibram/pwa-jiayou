@@ -31,13 +31,13 @@ describe('vocabulary scope', () => {
     vocabularyStore.selectLists(['hsk-1']);
     const view = page({ query: '爱戴' });
     expect(screen.queryByText('爱戴')).toBeNull();
-    expect(screen.getByText(/^Palabras en HSK 1 · Caracteres/)).toBeTruthy();
+    expect(screen.getByText(/^0 palabras en HSK 1$/)).toBeTruthy();
     view.unmount();
 
     vocabularyStore.selectLists(['hsk-1', 'hsk-6']);
     page({ query: '爱戴' });
     expect(screen.getByText('爱戴')).toBeTruthy();
-    expect(screen.getByText(/^Palabras en HSK 1 y 6 · Caracteres/)).toBeTruthy();
+    expect(screen.getByText(/^1 palabra en HSK 1 y 6$/)).toBeTruthy();
   });
 
   it.each(['龙', '龍', 'lóng', 'dragón'])('finds 龙 outside the studied levels with %s', (query) => {

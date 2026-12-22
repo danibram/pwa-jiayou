@@ -5,8 +5,7 @@ import { groupScreen, type ExplorerPane, type VocabularyBrowseState } from '../s
 import { FAVORITES, personalLists } from '../stores/personalLists';
 import { readRecentGroups } from '../stores/recentGroups';
 import Icon from './Icon';
-import SearchField from './SearchField';
-import SegmentedPicker from './SegmentedPicker';
+import SearchTabs from './SearchTabs';
 import { TopicBar, topicCountsLine, type TopicCounts } from './TopicProgress';
 
 interface Props {
@@ -110,8 +109,9 @@ export default function ExplorerGroups(props: Props) {
   return (
     <div ref={index} onScroll={(event) => props.onBrowse({ scroll: event.currentTarget.scrollTop })}
       class="min-h-0 flex-1 overflow-y-auto pb-5 no-scrollbar">
-      <SearchField class="mt-1" label="Buscar un tema o una lista" placeholder="Tema, lista o nivel"
-        value={props.browse.query} onInput={(query) => props.onBrowse({ query, scroll: 0 })} />
+      <SearchTabs class="mt-1"
+        tabs={{ label: 'Qué ver', options: PANES, value: pane(), onChange: (next) => props.onBrowse({ pane: next, expanded: undefined }) }}
+        search={{ label: 'Buscar un tema o una lista', placeholder: 'Tema, lista o nivel', value: props.browse.query, onInput: (query) => props.onBrowse({ query, scroll: 0 }) }} />
       <Show when={!query()} fallback={
         <>
           <ul aria-label="Temas y listas encontrados" class="mt-2">
@@ -131,8 +131,6 @@ export default function ExplorerGroups(props: Props) {
             )}</For>
           </div>
         </Show>
-        <SegmentedPicker class="mb-1 mt-3" label="Qué ver" options={PANES} value={pane()}
-          onChange={(next) => props.onBrowse({ pane: next, expanded: undefined })} />
         <Show when={pane() === 'temas'}>
           <Section title="Temas" hidden rows={listedThemes().filter(shown)} />
           <Section title="Etiquetas" rows={topicTags().filter(shown)} />
