@@ -31,9 +31,9 @@ const startScreen = () => {
   const fromUrl = urlToScreen(location.href);
   const saved = history.state?.jiayou ? parseScreen(history.state.screen) : undefined;
   if (saved && fromUrl && screenToUrl(saved) === screenToUrl(fromUrl)) {
-    return { screen: reviewOrFallback(saved), previous: history.state.previous, depth: readDepth(history.state) };
+    return { screen: reviewOrFallback(saved), previous: history.state.previous, below: history.state.below, depth: readDepth(history.state) };
   }
-  return { screen: reviewOrFallback(fromUrl ?? homeScreen), previous: undefined, depth: undefined };
+  return { screen: reviewOrFallback(fromUrl ?? homeScreen), previous: undefined, below: undefined, depth: undefined };
 };
 
 /** Keeps the browser history and URL in step with the screen. Call it from the app setup. */
@@ -41,6 +41,8 @@ export function createScreenHistory() {
   const start = startScreen();
   const [screen, setScreen] = createSignal<Screen>(start.screen);
   let previous: Screen['page'] | undefined = start.previous;
+  /** The URL of the entry under this one, which tells one topic from another. */
+  let below: string | undefined = start.below;
   /** Entries between this one and the Home below it. Undefined when a link opened the app elsewhere. */
   let depth: number | undefined = start.screen.page === 'home' ? 0 : start.depth;
   /** The screen that takes the place of the entry a jump back lands on. */
@@ -48,7 +50,7 @@ export function createScreenHistory() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let returning = false;
 
-  const entry = () => ({ jiayou: true, screen: screen(), previous, depth });
+  const entry = () => ({ jiayou: true, screen: screen(), previous, below, depth });
   const cancelSave = () => {
     clearTimeout(timer);
     timer = undefined;
@@ -61,6 +63,7 @@ export function createScreenHistory() {
     if (returning) return;
     if (timer !== undefined) save();
     previous = screen().page;
+    below = screenToUrl(screen());
     depth = next.page === 'home' ? 0 : depth === undefined ? undefined : depth + 1;
     setScreen(next);
     history.pushState(entry(), '', screenToUrl(next));
@@ -96,6 +99,13 @@ export function createScreenHistory() {
     if (depth && canJump(depth)) jump(depth);
     else replace(homeScreen);
   };
+  /** One screen back when something other than Home is below, and Home otherwise. */
+  const goBack = () => {
+    if (returning) return;
+    if (depth && depth > 1 && canJump(1)) jump(1);
+    else goHome();
+  };
+  const isBelow = (target: Screen) => below === screenToUrl(target);
   /** Opens a section right above Home, so Back from it goes to Home and not through what was open. */
   const openSection = (next: Screen) => {
     if (returning) return;
@@ -111,6 +121,7 @@ export function createScreenHistory() {
       returning = false;
       const saved = event.state?.jiayou;
       previous = saved ? event.state.previous : undefined;
+      below = saved ? event.state.below : undefined;
       depth = saved ? readDepth(event.state) : undefined;
       let next = saved ? parseScreen(event.state.screen) : urlToScreen(location.href);
       if (landing) {
@@ -135,5 +146,5 @@ export function createScreenHistory() {
       window.removeEventListener('pagehide', flush);
     });
   });
-  return { screen, push, replace, back, goHome, openSection };
+  return { screen, push, replace, back, isBelow, goBack, goHome, openSection };
 }

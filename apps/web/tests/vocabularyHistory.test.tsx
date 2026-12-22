@@ -108,22 +108,46 @@ describe('Temas on mobile', () => {
     expect(screen.getByRole('button', { name: /^Restaurante,/ })).toBeTruthy();
   });
 
+  it('opens the whole theme from "Todas" in a subtopic opened from the index', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    await click('Ver lo que hay en Comida y bebida');
+    await click(/^Restaurante,/);
+    await title('Restaurante');
+    await click('Bebidas');
+    await title('Bebidas');
+    await click('Todas');
+    await title('Comida y bebida');
+    await click('Volver');
+    await title('Temas');
+  });
+
+  it('finds a list that is still empty, and moves between the parts with the arrows', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    fireEvent.keyDown(await screen.findByRole('radio', { name: 'Temas' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('radio', { name: 'Listas' })).toBeChecked();
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Listas' })).toHaveFocus());
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'favor' } });
+    expect(await screen.findByRole('button', { name: /^Favoritas,/ })).toBeTruthy();
+  });
+
   it('finds a subtopic by name, and takes the text to the word search', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);
     fireEvent.input(await screen.findByRole('searchbox'), { target: { value: 'clasif' } });
     expect(await screen.findByRole('button', { name: /^Clasificadores, Gramática y uso,/ })).toBeTruthy();
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'amar' } });
-    await click('Buscar "amar" en las palabras');
+    await click('Buscar "amar" en mi plan');
     await title('Buscar');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
-    history.back();
+    await click('Volver');
     await title('Temas');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
   });
 
   it('offers what was practised last, with its level filter', async () => {
-    localStorage.setItem('jiayou-recent-groups', JSON.stringify(['comida~23', 'un-tema-borrado']));
+    localStorage.setItem('jiayou-recent-groups', JSON.stringify(['comida~23', 'un-tema-borrado', 'casa~abc']));
     renderWithStore(() => <App />);
     await click(/^Temas/);
     const recent = within(await screen.findByRole('group', { name: 'Practicado hace poco' }));
@@ -182,9 +206,8 @@ describe('the section menu', () => {
     expect(location.pathname).toBe('/');
   });
 
-  it('leaves nothing under Hoy after Volver from a search opened above a topic', async () => {
+  it('goes back to the topic after Volver from a search opened above it', async () => {
     renderWithStore(() => <App />);
-    const start = history.state;
     await open(/^Temas/);
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
     await title('Comida y bebida');
@@ -192,8 +215,8 @@ describe('the section menu', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
     await title('Buscar');
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
-    expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
-    expect(history.state).toEqual(start);
+    await title('Comida y bebida');
+    expect(screen.getByRole('searchbox')).toHaveValue('zzzz');
   });
 
   it('still opens Hoy when the browser has dropped the entries below', async () => {

@@ -1,7 +1,7 @@
 import { Show, type Component } from 'solid-js';
 import Icon from './Icon';
 
-/** The search box of Buscar, of a topic and of the Temas index. */
+/** A round search box with a button to clear it. */
 const SearchField: Component<{
   label: string;
   placeholder: string;

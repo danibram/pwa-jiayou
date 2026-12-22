@@ -26,7 +26,7 @@ import { characterOrWordStub } from '../utils/wordCharacter';
 import { characterStore } from '../stores/characterStore';
 import { allWords, extraWordsOnDevice, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { currentTopics, subtopicsOf, topicById, type Topic } from '../data/topics';
-import { groupCharacters, groupFilter, groupPath, groupTitle, paneOf, sublistsOf, visibleParent } from '../data/explorer';
+import { groupCharacters, groupFilter, groupPath, groupTitle, paneOf, parentOf, sublistsOf } from '../data/explorer';
 import GroupRow from '../components/GroupRow';
 import { loadLevelWords } from '../utils/levelPacks';
 import { FAVORITES, personalLists } from '../stores/personalLists';
@@ -38,7 +38,7 @@ import { vocabularyStore } from '../stores/vocabularyStore';
 import { characterItemId, wordItemId } from '@jiayou/learning/items';
 import { useLearningStore } from '../components/LearningStoreContext';
 import { studyStatusOf } from '@jiayou/learning/progress';
-import type { VocabularyBrowseState, VocabularyPanel } from '../screen';
+import { groupScreen, type VocabularyBrowseState, type VocabularyPanel } from '../screen';
 export type { VocabularyBrowseState } from '../screen';
 
 interface Props {
@@ -220,7 +220,7 @@ const Vocabulario: Component<Props> = (props) => {
     return counts;
   };
   const counts = createMemo(() => countsFor(source().flatMap(row => row.kind === 'word' ? [row.word] : [])));
-  /** Every topic and level at once, reading each word a single time. Lists are few and pick their own words. */
+  /** Every topic and level at once, reading each word a single time. */
   const topicCounts = createMemo(() => {
     const result = new Map<string, TopicCounts>();
     if (!choosingTopic()) return result;
@@ -240,10 +240,12 @@ const Vocabulario: Component<Props> = (props) => {
     }
     return result;
   });
-  const isList = (id: string) => paneOf(id) === 'listas';
-  const countsOf = (id: string): TopicCounts => isList(id)
-    ? countsFor(words().filter(groupFilter(id)))
-    : topicCounts().get(id) ?? { total: 0, learning: 0, mastered: 0 };
+  const listCounts = createMemo(() => {
+    const lists = choosingTopic() ? [...currentTopics().filter(t => t.kind === 'collection'), ...personalLists.lists()] : sublists();
+    return new Map(lists.map(list => [list.id, countsFor(words().filter(groupFilter(list.id)))]));
+  });
+  const countsOf = (id: string): TopicCounts =>
+    listCounts().get(id) ?? topicCounts().get(id) ?? { total: 0, learning: 0, mastered: 0 };
   /** What the session will do today, after the daily cap, said before the tap. */
   const plan = createMemo(() => {
     const preview = topic() ? store.previewPlan('topic', { kind: 'topics', topicIds: chosenTopics() }) : undefined;
@@ -280,8 +282,7 @@ const Vocabulario: Component<Props> = (props) => {
   /** Subtopic or sublist → its visible parent; anything else → Temas list. */
   const back = () => {
     if (selected()) return props.onSelect(undefined);
-    const current = activeTopic();
-    const parent = current?.kind === 'collection' ? visibleParent(current)?.id : current?.parentId;
+    const parent = parentOf(topic())?.id;
     if (parent) {
       return props.onBack({ ...props.browse, topic: parent, query: '', scroll: 0 });
     }
@@ -333,8 +334,8 @@ const Vocabulario: Component<Props> = (props) => {
         <Show when={!props.browse.choosingTopic} fallback={
           <ExplorerGroups browse={props.browse} onBrowse={update} counts={countsOf}
             open={key => {
-              const [id, levels = ''] = key.split('~');
-              update({ topic: id, filter: Array.from(levels, Number), choosingTopic: false, scroll: 0, query: '' });
+              const browse = groupScreen(key)?.browse;
+              if (browse) update(browse);
             }}
             onSearchWords={query => update({ topic: '', filter: [], choosingTopic: false, scroll: 0, query })} />
         }>
@@ -386,6 +387,7 @@ const Vocabulario: Component<Props> = (props) => {
               </div>
             </Show>
           </Show>
+          {/* Only Buscar takes the focus. In a topic the keyboard would cover the words. */}
           <SearchField class="mt-3 animate-rise [animation-delay:90ms]" label="Buscar palabra, pinyin o significado" placeholder="Palabra, pinyin o significado"
             value={query()} onInput={setQuery} autofocus={!props.browse.topic} />
           <Show

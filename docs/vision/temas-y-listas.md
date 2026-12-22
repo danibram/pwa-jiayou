@@ -6,9 +6,9 @@ Konae publicó la versión 12 del catálogo el 15 de diciembre de 2026. La revis
 
 El explorador permite consultar palabras por nivel, por tema y en listas públicas o personales. En Temas se ven por defecto las palabras de todos los niveles. Las listas de nivel incluyen también las que aún no tienen tema. Extra agrupa las palabras sin nivel HSK.
 
-La portada de Temas tiene tres partes, Temas, Listas y HSK. Cada fila nombra lo que contiene, y la flecha de su derecha lo despliega ahí mismo. Tocar la fila abre el tema entero. Solo hay una fila desplegada a la vez.
+La portada de Temas tiene tres partes, Temas, Listas y HSK. Las filas con subtemas o lecciones los nombran, y la flecha de su derecha los despliega ahí mismo. Tocar la fila abre el tema entero. Solo hay una fila desplegada a la vez.
 
-El campo de arriba busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede llevar a la búsqueda de palabras. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
+El campo de arriba busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede buscar entre las palabras del plan. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
 
 Los [16 temas iniciales](../data/temas.md) agrupan palabras por su significado o uso. Cada tema ofrece filtros de subtema. En las listas se puede filtrar por nivel HSK o elegir "Mis niveles" para ver los niveles activos. Los filtros solo cambian la vista.
 
@@ -31,7 +31,7 @@ Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho l
 
 La flecha de la app y el gesto Atrás del navegador recorren el mismo historial. Desde la ficha de 菜单 se vuelve a Restaurante, luego a Comida y bebida, después a Temas y por último a Inicio. Si está abierto el selector de listas o la ficha de un carácter, Atrás lo cierra primero.
 
-Cada pantalla conserva la búsqueda, los niveles seleccionados y la posición de la lista. Cambiar esos filtros no añade pasos al volver. Al cambiar entre subtemas del mismo tema, Atrás vuelve al tema padre. Desde una lección se vuelve a su libro. Si el subtema o la lección se abrió desde la portada de Temas, Atrás y la flecha vuelven a la portada, con la misma parte y la misma fila desplegada. Si abres directamente `/temas/restaurante`, la flecha de la app permite subir a Comida y bebida aunque no hayas pasado por allí.
+Cada pantalla conserva la búsqueda, los niveles seleccionados y la posición de la lista. Cambiar esos filtros no añade pasos al volver. Cambiar entre subtemas del mismo tema tampoco los añade. Si el tema se abrió primero, Atrás vuelve a él. Desde una lección se vuelve a su libro. Si el subtema o la lección se abrió desde la portada de Temas, Atrás y la flecha vuelven a la portada, con la misma parte y la misma fila desplegada. Si abres directamente `/temas/restaurante`, la flecha de la app permite subir a Comida y bebida aunque no hayas pasado por allí.
 
 La pantalla actual guarda el estado del explorador en la entrada del historial. Así una recarga, un repaso y una ficha pueden recuperar la misma selección sin mantener otra copia en la app.
 

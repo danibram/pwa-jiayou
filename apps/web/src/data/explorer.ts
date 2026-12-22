@@ -66,7 +66,8 @@ export const childGroups = (id: string): Group[] => {
   return kind === 'collection' ? sublistsOf(id) : [];
 };
 
-const parentGroup = (id: string): Topic | undefined => {
+/** The group this one is inside of, skipping hidden lists. */
+export const parentOf = (id: string): Topic | undefined => {
   const topic = topicById(id);
   if (topic?.kind === 'collection') return visibleParent(topic);
   return topic?.parentId ? topicById(topic.parentId) : undefined;
@@ -74,7 +75,7 @@ const parentGroup = (id: string): Topic | undefined => {
 
 /** The titles above a group, outermost first: "Comida y bebida". Empty for one that nothing contains. */
 export function groupPath(id: string): string {
-  const parent = parentGroup(id);
+  const parent = parentOf(id);
   return parent ? [groupPath(parent.id), parent.title].filter(Boolean).join(' · ') : '';
 }
 
