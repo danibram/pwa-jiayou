@@ -116,7 +116,7 @@ describe('vocabulary home', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     expect(await screen.findByText('Personas y relaciones', { selector: 'header div' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
-    expect(await screen.findByText('Temas', { selector: 'header div' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Temas' })).toBeTruthy();
     expect(localStorage.getItem('jiayou-topics')).toBeNull();
   });
 });

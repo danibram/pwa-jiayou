@@ -42,7 +42,7 @@ import { groupScreen, type VocabularyBrowseState, type VocabularyPanel } from '.
 export type { VocabularyBrowseState } from '../screen';
 
 interface Props {
-  onBack: (parent?: VocabularyBrowseState) => void;
+  onBack: (parent: VocabularyBrowseState) => void;
   panel?: VocabularyPanel;
   onPanel?: (panel?: VocabularyPanel) => void;
   onStrokes: (char: string) => void;
@@ -285,11 +285,8 @@ const Vocabulario: Component<Props> = (props) => {
     if (parent) {
       return props.onBack({ ...props.browse, topic: parent, query: '', scroll: 0 });
     }
-    if (props.browse.topic) {
-      // Without the index behind, it opens where this group is listed.
-      return props.onBack({ topic: '', filter: [], query: '', choosingTopic: true, scroll: 0, pane: paneOf(props.browse.topic) });
-    }
-    props.onBack();
+    // Without the index behind, it opens where this group is listed.
+    props.onBack({ topic: '', filter: [], query: '', choosingTopic: true, scroll: 0, pane: paneOf(props.browse.topic) });
   };
 
   const setFilter = (filter: number[]) => update({ filter, scroll: 0 });
@@ -318,14 +315,17 @@ const Vocabulario: Component<Props> = (props) => {
 
   return (
     <div class="screen">
-      <div class="animate-rise">
-        <TopBar
-          title={selected() ? 'Palabra' : props.browse.choosingTopic ? 'Temas' : props.browse.topic ? topicTitle(props.browse.topic) : 'Buscar'}
-          subtitle={!selected() && groupPath(topic()) ? `En ${groupPath(topic())}` : undefined}
-          onBack={back}
-          backLabel="Volver"
-        />
-      </div>
+      {/* Temas and Buscar have the bottom menu, which says where you are and leads out, so they need no top bar. */}
+      <Show when={selected() || props.browse.topic} fallback={<h1 class="sr-only">{props.browse.choosingTopic ? 'Temas' : 'Buscar'}</h1>}>
+        <div class="animate-rise">
+          <TopBar
+            title={selected() ? 'Palabra' : topicTitle(props.browse.topic)}
+            subtitle={!selected() && groupPath(topic()) ? `En ${groupPath(topic())}` : undefined}
+            onBack={back}
+            backLabel="Volver"
+          />
+        </div>
+      </Show>
       <Show when={loading() && props.browse.choosingTopic}><p role="status" class="text-sm text-ink-soft">Cargando catálogo…</p></Show>
       <Show when={loadError() && needsCatalog()}><button class="text-sm text-seal min-h-11" onClick={loadCatalog}>Faltan niveles. Reintentar descarga</button></Show>
       <Show when={picking()} keyed>{word => <ListPicker word={word} close={() => showPanel()} />}</Show>

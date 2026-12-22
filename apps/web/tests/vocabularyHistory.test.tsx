@@ -39,7 +39,7 @@ describe('vocabulary browser history', () => {
 });
 
 describe('Temas on mobile', () => {
-  const title = (text: string) => screen.findByText(text, { selector: 'header div' });
+  const title = (text: string) => screen.findByText(text, { selector: 'header div, h1' });
   const click = async (name: string | RegExp) => fireEvent.click(await screen.findByRole('button', { name }));
 
   it('uses the same steps for Back, Forward and Volver, without adding steps for HSK or search', async () => {
@@ -71,7 +71,8 @@ describe('Temas on mobile', () => {
     await title('Comida y bebida');
     history.back();
     await title('Temas');
-    await click('Volver');
+    expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
+    history.back();
     expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
   });
 
@@ -154,7 +155,8 @@ describe('Temas on mobile', () => {
     await click('Buscar "amar" en mi plan');
     await title('Buscar');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
-    await click('Volver');
+    expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
+    history.back();
     await title('Temas');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
   });
@@ -210,7 +212,7 @@ describe('Temas on mobile', () => {
 });
 
 describe('the section menu', () => {
-  const title = (text: string) => screen.findByText(text, { selector: 'header div' });
+  const title = (text: string) => screen.findByText(text, { selector: 'header div, h1' });
   const menu = () => screen.queryByRole('navigation', { name: 'Secciones' });
   const open = async (name: RegExp) => fireEvent.click(within(await screen.findByRole('navigation', { name: 'Secciones' })).getByRole('button', { name }));
 
@@ -245,7 +247,7 @@ describe('the section menu', () => {
     expect(location.pathname).toBe('/');
   });
 
-  it('goes back to the topic after Volver from a search opened above it', async () => {
+  it('goes back to the topic from a search opened above it', async () => {
     renderWithStore(() => <App />);
     await open(/^Temas/);
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
@@ -253,7 +255,7 @@ describe('the section menu', () => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
     fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
     await title('Buscar');
-    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    history.back();
     await title('Comida y bebida');
     expect(screen.getByRole('searchbox')).toHaveValue('zzzz');
   });

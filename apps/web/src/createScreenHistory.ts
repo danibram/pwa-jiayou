@@ -99,12 +99,6 @@ export function createScreenHistory() {
     if (depth && canJump(depth)) jump(depth);
     else replace(homeScreen);
   };
-  /** One screen back when something other than Home is below, and Home otherwise. */
-  const goBack = () => {
-    if (returning) return;
-    if (depth && depth > 1 && canJump(1)) jump(1);
-    else goHome();
-  };
   const isBelow = (target: Screen) => below === screenToUrl(target);
   /** Opens a section right above Home, so Back from it goes to Home and not through what was open. */
   const openSection = (next: Screen) => {
@@ -146,5 +140,5 @@ export function createScreenHistory() {
       window.removeEventListener('pagehide', flush);
     });
   });
-  return { screen, push, replace, back, isBelow, goBack, goHome, openSection };
+  return { screen, push, replace, back, isBelow, goHome, openSection };
 }
