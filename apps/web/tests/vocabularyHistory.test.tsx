@@ -315,6 +315,8 @@ describe('the section menu', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
     await title('Tus caracteres');
     await open(/^Hoy/);
+    // Asking for a role among 174 characters is slow enough to use up the wait on a busy machine.
+    await waitFor(() => expect(location.pathname).toBe('/'));
     fireEvent.click(await screen.findByRole('button', { name: 'Opciones' }));
     await title('Opciones');
     expect(menu()).toBeNull();

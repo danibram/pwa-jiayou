@@ -2,7 +2,11 @@ import '@testing-library/jest-dom';
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
+import { configure } from '@solidjs/testing-library';
 import { beforeEach } from 'vitest';
+
+// Reading the roles of a whole page takes seconds on a busy machine, past the default wait of one second.
+configure({ asyncUtilTimeout: 5_000 });
 
 // Vite writes the content manifest into the build; tests read the committed copy, which
 // tests/contentManifest.test.ts keeps equal to the files.
