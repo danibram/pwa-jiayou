@@ -18,7 +18,7 @@ Por ejemplo, una persona que estudia HSK 1 puede abrir Comida y bebida, elegir R
 
 Cada nivel HSK, lista, tema y subtema ofrece dos ejercicios.
 
-- "Recordar significado" pregunta qué significa cada palabra.
+- "Practicar palabras" pregunta qué significa cada palabra.
 - "Escribir caracteres" enseña los trazos de cada carácter, pide calcarlo y después escribirlo de memoria. Luego pasa al siguiente.
 
 El significado también avanza por rondas, de quince palabras nuevas como mucho, o diez si todas están en el plan. Un tema o un nivel empieza por HSK 1 y sube. Una lista sigue su propio orden, así que un libro va lección a lección. Primero salen los repasos pendientes de esa lista, después las palabras que nunca se han visto y, cuando no queda ninguna, las que hace más tiempo que se vieron. Al terminar, la app dice cuántas quedan y ofrece seguir. Una palabra vista en un tema cuenta como vista en todos los demás.

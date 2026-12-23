@@ -10,7 +10,8 @@ export type SealState = StudyStatus | 'due';
 const SEAL: Record<SealState, { glyph: string; label: string; detail: string; class: string }> = {
   new: { glyph: '新', label: 'Nueva', detail: 'Aún no la has estudiado.', class: 'bg-seal text-raised dark:text-paper' },
   due: { glyph: '复', label: 'Para repasar hoy', detail: 'Toca repasarla hoy.', class: 'bg-seal text-raised dark:text-paper' },
-  learning: { glyph: '学', label: 'Aprendiendo', detail: 'La estás aprendiendo.', class: 'border-2 border-gold text-gold' },
+  learning: { glyph: '学', label: 'Vista', detail: 'La estás aprendiendo.', class: 'border-2 border-gold text-gold' },
+  recalled: { glyph: '记', label: 'Recordada', detail: 'La has recordado otro día sin pistas.', class: 'border-2 border-gold bg-gold/15 text-gold' },
   mastered: { glyph: '熟', label: 'Dominada', detail: 'La recuerdas con soltura.', class: 'bg-jade text-raised dark:text-paper' },
 };
 

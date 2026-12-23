@@ -1,18 +1,20 @@
-import { Component, Show } from 'solid-js';
+import { Component } from 'solid-js';
 
-/** The Home taxonomy. Every page names a status with these words and these dots. */
-export type StudyStatus = 'new' | 'learning' | 'mastered';
+/** The Home taxonomy. Every page names a status with these words and these dots. Only words can be `recalled`. */
+export type StudyStatus = 'new' | 'learning' | 'recalled' | 'mastered';
 
 export const statusWord = (status: StudyStatus, feminine: boolean, count = 1) => {
   const many = count !== 1;
-  if (status === 'learning') return 'aprendiendo';
+  if (status === 'learning') return feminine ? (many ? 'vistas' : 'vista') : 'aprendiendo';
+  if (status === 'recalled') return many ? 'recordadas' : 'recordada';
   if (status === 'mastered') return feminine ? (many ? 'dominadas' : 'dominada') : many ? 'dominados' : 'dominado';
   return feminine ? (many ? 'nuevas' : 'nueva') : many ? 'nuevos' : 'nuevo';
 };
 
 const DOT: Record<StudyStatus, string> = {
   new: 'bg-line',
-  learning: 'bg-gold',
+  learning: 'bg-gold/45',
+  recalled: 'bg-gold',
   mastered: 'bg-jade',
 };
 
@@ -30,40 +32,27 @@ export const StatusTag: Component<{ status: StudyStatus; feminine: boolean; clas
 
 export interface TopicCounts {
   total: number;
-  learning: number;
-  mastered: number;
-  /** Met only in practice outside the plan, so they have no reviews and still count as new. */
-  seen?: number;
+  /** Words recalled so far, in Hoy or in any list. */
+  recalled: number;
+  /** Words seen, the recalled ones included. */
+  met: number;
 }
 
 const pct = (part: number, total: number) => (total ? (part / total) * 100 : 0);
 
-/** Thin jade and gold line under a topic row, the same colours as Home's bar. */
+/** Thin line under a group, with its recalled words and then the ones only seen. */
 export const TopicBar: Component<{ counts: TopicCounts; class?: string }> = (props) => (
   <span class={`flex h-1 overflow-hidden rounded-full bg-line/70 ${props.class ?? ''}`} aria-hidden="true">
-    <span class="h-full bg-jade" style={{ width: `${pct(props.counts.mastered, props.counts.total)}%` }} />
-    <span class="h-full bg-gold" style={{ width: `${pct(props.counts.learning, props.counts.total)}%` }} />
-    <span class="h-full bg-gold/40" style={{ width: `${pct(props.counts.seen ?? 0, props.counts.total)}%` }} />
+    <span class="h-full bg-gold" style={{ width: `${pct(props.counts.recalled, props.counts.total)}%` }} />
+    <span class="h-full bg-gold/45" style={{ width: `${pct(props.counts.met - props.counts.recalled, props.counts.total)}%` }} />
   </span>
 );
 
-/** "37 palabras, sin empezar" or "37 palabras: 3 dominadas, 9 aprendiendo". The noun follows `feminine`. */
-export const topicCountsLine = (counts: TopicCounts, feminine: boolean) => {
-  const noun = feminine ? (counts.total === 1 ? 'palabra' : 'palabras') : counts.total === 1 ? 'carácter' : 'caracteres';
-  const head = `${counts.total} ${noun}`;
-  const seen = counts.seen ?? 0;
-  const started = counts.learning + counts.mastered + seen;
-  if (started === 0) return `${head}, sin empezar`;
-  if (counts.mastered === counts.total) return `${head}, ${feminine ? 'todas dominadas' : 'todos dominados'}`;
-  const parts: string[] = [];
-  if (counts.mastered > 0) parts.push(`${counts.mastered} ${statusWord('mastered', feminine, counts.mastered)}`);
-  if (counts.learning > 0) parts.push(`${counts.learning} aprendiendo`);
-  if (seen > 0) parts.push(`${seen} ${feminine ? (seen === 1 ? 'vista' : 'vistas') : seen === 1 ? 'visto' : 'vistos'}`);
-  return `${head}: ${parts.join(', ')}`;
+/** "37 palabras, sin empezar", "37 palabras, 4 vistas" or "12 de 37 recordadas". */
+export const topicCountsLine = ({ total, recalled, met }: TopicCounts) => {
+  const words = `${total} ${total === 1 ? 'palabra' : 'palabras'}`;
+  if (met === 0) return `${words}, sin empezar`;
+  if (recalled === 0) return `${words}, ${met} ${met === 1 ? 'vista' : 'vistas'}`;
+  if (recalled === total) return total === 1 ? '1 palabra, recordada' : `${words}, todas recordadas`;
+  return `${recalled} de ${total} recordadas`;
 };
-
-export const TopicCountsText: Component<{ counts: TopicCounts; feminine: boolean }> = (props) => (
-  <Show when={props.counts.total > 0}>
-    <span class="tabular-nums">{topicCountsLine(props.counts, props.feminine)}</span>
-  </Show>
-);

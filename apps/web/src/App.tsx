@@ -1,6 +1,7 @@
 import { Component, createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from 'solid-js';
 import { captureScreen } from './analytics';
 import Acerca from './pages/Acerca';
+import Caracteres from './pages/Caracteres';
 import Opciones from './pages/Opciones';
 import Progreso from './pages/Progreso';
 import Home from './pages/Home';
@@ -16,6 +17,8 @@ import { parentOf } from './data/explorer';
 import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
+  WEAK_CHARACTERS,
+  isFrontPage,
   initialBrowse,
   sectionOf,
   trazosScreen,
@@ -29,6 +32,7 @@ import { createScreenHistory, practiceOrigin } from './createScreenHistory';
 import { BUNDLED_LEVEL } from './data/catalog';
 import { hasUsedApp, loadInstalledPacks, readInstalledLevels, saveStudyMedia, writeInstalledLevels } from './utils/levelPacks';
 import RiceGrid from './components/RiceGrid';
+import MistCurtain from './components/MistCurtain';
 import SectionMenu from './components/SectionMenu';
 import { useLearningStore } from './components/LearningStoreContext';
 
@@ -82,7 +86,7 @@ const initialGate = (): 'welcome' | 'choose' | 'app' => {
 const App: Component = () => {
   const store = useLearningStore();
   onMount(() => recordBetaDay(store.today()));
-  const { screen, push, replace, back, isBelow, goHome, openSection } = createScreenHistory();
+  const { screen, push, replace, back, isBelow, cameFrom, goHome, openSection } = createScreenHistory();
   const vocabulary = createMemo(() => {
     const current = screen();
     return current.page === 'vocabulario' ? current : undefined;
@@ -139,11 +143,23 @@ const App: Component = () => {
     push(target.page === 'vocabulario' && target.wordId ? { ...target, returnTo: 'home' } : target);
   };
 
+  const openWater = () => {
+    const current = screen();
+    return current.page === 'home' ? current.water : undefined;
+  };
+  const optionsSection = () => {
+    const current = screen();
+    return current.page === 'opciones' ? current.section : undefined;
+  };
+  const charactersPage = () => {
+    const current = screen();
+    return current.page === 'caracteres' ? current : undefined;
+  };
   const section = createMemo(() => sectionOf(screen()));
   const chooseSection = (next: Section) => {
+    if (next === 'hoy') return isFrontPage(screen()) ? undefined : goHome();
     if (next === section()) return;
-    if (next === 'hoy') return goHome();
-    if (next === 'trazos') return push({ page: 'trazos', focus: { kind: 'level' }, from: screen() });
+    if (next === 'trazos') return openSection({ page: 'caracteres' });
     openSection({ page: 'vocabulario', topic: next === 'temas' });
   };
 
@@ -200,11 +216,12 @@ const App: Component = () => {
           )}
         </Match>
         <Match when={screen().page === 'acerca'}>
-          <Acerca onBack={goHome} />
+          <Acerca onBack={() => back({ page: 'opciones' })} />
         </Match>
         {/* Outside the gate: the development reset closes the store and must not unmount the page. */}
         <Match when={screen().page === 'opciones'}>
-          <Opciones onBack={goHome} onManageLists={openLists} />
+          <Opciones section={optionsSection()} onBack={() => (optionsSection() ? back({ page: 'opciones' }) : goHome())}
+            onOpen={section => push({ page: 'opciones', section })} onManageLists={openLists} onAbout={() => push({ page: 'acerca' })} />
         </Match>
         <Match when={true}>
         <LearningGate>
@@ -212,12 +229,19 @@ const App: Component = () => {
         <Match when={screen().page === 'progreso'}>
           <Progreso onBack={goHome} onNavigate={navigate} />
         </Match>
+        <Match when={charactersPage()} keyed>
+          {page => <Caracteres weak={page.weak} onWriteOne={openStrokes}
+            onWrite={weak => {
+              if (weak) replace({ page: 'caracteres', weak: true });
+              push({ page: 'trazos', focus: weak ? { kind: 'group', key: WEAK_CHARACTERS } : { kind: 'level' }, from: screen() });
+            }} />}
+        </Match>
         <Match when={screen().page === 'home'}>
-          <Home onNavigate={navigate} />
+          <Home water={openWater()} onNavigate={navigate} onLeaveWater={() => back(homeScreen)} />
         </Match>
         <Match when={screen().page === 'vocabulario'}>
           <Vocabulario
-            onBack={parent => back({ page: 'vocabulario', browse: parent })}
+            onBack={parent => back(cameFrom('home') ? homeScreen : { page: 'vocabulario', browse: parent })}
             onStrokes={openStrokes}
             browse={browse()}
             onBrowse={changeBrowse}
@@ -240,8 +264,10 @@ const App: Component = () => {
             }}
             practiceId={review.practiceId}
             resume={review.resume}
+            fromRiver={cameFrom('home')}
             onBack={() => {
-              // Home owns __all__, __more__ and __weak__. A topic session returns to its saved list.
+              // From the river everything returns to it. Any other topic session returns to its saved list.
+              if (cameFrom('home')) return back(homeScreen);
               const origin = practiceOrigin(review.practiceId);
               if (origin.page === 'home') goHome();
               else back(origin);
@@ -256,6 +282,7 @@ const App: Component = () => {
       </Switch>
       {/* A session opened before the log is ready would show the error of an answer nobody gave. */}
       <Show when={store.ready() && section()}><SectionMenu active={section()} onOpen={chooseSection} /></Show>
+      <MistCurtain />
       </Show>
     </div>
   );

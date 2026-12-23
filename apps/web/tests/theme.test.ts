@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  cycleTheme,
   initTheme,
   isDark,
   resolvesDark,
@@ -27,18 +26,14 @@ describe('theme preference', () => {
     expect(resolvesDark('light')).toBe(false);
   });
 
-  it('cycles system → dark → light → system', () => {
-    expect(cycleTheme()).toBe('dark');
+  it('applies and saves the chosen look', () => {
+    setThemePreference('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(isDark()).toBe(true);
     expect(localStorage.getItem('jiayou-theme')).toBe('dark');
-
-    expect(cycleTheme()).toBe('light');
+    setThemePreference('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('jiayou-theme')).toBe('light');
-
-    expect(cycleTheme()).toBe('system');
-    expect(localStorage.getItem('jiayou-theme')).toBe('system');
   });
 
   it('restores a saved preference on init', () => {

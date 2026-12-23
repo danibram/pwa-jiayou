@@ -1,6 +1,11 @@
 import { Component, createMemo, For, onMount, Show } from 'solid-js';
 import type { FirstRecall } from '@jiayou/learning/progress';
 import { deviceLocalDayRule } from '@jiayou/learning/scheduler';
+import MistOpening from './MistOpening';
+import PhraseReward from './PhraseReward';
+import type { Phrase } from '@jiayou/content';
+import { TopicBar } from '../../TopicProgress';
+import type { MistLift } from '../../../utils/mistMap';
 import RecallResult from '../RecallResult';
 import BetaFeedback from '../../BetaFeedback';
 import Icon from '../../Icon';
@@ -39,6 +44,12 @@ export interface SummaryItemResult {
 export interface SessionSummaryProps {
   /** The words this session moved up a memory step. */
   stepsUp?: readonly { label: string; to: keyof typeof STEP_LABEL }[];
+  /** The topic or list practised, and how many of its words are recalled by now. */
+  group?: { title: string; recalled: number; total: number };
+  /** The sentences whose words the learner has all met since this session. */
+  phrases?: readonly Phrase[];
+  /** The waters whose mist this session thinned or opened. */
+  mist?: readonly MistLift[];
   recalls?: readonly FirstRecall[];
   todaySession?: boolean;
   onContinueToday?: () => void;
@@ -260,6 +271,15 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
               )}</Show>
             </div>
           </Show>
+          <Show when={props.mist?.length}><MistOpening lifts={props.mist!} /></Show>
+          <Show when={props.group}>{(group) => (
+            <section class="mt-4 rounded-tile border border-line bg-surface p-4 text-left" aria-label="Avance de la lista">
+              <h3 class="font-display text-lg leading-snug">{group().title}</h3>
+              <p class="mt-0.5 text-sm tabular-nums">{group().recalled} de {group().total} recordadas</p>
+              <TopicBar counts={{ ...group(), met: group().recalled }} class="mt-2" />
+              <Show when={group().recalled === 0}><p class="mt-2 text-sm text-ink-soft">Cuentan desde otro día, cuando las recuerdes sin pistas.</p></Show>
+            </section>
+          )}</Show>
           <Show when={props.stepsUp?.length}>{(count) => (
             <section class="study-reward mt-4 rounded-tile border border-gold/50 bg-gold/10 p-4 text-left" aria-label="Palabras que suben de escalón" data-testid="summary-steps">
               <h3 class="font-display text-lg font-semibold">{count() === 1 ? '1 palabra sube' : `${count()} palabras suben`} de escalón</h3>
@@ -271,6 +291,7 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
               )}</For>
             </section>
           )}</Show>
+          <Show when={props.phrases?.length}><PhraseReward read={props.phrases!} /></Show>
           <Show when={props.recalls}>{rows => (
             <RecallResult rows={rows()} today={deviceLocalDayRule.localDay(props.now ?? Date.now())} />
           )}</Show>

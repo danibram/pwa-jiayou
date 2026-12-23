@@ -1,3 +1,4 @@
+import { levelMist, mistLifts } from '../src/utils/mistMap';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -47,16 +48,18 @@ it('persists by word id and keeps distinct readings separate', () => {
 });
 
 it('filters by HSK and commits several memberships together without activating a level', async () => {
-  const [browse, setBrowse] = createSignal<VocabularyBrowseState>({ topic: 'restaurante', query: '', scroll: 0, choosingTopic: false });
+  const [browse, setBrowse] = createSignal<VocabularyBrowseState>({ topic: 'comida', query: '', scroll: 0, choosingTopic: false });
+  const [wordId, setWordId] = createSignal<string>();
   const practice = vi.fn();
-  const { store } = renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={() => {}} onStrokes={() => {}}
+  const { store } = renderWithStore(() => <Vocabulario onSelect={setWordId} wordId={wordId()} onBack={() => {}} onStrokes={() => {}}
     browse={browse()} onBrowse={setBrowse} onWrite={() => {}} onPractice={practice} />);
   await store.init();
   const filters = within(screen.getByRole('group', { name: 'Filtrar por nivel' }));
   fireEvent.click(filters.getByText('Mis niveles'));
   expect(screen.queryByText('菜单')).toBeNull();
   fireEvent.click(filters.getByText('HSK 3'));
-  fireEvent.click(screen.getByLabelText('Guardar 菜单 en listas'));
+  fireEvent.click(screen.getByRole('button', { name: /^菜单,/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar en una lista' }));
   fireEvent.click(screen.getByText('Crear lista'));
   fireEvent.input(screen.getByLabelText('Nombre de la lista'), { target: { value: 'Viaje' } });
   fireEvent.click(screen.getByText('Crear'));
@@ -127,5 +130,34 @@ it('allows ten off-plan words with no daily allowance left and keeps them out of
   expect(new Set(plan.cards.map(c => c.itemId))).toEqual(new Set(words.map(w => wordItemId(w.id))));
   expect(plan.counts.newItems).toBe(0);
   expect(store.previewPlan('today')?.cards).toEqual([]);
+  store.close();
+});
+
+it('lifts the mist of its level when a word of a list is recalled on another day, and keeps it out of Hoy', async () => {
+  const clock = testClock();
+  const store = testLearningStore({ clock: clock.now, dayRule: utcRule });
+  personalLists.save(menu.id, new Set([list.id]), [list]);
+  const practise = async () => {
+    const session = createLearningSession({ store, mode: 'topic', scope, checkKnown: false });
+    await session.ready;
+    await finish(session);
+    return { id: session.sessionId()! };
+  };
+  await store.init();
+  const first = await practise();
+  expect(levelMist(3, store).recalled).toBe(0);
+  expect(mistLifts([], store.newlyRecalled(first.id), store)).toEqual([]);
+
+  clock.advance(DAY);
+  const second = await practise();
+  expect(store.events().at(-1)).toMatchObject({ type: 'practice', outsidePlan: true, exercise: { skill: 'meaning', format: 'free-recall' } });
+  expect(levelMist(3, store).recalled).toBe(1);
+  expect(mistLifts([], store.newlyRecalled(second.id), store)).toMatchObject([{ water: { level: 3 }, newlyMet: 0, newlyRecalled: 1, recalled: 1 }]);
+  expect(store.state(item)).toMatchObject({ state: 'new', eligibleFrom: null });
+  expect(store.previewPlan('today')?.cards.some((card) => card.itemId === item)).toBe(false);
+
+  renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={() => {}} onStrokes={() => {}} wordId={menu.id}
+    browse={{ topic: 'restaurante', query: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} onWrite={() => {}} onPractice={() => {}} />, store);
+  expect(screen.getByRole('button', { name: /^Recordada\./ })).toBeTruthy();
   store.close();
 });

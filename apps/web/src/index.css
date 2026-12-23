@@ -40,6 +40,8 @@
     --action: 20 54 58;
     --on-action: 246 236 214;
     --cobalt: 23 49 107;
+    --veil: 244 230 200;
+    --cloud: 253 248 236;
 
     /* Tones stay off seal, jade and gold. Neutral is full ink. */
     --tone-1: 31 75 153;
@@ -73,6 +75,8 @@
     --grid: 246 236 214;
     --action: 240 192 108;
     --on-action: 20 40 42;
+    --veil: 74 112 118;
+    --cloud: 122 158 160;
 
     --tone-1: 164 200 255;
     --tone-2: 208 192 250;
@@ -155,6 +159,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -193,16 +198,287 @@
     @apply btn bg-jade text-raised shadow-lift dark:text-paper hover:brightness-105;
   }
 
-  /* The river, painted by day and by night. It fades into the page below and behind the header. */
-  .landscape {
-    background-image: url('./assets/paisaje-dia.webp');
-    background-size: cover;
-    background-position: 50% 100%;
-    mask-image: linear-gradient(to bottom, black 62%, transparent);
+  /* The river page. The picture always fits between the header and the foot, so nothing on it scrolls
+     unless the page is too short for six labels, as on a phone held sideways. */
+  .river {
+    @apply relative mx-auto w-full max-w-[40rem] overflow-hidden;
+    /* The page runs under the menu, so it keeps its height when a water hides the menu. */
+    height: max(100dvh, 33rem);
+    margin-bottom: calc(-1 * var(--menu));
+    container-type: size;
+    --top: calc(max(env(safe-area-inset-top), 0.75rem) + 2.75rem);
+    --half: 1.75rem;
+    --foot: calc(14.25rem + max(env(safe-area-inset-bottom), 0.75rem));
   }
 
-  html.dark .landscape {
-    background-image: url('./assets/paisaje-noche.webp');
+  /*
+   * The labels sit between 16% and 80% of the picture, half a label past each end. That part has to fit.
+   * A short page squeezes the picture down to 1.24 times its width before it gets narrower than the page.
+   */
+  .river-map {
+    position: absolute;
+    --free: calc(100cqh - var(--top) - var(--foot) - 2 * var(--half));
+    --h: min(179.2cqw, var(--free) / 0.64);
+    --w: min(100cqw, var(--h) / 1.24);
+    --left: calc(50cqw - var(--w) / 2);
+    --up: calc(var(--top) + var(--half) + (var(--free) - var(--h) * 0.64) / 2 - var(--h) * 0.16);
+    --s: 1;
+    width: var(--w);
+    height: var(--h);
+    left: var(--left);
+    top: var(--up);
+    transform-origin: calc(var(--fx) * 100%) calc(var(--fy) * 100%);
+    transition: transform 900ms cubic-bezier(0.45, 0, 0.15, 1);
+  }
+
+  /* The camera: the water goes to the upper middle, and the picture still covers the page's edges. */
+  .river-near,
+  .river-through {
+    --s: 2;
+    transform:
+      translate(
+        clamp(
+          100cqw - var(--left) - var(--w) * (var(--fx) + (1 - var(--fx)) * var(--s)),
+          50cqw - var(--left) - var(--w) * var(--fx),
+          var(--w) * var(--fx) * (var(--s) - 1) - var(--left)
+        ),
+        clamp(
+          100cqh - 13rem - var(--up) - var(--h) * (var(--fy) + (1 - var(--fy)) * var(--s)),
+          34cqh - var(--up) - var(--h) * var(--fy),
+          var(--h) * var(--fy) * (var(--s) - 1) - var(--up)
+        )
+      )
+      scale(var(--s));
+  }
+
+  .river-through {
+    --s: 3.4;
+    transition: transform 720ms cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+
+  /* On a wide window the page is a column, and the zoomed picture melts into the paper at its sides. */
+  @media (min-width: 41rem) {
+    .river::after {
+      content: '';
+      @apply pointer-events-none absolute inset-0;
+      background: linear-gradient(to right, rgb(var(--paper)), transparent 9%, transparent 91%, rgb(var(--paper)));
+    }
+  }
+
+  .river-map .mist-map {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .river-map .water-label {
+    transition: opacity 260ms ease-out;
+  }
+
+  .river-near .water-label,
+  .river-through .water-label {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .river-header {
+    @apply absolute inset-x-0 top-0 z-[1] flex items-center gap-2 px-4;
+    padding-top: max(env(safe-area-inset-top), 0.75rem);
+  }
+
+  .river-foot {
+    z-index: 1;
+    @apply absolute inset-x-0 bottom-0 px-4 pt-10;
+    padding-bottom: calc(var(--menu) + max(env(safe-area-inset-bottom), 0.625rem));
+    background: linear-gradient(transparent, rgb(var(--paper) / 0.94) 2.75rem);
+  }
+
+  /* Clouds between the learner and the water. They grow past the page as the camera goes down. */
+  .river-clouds {
+    @apply pointer-events-none absolute inset-0;
+    opacity: 0;
+  }
+
+  .river-clouds > span:nth-child(1) { inset: 8% 25% 58% -45%; }
+  .river-clouds > span:nth-child(2) { inset: 26% -50% 38% 20%; }
+  .river-clouds > span:nth-child(3) { inset: 50% 5% 14% -35%; }
+
+  .river-clouds-passing {
+    animation: clouds-pass 1000ms ease-in-out both;
+  }
+
+  /* Mist over the whole screen. It closes over the map and lifts from the session. */
+  .mist-curtain {
+    @apply fixed inset-0 z-[60] overflow-hidden;
+    background: rgb(var(--veil) / 0);
+    animation: curtain-close 720ms ease-in both;
+  }
+
+  .mist-curtain > span {
+    animation: curtain-gather 720ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  }
+
+  .mist-curtain > span:nth-child(1) { --from: -90%, -12%; inset: -12% -60% 42% -80%; }
+  .mist-curtain > span:nth-child(2) { --from: 90%, 0%; inset: 14% -80% 14% -50%; }
+  .mist-curtain > span:nth-child(3) { --from: -80%, 14%; inset: 42% -40% -14% -90%; }
+  .mist-curtain > span:nth-child(4) { --from: 85%, 20%; inset: 52% -90% -22% -40%; }
+
+  .mist-curtain-lifting {
+    pointer-events: none;
+    animation: curtain-lift 760ms ease-out both;
+  }
+
+  .mist-curtain-lifting > span {
+    animation: curtain-scatter 760ms ease-out both;
+  }
+
+  /* Behind the cards of a session: the water it opens, under mist that thins with every word. */
+  .session-water {
+    @apply pointer-events-none fixed inset-x-0 top-0 mx-auto max-w-[40rem];
+    height: 40dvh;
+    mask-image: linear-gradient(to bottom, black 35%, transparent);
+  }
+
+  /* The six waters, with a bank of clouds over each one. */
+  .mist-map {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 768 / 1376;
+    background: url('./assets/aguas-dia.webp') center / 100% 100%;
+  }
+
+  html.dark .mist-map {
+    background-image: url('./assets/aguas-noche.webp');
+  }
+
+  /* The painting melts into the page at its edges. */
+  .mist-map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(var(--paper)), transparent 7%, transparent 94%, rgb(var(--paper))),
+      linear-gradient(to right, rgb(var(--paper)), transparent 3%, transparent 97%, rgb(var(--paper)));
+  }
+
+  /* One picture holds two clouds, one over the other, so the banks of a water differ. */
+  .cloud,
+  .river-clouds > span,
+  .mist-curtain > span {
+    position: absolute;
+    background: rgb(var(--cloud));
+    mask: url('./assets/nubes.webp') 0 0 / 100% 200% no-repeat;
+  }
+
+  .cloud[data-side='right'],
+  .river-clouds > span:nth-child(even),
+  .mist-curtain > span:nth-child(even) {
+    mask-position: 0 100%;
+  }
+
+  .cloud {
+    --way: -1;
+    opacity: calc(0.97 * (1 - 0.45 * var(--thin)) * (1 - var(--clear)));
+    translate: calc(-50% + var(--way) * (10% * var(--thin) + 55% * var(--clear))) -50%;
+    animation: cloud-drift 16s ease-in-out infinite alternate;
+  }
+
+  .cloud[data-side='right'] {
+    --way: 1;
+  }
+
+  /* A slice of the map, held where its water is. */
+  .mist-strip {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .mist-strip > div {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  .water-label {
+    @apply absolute z-10 flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-ink/30 bg-surface/90 py-1 pl-3 pr-4 text-ink shadow-lift;
+  }
+
+  .water-label-planned {
+    @apply border-transparent bg-action text-on-action;
+  }
+
+  @container (max-height: 620px) {
+    .river-map {
+      --half: 1.125rem;
+    }
+
+    .water-label {
+      @apply min-h-9 gap-1.5 py-0 pl-2 pr-3;
+    }
+
+    .water-label small {
+      display: none;
+    }
+  }
+
+  .water-due {
+    @apply absolute -right-1.5 -top-2 min-w-[1.375rem] rounded-full bg-seal px-1.5 text-center text-xs font-semibold leading-[1.375rem] tabular-nums text-raised dark:text-paper;
+  }
+
+  /* A right answer. Both start invisible, so without motion nothing is left on the screen. */
+  .splash {
+    position: absolute;
+  }
+
+  /* Ink that spreads through the paper from the finger. It takes the ragged edge of a cloud. */
+  .splash-wash {
+    position: absolute;
+    --r: calc(13rem + 0.9rem * var(--heat));
+    inset: calc(-0.62 * var(--r)) calc(-1 * var(--r));
+    background: rgb(var(--jade));
+    mask: url('./assets/nubes.webp') 0 100% / 100% 200% no-repeat;
+    opacity: 0;
+    animation: splash-wash 900ms cubic-bezier(0.1, 0.65, 0.3, 1) both;
+  }
+
+  .splash-ring {
+    @apply absolute rounded-full border-jade;
+    inset: -7rem;
+    border-width: 8px;
+    opacity: 0;
+    animation: splash-ring 620ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  }
+
+  .splash-drop {
+    position: absolute;
+    width: calc(var(--size) * 1.7);
+    height: var(--size);
+    margin: calc(var(--size) / -2) calc(var(--size) * -0.85);
+    border-radius: 60% 40% 45% 55% / 55% 50% 50% 45%;
+    background: rgb(var(--jade));
+    opacity: 0;
+    animation: splash-drop 720ms cubic-bezier(0.12, 0.75, 0.3, 1) both;
+  }
+
+  .splash-drop[data-tone='1'] { background: rgb(var(--gold)); }
+  .splash-drop[data-tone='2'] { background: rgb(var(--tone-1)); }
+
+  .praise-seal {
+    @apply absolute flex flex-col items-center gap-0.5 rounded-xl bg-seal px-3.5 pb-1.5 pt-2.5 text-raised shadow-card dark:text-paper;
+    top: calc(max(env(safe-area-inset-top), 0.75rem) + 3.75rem);
+    right: max(1.25rem, 50% - 18.75rem);
+    opacity: 0;
+    animation: praise-seal 1450ms both;
+  }
+
+  .praise-seal > span {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .praise-seal > small {
+    @apply text-xs font-semibold;
   }
 
   /* The word sits in the well of a porcelain plate. Short screens keep the plain squares, which are larger. */
@@ -245,6 +521,17 @@
     }
   }
 
+  .switch {
+    @apply relative h-[1.875rem] w-[3.125rem] shrink-0 cursor-pointer appearance-none rounded-full bg-line transition-colors duration-200 checked:bg-jade;
+  }
+  .switch::after {
+    content: '';
+    @apply absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-raised shadow-lift transition-transform duration-200 dark:bg-paper;
+  }
+  .switch:checked::after {
+    transform: translateX(1.25rem);
+  }
+
   .eyebrow {
     @apply text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-faint;
   }
@@ -256,7 +543,7 @@
   }
 
   .section-menu {
-    @apply mx-auto w-full max-w-[40rem] px-4;
+    @apply relative z-10 mx-auto w-full max-w-[40rem] px-4;
     height: var(--menu);
     padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
   }
@@ -336,6 +623,61 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+
+@keyframes clouds-pass {
+  0% { opacity: 0; transform: scale(0.8); }
+  45% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+
+@keyframes curtain-close {
+  35% { background: rgb(var(--veil) / 0); }
+  100% { background: rgb(var(--veil)); }
+}
+
+@keyframes curtain-lift {
+  from { background: rgb(var(--veil)); }
+  55%, 100% { background: rgb(var(--veil) / 0); }
+}
+
+@keyframes curtain-gather {
+  from { opacity: 0; transform: translate(var(--from)); }
+  40% { opacity: 1; }
+}
+
+@keyframes curtain-scatter {
+  50% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--from)) scale(1.3); }
+}
+
+@keyframes splash-wash {
+  0% { opacity: 0.75; transform: scale(0.08); }
+  45% { opacity: 0.42; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes splash-ring {
+  0% { opacity: 1; transform: scale(0.08); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes splash-drop {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateX(0.5rem) scale(0.5, 1); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--reach)) scale(0.5); }
+}
+
+@keyframes praise-seal {
+  0% { opacity: 0; transform: scale(2.3) rotate(-16deg); }
+  13% { opacity: 1; transform: scale(0.92) rotate(5deg); }
+  20%, 78% { opacity: 1; transform: scale(1) rotate(4deg); }
+  100% { opacity: 0; transform: scale(1) rotate(4deg) translateY(-0.75rem); }
 }
 
 @keyframes stamp {
@@ -428,33 +770,6 @@
     }
   }
 }
-
-  @media (min-width: 1024px) {
-    .home-layout {
-      display: grid;
-      max-width: 68rem;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      grid-template-areas:
-        'header header'
-        'today daily'
-        'today modes'
-        'action modes'
-        'action about';
-      grid-template-rows: auto auto auto auto auto;
-      align-content: center;
-      column-gap: 2.5rem;
-      row-gap: 1rem;
-      padding: 2rem;
-    }
-
-    .home-header { grid-area: header; margin-bottom: 1.5rem; }
-    .home-today { grid-area: today; margin: 0; padding: 2rem; }
-    .home-daily { grid-area: daily; margin: 0; padding: 1rem; }
-    .home-modes { grid-area: modes; margin: 0; align-self: start; }
-    .home-action { grid-area: action; margin: 0; padding: 0; align-self: end; }
-    .home-about { grid-area: about; margin: 0; justify-self: end; }
-  }
-
 
 @media (prefers-reduced-motion: no-preference) {
   .study-reward {

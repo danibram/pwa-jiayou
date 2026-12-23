@@ -16,11 +16,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('starts Hoy at 你好 and resumes even if local preferences go missing', async () => {
+it('starts Hoy at the first word of the first sentence and resumes even if local preferences go missing', async () => {
   const track = vi.spyOn(analytics, 'captureWelcome');
   const { store, unmount } = mount();
   fireEvent.click(await screen.findByRole('button', { name: 'Empezar con 5 palabras' }, { timeout: 5000 }));
-  expect(await screen.findByRole('group', { name: '你好' })).toBeVisible();
+  expect(await screen.findByRole('group', { name: '你' })).toBeVisible();
   expect((await store.activeSession('today'))?.queue).toHaveLength(10);
   expect(track.mock.calls).toEqual([['started'], ['completed']]);
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -29,8 +29,8 @@ it('starts Hoy at 你好 and resumes even if local preferences go missing', asyn
   localStorage.clear();
   history.replaceState(null, '', '/');
   renderWithStore(() => <App />, store);
-  fireEvent.click(await screen.findByRole('button', { name: /^Continuar sesión/ }, { timeout: 5000 }));
-  expect(await screen.findByRole('group', { name: '我' })).toBeVisible();
+  fireEvent.click(await screen.findByRole('button', { name: /^Seguir donde lo dejaste/ }, { timeout: 5000 }));
+  expect(await screen.findByRole('group', { name: '今天' })).toBeVisible();
   store.close();
 });
 
@@ -38,7 +38,7 @@ it('keeps a deep link and offers import without committing a choice', async () =
   history.replaceState(null, '', '/temas/comida');
   const { store } = mount();
   fireEvent.click(await screen.findByText('Importar progreso'));
-  expect(screen.getByText('Importar copia')).toBeVisible();
+  expect(screen.getByText('Abrir una copia')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
   fireEvent.click(screen.getByText('Empezar con 5 palabras'));
   expect(await screen.findByText('Comida y bebida', { selector: 'header div' })).toBeVisible();
@@ -50,7 +50,7 @@ it('keeps a deep link and offers import without committing a choice', async () =
 it('keeps existing settings without requiring a downloaded level', async () => {
   learningSettings.update({ todayNewPerDay: 15 });
   const { store } = mount();
-  expect(await screen.findByRole('button', { name: 'Aprender 10 palabras' }, { timeout: 5000 })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Empezar HSK 1, 10 palabras nuevas' }, { timeout: 5000 })).toBeVisible();
   expect(learningSettings.settings().todayNewPerDay).toBe(15);
   store.close();
 });
@@ -68,7 +68,7 @@ it('imports an actual backup before choosing a plan and skips welcome on reload'
   fireEvent.click(await screen.findByText('Importar progreso', {}, { timeout: 5000 }));
   const file = new File([backup], 'progress.json', { type: 'application/json' });
   Object.defineProperty(file, 'text', { value: async () => backup });
-  fireEvent.change(screen.getByLabelText('Importar copia'), { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [file] } });
   fireEvent.click(await screen.findByText('Combinar con mi progreso'));
   expect(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 })).toBeVisible();
   expect(store.events()).toHaveLength(1);

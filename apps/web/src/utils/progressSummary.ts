@@ -1,4 +1,5 @@
-import { summarizeProgress, type ProgressSummary } from '@jiayou/learning/progress';
+import { itemKind } from '@jiayou/learning/items';
+import { isRecalled, memoryStep, summarizeProgress, type ProgressSummary } from '@jiayou/learning/progress';
 import type { ItemId } from '@jiayou/learning/types';
 import type { LearningStore } from '../stores/learningStore';
 
@@ -11,6 +12,14 @@ export const summarizeLearning = (itemIds: readonly ItemId[], store: LearningSto
     now,
     store.dayRule(),
   );
+
+/** A word the learner has: recalled in Hoy or in any list, or above that in the plan. The map, the lists and the topics all count these. */
+export const isWordRecalled = (itemId: ItemId, store: LearningStore): boolean =>
+  isRecalled(memoryStep(store.status(itemId), store.state(itemId), store.recalledItems().has(itemId)));
+
+/** Every word recalled so far. Read from the log, so words of a level that is not on the device count too. */
+export const recalledWords = (store: LearningStore): ItemId[] =>
+  [...new Set(store.events().map((event) => event.itemId))].filter((itemId) => itemKind(itemId) === 'word-meaning' && isWordRecalled(itemId, store));
 
 /** The name of each step and what it means, from the highest, for one word and for several. */
 export const STEP_LABEL = {

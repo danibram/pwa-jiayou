@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { characterStore } from '../src/stores/characterStore';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
 import { wordsInLists } from '../src/stores/studyLists';
-import { applyListChoice, downloadState, loadInstalledPacks, loadSelectedWords, packsForWords, readInstalledLevels, saveStrokePack, saveStudyMedia, strokePackName } from '../src/utils/levelPacks';
+import { applyListChoice, downloadState, loadInstalledPacks, loadSelectedWords, packsForWords, readInstalledLevels, saveStrokePack, saveStudyMedia, strokePackName, strokeUrlsFor } from '../src/utils/levelPacks';
 import { loadStrokeData } from '../src/utils/strokeData';
+import { phrasesOf } from '../src/data/phrases';
 import { allWords, hasLevelWords, levelWords, removeLevelWords, wordCount } from '../src/data/vocabulary';
 
 /** What the server sends for a level's pack list, or for its word list (packs/hskN/words.json). */
@@ -51,13 +52,13 @@ describe('level packs', () => {
       if (url.includes('syllables.json')) return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
       if (url.includes('/strokes/')) return new Response(strokeJson, { status: 200, headers: { 'content-type': 'application/json' } });
       if (url.endsWith('.mp3')) return new Response('audio', { status: 200, headers: { 'content-type': 'audio/mpeg' } });
-      const level = url.includes('hsk3') ? 3 : url.includes('hsk2') ? 2 : 0;
+      const level = Number(/hsk([2-6])/.exec(url)?.[1] ?? 0);
       if (!level || url.includes('fail')) return new Response('', { status: 404 });
       return new Response(body(level, url), { status: 200, headers: { 'Content-Type': 'application/json' } });
     });
   });
 
-  it('downloads the packs a level\'s words use, and only the strokes those words need', async () => {
+  it('downloads the packs a level\'s words use, every stroke of a studied level, and from other packs only what those words need', async () => {
     const progress: number[] = [];
     await applyListChoice(['hsk-1', 'hsk-2'], (done, total) => progress.push(total - done));
     // HSK 2 words borrow nine HSK 3 characters, so that list comes too.
@@ -68,6 +69,8 @@ describe('level packs', () => {
     expect(characterStore.state.selectedLevels).toEqual([1, 2]);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2']);
     expect(progress.at(-1)).toBe(0);
+    const files = new Set(stored.keys());
+    expect(strokeUrlsFor(2).filter((url) => !files.has(url))).toEqual([]);
     const strokes = (level: number) => [...stored.keys()].filter((key) => key.includes(`/hsk${level}/strokes/`)).length;
     expect(strokes(3)).toBeGreaterThan(0);
     expect(strokes(3)).toBeLessThan(20);
@@ -80,6 +83,14 @@ describe('level packs', () => {
     expect(readInstalledLevels()).toEqual([1, 2]);
     expect(characterStore.state.selectedLevels).toEqual([1]);
     expect([...stored.keys()].some((key) => key.includes('hsk3'))).toBe(false);
+  });
+
+  it('keeps the words of the levels its sentences read when only HSK 3 is chosen', async () => {
+    await applyListChoice(['hsk-3']);
+    expect(hasLevelWords(2)).toBe(true);
+    expect(phrasesOf([3]).phrases.length).toBeGreaterThan(0);
+    await applyListChoice(['hsk-1']);
+    expect(hasLevelWords(2)).toBe(false);
   });
 
   it('stops a missing stroke download offline and can resume online', async () => {

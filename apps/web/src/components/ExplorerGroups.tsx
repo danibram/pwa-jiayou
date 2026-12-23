@@ -1,5 +1,5 @@
 import { createMemo, For, onMount, Show, type Component } from 'solid-js';
-import { childGroups, groupLabel, groupPath, groupTitle, levelGroups, paneOf, publicLists, searchGroups, type Group } from '../data/explorer';
+import { childGroups, groupLabel, groupPath, groupTitle, isList, levelGroups, publicLists, searchGroups, type Group } from '../data/explorer';
 import { listedThemes, topicById, topicTags } from '../data/topics';
 import { groupScreen, type ExplorerPane, type VocabularyBrowseState } from '../screen';
 import { FAVORITES, personalLists } from '../stores/personalLists';
@@ -21,11 +21,10 @@ interface Props {
 const PANES: { value: ExplorerPane; label: string }[] = [
   { value: 'temas', label: 'Temas' },
   { value: 'listas', label: 'Listas' },
-  { value: 'hsk', label: 'HSK' },
 ];
 
 const Progress: Component<{ counts: TopicCounts }> = (props) => (
-  <Show when={props.counts.learning + props.counts.mastered + (props.counts.seen ?? 0)}>
+  <Show when={props.counts.met}>
     <TopicBar counts={props.counts} class="mt-1" />
   </Show>
 );
@@ -35,8 +34,8 @@ export default function ExplorerGroups(props: Props) {
   onMount(() => { index.scrollTop = props.browse.scroll; });
   const isLevel = (id: string) => /^level-[1-6]$/.test(id);
   /** Lists and HSK levels show even when empty or not downloaded. A topic or Extra without words does not. */
-  const shown = (group: Group) => isLevel(group.id) || paneOf(group.id) === 'listas' || props.counts(group.id).total > 0;
-  const countsLine = (id: string, counts: TopicCounts) => isLevel(id) && !counts.total ? 'sin descargar' : topicCountsLine(counts, true);
+  const shown = (group: Group) => isLevel(group.id) || isList(group.id) || props.counts(group.id).total > 0;
+  const countsLine = (id: string, counts: TopicCounts) => isLevel(id) && !counts.total ? 'sin descargar' : topicCountsLine(counts);
   const query = createMemo(() => props.browse.query.trim());
   const pane = () => props.browse.pane ?? 'temas';
   const saved = readRecentGroups();
@@ -82,7 +81,7 @@ export default function ExplorerGroups(props: Props) {
               return (
                 <li>
                   <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-tile px-2 text-left active:bg-ink/5"
-                    aria-label={`${child.title}${child.id === row.group.id ? ` de ${row.group.title}` : ''}, ${topicCountsLine(childCounts(), true)}`} onClick={() => props.open(child.id)}>
+                    aria-label={`${child.title}${child.id === row.group.id ? ` de ${row.group.title}` : ''}, ${topicCountsLine(childCounts())}`} onClick={() => props.open(child.id)}>
                     <span class="min-w-0 flex-1">
                       <span class="block text-sm leading-tight" classList={{ 'font-medium': child.id === row.group.id }}>{child.title}</span>
                       <Progress counts={childCounts()} />
@@ -138,10 +137,7 @@ export default function ExplorerGroups(props: Props) {
         </Show>
         <Show when={pane() === 'listas'}>
           <Section title="Mis listas" rows={personalLists.lists()} />
-          <Section title="Listas públicas" rows={publicLists()} />
-        </Show>
-        <Show when={pane() === 'hsk'}>
-          <Section title="Niveles" hidden rows={levelGroups.filter(shown)} />
+          <Section title="Listas públicas" rows={[...publicLists(), ...levelGroups.filter(group => group.id === 'level-0' && shown(group))]} />
         </Show>
       </Show>
     </div>

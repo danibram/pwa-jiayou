@@ -35,11 +35,11 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
     const first = open();
     await click('Empezar con 5 palabras');
     await click('Continuar');
-    await screen.findByRole('group', { name: '我' }, { timeout: 5000 });
+    await screen.findByRole('group', { name: '今天' }, { timeout: 5000 });
     first.unmount();
     const resumed = open();
-    await click(/^Continuar sesión/);
-    await screen.findByRole('group', { name: '我' }, { timeout: 5000 });
+    await click(/^Seguir donde lo dejaste/);
+    await screen.findByRole('group', { name: '今天' }, { timeout: 5000 });
     await finish();
     expect(screen.getByTestId('summary-tomorrow')).toHaveTextContent('5 repasos');
     expect(screen.queryByRole('region', { name: 'Recuerdo a la primera' })).toBeNull();
@@ -48,17 +48,19 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
     learningSettings.update({ todayNewPerDay: 0 });
     day = 2;
     const second = open();
-    await click('Repasar 5 palabras');
+    await click('Repasar, 5 repasos');
     await finish();
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Niebla que se abre' })).toHaveTextContent(/HSK 1: 5 palabras recordadas más, 5 de \d+/);
     await click('Ver mi progreso');
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
     second.unmount();
 
     day = 14;
     open();
-    await click('Repasar 5 palabras');
+    await click('Repasar, 5 repasos');
     await finish();
+    expect(screen.queryByRole('region', { name: 'Niebla que se abre' })).toBeNull();
     const result = score().getByText('5 de 5 repasos');
     expect(result).toBeVisible();
     await click('Enviar comentario');

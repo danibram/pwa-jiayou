@@ -11,7 +11,7 @@ import { wordIdOf, wordItemId } from '@jiayou/learning/items';
 export const MORE_ID = '__more__';
 export const WEAK_ID = '__weak__';
 export const ALL_ID = '__all__';
-const TOPIC_PREFIX = 'topic:';
+export const TOPIC_PREFIX = 'topic:';
 
 export interface WordSessionTarget {
   mode: SessionMode;

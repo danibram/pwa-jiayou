@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
+import { characterStore } from '../src/stores/characterStore';
 import { vocabulary } from './fixtures/levelWords';
 import { renderWithStore } from './fixtures/learningStore';
 
@@ -13,15 +14,15 @@ describe('vocabulary browser history', () => {
   it('goes back to Home and forward into the same card of a word review', async () => {
     const { store } = renderWithStore(() => <App />);
     const home = history.state;
-    fireEvent.click(await screen.findByRole('button', { name: 'Aprender 10 palabras' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Empezar HSK 1/ }));
     const review = history.state;
     fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events()).toHaveLength(1));
-    const second = (await store.activeSession('today'))!;
+    const second = (await store.activeSessions())[0]!;
     const shown = second.queue[second.position].exposure!.answer.characters;
 
     window.dispatchEvent(new PopStateEvent('popstate', { state: home }));
-    expect(await screen.findByRole('button', { name: /^Continuar sesión · Hoy/ }, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Seguir donde lo dejaste, Hoy/ }, { timeout: 8000 })).toBeInTheDocument();
     window.dispatchEvent(new PopStateEvent('popstate', { state: review }));
     expect(await screen.findByRole('group', { name: shown })).toBeInTheDocument();
     expect(store.events()).toHaveLength(1);
@@ -50,23 +51,23 @@ describe('Temas on mobile', () => {
     expect(location.pathname).toBe('/temas/comida');
     const list = screen.getByRole('region', { name: 'Resultados' });
     fireEvent.scroll(list, { target: { scrollTop: 304 } });
-    await click('Restaurante');
-    expect(location.pathname).toBe('/temas/restaurante');
+    await click('Alimentos');
+    expect(location.pathname).toBe('/temas/alimentos');
     const depth = history.length;
     await click('HSK 3');
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'menú' } });
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'pan' } });
     expect(history.length).toBe(depth);
-    await click(/^菜单,/);
+    await click(/^面包,/);
     await click('Volver');
-    await title('Restaurante');
-    expect(screen.getByRole('searchbox')).toHaveValue('menú');
+    await title('Alimentos');
+    expect(screen.getByRole('searchbox')).toHaveValue('pan');
     expect(screen.getByRole('button', { name: 'HSK 3', pressed: true })).toBeTruthy();
     history.back();
     await title('Comida y bebida');
     await waitFor(() => expect(screen.getByRole('region', { name: 'Resultados' }).scrollTop).toBe(304));
     history.forward();
-    await title('Restaurante');
-    expect(screen.getByRole('searchbox')).toHaveValue('menú');
+    await title('Alimentos');
+    expect(screen.getByRole('searchbox')).toHaveValue('pan');
     await click('Volver');
     await title('Comida y bebida');
     history.back();
@@ -76,24 +77,27 @@ describe('Temas on mobile', () => {
     expect(await screen.findByRole('button', { name: 'Opciones' })).toBeTruthy();
   });
 
-  it('dismisses the list picker before leaving a level and keeps the index in history', async () => {
+  it('dismisses the list picker before leaving a word and keeps the index in history', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);
-    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
-    await click(/^HSK 1,/);
-    await click('Guardar 爱 en listas');
+    await click(/^Comida y bebida,/);
+    await click(/^菜,/);
+    await click('Guardar en una lista');
     expect(screen.getByRole('dialog')).toBeTruthy();
     history.back();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await title('HSK 1');
+    await title('Palabra');
+    history.back();
+    await title('Comida y bebida');
+    history.back();
+    await title('Temas');
+    fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
+    await click(/^Favoritas,/);
+    await title('Favoritas');
     history.back();
     await title('Temas');
     // The index comes back on the part it was left on.
-    expect(screen.getByRole('radio', { name: 'HSK' })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: 'Listas' }));
-    await click(/^Favoritas,/);
-    history.back();
-    await title('Temas');
+    expect(screen.getByRole('radio', { name: 'Listas' })).toBeChecked();
   });
 
   it('opens a subtopic from its theme in the index, and Volver finds the theme still open', async () => {
@@ -117,7 +121,7 @@ describe('Temas on mobile', () => {
     expect(inside.getAllByRole('button')[0]).toHaveAccessibleName(/^Todas las palabras de Comida y bebida,/);
     fireEvent.click(inside.getAllByRole('button')[0]);
     await title('Comida y bebida');
-    expect(screen.getByRole('button', { name: /^Recordar significado/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Practicar palabras/ })).toBeTruthy();
   });
 
   it('opens the whole theme from "Todas" in a subtopic opened from the index', async () => {
@@ -273,12 +277,14 @@ describe('the section menu', () => {
     renderWithStore(() => <App />);
     await title('Buscar');
     await open(/^Temas/);
-    fireEvent.click(await screen.findByRole('radio', { name: 'HSK' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar un tema o una lista' }));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'hsk 6' } });
     fireEvent.click(await screen.findByRole('button', { name: /^HSK 6,/ }));
     expect(await screen.findByText(/^2500 palabras/)).toBeTruthy();
   });
 
   it('leaves the screen to a topic, a session and the settings', async () => {
+    characterStore.selectLevels([1]);
     renderWithStore(() => <App />);
     await open(/^Temas/);
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
@@ -287,13 +293,23 @@ describe('the section menu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     await title('Temas');
     await open(/^Trazos/);
+    // Trazos has a front page with the menu. Its session covers it.
+    await title('Tus caracteres');
+    expect(menu()).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /^Escribir ?\d/ }));
     await waitFor(() => expect(menu()).toBeNull());
     fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
-    await title('Temas');
+    await title('Tus caracteres');
     await open(/^Hoy/);
     fireEvent.click(await screen.findByRole('button', { name: 'Opciones' }));
     await title('Opciones');
     expect(menu()).toBeNull();
-    expect(screen.getByRole('button', { name: /Cambiar tema/ })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'Aspecto' })).toBeTruthy();
+    // A part of Opciones goes back to it, and from there to Hoy.
+    fireEvent.click(screen.getByRole('button', { name: /^Voz/ }));
+    await title('Voz');
+    expect(location.pathname).toBe('/opciones/voz');
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    await title('Opciones');
   });
 });

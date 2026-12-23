@@ -1,3 +1,4 @@
+import { levelMist, mistLifts, waterView } from '../utils/mistMap';
 import { agree, countNoun } from '../utils/countNoun';
 import { Component, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import TopBar from '../components/TopBar';
@@ -21,12 +22,21 @@ import SessionSummary, { wordChip, type SummaryItemResult } from '../components/
 import { useLearningStore } from '../components/LearningStoreContext';
 import { topicById } from '../data/topics';
 import { loadLevelWords } from '../utils/levelPacks';
-import { catalogWords, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
+import { allWords, catalogWords, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
+import { groupFilter, levelOfGroup } from '../data/explorer';
+import { isWordRecalled } from '../utils/progressSummary';
+import { wordItemId } from '@jiayou/learning/items';
 import { leadSense } from '@jiayou/content';
 import { characterExample, characterGloss } from '../utils/wordParts';
 import { levelRank } from '../utils/wordOrder';
 import { stopSpeech } from '../utils/speech';
 import { ALL_ID, MORE_ID, sessionTarget } from '../utils/wordSessions';
+import { waterOf } from '../utils/riverStart';
+import type { Water } from '../data/waters';
+import WaterStrip from '../components/WaterStrip';
+import { missingWords, phrasesRead, planPhrases } from '../utils/phraseFocus';
+import { phrasesOf } from '../data/phrases';
+import PhraseLine from '../components/PhraseLine';
 import { learningSettings } from '../persistence/learningSettings';
 import { createLearningSession, createSessionSummary } from '../stores/learningSessionStore';
 import { vocabularyStore } from '../stores/vocabularyStore';
@@ -40,6 +50,8 @@ interface Props {
   /** Continue the stored session when it matches. False builds a new one; answers already given stay. */
   resume: boolean;
   practiceId?: string;
+  /** The session was opened from the river, so leaving it goes back there. */
+  fromRiver?: boolean;
   /** Starts another word session, for example `__more__` from an empty review. Undefined is Hoy. */
   onPractice?: (practiceId?: string) => void;
 }
@@ -61,6 +73,11 @@ const relatedWord = (entry: VocabularyEntry) =>
 
 /** What the page adds under an answer: every other use, a sentence, the characters, close words and a word sharing a character. Everything opens in place. */
 const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: string) => void; onWord: (id: string) => void }> = (props) => {
+  const store = useLearningStore();
+  const phrase = createMemo(() => {
+    const { id, level } = props.entry;
+    return planPhrases().byWord.get(id) ?? (level && phrasesOf([level]).byWord.get(id));
+  });
   const related = () => relatedWord(props.entry);
   const example = () => (!related() && props.entry.characters.length === 1 ? characterExample(props.entry.simplified) : undefined);
   const count = () => props.entry.characters.length;
@@ -68,7 +85,6 @@ const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: strin
     <div class="mx-auto w-full max-w-[34rem] pt-2 text-left" data-testid="word-details">
       {/* The whole meaning first: every use by part of speech, with how it is used. */}
       <WordSenses word={props.entry} compact omitLead={!props.entry.senses[0]?.note} heading={props.entry.senses[0]?.note ? 'Significado' : undefined} class="border-t border-line pt-4" />
-      <WordExample word={props.entry} onCharacter={props.onCharacter} class="mt-4 border-t border-line pt-4" />
       <section class="mt-4 border-t border-line pt-4" aria-label="Caracteres">
         <h3 class="eyebrow">{count() > 1 ? 'Sus caracteres' : 'El carácter'}</h3>
         <div class="mt-2 grid gap-2" style={{ 'grid-template-columns': `repeat(${Math.min(count(), 4)}, minmax(0, 1fr))` }}>
@@ -89,6 +105,15 @@ const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: strin
           }}</For>
         </div>
       </section>
+      <Show when={phrase()}>{(goal) => (
+        <section class="mt-4 border-t border-line pt-4" aria-label="La frase de esta palabra">
+          <h3 class="eyebrow">Su frase</h3>
+          <PhraseLine phrase={goal()} missing={missingWords(goal(), store).filter((id) => id !== props.entry.id)} onCharacter={props.onCharacter} class="mt-1 text-[1.625rem]" />
+          <Show when={goal().pinyin}>{(reading) => <Pinyin text={reading()} class="mt-0.5 block text-sm" />}</Show>
+          <p class="mt-1 text-sm text-ink-soft">{goal().spanish}</p>
+        </section>
+      )}</Show>
+      <WordExample word={props.entry} omit={phrase()?.chinese} onCharacter={props.onCharacter} class="mt-4 border-t border-line pt-4" />
       <WordRelations word={props.entry} onOpenWord={props.onWord} />
       <Show when={related()}>{(other) => (
         <section class="mt-4 border-t border-line pt-4" aria-label="Aparece en">
@@ -170,7 +195,8 @@ const VocabularyReview: Component<Props> = (props) => {
 
   const group = target.topicIds?.[0]?.split('~')[0];
   const list = group && (group.startsWith('level-') || group.startsWith('my-') || topicById(group)?.kind === 'collection');
-  const exitLabel = () => target.wordId ? 'Volver a la palabra' : list ? 'Volver a la lista' : target.topicIds ? 'Volver al tema' : 'Volver al inicio';
+  const ownLevel = target.topicIds?.length === 1 ? levelOfGroup(target.topicIds[0]) : undefined;
+  const exitLabel = () => target.wordId ? 'Volver a la palabra' : props.fromRiver ? 'Volver al río' : list ? 'Volver a la lista' : target.topicIds ? 'Volver al tema' : 'Volver al inicio';
 
   const taughtToday = () => store.newBudget(target.mode).taught;
 
@@ -193,7 +219,7 @@ const VocabularyReview: Component<Props> = (props) => {
     return 'Todo al día';
   };
   const emptyBody = () => {
-    if (leftOut('not-in-pool')) return 'Marca su nivel en Inicio para estudiarla.';
+    if (leftOut('not-in-pool')) return 'Marca su nivel en Opciones para estudiarla.';
     if (leftOut('new-budget-day')) {
       return target.topicIds
         ? (list ? 'Esta lista te espera mañana.' : many ? 'Estos temas te esperan mañana.' : 'Este tema te espera mañana.')
@@ -208,7 +234,7 @@ const VocabularyReview: Component<Props> = (props) => {
     if (target.mode === 'topic') return 'Prueba a cambiar los filtros o comprueba la conexión para cargar las palabras.';
     if (target.mode === 'review-all') return 'El repaso solo pregunta las palabras que ya has visto. Empieza aprendiendo unas pocas.';
     if (target.mode === 'weak') return 'Ninguna palabra que hayas fallado sigue floja.';
-    if (target.mode === 'more-words') return 'Has visto todas las palabras de los niveles marcados. Marca otro nivel en Inicio.';
+    if (target.mode === 'more-words') return 'Has visto todas las palabras de los niveles marcados. Empieza otro nivel en el río.';
     return 'No te quedan palabras para repasar ahora.';
   };
   /** The empty state's way forward: Hoy when it has work, learning when there is nothing to review, review when the cap is spent. */
@@ -241,6 +267,28 @@ const VocabularyReview: Component<Props> = (props) => {
       return word ? [{ label: word.simplified, to }] : [];
     });
   });
+  const recalled = createMemo(() => {
+    const id = session.sessionId();
+    return session.view.state === 'finished' && id ? store.newlyRecalled(id) : [];
+  });
+  const firstSeen = () => summary().items.filter((item) => item.firstSeen).map((item) => item.itemId);
+  const mist = createMemo(() => session.view.state === 'finished' ? mistLifts(firstSeen(), recalled(), store) : []);
+  /** The water of the first card. It stays for the whole session, also when Hoy mixes levels. */
+  const water = createMemo<Water | undefined>((found) => found ?? waterOf(ownLevel ?? currentEntry()?.level));
+  /** How far the session got, 0 to 1. */
+  const reached = () => {
+    const words = session.view.words;
+    return words?.total ? Math.min(1, (words.progress ?? words.done) / words.total) : 0;
+  };
+  /** Where the topic or list stands after the session. */
+  const groupProgress = createMemo(() => {
+    if (!target.topicIds || session.view.state !== 'finished' || (ownLevel && mist().length)) return undefined;
+    const filters = target.topicIds.map(groupFilter);
+    const words = allWords().filter((word) => filters.some((matches) => matches(word)));
+    return { title: target.heading, total: words.length, recalled: words.filter((word) => isWordRecalled(wordItemId(word.id), store)).length };
+  });
+  const phrases = createMemo(() => session.view.state === 'finished' && !empty()
+    ? phrasesRead(firstSeen(), store) : []);
   const summaryItems = (): SummaryItemResult[] =>
     summary().items.map((item) => {
       const entry = entryOf(item.itemId);
@@ -253,7 +301,12 @@ const VocabularyReview: Component<Props> = (props) => {
 
   return (
     <div class="screen">
-      <div class="animate-rise">
+      <Show when={onCard() && water()}>{(open) => (
+        <div class="session-water" aria-hidden="true">
+          <WaterStrip class="h-full" view={{ ...waterView(open(), levelMist(open().level, store)), thin: reached() }} />
+        </div>
+      )}</Show>
+      <div class="relative animate-rise">
         {/* On a card the back arrow lives in the progress row; the title bar comes back around it. */}
         <Show when={!onCard()}>
           <TopBar title={target.heading} onBack={props.onBack} backLabel="Volver" />
@@ -282,6 +335,9 @@ const VocabularyReview: Component<Props> = (props) => {
             <SessionSummary
               recalls={sessionRecalls()}
               stepsUp={stepsUp()}
+              mist={mist()}
+              phrases={phrases()}
+              group={groupProgress()}
               todaySession={target.mode === 'today'}
               onContinueToday={target.mode === 'today' && session.view.state === 'finished' && store.previewPlan('today')?.cards.length
                 ? props.onPractice : undefined}

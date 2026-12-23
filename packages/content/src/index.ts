@@ -5,6 +5,7 @@ export * from './contracts.ts';
 export * from './senses.ts';
 export * from './relations.ts';
 export * from './vocabulary.ts';
+export * from './phrases.ts';
 export * from './topic.ts';
 export * from './revision.ts';
 export * from './manifest.ts';

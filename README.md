@@ -26,7 +26,8 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 - [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners save personal lists locally and can practise words outside their plan without scheduling reviews.
 - Every word opens its characters. A character sheet shows the gloss HSK uses, the dictionary definition, radical, stroke count, an example word, and the other words that use it.
 - Home shows a word of the day.
-- A bottom menu opens Hoy, Temas, Trazos and Buscar. It hides in sessions, topics, words and settings. Trazos shows how many characters are due.
+- A bottom menu opens Hoy, Temas, Trazos and Buscar. It hides in sessions, topics, words and settings. Trazos opens Tus caracteres, a grid with how each character of your levels is going, and its badge counts the ones due.
+- A topic, level or list switches between its words and its characters. Search and level filters appear from 20 words up.
 
 ### Escribir (stroke order)
 
@@ -36,21 +37,21 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ### Audio
 
-Opciones offers three voice modes. "China continental" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "TTS" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
+Opciones offers three voice modes. "China" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "Voz del dispositivo" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
 
 ### Offline and updates
 
 - The app shell, fonts and HSK 1 are precached by the service worker. Each level's pack (its words, character list, strokes and clips) goes into a cache of its own, named after a hash of that pack's files, so a release that changes HSK 4 leaves HSK 2 alone.
-- Opciones shows what is saved, how much storage it uses, and whether a new version is waiting.
+- Studied levels download on their own, with their audio and strokes. "Usar sin internet" in Opciones shows what is saved, how much storage it uses, and whether a new version is waiting. Strokes of other levels can be downloaded there.
 - A banner offers new versions. The app checks hourly and when it comes back to the foreground.
 
 ### Backup
 
-Opciones exports a JSON file with word progress, character progress and daily counters (format version 3). Older files that carry a `myWords` list still import; the list is ignored. Import accepts version 2 and the older character-only map. If local storage fails, a notice offers to retry, export, or recover the last saved copy.
+"Copia de seguridad" in Opciones saves a JSON file with the learning log, the studied levels, the personal lists with Favoritas, and the study pace. Files from before the learning log hold nothing the app can import, and the screen says so. If local storage fails, a notice offers to retry, export, or recover the last saved copy.
 
 ### Look and feel
 
-- Blue and green on silk, painted by day (light theme) and by night (dark theme). Words of up to three characters sit on a porcelain plate on screens at least 700 px tall. A button in Opciones cycles system, dark and light.
+- Blue and green on silk, painted by day (light theme) and by night (dark theme). Words of up to three characters sit on a porcelain plate on screens at least 700 px tall. Opciones offers automatic, day and night.
 - Pinyin is coloured by tone.
 - Characters render in LXGW WenKai, subset to the app's characters, so printed shapes match handwritten strokes.
 - Installable PWA, portrait first, judged at a 390px viewport.
@@ -141,7 +142,7 @@ An npm workspaces monorepo. Run every command from the repository root. Packages
 apps/
 ├── web/                   the PWA (Solid, Vite, Workbox)
 │   ├── src/
-│   │   ├── pages/         Home, Listas, Vocabulario, VocabularyReview, Trazos, Opciones, Acerca
+│   │   ├── pages/         Home, Progreso, Caracteres, Trazos, Vocabulario, VocabularyReview, Listas, Opciones, Acerca
 │   │   ├── components/    StrokeCanvas (hanzi-writer), learning cards, CharacterDetailSheet, ProgressBackup, …
 │   │   ├── stores/        learningStore and the session controller, vocabularyStore, characterStore
 │   │   ├── persistence/   IndexedDB learning log, settings, device id

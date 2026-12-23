@@ -409,6 +409,8 @@ export type CardReason =
   | 'seen'
   /** The one item a single-word session was opened for, when it is neither pending nor new. */
   | 'chosen'
+  /** Practice of a list word without reviews, met on another day and not recalled yet: it asks the meaning. */
+  | 'recall'
   /** Practice in another format at the end of Hoy, after the word's own review. A miss does not bring it back. */
   | 'closing'
   /** A character of a list written without its outline, right after tracing it or on a later round. Practice, never a review. */

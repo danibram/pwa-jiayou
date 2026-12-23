@@ -1,9 +1,12 @@
-import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, screen } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProgressBackup, { applyUserBackup, exportUserBackup } from '../src/components/ProgressBackup';
 import { characterStore } from '../src/stores/characterStore';
 import { createLearningSession } from '../src/stores/learningSessionStore';
 import { type LearningStore } from '../src/stores/learningStore';
+import { learningSettings, SESSION_SIZES } from '../src/persistence/learningSettings';
+import { vocabularyStore } from '../src/stores/vocabularyStore';
+import { FAVORITES, personalLists } from '../src/stores/personalLists';
 import { characterItemId } from '@jiayou/learning/items';
 import type { SessionMode } from '@jiayou/learning/types';
 import { renderWithStore, testLearningStore } from './fixtures/learningStore';
@@ -37,7 +40,7 @@ const teachBoth = async (store: LearningStore) => {
 const choose = (text: string) => {
   const file = new File(['backup'], 'progress.json', { type: 'application/json' });
   Object.defineProperty(file, 'text', { value: vi.fn().mockResolvedValue(text) });
-  fireEvent.change(screen.getByLabelText('Importar copia'), { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [file] } });
 };
 
 const stores: LearningStore[] = [];
@@ -56,12 +59,12 @@ describe('the backup', () => {
     localStorage.clear();
   });
 
-  it('exports the learning log alone, words and characters together', async () => {
+  it('exports the learning log, words and characters together', async () => {
     const mine = store();
     await teachBoth(mine);
     const file = JSON.parse(await exportUserBackup(mine));
-    expect(Object.keys(file).sort()).toEqual(['configs', 'deviceId', 'events', 'exportedAt', 'schemaVersion']);
-    expect(file.events.map((event: { itemId: string }) => event.itemId.split(':')[0]).sort()).toEqual(['character-writing', 'word-meaning']);
+    expect(Object.keys(file.learning).sort()).toEqual(['configs', 'deviceId', 'events', 'exportedAt', 'schemaVersion']);
+    expect(file.learning.events.map((event: { itemId: string }) => event.itemId.split(':')[0]).sort()).toEqual(['character-writing', 'word-meaning']);
   });
 
   it('round trips through another device: the merge adds the word and the character', async () => {
@@ -101,20 +104,74 @@ describe('the backup', () => {
     renderWithStore(() => <ProgressBackup />, mine);
     choose(legacy);
     expect(await screen.findByText(/progreso antiguo de 1 carácter y 1 palabra, que no se importa/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Combinar con mi progreso' }));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Copia combinada. No traía nada que no tuvieras ya.'));
+    expect(screen.queryByRole('button', { name: /Combinar|Reemplazar/ })).toBeNull();
     expect(mine.events()).toHaveLength(1);
   });
 
   it('imports the learning half of an older combined file and ignores its characters', async () => {
     const other = store();
     await teachBoth(other);
-    const file = JSON.stringify({ learning: JSON.parse(await exportUserBackup(other)), legacyCharacters: JSON.parse(legacy) });
+    const file = JSON.stringify({ learning: JSON.parse(await exportUserBackup(other)).learning, legacyCharacters: JSON.parse(legacy) });
     const mine = store();
     await mine.init();
     const result = await applyUserBackup(mine, file, false);
     expect(result).toMatchObject({ ok: true, added: 2 });
     expect(result.ok && result.warnings[0]).toMatch(/progreso antiguo de 1 carácter, que no se importa/);
+  });
+
+  describe('lists and settings', () => {
+    afterEach(() => { personalLists.reload(); learningSettings.reset(); vocabularyStore.reset(); });
+    /** The backup of a device with one favourite, one list and a longer session. */
+    const fileFromAnotherDevice = async () => {
+      const other = store();
+      await other.init();
+      personalLists.save('word-a', new Set([FAVORITES, 'my-trip']), [{ id: 'my-trip', title: 'Viaje', wordIds: [] }]);
+      learningSettings.update(SESSION_SIZES.larga);
+      vocabularyStore.selectLists(['hsk-3']);
+      const file = await exportUserBackup(other);
+      localStorage.clear();
+      personalLists.reload();
+      learningSettings.reset();
+      vocabularyStore.reset();
+      return file;
+    };
+    const lists = () => personalLists.lists().map(({ title, wordIds }) => [title, wordIds]);
+
+    it('brings them to a new device', async () => {
+      const file = await fileFromAnotherDevice();
+      const mine = store();
+      await mine.init();
+      expect(await applyUserBackup(mine, file, false)).toMatchObject({ ok: true, warnings: [] });
+      expect(lists()).toEqual([['Favoritas', ['word-a']], ['Viaje', ['word-a']]]);
+      expect(learningSettings.settings().workLimit).toBe(45);
+      expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-3']);
+    });
+
+    it('merges lists without losing words and keeps settings already chosen here', async () => {
+      const file = await fileFromAnotherDevice();
+      const mine = store();
+      await mine.init();
+      personalLists.save('word-b', new Set([FAVORITES, 'my-other']), [{ id: 'my-other', title: 'viaje', wordIds: [] }]);
+      learningSettings.update(SESSION_SIZES.corta);
+      await applyUserBackup(mine, file, false);
+      expect(lists()).toEqual([['Favoritas', ['word-b', 'word-a']], ['viaje', ['word-b', 'word-a']]]);
+      expect(learningSettings.settings().workLimit).toBe(20);
+      await applyUserBackup(mine, file, true);
+      expect(lists()).toEqual([['Favoritas', ['word-a']], ['Viaje', ['word-a']]]);
+      expect(learningSettings.settings().workLimit).toBe(45);
+      expect(vocabularyStore.state.selectedLists).toEqual(['hsk-3']);
+    });
+
+    it('leaves the lists alone and says so when the file has them broken', async () => {
+      const file = JSON.parse(await fileFromAnotherDevice());
+      file.preferences.lists = [{ id: 'x' }];
+      const mine = store();
+      await mine.init();
+      personalLists.save('word-b', new Set([FAVORITES]), []);
+      const result = await applyUserBackup(mine, JSON.stringify(file), true);
+      expect(result.ok && result.warnings).toEqual([expect.stringMatching(/listas de la copia no se pueden leer/)]);
+      expect(personalLists.favorites()).toEqual(['word-b']);
+    });
   });
 
   it('keeps everything when the file is not valid', async () => {
@@ -136,7 +193,7 @@ describe('the backup', () => {
     const second = new File(['second'], 'second.json');
     Object.defineProperty(first, 'text', { value: () => new Promise<string>((resolve) => { resolveFirst = resolve; }) });
     Object.defineProperty(second, 'text', { value: () => new Promise<string>((resolve) => { resolveSecond = resolve; }) });
-    const input = screen.getByLabelText('Importar copia');
+    const input = screen.getByLabelText('Abrir una copia');
     fireEvent.change(input, { target: { files: [first] } });
     fireEvent.change(input, { target: { files: [second] } });
     resolveSecond(legacy);

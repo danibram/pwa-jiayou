@@ -1,7 +1,8 @@
 import { BUNDLED_LEVEL, catalogLevels, characterLevel } from '../data/catalog';
-import { hskLevelsOf, type ListId } from '../data/lists';
+import { hskLevelsOf, hskListId, type ListId } from '../data/lists';
 import { personalLists } from '../stores/personalLists';
 import { BUNDLED_WORD_LEVEL, allWords, hasLevelWords, installLevelWords, vocabularyLevels, removeLevelWords, setLevelWords, type VocabularyEntry } from '../data/vocabulary';
+import { levelsRead } from '../data/phrases';
 import { characterStore, parseCharacterList } from '../stores/characterStore';
 import { vocabularyStore, planWords } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
@@ -61,7 +62,7 @@ export const strokeUrl = (char: string) => {
   return `${root}strokes/${encodeURIComponent(char)}.json`;
 };
 
-const strokePrefix = (level: HskLevel) => `jiayou-strokes-hsk${level}-`;
+export const strokePrefix = (level: HskLevel) => `jiayou-strokes-hsk${level}-`;
 export const strokePackName = (level: HskLevel) => strokePrefix(level) + packEntry(level)?.hash;
 
 /**
@@ -388,11 +389,17 @@ export const loadLevelWords = async (levels: readonly HskLevel[]) => {
   if (failure) throw failure;
 };
 
+/** The words of these levels, and of the ones under them their sentences use. Without the latter the level goes on without sentences. */
+const loadStudyWords = async (levels: readonly HskLevel[]) => {
+  try { await loadLevelWords(levels); }
+  finally { await loadLevelWords(levelsRead(levels)).catch(() => {}); }
+};
+
 /** The words of the lists being studied, at start-up. Must run before the first screen reads them. */
 export const loadSelectedWords = async () => {
   const levels = vocabularyStore.dictionaryLevels();
   await openHostedDictionary(levels);
-  await loadLevelWords(levels);
+  await loadStudyWords(levels);
 };
 
 /** Deletes the caches whose names `drop` picks. A browser without Cache Storage has none. */
@@ -446,7 +453,7 @@ export const loadCharactersOf = async (words: readonly VocabularyEntry[]): Promi
  */
 export const prepareListMedia = async (lists: readonly ListId[], onProgress?: PackProgress): Promise<HskLevel[]> => {
   // Words first, since they decide which packs and media are needed. A list whose words fail keeps the rest going.
-  const wordsFailed = await loadLevelWords(hskLevelsOf(lists)).then(() => undefined, (error: unknown) => error ?? new Error('Sin palabras'));
+  const wordsFailed = await loadStudyWords(hskLevelsOf(lists)).then(() => undefined, (error: unknown) => error ?? new Error('Sin palabras'));
   const words = planWords(lists);
   const needed = packsForWords(words);
   packSyllables.clear();
@@ -456,7 +463,9 @@ export const prepareListMedia = async (lists: readonly ListId[], onProgress?: Pa
   const installed = needed.filter((level) => characterStore.hasLevel(level));
   writeInstalledLevels([...(readInstalledLevels() ?? []), ...installed]);
   for (const level of installed) await registerSyllables(level);
-  await cacheUrls(wordMediaUrls(words), onProgress);
+  // Trazos writes every character of these levels, also the few no word of the plan uses.
+  const strokes = hskLevelsOf(lists).filter((level) => level !== BUNDLED_LEVEL && installed.includes(level)).flatMap(strokeUrlsFor);
+  await cacheUrls([...new Set([...wordMediaUrls(words), ...strokes])], onProgress);
   await dropOlderVersions(installed);
   if (wordsFailed) throw wordsFailed;
   return installed;
@@ -487,6 +496,16 @@ const downloadLists = async (lists: readonly ListId[], onProgress?: PackProgress
 };
 
 /**
+ * One level more in the plan, its words and its characters. Unlike `applyListChoice` it deletes nothing:
+ * the learner may have words of other levels from a list, or be looking at them on the river.
+ */
+export const addLevelToPlan = (level: HskLevel) => {
+  vocabularyStore.selectLists([...vocabularyStore.state.selectedLists, hskListId(level)]);
+  characterStore.selectLevels([...characterStore.state.selectedLevels, level]);
+  return saveStudyMedia();
+};
+
+/**
  * Study exactly `wanted`, and keep only the packs their words use. Characters follow the HSK lists among them.
  * The selection takes effect immediately while its media downloads.
  */
@@ -501,7 +520,7 @@ export const applyListChoice = async (wanted: readonly ListId[], onProgress?: Pa
     const installed = await downloadLists(selection, onProgress);
     if (vocabularyStore.state.selectedLists.join('|') !== selection.join('|')) return;
     const saved = new Set(personalLists.lists().flatMap(list => list.wordIds));
-    const retained = new Set(levels);
+    const retained = new Set([...levels, ...levelsRead(levels)]);
     for (const word of allWords()) if (word.level && saved.has(word.id)) retained.add(word.level);
     // Every pack these lists do not use goes, also one left half-saved by a download that failed.
     for (const level of [2, 3, 4, 5, 6] as const) {

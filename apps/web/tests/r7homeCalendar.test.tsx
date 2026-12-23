@@ -29,8 +29,9 @@ describe('ActivityCalendar', () => {
 
 describe('topicCountsLine', () => {
   it('names what the topic holds', () => {
-    expect(topicCountsLine({ total: 9, learning: 0, mastered: 0 }, false)).toBe('9 caracteres, sin empezar');
-    expect(topicCountsLine({ total: 12, learning: 4, mastered: 2 }, true)).toBe('12 palabras: 2 dominadas, 4 aprendiendo');
-    expect(topicCountsLine({ total: 3, learning: 0, mastered: 3 }, false)).toBe('3 caracteres, todos dominados');
+    expect(topicCountsLine({ total: 9, recalled: 0, met: 0 })).toBe('9 palabras, sin empezar');
+    expect(topicCountsLine({ total: 9, recalled: 0, met: 1 })).toBe('9 palabras, 1 vista');
+    expect(topicCountsLine({ total: 12, recalled: 5, met: 8 })).toBe('5 de 12 recordadas');
+    expect(topicCountsLine({ total: 3, recalled: 3, met: 3 })).toBe('3 palabras, todas recordadas');
   });
 });

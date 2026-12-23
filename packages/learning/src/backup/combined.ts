@@ -2,9 +2,10 @@ import type { LearningBackup } from '../types.ts';
 import { err, ok, type BackupError, type Result } from './errors.ts';
 import { parseBackupValue } from './parse.ts';
 
-// The files the backup screen reads. The app writes a plain learning backup, the event log with its
-// configs. Two older shapes are still read: the combined file of phase 4, with the log next to a v4
-// character half, and a v4 progress file. Their v4 progress is not imported, because characters and
+// The files the backup screen reads. The app writes the event log with its configs under `learning`
+// and its own lists and settings under `preferences`. A plain learning backup and two older shapes are
+// still read, the combined file of phase 4, with the log next to a v4 character half, and a v4 progress
+// file. Their v4 progress is not imported, because characters and
 // words start over in the event log and there are no users to migrate. A warning says so.
 
 export interface BackupWarning {
@@ -14,9 +15,12 @@ export interface BackupWarning {
   count: number;
 }
 
-/** What a chosen file holds. Only `learning` is ever imported; a v4 file has none. */
+/**
+ * What a chosen file holds. A v4 file has no `learning`. `preferences` holds what the app keeps outside
+ * the log, such as personal lists; only the app knows its shape, so it checks it.
+ */
 export type UserBackup =
-  | { source: 'learning' | 'combined'; learning: LearningBackup; warnings: BackupWarning[] }
+  | { source: 'learning' | 'combined'; learning: LearningBackup; warnings: BackupWarning[]; preferences?: Record<string, unknown> }
   | { source: 'legacy-v4'; learning: null; warnings: BackupWarning[] };
 
 const hasOwn = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key);
@@ -58,17 +62,18 @@ export const parseUserBackup = (raw: string): Result<UserBackup, BackupError[]> 
   const value = decoded.value;
   if (!isRecord(value)) return err([formatError('', 'El archivo no contiene una copia de progreso.')]);
 
-  if (hasOwn(value, 'learning') || hasOwn(value, 'legacyCharacters')) {
+  if (hasOwn(value, 'learning') || hasOwn(value, 'legacyCharacters') || hasOwn(value, 'preferences')) {
     const errors: BackupError[] = [];
     for (const key of Object.keys(value)) {
-      if (key !== 'learning' && key !== 'legacyCharacters') errors.push(formatError(key, `El campo ${key} no forma parte del formato`));
+      if (key !== 'learning' && key !== 'legacyCharacters' && key !== 'preferences') errors.push(formatError(key, `El campo ${key} no forma parte del formato`));
     }
     if (!hasOwn(value, 'learning')) errors.push(formatError('learning', 'Falta el campo learning'));
+    if (hasOwn(value, 'preferences') && !isRecord(value.preferences)) errors.push(formatError('preferences', 'El campo preferences no se puede leer'));
     const learning = hasOwn(value, 'learning') ? parseBackupValue(value.learning, 'learning') : null;
     if (learning && !learning.ok) errors.push(...learning.error);
     if (errors.length > 0 || !learning?.ok) return err(errors);
     const chars = isRecord(value.legacyCharacters) ? countOf(value.legacyCharacters.chars) : 0;
-    return ok({ source: 'combined', learning: learning.value, warnings: ignoredWarning(chars, 0) });
+    return ok({ source: 'combined', learning: learning.value, warnings: ignoredWarning(chars, 0), ...(isRecord(value.preferences) ? { preferences: value.preferences } : {}) });
   }
 
   if (hasOwn(value, 'version')) {

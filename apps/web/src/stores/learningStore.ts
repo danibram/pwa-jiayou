@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
-import { groupCharacters, groupWords, paneOf } from '../data/explorer';
+import { groupCharacters, groupWords, isList, levelOfGroup } from '../data/explorer';
+import { WEAK_CHARACTERS } from '../screen';
 import { topicById } from '../data/topics';
 import { allWords, findWord } from '../data/vocabulary';
 import { contentReferenceForCharacter, contentReferenceForWord } from '@jiayou/content';
@@ -18,7 +19,7 @@ import {
   type Scheduler,
   voidedEventIds,
 } from '@jiayou/learning/scheduler';
-import { activityByDay, itemStatus, recalledItems, stepsUp, type ItemStatus, type StepUp } from '@jiayou/learning/progress';
+import { activityByDay, itemStatus, newlyRecalled, recalledItems, stepsUp, type ItemStatus, type StepUp } from '@jiayou/learning/progress';
 import {
   buildSession,
   canResume,
@@ -63,10 +64,12 @@ import { deviceIdIn, renewDeviceIdIn } from '../persistence/deviceId';
 import { storage } from '../persistence/keyValue';
 import { learningSettings } from '../persistence/learningSettings';
 import { canSpeak } from '../utils/speech';
-import { orderByLevel, orderForLearning } from '../utils/wordOrder';
-import type { HSKCharacter } from '../types';
+import { orderByLevel, orderForLearning, STARTER_WORDS } from '../utils/wordOrder';
+import { phrasesOf, phrasesOfLevel, type PhrasePath } from '../data/phrases';
+import { hskLevelsOf, type ListId } from '../data/lists';
+import type { HskLevel, HSKCharacter } from '../types';
 import { characterStore } from './characterStore';
-import { vocabularyStore } from './vocabularyStore';
+import { planWords, vocabularyStore } from './vocabularyStore';
 
 export type { ItemStatus } from '@jiayou/learning/progress';
 
@@ -102,7 +105,7 @@ export interface LearningStoreOptions {
   /** The current content of an item, or null when its pack is not installed or it is retired. */
   resolveContent?: (itemId: ItemId) => ItemContent | null;
   /** The active pool in learning order. Defaults to the selected word lists. */
-  pool?: () => readonly PoolItem[];
+  pool?: (lists?: readonly ListId[]) => readonly PoolItem[];
   /** Every word a learner could answer with, for distractors and ambiguity checks. */
   vocabulary?: () => readonly WordEntry[];
   /** Wraps or replaces the repository. Tests use it to fail a chosen write. */
@@ -176,12 +179,18 @@ const withThemes = (topicIds: readonly string[]): string[] => [
   })),
 ];
 
+/** The new words of each sentence. No word is in two. */
+const phraseWords = ({ phrases }: PhrasePath) => phrases.map((phrase) => phrase.introduces);
+
 /**
  * Words of the selected lists, in learning order, then the characters of the selected levels in
  * catalog order. Trazos plans only the characters, every other mode only the words.
  */
-const defaultPool = (resolve: (itemId: ItemId) => ItemContent | null) => (): PoolItem[] => {
-  const words = orderForLearning(vocabularyStore.getSelectedWords(), characterStore.state.characters.map((row) => row.character));
+const defaultPool = (resolve: (itemId: ItemId) => ItemContent | null) => (lists?: readonly ListId[]): PoolItem[] => {
+  const words = orderForLearning(
+    lists ? planWords(lists) : vocabularyStore.getSelectedWords(), characterStore.state.characters.map((row) => row.character), STARTER_WORDS,
+    phraseWords(phrasesOf(lists ? hskLevelsOf(lists) : vocabularyStore.studiedLevels())),
+  );
   const wordItems = words.map((word) => {
     const itemId = wordItemId(word.id);
     return { itemId, available: resolve(itemId) !== null, topicIds: withThemes(word.topicIds) };
@@ -221,23 +230,24 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
   const pool = options.pool ?? defaultPool(resolveContent);
   const vocabulary = options.vocabulary ?? allWords;
 
-  function sessionPool(scope?: SessionScope, mode?: SessionMode): PoolItem[] {
-    const plan = [...pool()];
+  function sessionPool(scope?: SessionScope, mode?: SessionMode, lists?: readonly ListId[]): PoolItem[] {
+    const plan = [...pool(lists)];
     if (options.pool || !scope || scope.kind === 'all') return plan;
     if (mode === 'strokes') return scope.kind === 'topics' ? writingPool(scope.topicIds, plan) : plan;
-    if (scope.kind === 'topics') return wordPool(scope.topicIds, plan);
+    if (scope.kind === 'topics') return wordPool(scope.topicIds, plan, lists ? hskLevelsOf(lists) : vocabularyStore.studiedLevels());
     if (plan.some(item => item.itemId === scope.itemId) || !allWords().some(word => wordItemId(word.id) === scope.itemId)) return plan;
     return [...plan, { itemId: scope.itemId, topicIds: [], outsidePlan: true, available: !!resolveContent(scope.itemId) }];
   }
 
   /** The words of some groups in the order to teach them, a list in its own order, and then the rest of the plan. */
-  function wordPool(groups: readonly string[], plan: readonly PoolItem[]): PoolItem[] {
+  function wordPool(groups: readonly string[], plan: readonly PoolItem[], studied: readonly HskLevel[]): PoolItem[] {
     const active = new Map(plan.map(item => [item.itemId, item]));
     const members = new Map<ItemId, PoolItem & { topicIds: string[] }>();
     const frequency = characterStore.state.characters.map(row => row.character);
     for (const group of groups) {
       const words = groupWords(group);
-      for (const word of paneOf(group.split('~')[0]) === 'listas' ? words : orderByLevel(words, frequency)) {
+      const level = levelOfGroup(group);
+      for (const word of isList(group.split('~')[0]) ? words : orderByLevel(words, frequency, level && phraseWords(phrasesOfLevel(level, studied)))) {
         const itemId = wordItemId(word.id);
         const known = members.get(itemId);
         if (known) known.topicIds.push(group);
@@ -255,8 +265,10 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     const active = new Set(plan.map(item => item.itemId));
     const members = new Map<ItemId, PoolItem & { topicIds: string[] }>();
     for (const group of groups) {
-      for (const char of groupCharacters(group).study) {
-        const itemId = characterItemId(char);
+      const items = group === WEAK_CHARACTERS
+        ? plan.map(item => item.itemId).filter(itemId => itemKind(itemId) === 'character-writing' && status(itemId) === 'weak')
+        : groupCharacters(group).study.map(characterItemId);
+      for (const itemId of items) {
         const known = members.get(itemId);
         if (known) known.topicIds.push(group);
         else members.set(itemId, { itemId, topicIds: [group], outsidePlan: !active.has(itemId), available: !!resolveContent(itemId) });
@@ -480,11 +492,17 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
       return newBudget(currentSettings(), events, dayRule.localDay(clock()), mode, kind);
     },
 
-    /** Words recalled unaided on a day after they were taught. */
+    /** Words recalled unaided on a day after they were met, in Hoy or in any list. */
     recalledItems(): ReadonlySet<ItemId> {
       version();
       if (recalled?.log !== events) recalled = { log: events, items: recalledItems(events) };
       return recalled.items;
+    },
+
+    /** The words this session recalled for the first time, in Hoy or in a list. */
+    newlyRecalled(sessionId: string): ItemId[] {
+      version();
+      return newlyRecalled(events, sessionId, dayRule.localDay(clock()), runtime!.repo.rebuild);
     },
 
     /** The words this session moved up a memory step. */
@@ -523,12 +541,13 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
 
     /**
      * The plan a session of this mode and scope would start with now, without saving anything. Screens
-     * read their counts from it so they say what the session will do. Null before `init()`.
+     * read their counts from it so they say what the session will do. `lists` plans as if those were
+     * the selected ones, for a level that joins the plan when its session starts. Null before `init()`.
      */
-    previewPlan(mode: SessionMode, scope: SessionScope = { kind: 'all' }): SessionPlan | null {
+    previewPlan(mode: SessionMode, scope: SessionScope = { kind: 'all' }, lists?: readonly ListId[]): SessionPlan | null {
       version();
       if (!ready()) return null;
-      return buildSession({ mode, scope, pool: sessionPool(scope, mode), states, events, now: clock(), dayRule, settings: currentSettings() });
+      return buildSession({ mode, scope, pool: sessionPool(scope, mode, lists), states, events, now: clock(), dayRule, settings: currentSettings() });
     },
 
     /** The whole log, as loaded and written so far. */

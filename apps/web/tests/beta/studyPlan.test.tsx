@@ -7,41 +7,41 @@ import { createLearningSettings } from '../../src/persistence/learningSettings';
 import { personalLists, FAVORITES } from '../../src/stores/personalLists';
 import { renderWithStore } from '../fixtures/learningStore';
 
-it('shows the local plan, links to levels and explains what a backup excludes', () => {
+it('says each setting on one page and opens the rest on its own', () => {
   const open = vi.fn();
+  const levels = vi.fn();
   personalLists.save('word-id', new Set([FAVORITES]), []);
-  const { store } = renderWithStore(() => <Opciones onBack={() => {}} onManageLists={open} />);
-  const plan = within(screen.getByRole('region', { name: 'Mi plan' }));
-  expect(plan.getByText('HSK 1')).toBeVisible();
-  expect(plan.getByText(/1 favorita/)).toBeVisible();
-  expect(plan.getByText(/este navegador/)).toBeVisible();
-  fireEvent.click(plan.getByRole('button', { name: 'Elegir niveles' }));
-  expect(open).toHaveBeenCalledOnce();
-  expect(screen.getByText(/no incluye.*listas.*favoritas.*ajustes/i)).toBeVisible();
+  const { store } = renderWithStore(() => <Opciones onBack={() => {}} onOpen={open} onManageLists={levels} onAbout={() => {}} />);
+  const study = within(screen.getByRole('region', { name: 'Estudio' }));
+  fireEvent.click(study.getByRole('button', { name: /^Niveles.*tu favorita.*HSK 1/ }));
+  expect(levels).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: /^Voz.*China/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Usar sin internet/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Copia de seguridad/ }));
+  expect(open.mock.calls).toEqual([['voz'], ['sin-internet'], ['copia']]);
   store.close();
 });
 
-it('preserves a custom plan and changes only the limit for Hoy', () => {
+it('changes the new words of a day without touching the session', () => {
   const kv = createMemoryKeyValue();
   const store = createLearningSettings(kv);
   store.update({ todayNewPerDay: 15, workLimit: 25, checkKnown: true });
   const before = store.settings();
   render(() => <StudySettings store={store} />);
-  const pace = within(screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' }));
-  expect(pace.getByRole('radio', { checked: true })).toHaveTextContent('15');
-  expect(screen.getByText('Ajustes avanzados').closest('details')).not.toHaveAttribute('open');
-  for (const n of [5, 10]) {
-    fireEvent.click(pace.getByRole('radio', { name: String(n) }));
-    expect(createLearningSettings(kv).settings()).toEqual({ ...before, todayNewPerDay: n });
+  const pace = within(screen.getByRole('group', { name: 'Palabras nuevas al día' }));
+  expect(pace.getByRole('status')).toHaveTextContent('15');
+  for (const n of [10, 5]) {
+    fireEvent.click(pace.getByRole('button', { name: 'Menos palabras nuevas' }));
+    expect(createLearningSettings(kv).settings()).toEqual({ ...before, todayNewPerDay: n, newPerDay: n * 2 });
   }
+  expect(pace.getByRole('button', { name: 'Menos palabras nuevas' })).toBeDisabled();
 });
 
 it('keeps the pace for this visit if storage is full', () => {
   const kv = createMemoryKeyValue();
   const store = createLearningSettings({ ...kv, write: () => { throw new Error('full'); } });
   render(() => <StudySettings store={store} />);
-  const pace = within(screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' }));
-  fireEvent.click(pace.getByRole('radio', { name: '5' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menos palabras nuevas' }));
   expect(store.sessionSettings().todayNewPerDay['word-meaning']).toBe(5);
-  expect(screen.getByRole('status')).toHaveTextContent('No se pudo guardar');
+  expect(screen.getByText(/No se pudo guardar/)).toBeVisible();
 });

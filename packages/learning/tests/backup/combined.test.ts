@@ -47,6 +47,21 @@ describe('older combined file', () => {
     expect(parsed.value.warnings[0].message).toMatch(/2 caracteres, que no se importa/);
   });
 
+  it('hands over the preferences of the app without reading them', async () => {
+    const learning = await learningBackup();
+    const preferences = { levels: ['hsk-1'], lists: 'whatever the app wrote' };
+    expect(parseUserBackup(JSON.stringify({ learning, preferences }))).toEqual({ ok: true, value: { source: 'combined', learning, warnings: [], preferences } });
+  });
+
+  it('rejects preferences that are not a record, or that come without the log', async () => {
+    const paths = (file: unknown) => {
+      const parsed = parseUserBackup(JSON.stringify(file));
+      return parsed.ok ? [] : parsed.error.map((error) => error.path);
+    };
+    expect(paths({ learning: await learningBackup(), preferences: ['hsk-1'] })).toEqual(['preferences']);
+    expect(paths({ preferences: {} })).toEqual(['learning']);
+  });
+
   it('does not check the character half it ignores', async () => {
     expect(parseUserBackup(await combinedFile({ version: 3, chars: { 你好: 'mal' } })).ok).toBe(true);
     const file = JSON.parse(await combinedFile());

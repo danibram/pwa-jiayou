@@ -87,7 +87,7 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
             <button type="button" class="btn-quiet mt-3 h-12 w-full" onClick={() => setStep('levels')}>Ya estudio chino</button>
           </main>
           <footer class="mx-auto max-w-xs text-center text-sm text-ink-soft">
-            <p>Tu progreso se guarda en este navegador. Puedes exportar el historial en Opciones.</p>
+            <p>Tu progreso se guarda en este navegador. Puedes guardar una copia en Opciones.</p>
             <button type="button" class="btn-ghost h-12 underline underline-offset-4" onClick={() => setStep('import')}>Importar progreso</button>
           </footer>
         </div>

@@ -32,7 +32,7 @@ const speakerToMode = (speaker: Speaker): VoiceMode => (speaker === 'c' ? 'mainl
 const MODE_LABEL: Record<VoiceMode, string> = {
   mainland: 'China continental',
   taiwan: 'Taiwán',
-  tts: 'TTS',
+  tts: 'Sintética',
 };
 
 export interface VoiceOption {
@@ -44,9 +44,9 @@ export interface VoiceOption {
 }
 
 export const voices: VoiceOption[] = [
-  { id: 'mainland', name: '(solo 1 voz)', region: 'China continental' },
-  { id: 'taiwan', name: '(mujer, hombre)', region: 'Taiwán' },
-  { id: 'tts', name: '(hombre, mujer)', region: 'TTS' },
+  { id: 'mainland', name: 'Una persona, con acento del continente', region: 'China' },
+  { id: 'taiwan', name: 'Una mujer y un hombre, se turnan', region: 'Taiwán' },
+  { id: 'tts', name: 'Sintética, la pone tu móvil u ordenador', region: 'Voz del dispositivo' },
 ];
 
 /** The choice lives in localStorage. Older builds kept a speaker per tab. */

@@ -12,6 +12,7 @@ const readTraditional = () => {
 };
 
 const [preferTraditional, setTraditional] = createSignal(readTraditional());
+export { preferTraditional };
 
 const toggleScript = () => {
   const traditional = setTraditional((value) => !value);

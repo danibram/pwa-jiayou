@@ -6,8 +6,11 @@ import Pinyin from '../components/Pinyin';
 import Icon from '../components/Icon';
 import ScriptSwitch, { createHanziForms } from '../components/ScriptSwitch';
 import RiceGrid from '../components/RiceGrid';
+import CharacterGrid from '../components/CharacterGrid';
 import SearchField from '../components/SearchField';
+import SegmentedPicker from '../components/SegmentedPicker';
 import ResultRow from '../components/ResultRow';
+import { isWordRecalled } from '../utils/progressSummary';
 import { statusWord, TopicBar, topicCountsLine, type StudyStatus, type TopicCounts } from '../components/TopicProgress';
 import { rankBy, searchKey } from '../utils/searchRank';
 import { characterTerms, indexRowFor, searchCharacters, type KnownCharacter } from '../utils/characterSearch';
@@ -82,6 +85,8 @@ const rowFor = (item: VocabularyEntry | KnownCharacter): FoundRow => {
 
 const ROW_HEIGHT = 76;
 const OVERSCAN = 4;
+/** Words a group needs before it offers filters and search. */
+const SEARCHABLE = 20;
 const allLevels: number[] = [];
 
 const revealSelection = (element: HTMLDivElement, selected: () => string) => {
@@ -140,9 +145,10 @@ const Vocabulario: Component<Props> = (props) => {
   });
   const savedWords = createMemo(() => new Set(personalLists.lists().flatMap(list => list.wordIds)));
   const saveButton = (word: VocabularyEntry) => (
-    <button type="button" class="btn-ghost h-11 w-11 shrink-0" classList={{ 'text-jade': savedWords().has(word.id) }}
-      aria-label={`Guardar ${word.simplified} en listas`} aria-haspopup="dialog" onClick={() => showPanel({ kind: 'lists', id: word.id })}>
-      <Icon name={savedWords().has(word.id) ? 'check' : 'plus'} size={19} />
+    <button type="button" class="btn-ghost mt-2 h-11 w-full gap-2 text-sm" classList={{ 'text-jade': savedWords().has(word.id) }}
+      aria-haspopup="dialog" onClick={() => showPanel({ kind: 'lists', id: word.id })}>
+      <Icon name={savedWords().has(word.id) ? 'check' : 'plus'} size={18} />
+      {savedWords().has(word.id) ? 'Guardada en tus listas' : 'Guardar en una lista'}
     </button>
   );
   const selected = createMemo(() => (props.wordId ? findWord(props.wordId) : undefined));
@@ -213,13 +219,12 @@ const Vocabulario: Component<Props> = (props) => {
     const words = plural(found.length - chars) + (topic() ? '' : ` en ${vocabularyStore.listLabel()}`);
     return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`} del diccionario` : words;
   });
-  const noCounts = () => ({ total: 0, learning: 0, mastered: 0, seen: 0 });
+  const noCounts = () => ({ total: 0, recalled: 0, met: 0 });
   const count = (counts: ReturnType<typeof noCounts>, word: VocabularyEntry) => {
     const itemId = wordItemId(word.id);
-    const status = studyStatusOf(store.status(itemId));
     counts.total++;
-    if (status !== 'new') counts[status]++;
-    else if (store.met(itemId)) counts.seen++;
+    if (store.status(itemId) !== 'new' || store.met(itemId)) counts.met++;
+    if (isWordRecalled(itemId, store)) counts.recalled++;
   };
   const countsFor = (entries: VocabularyEntry[]): TopicCounts => {
     const counts = noCounts();
@@ -265,16 +270,31 @@ const Vocabulario: Component<Props> = (props) => {
     const total = counts().total;
     return unseen && unseen < total ? `${unseen} de ${total} por ver` : plural(words);
   };
+  const writable = createMemo(() => (topic() && browsing() ? groupCharacters(practiceKey()) : { study: [], outsideHsk: [] }));
+  const showsCharacters = () => !!props.browse.characters && writable().study.length > 0;
+  const outsideNote = () => {
+    const chars = writable().outsideHsk;
+    return chars.length ? `${chars.join(', ')} no ${chars.length === 1 ? 'está' : 'están'} en HSK. Puedes ver sus trazos desde la palabra.` : undefined;
+  };
+  /** A short lesson is read at a glance. Filters and search would only push its words down. */
+  const searchable = createMemo(() => !topic() || !!filter().length || !!query() || words().filter(groupFilter(topic())).length >= SEARCHABLE);
   const characters = createMemo(() => {
-    const total = topic() && browsing() ? groupCharacters(practiceKey()).study.length : 0;
+    const total = writable().study.length;
     return { total, left: total ? store.previewPlan('strokes', { kind: 'topics', topicIds: [practiceKey()] })?.writing?.unwritten ?? total : 0 };
   });
+  const writtenLine = () => {
+    const { total, left } = characters();
+    return left < total ? ` · ${total - left} de ${total} ${total === 1 ? 'carácter escrito' : 'caracteres escritos'}` : '';
+  };
   const writingDetail = () => {
     const { total, left } = characters();
     const all = total === 1 ? '1 carácter' : `${total} caracteres`;
-    return left === 0 || left === total ? all : `${left} de ${total} por escribir`;
+    return left === 0 || left === total ? all : `${left} por escribir`;
   };
-  const statusOf = (id: string): StudyStatus => studyStatusOf(store.status(wordItemId(id)));
+  const statusOf = (id: string): StudyStatus => {
+    const status = studyStatusOf(store.status(wordItemId(id)));
+    return status !== 'mastered' && isWordRecalled(wordItemId(id), store) ? 'recalled' : status;
+  };
   const newPerDay = () => store.settings().newPerDay['word-meaning'];
   const canLearnNew = () => store.newBudget('more-words').left > 0;
   const topicTitle = (id: string) => groupTitle(id) ?? id;
@@ -371,7 +391,11 @@ const Vocabulario: Component<Props> = (props) => {
               )}</For>
             </div>
           </Show>
-          <Show when={topic() && !topic().startsWith('level-')}>
+          <Show when={characters().total > 0}>
+            <SegmentedPicker class="mt-2 shrink-0" label="Qué ver" options={[{ value: 'palabras', label: 'Palabras' }, { value: 'caracteres', label: 'Caracteres' }]}
+              value={showsCharacters() ? 'caracteres' : 'palabras'} onChange={value => update({ characters: value === 'caracteres' || undefined, query: '', scroll: 0 })} />
+          </Show>
+          <Show when={topic() && !topic().startsWith('level-') && searchable()}>
             <div ref={element => revealSelection(element, () => filter().join())} role="group" aria-label="Filtrar por nivel" class="mt-2 flex shrink-0 gap-1 overflow-x-auto no-scrollbar">
               <button class="btn-ghost h-11 shrink-0 px-3 text-sm" classList={{'bg-line': !filter().length}} aria-pressed={!filter().length} onClick={() => setFilter([])}>Todos</button>
               <button class="btn-ghost h-11 shrink-0 px-3 text-sm" disabled={!levels().length}
@@ -382,9 +406,12 @@ const Vocabulario: Component<Props> = (props) => {
               }</For>
             </div>
           </Show>
+          <Show when={!showsCharacters()} fallback={
+            <CharacterGrid groups={[{ characters: writable().study }]} onWrite={props.onStrokes} onOpen={setCharOpen} note={outsideNote()} />
+          }>
           {/* Only Buscar takes the focus. In a topic the keyboard would cover the words. */}
-          <SearchField class="mt-3 animate-rise [animation-delay:90ms]" label="Buscar palabra, pinyin o significado" placeholder="Palabra, pinyin o significado"
-            value={query()} onInput={setQuery} autofocus={!props.browse.topic} />
+          <Show when={searchable()}><SearchField class="mt-3 animate-rise [animation-delay:90ms]" label="Buscar palabra, pinyin o significado" placeholder="Palabra, pinyin o significado"
+            value={query()} onInput={setQuery} autofocus={!props.browse.topic} /></Show>
           <Show
             when={chosenTopics().length > 0}
             fallback={<p class="mt-3 text-xs text-ink-faint tabular-nums animate-rise [animation-delay:120ms]">{resultCount()}</p>}
@@ -392,7 +419,8 @@ const Vocabulario: Component<Props> = (props) => {
             <div class="mt-3 animate-rise [animation-delay:120ms]">
               <p class="text-xs text-ink-soft tabular-nums">
                 {props.browse.query.trim() ? `${resultCount()} · ` : ''}
-                {topicCountsLine(counts(), true)}
+                {topicCountsLine(counts())}
+                {writtenLine()}
               </p>
               <TopicBar counts={counts()} class="mt-1.5" />
             </div>
@@ -405,7 +433,7 @@ const Vocabulario: Component<Props> = (props) => {
             }}>
               <For each={visible()} fallback={
                 <div class="mt-6 text-center">
-                  <p class="text-sm font-medium text-ink">{topic() === FAVORITES && !query() && !filter().length ? 'Usa + junto a una palabra y marca Favoritas.' : chosenTopics().length ? 'Ninguna palabra coincide.' : 'Ninguna palabra ni carácter coincide.'}</p>
+                  <p class="text-sm font-medium text-ink">{topic() === FAVORITES && !query() && !filter().length ? 'Abre una palabra, toca Guardar en una lista y marca Favoritas.' : chosenTopics().length ? 'Ninguna palabra coincide.' : 'Ninguna palabra ni carácter coincide.'}</p>
                   <p class="mt-1 text-sm text-ink-soft">
                     {chosenTopics().length ? 'Prueba con otros filtros o busca fuera de esta lista.' : 'Revisa la ortografía o prueba con pinyin sin tonos.'}
                   </p>
@@ -430,14 +458,12 @@ const Vocabulario: Component<Props> = (props) => {
                         hanzi={word.simplified}
                         pinyin={word.pinyin}
                         meaning={leadSense(word.senses)}
-                        badge={levelLabel}
-                        showChevron={false}
+                        badge={topic().startsWith('level-') ? undefined : levelLabel}
                         outsidePlan={!inPlan().has(word.id)}
-                        status={inPlan().has(word.id) ? statusOf(word.id) : undefined}
-                        label={`${word.simplified}, ${formatPinyinWord(word.pinyin)}, ${leadSense(word.senses)}, ${levelLabel}${inPlan().has(word.id) ? `, ${statusWord(statusOf(word.id), true)}` : ', fuera de tus niveles'}`}
+                        status={statusOf(word.id)}
+                        label={`${word.simplified}, ${formatPinyinWord(word.pinyin)}, ${leadSense(word.senses)}, ${levelLabel}, ${statusWord(statusOf(word.id), true)}${inPlan().has(word.id) ? '' : ', fuera de tus niveles'}`}
                         onClick={() => props.onSelect(word.id)}
                       />
-                      {saveButton(word)}
                       <Show when={results().shortcuts.get(word.simplified) === row}>
                         <button type="button" class="btn-ghost ml-1 h-11 w-11" aria-label={`Ver el carácter ${word.simplified}`} onClick={() => setCharOpen(word.simplified)}>
                           <Icon name="brush" size={18} />
@@ -459,6 +485,7 @@ const Vocabulario: Component<Props> = (props) => {
                     pinyin={char.pinyin}
                     meaning={meaning}
                     badge={levelLabel}
+                    character
                     detail={detail || 'Carácter'}
                     outsidePlan={!charInPlan(char)}
                     status={status}
@@ -469,22 +496,25 @@ const Vocabulario: Component<Props> = (props) => {
               }}</For>
             </div>
           </div>
+          </Show>
           <Show when={chosenTopics().length > 0 && counts().total > 0}>
             <div class="mt-3 grid shrink-0 auto-cols-fr grid-flow-col gap-2">
-              <button type="button" class="btn-ink h-16 flex-col gap-0.5 px-2" disabled={plan().words === 0}
-                onClick={() => { rememberGroup(practiceKey()); props.onPractice(`topic:${practiceKey()}`); }}>
-                <span class="text-[0.9375rem] leading-tight">Recordar significado</span>
-                <span class="text-xs font-normal leading-tight tabular-nums opacity-80">{meaningDetail()}</span>
-              </button>
+              <Show when={!showsCharacters()}>
+                <button type="button" class="btn-ink h-16 flex-col gap-0.5 px-2" disabled={plan().words === 0}
+                  onClick={() => { rememberGroup(practiceKey()); props.onPractice(`topic:${practiceKey()}`); }}>
+                  <span class="text-[0.9375rem] leading-tight">Practicar palabras</span>
+                  <span class="text-xs font-normal leading-tight tabular-nums opacity-80">{meaningDetail()}</span>
+                </button>
+              </Show>
               <Show when={characters().total > 0}>
-                <button type="button" class="btn-quiet h-16 flex-col gap-0.5 px-2" onClick={() => { rememberGroup(practiceKey()); props.onWrite(practiceKey()); }}>
-                  <span class="text-[0.9375rem] font-semibold leading-tight">Escribir caracteres</span>
-                  <span class="text-xs font-normal leading-tight tabular-nums text-ink-soft">{writingDetail()}</span>
+                <button type="button" class={`${showsCharacters() ? 'btn-ink' : 'btn-quiet'} h-16 flex-col gap-0.5 px-2`} onClick={() => { rememberGroup(practiceKey()); props.onWrite(practiceKey()); }}>
+                  <span class="text-[0.9375rem] font-semibold leading-tight">Escribir<span class="max-[359px]:sr-only"> caracteres</span></span>
+                  <span class="text-xs font-normal leading-tight tabular-nums opacity-80">{writingDetail()}</span>
                 </button>
               </Show>
             </div>
-            <Show when={plan().free}>
-              <p class="mt-1.5 text-center text-xs text-ink-soft">{plan().free === 1 ? '1 palabra sale' : `${plan().free} palabras salen`} como práctica libre, porque hoy no caben más nuevas en tu plan. Te las enseñará otro día.</p>
+            <Show when={plan().free && !showsCharacters()}>
+              <p class="mt-1.5 text-center text-xs text-ink-soft">Hoy no caben más nuevas. {plan().free === 1 ? '1 sale' : `${plan().free} salen`} como práctica libre.</p>
             </Show>
           </Show>
         </Show>
@@ -500,7 +530,7 @@ const Vocabulario: Component<Props> = (props) => {
           <div class="min-h-0 flex-1 overflow-y-auto pb-4 pt-2 animate-rise [animation-delay:60ms]">
             <div class="sheet flex flex-col items-center px-5 py-4 text-center">
               <div class="grid w-full grid-cols-[2.75rem_1fr_2.75rem] items-center">
-                <span class="justify-self-start"><StatusSeal state={isNew(word().id) ? 'new' : isPending(word().id) ? 'due' : statusOf(word().id)} /></span>
+                <span class="justify-self-start"><StatusSeal state={isPending(word().id) ? 'due' : statusOf(word().id)} /></span>
                 <p class="text-sm text-ink-soft">{word().level ? `HSK ${word().level}` : 'Extra'}</p>
                 <SpeakButton
                   word
@@ -536,7 +566,6 @@ const Vocabulario: Component<Props> = (props) => {
             <div class="mt-5 text-center">
               <Show when={audioError()}><p role="status" class="mb-2 text-sm text-seal">No se pudo reproducir el audio. Comprueba la voz china del dispositivo.</p></Show>
               <div class="flex items-center gap-2">
-                {saveButton(word())}
                 {/* Past today's limit a new word is still one tap away, but it reads as the exception it is. */}
                 <Show
                   when={inPlan().has(word().id) && isNew(word().id) && !canLearnNew()}
@@ -548,6 +577,7 @@ const Vocabulario: Component<Props> = (props) => {
               <Show when={inPlan().has(word().id) && isNew(word().id) && !canLearnNew()}>
                 <p class="mt-2 text-xs text-ink-soft">Ya aprendiste las {newPerDay()} palabras nuevas de hoy. Esta iría por encima del límite.</p>
               </Show>
+              {saveButton(word())}
               <Show when={!inPlan().has(word().id) || (!isNew(word().id) && !isPending(word().id))}><p class="mt-2 text-xs text-ink-soft">Práctica libre, sin cambiar la fecha de repaso.</p></Show>
             </div>
             <WordExample word={word()} onCharacter={setCharOpen} class="mt-6 border-t border-line pt-5" />

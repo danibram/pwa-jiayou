@@ -74,6 +74,7 @@ it('ends a round of the book with what is left and starts the next one', async (
   await screen.findByRole('progressbar');
   for (let guard = 0; guard < 80 && !screen.queryByTestId('session-summary'); guard++) await answerOnScreen(store);
   const left = groupWords(BOOK).length - 3;
+  expect(screen.getByRole('region', { name: 'Avance de la lista' })).toHaveTextContent(`0 de ${groupWords(BOOK).length} recordadas`);
   expect(screen.getByTestId('summary-round')).toHaveTextContent(`Quedan ${left} palabras por ver.`);
   fireEvent.click(screen.getByRole('button', { name: 'Seguir con 3 palabras' }));
   expect(onPractice).toHaveBeenCalledWith(`topic:${BOOK}`);

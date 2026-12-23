@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityStreak, memoryStep, stepsUp, summarizeProgress } from '../../src/progress/index.ts';
+import { activityStreak, memoryStep, reviewForecast, stepsUp, summarizeProgress } from '../../src/progress/index.ts';
 import { createScheduler, DEFAULT_SCHEDULER_CONFIG, rebuildItem } from '../../src/scheduler/index.ts';
 import type { LearningEvent, LocalDay, SchedulerState } from '../../src/types.ts';
 import { at, exposure, practice, review, utcRule, voided, WORD } from '../scheduler/fixtures.ts';
@@ -88,5 +88,26 @@ describe('memory steps', () => {
     expect(up(log, 1)).toEqual([{ itemId: WORD, to: 'recalled' }]);
     // Undone: the session moved nothing.
     expect(up([...log, voided({ id: 'v', itemId: WORD, targetEventId: 'r20', occurredAt: at(20, 1) })], 20)).toEqual([]);
+  });
+});
+
+describe('reviewForecast', () => {
+  const state = (over: Partial<SchedulerState>) => ({ state: 'review', dueAt: at(0), lastReviewAt: at(0) - 5 * 86_400_000, eligibleFrom: null, ...over }) as SchedulerState;
+
+  it('puts each item on its next day, the overdue ones on today, and leaves out what comes later', () => {
+    const now = at(0, 12);
+    const today = utcRule.localDay(now);
+    const forecast = reviewForecast([
+      state({ dueAt: at(-3) }),
+      state({ dueAt: at(2) }),
+      state({ dueAt: at(2, 20) }),
+      state({ dueAt: at(9) }),
+      state({ state: 'new', eligibleFrom: utcRule.localDay(at(1)) }),
+      state({ state: 'new', eligibleFrom: null }),
+      // Already reviewed today: Hoy shows it tomorrow.
+      state({ dueAt: at(0, 23), lastReviewAt: at(0, 1) }),
+    ], now, utcRule);
+    expect(forecast[0].day).toBe(today);
+    expect(forecast.map((entry) => entry.count)).toEqual([1, 2, 2, 0, 0, 0, 0]);
   });
 });

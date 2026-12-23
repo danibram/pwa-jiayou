@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { describe, expect, it, vi } from 'vitest';
 import StudySettings from '../../../src/components/learning/settings/StudySettings';
+import LearningReset from '../../../src/components/learning/settings/LearningReset';
 import { DEFAULT_SESSION_SETTINGS } from '@jiayou/learning/sessions';
 import { createMemoryKeyValue, type KeyValueStore } from '../../../src/persistence/keyValue';
 import {
@@ -22,7 +23,7 @@ describe('learning settings persistence', () => {
     const kv = createMemoryKeyValue();
     const store = createLearningSettings(kv);
     render(() => <StudySettings store={store} />);
-    const check = screen.getByRole('checkbox', { name: /si ya sé/ });
+    const check = screen.getByRole('switch', { name: /si ya sé/ });
     expect(check).not.toBeChecked();
     fireEvent.click(check);
     expect(createLearningSettings(kv).settings().checkKnown).toBe(true);
@@ -79,48 +80,36 @@ describe('learning settings persistence', () => {
 });
 
 describe('study settings UI', () => {
-  it('writes a picked value and hides Hoy presets above the daily budget', () => {
+  it('sets the cards, the new words and the free practice of a session with one choice', () => {
     const kv = createMemoryKeyValue();
     const store = createLearningSettings(kv);
-    render(() => <StudySettings store={store} dev={false} />);
-
-    const daily = screen.getByRole('radiogroup', { name: 'Palabras nuevas al día' });
-    fireEvent.click(daily.querySelector('[role="radio"]:first-child')!);
-    expect(store.settings().newPerDay).toBe(10);
-    expect(JSON.parse(kv.read(LEARNING_SETTINGS_KEY)!)).toMatchObject({ version: 1, newPerDay: 10, todayNewPerDay: 10 });
-
-    const today = screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' });
-    expect([...today.querySelectorAll('[role="radio"]')].map((radio) => radio.textContent)).toEqual(['5', '10']);
-    expect(screen.getByText(/El resto queda para Más palabras y Temas/)).toBeTruthy();
+    render(() => <StudySettings store={store} />);
+    expect(screen.getByRole('radio', { name: 'Normal' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Corta' }));
+    expect(JSON.parse(kv.read(LEARNING_SETTINGS_KEY)!)).toMatchObject({ workLimit: 20, newPerSession: 5, practiceLimit: 10 });
+    expect(screen.getByText(/20 tarjetas, hasta 5 palabras nuevas/)).toBeTruthy();
   });
 
-  it('shows today\'s number while the pace grows, and a pick fixes it', () => {
+  it('shows today\'s number while the pace grows, and a change fixes it', () => {
     const store = createLearningSettings(createMemoryKeyValue());
     store.update({ growPace: true });
-    render(() => <StudySettings store={store} dev={false} newToday={6} />);
-    const today = screen.getByRole('radiogroup', { name: 'Nuevas en Hoy' });
-    expect(today.querySelector('[aria-checked="true"]')).toHaveTextContent('6');
+    render(() => <StudySettings store={store} newToday={6} />);
+    expect(screen.getByRole('status')).toHaveTextContent('6');
     expect(screen.getByText(/Subes poco a poco hasta 10/)).toBeTruthy();
-    fireEvent.click([...today.querySelectorAll('[role="radio"]')].find((radio) => radio.textContent === '10')!);
-    expect(store.settings()).toMatchObject({ todayNewPerDay: 10, growPace: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Más palabras nuevas' }));
+    expect(store.settings()).toMatchObject({ todayNewPerDay: 10, newPerDay: 20, growPace: false });
     expect(screen.queryByText(/Subes poco a poco/)).toBeNull();
   });
 
-  it('shows a stored value that is not a preset as selected', () => {
-    const store = createLearningSettings(stored({ version: 1, workLimit: 25 }));
-    render(() => <StudySettings store={store} dev={false} />);
-    const picker = screen.getByRole('radiogroup', { name: 'Tarjetas por sesión' });
-    expect(picker.querySelector('[aria-checked="true"]')).toHaveTextContent('25');
+  it('marks no size for numbers saved before the sizes existed, and says them', () => {
+    render(() => <StudySettings store={createLearningSettings(stored({ version: 1, workLimit: 25 }))} />);
+    for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
+    expect(screen.getByText(/^25 tarjetas/)).toBeTruthy();
   });
 
-  it('hides the progress reset outside development', () => {
-    render(() => <StudySettings store={createLearningSettings(createMemoryKeyValue())} dev={false} onReset={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: 'Reiniciar progreso de aprendizaje' })).toBeNull();
-  });
-
-  it('resets progress in development only after confirmation', async () => {
+  it('resets progress only after confirmation', async () => {
     const onReset = vi.fn().mockResolvedValue(undefined);
-    render(() => <StudySettings store={createLearningSettings(createMemoryKeyValue())} dev onReset={onReset} />);
+    render(() => <LearningReset onReset={onReset} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reiniciar progreso de aprendizaje' }));
     expect(onReset).not.toHaveBeenCalled();

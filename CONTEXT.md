@@ -59,19 +59,43 @@ A collection of catalogue words that a learner creates and edits in their own pr
 
 **Explorador**
 
-The catalogue view where "+" opens a list picker showing all the places a learner has saved a word. Learners can select or deselect several lists at once, including Favoritas, or create a new list.
+The catalogue view. From a word's page, «Guardar en una lista» opens a picker showing all the places a learner has saved it. Learners can select or deselect several lists at once, including Favoritas, or create a new list.
 
 **List practice**
 
 A session for a topic or any list where words outside the study plan use no daily allowance and generate no scheduled reviews. Grading a review already due in Hoy counts once towards Hoy.
 
-**Recordar significado**
+**Practicar palabras**
 
 The word exercise of a level, list or topic. The learner sees a word and recalls what it means.
 
 **Escribir caracteres**
 
 The writing exercise of a level, list or topic. The learner watches each new character, traces it and writes it from memory before the next one, in rounds of up to ten. A character counts as written after a drawing, not after watching it. Characters outside the study plan spend no allowance and schedule no reviews.
+
+**Character progress**
+
+How a learner writes one character, in four states. "Firme" holds for a week without review, "aprendiendo" has been started, "te cuesta" was failed recently and "sin escribir" has never been drawn. Tus caracteres, the page Trazos opens, shows them for the studied levels. Every level, list and topic shows the same states for its own characters.
+
+**Written from memory**
+
+A character the learner wrote correctly in a scheduled review. Free practice does not count. Mi progreso leads with this number and the recalled words.
+
+**The river**
+
+Home. One painting with a water for each HSK level, all of them open, and one button for what comes next: the session left halfway, then the rest of Hoy, then rounds of the current level. Clouds cover each water. They thin with every word seen and move apart with every recalled word of that level.
+
+**Water**
+
+An HSK level on the river: 泉 (1), 溪 (2), 江 (3), 湖 (4), 海 (5) and 云 (6). Opening one brings the camera close and shows the words of the session that starts there. While Hoy has words of that level, the session is Hoy, so the daily pace holds. Starting a level outside the plan adds it to the plan.
+
+**Read sentence**
+
+A sentence whose every word the learner has met. It is an example of the catalog made only of words of the levels studied and of the ones under the lowest, which the learner is taken to know. The end of a session shows the ones it completed. The program orders the sentences, and the first ones of HSK 1 are picked by hand.
+
+**Recalled word**
+
+A word the learner gave the meaning of, or produced from its meaning, without hints and on a later day than the one they met it. Hoy and the practice of any list count the same, and the map, the lists and the topics all show this one record. Picking among options and writing strokes do not count. A word recalled only in a list has no reviews, so Hoy still teaches it as new.
 
 **Topic**
 

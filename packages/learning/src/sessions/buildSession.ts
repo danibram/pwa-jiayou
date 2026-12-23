@@ -2,6 +2,7 @@ import { effectiveItemEvents, isWeak, pendingToday, tomorrowLoadFull } from '../
 import { SESSION_MODE_RATES, STUDY_RULES, type ItemId, type LearningEvent, type SchedulerState, type Timestamp } from '../types.ts';
 import type { SessionItemResult } from './summary.ts';
 import { isComeback, newBudget } from './budget.ts';
+import { recalledItems } from '../progress/recall.ts';
 import { summarize } from './counts.ts';
 import type {
   CardReason,
@@ -191,6 +192,9 @@ export const buildSession = (input: SessionInput): SessionPlan => {
 
   const isPending = (c: Candidate) => c.state !== null && pendingToday(c.state, now, dayRule);
   const weak = (c: Candidate) => c.seen && isWeak(c.events, c.item.itemId, today);
+  /** Met only on earlier days and never recalled. Its first question today has to be its meaning, or today cannot count. */
+  const awaitsRecall = (c: Candidate) =>
+    c.seen && c.events.every((event) => event.localDay < today) && !recalledItems(c.events).has(c.item.itemId);
   const practiceOrder = (list: Candidate[]) => (shuffle ? shuffle(list) : list);
 
   const reviews: PlannedCard[] = [];
@@ -295,8 +299,10 @@ export const buildSession = (input: SessionInput): SessionPlan => {
   };
 
   /**
-   * A topic or a list moves forward in its own order, like writing one. After the due reviews come the
-   * words never met, then the words of the plan met without a rating, and last the ones met longest ago.
+   * A topic or a list moves forward in its own order, like writing one. After the due reviews, up to a
+   * third of the round asks the meaning of words without reviews met on another day and not recalled
+   * yet, or a long list would show no progress until its last word was seen. Then come the words never
+   * met, then the words of the plan met without a rating, and last the ones met longest ago.
    * A word the plan cannot teach now, for the allowance, tomorrow's load or reviews pending in Hoy, is
    * free practice, because the learner came for this list. Hoy teaches it when it has room.
    */
@@ -305,6 +311,10 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     const planTeaches = (c: Candidate) =>
       !c.item.outsidePlan && !planBlocked && (c.taught || (taughtToday + newItems < dayCap && !loadFull));
     const freely = (c: Candidate) => (c.item.outsidePlan ? {} : { outsidePlan: true as const });
+    const recalls = inOrder.filter((c) => awaitsRecall(c) && (c.item.outsidePlan || (unrated.includes(c) && !planTeaches(c))))
+      .sort((a, b) => lastMet(a) - lastMet(b))
+      .slice(0, Math.min(Math.floor(settings.workLimit / 3), settings.practiceLimit, room()));
+    used += recalls.length;
     const unseen = inOrder.filter((c) => !c.seen);
     for (const c of unseen) {
       // One waiting for its first rating is already in with the due reviews.
@@ -319,18 +329,20 @@ export const buildSession = (input: SessionInput): SessionPlan => {
     const teaches = teachings.length;
     const again: { c: Candidate; free: boolean }[] = [];
     for (const c of inOrder) {
-      if (!c.seen || (!c.item.outsidePlan && isPending(c))) continue;
+      if (!c.seen || recalls.includes(c) || (!c.item.outsidePlan && isPending(c))) continue;
       if (!unrated.includes(c)) again.push({ c, free: false });
       else if (planTeaches(c)) teach(c);
       else again.push({ c, free: true });
     }
     again.sort((a, b) => lastMet(a.c) - lastMet(b.c));
-    const taken = again.slice(0, Math.min(settings.practiceLimit, room()));
-    for (const { c } of again.slice(taken.length)) leave(c.item.itemId, 'practice-limit');
+    const rest = again.slice(0, Math.max(0, Math.min(settings.practiceLimit - recalls.length, room())));
+    for (const { c } of again.slice(rest.length)) leave(c.item.itemId, 'practice-limit');
+    used += rest.length;
+    const taken = [...recalls.map((c) => ({ c, free: true })), ...rest];
     for (const { c, free } of shuffle ? shuffle(taken) : taken) {
-      reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: free || c.item.outsidePlan ? 'chosen' : 'seen', ...(free ? freely(c) : {}) });
+      const reason = !free && !c.item.outsidePlan ? 'seen' : awaitsRecall(c) ? 'recall' : 'chosen';
+      reviews.push({ itemId: c.item.itemId, intent: 'practice', reason, ...(free ? freely(c) : {}) });
     }
-    used += taken.length;
     return { unseen: unseen.length, teaches, free: [...teachings, ...reviews].filter((card) => card.outsidePlan).length };
   };
 
@@ -395,7 +407,7 @@ export const buildSession = (input: SessionInput): SessionPlan => {
       leave(c.item.itemId, 'practice-limit');
       continue;
     }
-    if (c.seen) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: 'chosen' });
+    if (c.seen) reviews.push({ itemId: c.item.itemId, intent: 'practice', reason: awaitsRecall(c) ? 'recall' : 'chosen' });
     else teachings.push({ itemId: c.item.itemId, reason: 'reteach' });
     practiceCount++;
     used += cost;

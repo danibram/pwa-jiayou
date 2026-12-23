@@ -67,13 +67,15 @@ const Listas: Component<ListasProps> = (props) => {
     <div class="screen">
       <Show when={props.onCancel}>
         <div class="animate-rise">
-          <TopBar title="Listas" onBack={() => props.onCancel?.()} backLabel="Volver" />
+          <TopBar title="Niveles" onBack={() => props.onCancel?.()} backLabel="Volver" />
         </div>
       </Show>
       <div class="min-h-0 flex-1 overflow-y-auto no-scrollbar pt-4">
         <h1 class="font-display text-[1.75rem] font-semibold leading-tight animate-rise [animation-delay:60ms]">¿Qué niveles quieres estudiar?</h1>
         <p class="mt-2 text-sm leading-relaxed text-ink-soft animate-rise [animation-delay:90ms]">
-          Marca uno o varios. Puedes empezar enseguida. Los trazos y audios se descargan en segundo plano para usarlos sin conexión. Puedes cambiarlo en Opciones.
+          {props.onCancel
+            ? 'Las palabras de los niveles marcados salen en Hoy y vuelven como repasos. Si quitas uno, no pierdes lo aprendido, pero se borran sus audios y trazos de este dispositivo.'
+            : 'Marca uno o varios. Puedes empezar enseguida y cambiarlo cuando quieras en Opciones.'} Sus audios y trazos se guardan solos para usarlos sin internet.
         </p>
         <Show when={props.firstSession}>
           <button type="button" class="btn-ghost mt-1 h-11 underline" disabled={loading()} onClick={() => props.firstSession?.begin([DEFAULT_LIST], checkKnown())}>No sé mi nivel</button>
@@ -147,7 +149,7 @@ const Listas: Component<ListasProps> = (props) => {
         <p class="mt-3 text-sm text-ink-soft">{chosen().length === 0 ? 'Marca al menos una lista para empezar.' : 'Extra aún no tiene palabras. Marca también un nivel HSK para empezar.'}</p>
       </Show>
       <button type="button" class="btn-ink mt-3 h-14 w-full shrink-0" disabled={!hasWords() || loading()} onClick={save}>
-        {loading() ? 'Descargando palabras…' : failed() ? 'Reintentar' : 'Empezar con ' + startLabel()}
+        {loading() ? 'Descargando palabras…' : failed() ? 'Reintentar' : (props.onCancel && !props.firstSession ? 'Guardar ' : 'Empezar con ') + startLabel()}
         <Show when={props.firstSession && hasWords() && !loading() && !failed()}>
           {' · '}{Math.min(props.firstSession!.limit, chosen().reduce((n, id) => n + (studyList(id)?.total ?? 0), 0))} palabras
         </Show>

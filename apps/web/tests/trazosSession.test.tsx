@@ -4,6 +4,7 @@ import Home from '../src/pages/Home';
 import Trazos from '../src/pages/Trazos';
 import SectionMenu from '../src/components/SectionMenu';
 import Vocabulario from '../src/pages/Vocabulario';
+import { WEAK_CHARACTERS } from '../src/screen';
 import { characterStore } from '../src/stores/characterStore';
 import { type LearningStore } from '../src/stores/learningStore';
 import { characterItemId } from '@jiayou/learning/items';
@@ -162,16 +163,34 @@ describe('character status from the learning log', { timeout: 20_000 }, () => {
     expect(taught).toBeGreaterThan(0);
     const traced = mine.events().find((event) => event.type === 'practice')!;
 
-    const today = () => <><Home onNavigate={() => {}} /><SectionMenu active="hoy" onOpen={() => {}} /></>;
+    const today = () => <><Home onNavigate={() => {}} onLeaveWater={() => {}} /><SectionMenu active="hoy" onOpen={() => {}} /></>;
     const home = renderWithStore(today, mine);
     expect(await screen.findByRole('button', { name: 'Trazos' })).toBeTruthy();
-    expect(screen.getByText('Esta semana has practicado 1 día')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mi progreso, racha de 1 día' })).toBeTruthy();
     home.unmount();
 
     now += DAY;
     renderWithStore(today, mine);
     expect(await screen.findByRole('button', { name: `Trazos, ${taught} por repasar` })).toBeTruthy();
     expect(mine.status(traced.itemId)).toBe('learning');
+  });
+
+  it('writes only the characters that are hard when the learner asks for them', async () => {
+    const mine = store();
+    const first = renderWithStore(() => <Trazos focus={{ kind: 'level' }} onBack={() => {}} />, mine);
+    await runSession();
+    first.unmount();
+    now += DAY;
+    const second = renderWithStore(() => <Trazos focus={{ kind: 'level' }} onBack={() => {}} />, mine);
+    // The first review of the day needs help, so that character becomes hard.
+    fireEvent.click(await screen.findByRole('button', { name: 'auto-hint' }));
+    fireEvent.click(screen.getByRole('button', { name: 'draw-1' }));
+    await waitFor(() => expect(mine.events().some((event) => event.type === 'scheduled-review')).toBe(true));
+    second.unmount();
+    const hard = mine.events().find((event) => event.type === 'scheduled-review')!.itemId;
+    expect(mine.status(hard)).toBe('weak');
+    const plan = mine.previewPlan('strokes', { kind: 'topics', topicIds: [WEAK_CHARACTERS] })!;
+    expect(new Set(plan.cards.map((card) => card.itemId))).toEqual(new Set([hard]));
   });
 
   it('the character sheet tags a taught character as learning', async () => {
