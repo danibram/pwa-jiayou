@@ -35,7 +35,7 @@ type Message = { text: string; details: string[] };
 /** Backup for the learning log: export, merge by default, and replace after a second confirmation. */
 const LearningBackup: Component<LearningBackupProps> = (props) => {
   const [message, setMessage] = createSignal<Message | null>(null);
-  const [pending, setPending] = createSignal<{ raw: string; summary: string; warnings: string[] }>();
+  const [pending, setPending] = createSignal<{ raw: string; summary: string; warnings: string[]; empty: boolean }>();
   const [confirmReplace, setConfirmReplace] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   let readRequest = 0;
@@ -66,7 +66,7 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      say('No se pudo exportar la copia. Inténtalo de nuevo.');
+      say('No se pudo guardar la copia en un archivo. Inténtalo de nuevo.');
     } finally {
       setBusy(false);
     }
@@ -98,7 +98,7 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
       say('Esta copia no es válida. Tu progreso no ha cambiado.', listErrors(parsed.error));
       return;
     }
-    setPending({ raw, summary: describe(parsed.value), warnings: parsed.value.warnings.map((warning) => warning.message) });
+    setPending({ raw, empty: !parsed.value.learning, summary: describe(parsed.value), warnings: parsed.value.warnings.map((warning) => warning.message) });
   };
 
   const write = async (replace: boolean) => {
@@ -132,13 +132,13 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
   };
 
   return (
-    <section class="sheet mt-5 p-4">
-      <h2 class="font-display text-lg font-semibold">Copia de seguridad</h2>
-      <p class="mt-2 text-sm leading-relaxed text-ink-soft">La copia guarda tu historial de aprendizaje. No incluye tus listas personales, Favoritas ni los ajustes de estudio.</p>
+    <section class="sheet mt-2 p-4" aria-label="Copia de seguridad">
+      <p class="text-sm leading-relaxed text-ink-soft">Tu progreso solo está en este navegador. Si cambias de móvil o borras sus datos, se pierde. Guarda un archivo de vez en cuando y ábrelo desde aquí en el otro dispositivo.</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink-soft">El archivo lleva tu progreso, tus niveles, tus listas, tus Favoritas y tu ritmo de estudio.</p>
       <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void download()}>Exportar progreso</button>
+        <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void download()}>Guardar una copia</button>
         <label class="btn-quiet relative inline-flex h-11 cursor-pointer items-center px-4 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
-          Importar copia
+          Abrir una copia
           <input type="file" accept="application/json,.json" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" onChange={(event) => {
             const input = event.currentTarget;
             if (input instanceof HTMLInputElement) void chooseFile(input);
@@ -148,7 +148,7 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
       <Show when={pending()}>
         {(file) => (
           <div class="mt-3">
-            <p class="text-sm text-ink-soft">{file().summary} Combinarla añade lo que falte en este dispositivo y no borra nada.</p>
+            <p class="text-sm text-ink-soft">{file().summary}{file().empty ? '' : ' Combinarla añade lo que falte en este dispositivo y no borra nada. Tus niveles y tus listas también se juntan.'}</p>
             <Show when={file().warnings.length > 0}>
               <ul class="mt-2 list-disc pl-5 text-sm text-ink-soft">
                 <For each={file().warnings}>{(warning) => <li>{warning}</li>}</For>
@@ -158,14 +158,16 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
               when={confirmReplace()}
               fallback={
                 <div class="mt-2 flex flex-wrap gap-2">
-                  <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void write(false)}>Combinar con mi progreso</button>
-                  <button type="button" class="btn-quiet h-11 px-4 text-sm" disabled={busy()} onClick={() => setConfirmReplace(true)}>Reemplazar progreso</button>
+                  <Show when={!file().empty}>
+                    <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void write(false)}>Combinar con mi progreso</button>
+                    <button type="button" class="btn-quiet h-11 px-4 text-sm" disabled={busy()} onClick={() => setConfirmReplace(true)}>Reemplazar progreso</button>
+                  </Show>
                   <button type="button" class="btn-quiet h-11 px-4 text-sm" onClick={cancel}>Cancelar</button>
                 </div>
               }
             >
               <div class="mt-3 border-t border-line pt-3">
-                <p class="text-sm text-ink-soft">Reemplazar borra el progreso de este dispositivo y deja solo el de la copia. Exporta antes si quieres conservarlo.</p>
+                <p class="text-sm text-ink-soft">Reemplazar borra el progreso, los niveles y las listas de este dispositivo y deja solo los de la copia. Guarda antes una copia si quieres conservarlo.</p>
                 <div class="mt-2 flex flex-wrap gap-2">
                   <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void write(true)}>Sí, reemplazar</button>
                   <button type="button" class="btn-quiet h-11 px-4 text-sm" onClick={() => setConfirmReplace(false)}>Volver</button>

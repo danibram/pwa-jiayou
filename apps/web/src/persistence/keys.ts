@@ -21,6 +21,3 @@ export const KEYS = {
   /** Older builds stored a single speaker id here. Read once, then removed. */
   legacyVoice: 'hsk-voice',
 } as const;
-
-/** What Home showed last time, per mode. */
-export const homeLastKey = (mode: string) => `jiayou-home-last-${mode}`;

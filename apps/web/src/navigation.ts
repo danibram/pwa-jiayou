@@ -11,7 +11,9 @@
  *   /trazos                    strokes for the level
  *   /trazos/<char>             strokes for one character
  *   /trazos?tema=<key>         writing the characters of a topic, level or list, with its level filter
- *   /mis-palabras, /opciones, /acerca
+ *   /caracteres                the characters of the plan, the front page of Trazos
+ *   /opciones/<part>           settings, or one part of them: voz, sin-internet, copia
+ *   /mis-palabras, /acerca
  *
  * Only what a shared link or a fresh tab can honour goes in the URL. These fields stay out:
  * - `from` on trazos is the screen behind it. It is recursive and private to this tab; a link goes back to Home,
@@ -22,7 +24,7 @@
  * So `urlToScreen(screenToUrl(s))` gives back `s` without those fields. History state still keeps them
  * for back and reload within the same tab.
  */
-import { groupScreen, homeScreen, initialBrowse, type Screen, type StrokeFocus } from './screen';
+import { groupScreen, homeScreen, initialBrowse, isOptionsSection, WEAK_CHARACTERS, type Screen, type StrokeFocus } from './screen';
 
 const base = () => import.meta.env.BASE_URL;
 
@@ -42,6 +44,7 @@ export const screenToUrl = (screen: Screen): string => {
       if (focus.kind === 'group') return `${path('trazos')}?tema=${encodeURIComponent(focus.key)}`;
       return path('trazos', focus.char);
     }
+    case 'opciones': return screen.section ? path('opciones', screen.section) : path('opciones');
     default: return path(screen.page);
   }
 };
@@ -72,14 +75,17 @@ export const urlToScreen = (url: URL | string): Screen | undefined => {
     case 'trazos': {
       const key = parsed.searchParams.get('tema');
       if (!id && key) {
-        const from = groupScreen(key);
+        const from: Screen | undefined = key === WEAK_CHARACTERS ? { page: 'caracteres', weak: true } : groupScreen(key);
         return from && { page: 'trazos', focus: { kind: 'group', key }, from };
       }
       const focus: StrokeFocus = id ? { kind: 'character', char: id } : { kind: 'level' };
       return { page: 'trazos', focus, from: homeScreen };
     }
-    case 'progreso':
     case 'opciones':
+      if (!id) return { page: 'opciones' };
+      return isOptionsSection(id) ? { page: 'opciones', section: id } : undefined;
+    case 'progreso':
+    case 'caracteres':
     case 'acerca':
       return id ? undefined : { page };
     default: return undefined;

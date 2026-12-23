@@ -1,8 +1,11 @@
 import { createResource, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
-import { downloadState, forgetStrokePack, saveStrokePack, saveStudyMedia, strokePackName, strokeUrlsFor } from '../utils/levelPacks';
+import Icon from './Icon';
+import { downloadState, forgetStrokePack, saveStrokePack, saveStudyMedia, strokePrefix, strokeUrlsFor } from '../utils/levelPacks';
 import { ensureDictionarySaved } from '../utils/hostedDictionary';
 import { catalogLevels } from '../data/catalog';
 import { contentVersionLabel } from '../data/contentVersion';
+import { hskListId, listLabel } from '../data/lists';
+import { vocabularyStore } from '../stores/vocabularyStore';
 
 const levels = catalogLevels.filter(({ level }) => level > 1);
 const size = (level: number) => (__STROKE_BYTES__[level] / 1e6).toFixed(1).replace('.', ',');
@@ -32,21 +35,13 @@ async function inspectStorage() {
     if (!('caches' in window)) return null;
     const names = await caches.keys();
     const lists = await Promise.all(names.map(async (name) => (await caches.open(name)).keys()));
-    const saved = levels.map(({ level }) => {
-      const files = lists[names.indexOf(strokePackName(level))];
-      if (!files) return 0;
-      const paths = new Set(files.map((file) => new URL(file.url).pathname));
-      return strokeUrlsFor(level).filter((path) => paths.has(path)).length;
-    });
-    const paths = [...new Set(lists.flat().map((request) => new URL(request.url).pathname))];
-    const groups = [
-      { label: 'Audios', paths: paths.filter((path) => path.includes('/audio/')) },
-      { label: 'Trazos', paths: paths.filter((path) => path.includes('/strokes/')) },
-      { label: 'Otros recursos', paths: paths.filter((path) => !path.includes('/audio/') && !path.includes('/strokes/')) },
-    ];
+    // The stroke reader takes a copy from any cache, so all of them count.
+    const paths = new Set(lists.flat().map((file) => new URL(file.url).pathname));
+    const saved = levels.map(({ level }) => strokeUrlsFor(level).filter((path) => paths.has(path)).length);
+    const kept = levels.map(({ level }) => names.some((name) => name.startsWith(strokePrefix(level))));
     const usage = await navigator.storage?.estimate?.().catch(() => undefined);
     const registration = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
-    return { groups, saved, usage: usage?.usage, waiting: !!registration?.waiting, installing: !!registration?.installing };
+    return { saved, kept, usage: usage?.usage, waiting: !!registration?.waiting, installing: !!registration?.installing };
   } catch {
     return null;
   }
@@ -99,60 +94,63 @@ export default function OfflineStatus() {
     return '';
   };
   return (
-    <section class="sheet mt-5 p-4">
-      <h2 class="font-display text-lg font-semibold">Sin conexión</h2>
-      <p class="mt-1 text-sm text-ink-soft">{contentVersionLabel()}. La app busca correcciones del diccionario cuando la abres con conexión.</p>
-      <Show when={downloadState().state === 'downloading'}><p role="status" class="mt-2 text-sm">Descargando archivos {downloadState().total ? `${downloadState().done} de ${downloadState().total}` : 'de las listas'}…</p></Show>
+    <section class="sheet mt-2 p-4" aria-label="Usar sin internet">
+      <p class="text-sm leading-relaxed text-ink-soft">No tienes que descargar nada. Las palabras, los audios y los trazos de los niveles que estudias se guardan solos.</p>
+      <Show when={downloadState().state === 'downloading'}><p role="status" class="mt-2 text-sm">Guardando {listLabel(vocabularyStore.state.selectedLists)}{downloadState().total ? `, ${downloadState().done} de ${downloadState().total} archivos` : ''}…</p></Show>
       <Show when={downloadState().state === 'ready'}>
-        <p role="status" class="mt-2 text-sm">{canReopen()
-          ? 'Las listas seleccionadas están preparadas sin conexión.'
-          : 'Listas guardadas. Aún necesitas conexión para abrir la app.'}</p>
+        <p role="status" class="mt-2 flex items-start gap-2 text-sm font-medium" classList={{ 'text-jade': canReopen() }}>
+          <Show when={canReopen()}><Icon name="check" size={18} class="mt-px shrink-0" /></Show>
+          {canReopen()
+            ? `${listLabel(vocabularyStore.state.selectedLists)} ya funciona sin internet.`
+            : `${listLabel(vocabularyStore.state.selectedLists)} está guardado, pero aún hace falta internet para abrir la app.`}
+        </p>
       </Show>
       <Show when={downloadState().state === 'error'}>
-        <p role="alert" class="mt-2 text-sm text-seal">No se pudieron guardar todos los archivos. Algunas funciones necesitan conexión.</p>
-        <button type="button" class="btn-quiet mt-2 h-11 px-4 text-sm" onClick={() => void saveStudyMedia()}>Reintentar descarga</button>
+        <p role="alert" class="mt-2 text-sm text-seal">No se pudo guardar todo. Sin internet te pueden faltar audios o trazos.</p>
+        <button type="button" class="btn-quiet mt-2 h-11 px-4 text-sm" onClick={() => void saveStudyMedia()}>Volver a intentarlo</button>
       </Show>
       <Show when={!status.loading || status.latest} fallback={<p class="mt-1 text-sm text-ink-soft">Comprobando…</p>}>
         <Show when={status()} fallback={<p class="mt-1 text-sm text-ink-soft">Este navegador no deja ver qué hay guardado.</p>}>
           {(data) => <>
-            <p class="mt-1 text-sm text-ink-soft">
-              Funciona sin internet con lo que ya está guardado
-              <Show when={data().usage !== undefined}> ({((data().usage ?? 0) / 1024 / 1024).toFixed(0)} MB)</Show>.
-            </p>
-            <ul class="mt-3 flex flex-wrap gap-2">
-              <For each={data().groups.filter((group) => group.paths.length > 0)}>{(group) => (
-                <li class="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft">{group.label}</li>
-              )}</For>
-            </ul>
-            <details class="mt-3 border-t border-line text-sm">
-              <summary class="cursor-pointer py-3 font-medium">Descargar trazos por nivel</summary>
-              <p class="text-ink-soft">El diccionario completo se guarda al abrir la app con conexión. HSK 1 ya incluye los trazos. Puedes guardar los demás sin cambiar lo que estudias.</p>
+            <Show when={data().usage !== undefined}>
+              <p class="mt-1 text-sm text-ink-soft">La app ocupa {((data().usage ?? 0) / 1024 / 1024).toFixed(0)} MB en este dispositivo.</p>
+            </Show>
+            <div class="mt-4 border-t border-line pt-4 text-sm">
+              <h2 class="font-semibold">Trazos de niveles que no estudias</h2>
+              <p class="mt-1 text-ink-soft">Es opcional. Sirve para ver cómo se escriben sus caracteres cuando no tengas internet. No descarga audios ni añade palabras a tus repasos.</p>
               <For each={levels}>{(row, index) => {
                 const saved = () => data().saved[index()];
                 const ready = () => saved() === row.count;
+                /** The learner asked for these. A few strokes also stay from words of other levels. */
+                const kept = () => data().kept[index()];
+                const studied = () => vocabularyStore.isSelected(hskListId(row.level));
                 return (
                   <div role="group" aria-label={`Trazos HSK ${row.level}`} class="mt-2 flex items-center justify-between gap-2">
                     <div>
-                      <p>HSK {row.level} · {size(row.level)} MB</p>
-                      <p class="text-xs text-ink-soft">{saved()} de {row.count} caracteres</p>
+                      <p class="font-medium">HSK {row.level}</p>
+                      <p class="text-xs text-ink-soft">{studied() ? 'Lo estudias. Se guarda solo.'
+                        : ready() ? `Guardado, ${row.count} caracteres`
+                        : kept() ? `A medias, ${saved()} de ${row.count} caracteres`
+                        : `${row.count} caracteres, ${size(row.level)} MB`}</p>
                     </div>
-                    <Show when={!ready()}>
+                    <Show when={!ready() && !studied()}>
                       <button type="button" class="btn-quiet ml-auto h-11 px-3 text-sm" disabled={!!progress()} onClick={() => void changeStrokes([row])}>
-                        {saved() ? 'Reanudar' : 'Descargar'}
+                        {kept() ? 'Reanudar' : 'Descargar'}
                       </button>
                     </Show>
-                    <Show when={saved()}>
+                    <Show when={!studied() && kept()}>
                       <button type="button" class="h-11 px-2 text-seal" disabled={!!progress()} onClick={() => void changeStrokes([row], true)}>Borrar</button>
                     </Show>
                   </div>
                 );
               }}</For>
-              <Show when={levels.some((row, i) => row.count !== data().saved[i])}>
-                <button type="button" class="btn-quiet mt-3 h-11 w-full text-sm" disabled={!!progress()} onClick={() => void changeStrokes(levels)}>Descargar todos los trazos</button>
+              <Show when={levels.filter((row, i) => row.count !== data().saved[i] && !vocabularyStore.isSelected(hskListId(row.level))).length > 1}>
+                <button type="button" class="btn-quiet mt-3 h-11 w-full text-sm" disabled={!!progress()} onClick={() => void changeStrokes(levels.filter(row => !vocabularyStore.isSelected(hskListId(row.level))))}>Descargar todos</button>
               </Show>
-            </details>
+            </div>
             <Show when={progress()}><p role="status" class="mt-2 text-sm">{progress()}</p></Show>
             <Show when={failure()}><p role="alert" class="mt-2 text-sm text-seal">{failure()}</p></Show>
+            <p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-soft">{contentVersionLabel()}. Las correcciones del diccionario llegan solas cuando abres la app con internet.</p>
             <Show when={updateLine(!!data().waiting, !!data().installing)}>
               {(line) => <p role="status" class="mt-3 text-sm text-ink">{line()}</p>}
             </Show>

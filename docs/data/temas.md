@@ -1,12 +1,12 @@
 # Temas del vocabulario
 
-Partimos de 16 temas para explorar el catálogo completo. Los subtemas permiten acotar una búsqueda dentro de un tema. Por ejemplo, quien abre Comida y bebida puede elegir Restaurante y filtrar por HSK 3 para encontrar 菜单, "menú".
+El catálogo tiene 17 temas. Los subtemas permiten acotar una búsqueda dentro de un tema. Por ejemplo, quien abre Comida y bebida puede elegir Restaurante y filtrar por HSK 3 para encontrar 菜单, "menú".
 
 ## Clasificación del catálogo local v12
 
-Las 5.005 palabras tienen tema. Hay 16 temas y 58 subtemas. La etiqueta Verbos permite consultar verbos de distintos temas. En el [editor](../vision/temas-y-listas.md#gestionar-temas-y-listas-desde-el-editor) se pueden cambiar los nombres, la jerarquía y las asignaciones.
+Las 5.005 palabras de HSK y las 44 de Extra tienen tema. Hay 58 subtemas. Verbos agrupa 125 palabras de HSK y 7 de Extra. Por ejemplo, 吃, "comer", aparece en Verbos y en Alimentos, dentro de Comida y bebida. En el [editor](../vision/temas-y-listas.md#gestionar-temas-y-listas-desde-el-editor) se pueden cambiar los nombres, la jerarquía y las asignaciones.
 
-Cada tema cuenta las palabras de sus subtemas una sola vez. Hay 100 palabras que aparecen en varios temas, así que los recuentos se solapan. La última columna recoge una palabra de cada nivel presente en el tema, en orden de HSK 1 a 6. Sociedad y leyes empieza en HSK 4.
+La tabla cuenta solo las palabras de HSK. Cada tema cuenta las palabras de sus subtemas una sola vez. Hay 217 palabras de HSK en varios temas. La última columna recoge una palabra de cada nivel presente en el tema, en orden de HSK 1 a 6. Sociedad y leyes empieza en HSK 4. Verbos incluye palabras de HSK 1 a 3.
 
 | Tema | Palabras | Subtemas | Muestra por nivel |
 |---|---:|---|---|
@@ -26,6 +26,7 @@ Cada tema cuenta las palabras de sus subtemas una sola vez. Hay 100 palabras que
 | Cualidades y comparaciones | 401 | Colores, Comparaciones, Forma y tamaño | 大 · 错 · 差 · 暗 · 棒 · 凹凸 |
 | Acciones y cambios | 552 | Movimiento, Cambios, Procesos, Causas y consecuencias | 来 · 事情 · 变化 · 安排 · 摆 · 挨 |
 | Gramática y uso | 516 | Partículas y estructuras, Preguntas, Clasificadores, Conectores, Adverbios, Expresiones | 本 · 一起 · 几乎 · 按照 · 包含 · 爱不释手 |
+| Verbos | 125 | Sin subtemas | 爱 · 帮助 · 搬 |
 
 ## Criterios para revisar la clasificación
 
@@ -36,9 +37,9 @@ Cada tema cuenta las palabras de sus subtemas una sola vez. Hay 100 palabras que
 
 ## Revisión antes de publicar
 
-La comparación con `ca4ebdb` distingue 3.675 palabras que carecían de etiquetas, 320 que perdieron al menos una asignación directa y 137 que ampliaron su clasificación sin perder las anteriores. Al comparar, un subtema conserva el vínculo con su tema padre.
+La comparación con `ca4ebdb` distingue 3.675 palabras que carecían de tema, 320 que perdieron al menos una asignación directa y 137 que ampliaron su clasificación sin perder las anteriores. Al comparar, un subtema conserva el vínculo con su tema padre.
 
-La muestra de la tabla cubre 93 entradas. Queda pendiente la revisión editorial de los cambios y de estas cinco dudas iniciales.
+La muestra original de 16 temas cubría 93 entradas. Queda pendiente la revisión editorial de los cambios y de estas cinco dudas iniciales.
 
 | Palabra | Primera acepción | Ubicación propuesta |
 |---|---|---|
@@ -52,6 +53,12 @@ Para corregir una entrada, busca la palabra en Palabras del editor. En Temas pue
 
 ## Prueba inicial
 
-De las 5.005 palabras del catálogo local, 3.675 carecían de etiquetas. En una primera lectura de 100 de esas entradas encontré un tema plausible para 95. Dejé cinco pendientes de revisar por su significado en contexto. La muestra no permite dar por clasificado el catálogo completo.
+De las 5.005 palabras del catálogo local, 3.675 carecían de tema. En una primera lectura de 100 de esas entradas encontré un tema plausible para 95. Dejé cinco pendientes de revisar por su significado en contexto. La muestra no permite dar por clasificado el catálogo completo.
 
-Para repetir la prueba, ordenar las entradas sin etiquetas de `content/snapshot.json` por el hash SHA-256 de su identificador en orden hexadecimal ascendente y tomar las primeras 100. Las cinco dudas fueron 风险, 使命, 周折, 场面 y 内容.
+Para repetir la prueba, ordenar las entradas sin tema de `content/snapshot.json` por el hash SHA-256 de su identificador en orden hexadecimal ascendente y tomar las primeras 100. Las cinco dudas fueron 风险, 使命, 周折, 场面 y 内容.
+
+## Mantenimiento del catálogo
+
+La app y el editor leen las antiguas etiquetas como temas. Verbos conserva el identificador `verbos`, así que las palabras mantienen sus asignaciones y los enlaces a `/temas/verbos` siguen funcionando.
+
+La prueba de catálogo compara los temas de la app con `content/snapshot.json`. Generar los temas al compilar evitaría mantener una segunda copia en `topics.ts`. Otra mejora pendiente es definir tipos distintos para temas, subtemas y listas públicas en `@jiayou/content`. Así TypeScript detectaría un subtema sin padre o un tema con una selección fija de palabras antes de publicar.

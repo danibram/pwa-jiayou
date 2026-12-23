@@ -5,11 +5,20 @@ const base: ContentSnapshot = {
   schemaVersion: 1,
   vocabulary: [{ id: 'one', simplified: '一', traditional: '一', pinyin: 'yī', senses: [{ text: 'uno' }], level: 1, characters: ['一'], topicIds: ['numbers'], sourceId: 'hsk-2-0' }],
   characters: ['一', '二', '三', '四', '五'].map((character, index) => ({ character, traditional: character, pinyin: 'yī', definition: 'número', radical: '一', stroke_count: index + 1, hsk_level: 1 as const, general_standard: index + 1, frequency_rank: index + 1 })),
-  topics: [{ id: 'numbers', title: 'Números', glyph: '一', kind: 'tag', characters: ['一', '二', '三', '四', '五'] }],
+  topics: [{ id: 'numbers', title: 'Números', glyph: '一', kind: 'theme', characters: ['一', '二', '三', '四', '五'] }],
 };
 const copy = () => structuredClone(base);
 
 describe('content validation', () => {
+  it('reads legacy tags as themes and preserves the word assignments', () => {
+    const snapshot = copy();
+    Object.assign(snapshot.topics[0], { kind: 'tag', characters: [] });
+    validateSnapshot(snapshot);
+    expect(snapshot.topics[0]).toMatchObject({ kind: 'theme', characters: [] });
+    expect(snapshot.vocabulary[0].topicIds).toEqual(['numbers']);
+    Object.assign(snapshot.topics[0], { kind: 'unknown' });
+    expect(() => validateSnapshot(snapshot)).toThrow(/Tipo de tema inválido/);
+  });
   it('validates public list members independently from topic assignments', () => {
     const snapshot = copy();
     const list = { id: 'lista', title: 'Números', kind: 'collection' as const, glyph: '集', characters: [], wordIds: ['one'] };
@@ -68,14 +77,11 @@ describe('content validation', () => {
     const invalid = copy();
     invalid.characters[0].character = 'abc';
     expect(() => validateSnapshot(invalid)).toThrow(/Carácter inválido/);
-    const small = copy();
-    small.topics[0].characters = ['一', '二'];
-    expect(() => validateSnapshot(small)).toThrow(/al menos 5/);
     const sameTitle = copy();
-    sameTitle.topics.push({ id: 'numeros', title: 'números', glyph: '一', kind: 'tag', characters: ['一', '二', '三', '四', '五'] });
+    sameTitle.topics.push({ id: 'numeros', title: 'números', glyph: '一', kind: 'theme', characters: ['一', '二', '三', '四', '五'] });
     expect(() => validateSnapshot(sameTitle)).toThrow(/Título de tema duplicado/);
   });
-  it('rejects inconsistent characters, duplicate topic tags and HSK membership changes', () => {
+  it('rejects inconsistent characters, duplicate topic assignments and invalid ids', () => {
     const chars = copy();
     chars.vocabulary[0].characters = ['二'];
     expect(() => validateSnapshot(chars)).toThrow(/Caracteres incorrectos/);

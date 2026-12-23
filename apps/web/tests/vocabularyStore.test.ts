@@ -35,12 +35,4 @@ describe('vocabularyStore', () => {
     vocabularyStore.selectLists(['nope']);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1']);
   });
-
-  it('draws the word of the day from the studied lists, preferring a word being learned', () => {
-    vocabularyStore.selectLists(['hsk-2']);
-    const daily = vocabularyStore.getDailyWord();
-    expect(daily.level).toBe(2);
-    const word = vocabularyStore.getSelectedWords()[5];
-    expect(vocabularyStore.getDailyWord((id) => (id === word.id ? 'learning' : 'new')).id).toBe(word.id);
-  });
 });

@@ -7,12 +7,14 @@ interface Props {
   word: VocabularyEntry;
   /** Opens a character of a sentence, so a learner can look up the rest of it. */
   onCharacter: (char: string) => void;
+  /** A sentence already on the screen. */
+  omit?: string;
   class?: string;
 }
 
 /** The word in its sentences, marked, each character tappable, with the reading and the Spanish under it. */
 const WordExample: Component<Props> = (props) => {
-  const sentences = () => vocabularyExamples(props.word);
+  const sentences = () => vocabularyExamples(props.word).filter((example) => example.chinese !== props.omit);
   return (
     <Show when={sentences().length > 0}>
       <section class={`text-left ${props.class ?? ''}`} aria-label={sentences().length > 1 ? 'En frases' : 'En una frase'}>

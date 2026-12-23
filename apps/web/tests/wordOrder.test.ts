@@ -26,4 +26,10 @@ describe('orderForLearning', () => {
     const order = orderForLearning(words, ['的', '是', '你', '好', '谢'], ['你好', '是', '谢谢']).map((w) => w.id);
     expect(order).toEqual(['nihao', 'shi', 'xiexie', 'de']);
   });
+
+  it('keeps the words of a sentence together and spreads the rest among the sentences', () => {
+    const words = [word('a', 1, ['a']), word('solo', 1, ['s']), word('b', 1, ['b']), word('c', 1, ['c']), word('x', 2, ['x'])];
+    const order = orderForLearning(words, [], [], [['c', 'a'], ['b']]).map((w) => w.id);
+    expect(order).toEqual(['c', 'a', 'solo', 'b', 'x']);
+  });
 });

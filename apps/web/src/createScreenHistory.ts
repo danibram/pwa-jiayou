@@ -1,6 +1,6 @@
 import { createSignal, onCleanup, onMount } from 'solid-js';
 import { screenToUrl, urlToScreen } from './navigation';
-import { groupScreen, homeScreen, parseScreen, type Screen } from './screen';
+import { groupScreen, homeScreen, isFrontPage, parseScreen, type Screen } from './screen';
 
 /**
  * A review in the URL or in history continues its stored session when the learning store still has
@@ -44,7 +44,7 @@ export function createScreenHistory() {
   /** The URL of the entry under this one, which tells one topic from another. */
   let below: string | undefined = start.below;
   /** Entries between this one and the Home below it. Undefined when a link opened the app elsewhere. */
-  let depth: number | undefined = start.screen.page === 'home' ? 0 : start.depth;
+  let depth: number | undefined = isFrontPage(start.screen) ? 0 : start.depth;
   /** The screen that takes the place of the entry a jump back lands on. */
   let landing: Screen | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -64,13 +64,13 @@ export function createScreenHistory() {
     if (timer !== undefined) save();
     previous = screen().page;
     below = screenToUrl(screen());
-    depth = next.page === 'home' ? 0 : depth === undefined ? undefined : depth + 1;
+    depth = isFrontPage(next) ? 0 : depth === undefined ? undefined : depth + 1;
     setScreen(next);
     history.pushState(entry(), '', screenToUrl(next));
   };
   const replace = (next: Screen, defer = false) => {
     if (returning) return;
-    if (next.page === 'home') depth = 0;
+    if (isFrontPage(next)) depth = 0;
     else if (depth === 0) depth = undefined;
     setScreen(next);
     // Browsers throttle history writes during continuous scrolling and typing.
@@ -100,6 +100,8 @@ export function createScreenHistory() {
     else replace(homeScreen);
   };
   const isBelow = (target: Screen) => below === screenToUrl(target);
+  /** Whether Back from here lands on a screen of this page. */
+  const cameFrom = (page: Screen['page']) => previous === page;
   /** Opens a section right above Home, so Back from it goes to Home and not through what was open. */
   const openSection = (next: Screen) => {
     if (returning) return;
@@ -128,7 +130,7 @@ export function createScreenHistory() {
           current.page === 'vocabulary-review' && current.practiceId?.startsWith('topic:')) {
         next = practiceOrigin(current.practiceId);
       }
-      if (!next || next.page === 'home') depth = 0;
+      if (!next || isFrontPage(next)) depth = 0;
       setScreen(reviewOrFallback(next ?? homeScreen));
     };
     const flush = () => { if (timer !== undefined) save(); };
@@ -140,5 +142,5 @@ export function createScreenHistory() {
       window.removeEventListener('pagehide', flush);
     });
   });
-  return { screen, push, replace, back, isBelow, goHome, openSection };
+  return { screen, push, replace, back, isBelow, cameFrom, goHome, openSection };
 }

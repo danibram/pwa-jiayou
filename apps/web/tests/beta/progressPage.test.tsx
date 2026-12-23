@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { at, exposure, review } from '@jiayou/learning/testing/scheduler';
 import { wordItemId } from '@jiayou/learning/items';
 import App from '../../src/App';
-import { levelWords } from '../../src/data/vocabulary';
+import { installLevelWords, levelWords, removeLevelWords } from '../../src/data/vocabulary';
+import * as levelPacks from '../../src/utils/levelPacks';
 import { vocabularyStore } from '../../src/stores/vocabularyStore';
 import { FAVORITES, personalLists } from '../../src/stores/personalLists';
 import { renderWithStore, testLearningStore } from '../fixtures/learningStore';
@@ -14,17 +15,17 @@ afterEach(() => {
   vocabularyStore.reset();
 });
 
-it('opens an empty report from home, preserves its URL and links to the plan', async () => {
+it('opens an empty report from home, preserves its URL and links to the characters', async () => {
   localStorage.setItem('hsk-installed-levels', '[1]');
   const { store, unmount } = renderWithStore(() => <App />);
   fireEvent.click(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 }));
   expect(location.pathname).toBe('/progreso');
-  expect(screen.getByText(/primer repaso/)).toBeVisible();
-  expect(screen.queryByText(/0 de 0/)).toBeNull();
+  expect(screen.getByText(/Todavía no has escrito ningún carácter/)).toBeVisible();
+  expect(screen.queryByText('Repasos que vienen')).toBeNull();
   unmount();
   renderWithStore(() => <App />, store);
-  fireEvent.click(await screen.findByRole('button', { name: 'Mi plan' }, { timeout: 5000 }));
-  expect(screen.getByRole('region', { name: 'Mi plan' })).toBeVisible();
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver tus caracteres' }, { timeout: 5000 }));
+  expect(await screen.findByRole('heading', { name: 'Tus caracteres' })).toBeVisible();
   store.close();
 });
 
@@ -45,10 +46,34 @@ it('keeps past recall when a level changes and counts a favourite only once', as
   vi.spyOn(store, 'status').mockImplementation(id => id === itemId ? 'review' : 'new');
   renderWithStore(() => <App />, store);
   expect(await screen.findByText(/1 de 2/)).toBeVisible();
-  const total = within(screen.getByRole('region', { name: 'Plan actual' }));
-  expect(total.getByText('1 recordada')).toBeVisible();
+  expect(screen.getByRole('button', { name: '1 palabra recordada', pressed: true })).toBeVisible();
+  const steps = within(screen.getByRole('region', { name: 'Cómo recuerdas las palabras' }));
+  expect(steps.getByRole('button', { name: /^Recordadas ?1$/ })).toBeVisible();
+  fireEvent.click(steps.getByRole('button', { name: /^Firmes ?0$/ }));
+  expect(steps.getByRole('status')).toHaveTextContent('Aguantan una semana sin repasar.');
   expect(screen.getByText(/Ayer te costó/)).toHaveTextContent(first.simplified);
   vocabularyStore.selectLists(['hsk-2']);
   expect(screen.getByText(/1 de 2/)).toBeVisible();
+  expect(screen.getByRole('button', { name: '1 palabra recordada' })).toBeVisible();
   store.close();
+});
+
+it('counts words recalled in a list from a level that is not on the device, and loads the level for the map', async () => {
+  history.replaceState(null, '', '/');
+  localStorage.setItem('hsk-installed-levels', '[1]');
+  const words = [{ ...levelWords(1)[0]!, id: 'word-of-hsk-3', level: 3 as const }];
+  const store = testLearningStore();
+  await store.init();
+  const itemId = wordItemId(words[0]!.id);
+  vi.spyOn(store, 'events').mockReturnValue([exposure({ id: 'a', itemId, occurredAt: at(0) })]);
+  vi.spyOn(store, 'recalledItems').mockReturnValue(new Set([itemId]));
+  const load = vi.spyOn(levelPacks, 'loadLevelWords').mockImplementation(async () => installLevelWords(3, words));
+  try {
+    renderWithStore(() => <App />, store);
+    expect(await screen.findByRole('button', { name: 'HSK 3, 1 de 300 palabras vistas, 1 recordada' }, { timeout: 5000 })).toBeVisible();
+    expect(load).toHaveBeenCalled();
+  } finally {
+    removeLevelWords(3);
+    store.close();
+  }
 });

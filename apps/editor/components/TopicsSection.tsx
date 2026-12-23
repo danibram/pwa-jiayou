@@ -61,7 +61,7 @@ const TopicsSection: Component = () => {
               <Hanzi text={t.glyph || '·'} size="md" class="row-glyph" />
               <span class="row-text">
                 <span class="row-title">{t.kind === 'subtopic' ? `↳ ${t.title || 'Subtema'}` : t.title || 'Tema nuevo'}</span>
-                <span class="row-sub">{t.kind === 'tag' ? 'Etiqueta' : t.kind === 'subtopic' ? `Subtema de ${topics().find((p) => p.id === t.parentId)?.title ?? t.parentId}` : t.listed === false ? 'Tema oculto' : 'Tema'} · {t.characters.length} caracteres · {counts().total.get(t.id) ?? 0} palabras</span>
+                <span class="row-sub">{t.kind === 'subtopic' ? `Subtema de ${topics().find((p) => p.id === t.parentId)?.title ?? t.parentId}` : t.listed === false ? 'Tema oculto' : 'Tema'} · {t.characters.length} caracteres · {counts().total.get(t.id) ?? 0} palabras</span>
               </span>
               <span class="row-meta"><Show when={changed().has(t.id)}><span class="dot dot-changed" title="Modificado" /></Show></span>
             </button>
@@ -95,18 +95,15 @@ const TopicsSection: Component = () => {
                     value={t().kind}
                     onChange={(event) => editor.updateTopic('kind', event.currentTarget.value)}
                   >
-                    <option value="theme">Tema (situación)</option>
+                    <option value="theme">Tema</option>
                     <option value="subtopic">Subtema</option>
-                    <option value="tag">Etiqueta (combinable)</option>
                   </select>
                 </label>
                 <Show when={t().kind === 'subtopic'} fallback={
-                  <Show when={t().kind === 'theme'}>
-                    <label class="check" style={{ 'align-self': 'end', 'margin-bottom': '0.4rem' }}>
-                      <input type="checkbox" checked={t().listed !== false} onChange={(event) => editor.updateTopic('listed', event.currentTarget.checked)} />
-                      Visible en Temas
-                    </label>
-                  </Show>
+                  <label class="check" style={{ 'align-self': 'end', 'margin-bottom': '0.4rem' }}>
+                    <input type="checkbox" checked={t().listed !== false} onChange={(event) => editor.updateTopic('listed', event.currentTarget.checked)} />
+                    Visible en Temas
+                  </label>
                 }>
                   <label class="field">
                     <span class="label">Tema padre</span>
@@ -124,7 +121,7 @@ const TopicsSection: Component = () => {
                 </Show>
               </div>
               <fieldset class="chars-field">
-                <legend>Caracteres del tema <span class="muted">({t().characters.length}{t().kind === 'tag' ? ', mínimo 5' : ', opcionales'})</span></legend>
+                <legend>Caracteres del tema <span class="muted">({t().characters.length}, opcionales)</span></legend>
                 <div class="char-chips">
                   <For each={t().characters}>{(char) => (
                     <span class="char-chip" classList={{ unknown: !known().has(char) }} title={known().get(char)?.gloss ?? known().get(char)?.definition ?? 'No está en las listas HSK'}>

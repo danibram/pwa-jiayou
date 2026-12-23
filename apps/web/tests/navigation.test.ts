@@ -18,6 +18,9 @@ describe('screen urls', () => {
     { page: 'vocabulary-review', resume: true, practiceId: '__all__' },
     { page: 'acerca' },
     { page: 'opciones' },
+    { page: 'opciones', section: 'sin-internet' },
+    { page: 'caracteres' },
+    { page: 'trazos', focus: { kind: 'group', key: 'te-cuestan' }, from: { page: 'caracteres', weak: true } },
     { page: 'trazos', focus: { kind: 'level' }, from: homeScreen },
     { page: 'trazos', focus: { kind: 'character', char: '爱' }, from: homeScreen },
     { page: 'trazos', focus: { kind: 'group', key: 'practicouno' }, from: { page: 'vocabulario', browse: { ...initialBrowse(false, 'practicouno'), filter: [] } } },
@@ -59,6 +62,8 @@ describe('screen urls', () => {
     '/mis-palabras/w',
     '/home',
     '/vocabulary-review',
+    '/opciones/otra',
+    '/caracteres/1',
     '/trazos?tema=a%2Fb',
     '/trazos?tema=comida~9',
   ])('rejects %s', (url) => {

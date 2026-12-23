@@ -1,7 +1,7 @@
-import { topicMembers, type Topic } from '@jiayou/content';
-import { currentTopics, listedThemes, subtopicsOf, topicById, topicTags } from './topics';
+import { topicMembers, type HskLevel, type Topic } from '@jiayou/content';
+import { currentTopics, listedThemes, subtopicsOf, topicById } from './topics';
 import { personalLists } from '../stores/personalLists';
-import type { ExplorerPane } from '../screen';
+import { WEAK_CHARACTERS, type ExplorerPane } from '../screen';
 import { foldSpanish } from '../utils/searchRank';
 import { characterLevel, charactersOfLevel } from './catalog';
 import { allWords, vocabularyLevels, type VocabularyEntry } from './vocabulary';
@@ -11,8 +11,15 @@ export interface Group { id: string; title: string; glyph?: string }
 
 export const levelGroups: Group[] = [...vocabularyLevels.map(n => ({ id: 'level-' + n, title: 'HSK ' + n, glyph: '一二三四五六'[n - 1] })), { id: 'level-0', title: 'Extra', glyph: '外' }];
 
+/** The HSK level a practice key stands for, whole. Undefined for Extra, topics and lists. */
+export const levelOfGroup = (key: string): HskLevel | undefined => {
+  const level = /^level-([1-6])$/.exec(key)?.[1];
+  return level ? Number(level) as HskLevel : undefined;
+};
+
 export function groupTitle(key: string) {
   const id = key.split('~')[0];
+  if (id === WEAK_CHARACTERS) return 'Te cuestan';
   return topicById(id)?.title ?? levelGroups.find(l => l.id === id)?.title ??
     personalLists.lists().find(l => l.id === id)?.title;
 }
@@ -79,11 +86,12 @@ export function groupPath(id: string): string {
   return parent ? [groupPath(parent.id), parent.title].filter(Boolean).join(' · ') : '';
 }
 
+/** A list teaches its words in the order it was written. Topics and levels are ordered by level and frequency. */
+export const isList = (id: string): boolean => !id.startsWith('level-') && (topicById(id)?.kind ?? 'collection') === 'collection';
+
 /** The part of the Temas index that lists a group. */
 export const paneOf = (id: string): ExplorerPane => {
-  if (id.startsWith('level-')) return 'hsk';
-  const kind = topicById(id)?.kind;
-  return kind && kind !== 'collection' ? 'temas' : 'listas';
+  return id === 'level-0' || isList(id) ? 'listas' : 'temas';
 };
 
 /** Every group the index can open whose title has words that start like the ones typed, best match first. */
@@ -91,7 +99,7 @@ export function searchGroups(query: string): Group[] {
   const typed = foldSpanish(query).split(/[^a-zñ0-9]+/).filter(Boolean);
   if (!typed.length) return [];
   const inside = (group: Group): Group[] => [group, ...childGroups(group.id).flatMap(inside)];
-  const groups = [...levelGroups, ...listedThemes(), ...topicTags(), ...personalLists.lists(), ...publicLists()].flatMap(inside);
+  const groups = [...levelGroups, ...listedThemes(), ...personalLists.lists(), ...publicLists()].flatMap(inside);
   const words = (group: Group) => foldSpanish(group.title).split(/[^a-zñ0-9]+/).filter(Boolean);
   return groups
     .filter((group) => { const title = words(group); return typed.every((part) => title.some((word) => word.startsWith(part))); })
@@ -111,8 +119,8 @@ export function groupWords(key: string): VocabularyEntry[] {
  * HSK, most of them in names, have no study item and stay apart.
  */
 export function groupCharacters(key: string): { study: string[]; outsideHsk: string[] } {
-  const level = /^level-([1-6])$/.exec(key)?.[1];
-  if (level) return { study: charactersOfLevel(Number(level)), outsideHsk: [] };
+  const level = levelOfGroup(key);
+  if (level) return { study: charactersOfLevel(level), outsideHsk: [] };
   const all = [...new Set(groupWords(key).flatMap(word => word.characters))];
   return { study: all.filter(char => characterLevel(char)), outsideHsk: all.filter(char => !characterLevel(char)) };
 }

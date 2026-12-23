@@ -121,7 +121,7 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
                   'min-h-12 justify-between gap-3 px-4 text-left [@media(max-height:700px)]:px-3': meaningTiles(),
                   'min-h-[4.5rem] flex-col justify-center': !meaningTiles(),
                   'border-seal/60 bg-seal-soft': tileState(option.id).wrong,
-                  'study-hit border-jade bg-jade/20 text-jade': tileState(option.id).right,
+                  'study-hit border-jade bg-jade text-surface': tileState(option.id).right,
                 }}
                 disabled={!open() || tileState(option.id).wrong}
                 aria-label={tileState(option.id).wrong ? `${option.text}, incorrecta` : option.text}
@@ -134,7 +134,7 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
                 </Show>
                 <Show when={tileState(option.id).right || tileState(option.id).wrong}>
                   <Icon name={tileState(option.id).right ? 'check' : 'close'} size={17}
-                    class={`shrink-0 ${meaningTiles() ? '' : 'absolute top-2 right-2'} ${tileState(option.id).right ? 'text-jade' : 'text-seal'}`} />
+                    class={`shrink-0 ${meaningTiles() ? '' : 'absolute top-2 right-2'} ${tileState(option.id).right ? '' : 'text-seal'}`} />
                 </Show>
               </button>
             )}</For>

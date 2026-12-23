@@ -180,7 +180,7 @@ it('opens the book as a folder: lessons first, each with its two exercises, and 
   fireEvent.click(await screen.findByRole('button', { name: /^Lección 1\. Hola, 10 palabras/ }));
   expect(browse().topic).toBe(LESSON);
   expect(screen.queryByRole('button', { name: /^Lección/ })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: /^Recordar significado/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Practicar palabras/ }));
   expect(practice).toHaveBeenCalledWith(`topic:${LESSON}`);
   fireEvent.click(screen.getByRole('button', { name: /^Escribir caracteres/ }));
   expect(write).toHaveBeenCalledWith(LESSON);

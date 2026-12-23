@@ -2,6 +2,7 @@ import { Component, JSX, Match, Show, Switch } from 'solid-js';
 import Icon from '../Icon';
 import RiceGrid from '../RiceGrid';
 import SessionProgress from '../SessionProgress';
+import InkSplash from './InkSplash';
 import type { LearningSessionActions, LearningSessionView } from './types';
 
 interface LearningSessionShellProps {
@@ -56,7 +57,9 @@ const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
     ><Icon name="pause" size={18} /></button>
   );
 
-  return (
+  return (<>
+    {/* Outside the frame, whose own movement would drag it. A run read from a stored session is not a right answer. */}
+    <Show when={props.view.state !== 'loading'}><InkSplash streak={props.streak ?? 0} /></Show>
     <div class="flex min-h-0 flex-1 flex-col pt-1 animate-rise [animation-delay:60ms]">
       <Switch>
         <Match when={props.view.state === 'loading'}>
@@ -110,7 +113,7 @@ const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
         </Match>
       </Switch>
     </div>
-  );
+  </>);
 };
 
 export default LearningSessionShell;

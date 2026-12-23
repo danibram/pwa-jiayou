@@ -91,8 +91,11 @@ export const removeLevelWords = (level: HskLevel) => {
 
 export const hasLevelWords = (level: HskLevel): boolean => !!loadedLevels()[level];
 
+/** One array, so a level that is not here compares equal to itself. */
+const NO_WORDS: CatalogEntry[] = [];
+
 /** The words of `level` on the device, or none until its pack is downloaded. */
-export const levelWords = (level: HskLevel): CatalogEntry[] => loadedLevels()[level] ?? [];
+export const levelWords = (level: HskLevel): CatalogEntry[] => loadedLevels()[level] ?? NO_WORDS;
 
 /** Every HSK word on the device, HSK 1 first. Not the learner's selection: see vocabularyStore.getSelectedWords. */
 export const catalogWords = (): CatalogEntry[] => vocabularyLevels.flatMap(levelWords);

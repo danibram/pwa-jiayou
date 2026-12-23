@@ -19,13 +19,15 @@ const usedHint = (actions: readonly AttemptAction[]) => {
   return false;
 };
 
-export function firstRecalls(events: readonly LearningEvent[]): FirstRecall[] {
-  const samples: FirstRecall[] = [];
+type AnsweredEvent = Extract<LearningEvent, { type: 'scheduled-review' | 'practice' }>;
+
+/** The first time each word comes up on every day after the one it was met, when that is an answer. */
+function firstAnswersOfLaterDays(events: readonly LearningEvent[]): AnsweredEvent[] {
+  const answers: AnsweredEvent[] = [];
   const days = new Map<ItemId, Set<LocalDay>>();
-  const previous = new Map<ItemId, FirstRecall>();
   for (const event of liveEvents(events).sort(compareReplayOrder)) {
     if (event.type === 'invalid-attempt' || event.type === 'attempt-voided' || itemKind(event.itemId) !== 'word-meaning') continue;
-    const { itemId, localDay, sessionId } = event;
+    const { itemId, localDay } = event;
     const seen = days.get(itemId);
     if (!seen) {
       days.set(itemId, new Set([localDay]));
@@ -33,6 +35,26 @@ export function firstRecalls(events: readonly LearningEvent[]): FirstRecall[] {
     }
     if (seen.has(localDay)) continue;
     seen.add(localDay);
+    if (event.type === 'scheduled-review' || event.type === 'practice') answers.push(event);
+  }
+  return answers;
+}
+
+/**
+ * Words recalled unaided on a day after they were met, in a review or in the practice of any list. The
+ * learner said what the word means or produced it from its meaning. Picking it among options is not enough.
+ */
+export const recalledItems = (events: readonly LearningEvent[]): Set<ItemId> =>
+  new Set(firstAnswersOfLaterDays(events).filter(({ itemId, exercise, evaluation, actions }) =>
+    exercise.format === 'free-recall' && (ratingTaskOf(itemId, exercise) === 'meaning' || exercise.cue === 'gloss') &&
+    evaluation.outcome === 'correct' && !usedHint(actions)).map(({ itemId }) => itemId));
+
+/** The reviews of the plan that came first on their day, which is what the weekly score counts. */
+export function firstRecalls(events: readonly LearningEvent[]): FirstRecall[] {
+  const samples: FirstRecall[] = [];
+  const previous = new Map<ItemId, FirstRecall>();
+  for (const event of firstAnswersOfLaterDays(events)) {
+    const { itemId, localDay, sessionId } = event;
     if (event.type !== 'scheduled-review' || event.basis !== 'due' || ratingTaskOf(itemId, event.exercise) !== 'meaning') continue;
 
     const recalled = event.rating !== 'again' && event.evaluation.outcome === 'correct' && !usedHint(event.actions);

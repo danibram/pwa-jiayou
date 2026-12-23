@@ -163,7 +163,7 @@ async function checkGuest(origin) {
 async function exercise(page, project, link, origin) {
   const button = name => page.getByRole('button', { name, exact: true });
   const card = name => page.getByRole('group', { name, exact: true }).waitFor();
-  const pace = page.getByRole('radiogroup', { name: 'Nuevas en Hoy' }).getByRole('radio', { name: '10', exact: true });
+  const pace = page.getByRole('group', { name: 'Palabras nuevas al día' }).getByRole('status');
   await page.goto(link).catch(() => { throw Error('Konae no abrió el alta de prueba.'); });
   await page.locator('input[type=password]').fill(randomUUID() + 'aA1!');
   await button('Accept and enter').click();
@@ -179,20 +179,23 @@ async function exercise(page, project, link, origin) {
   assert.ok([403, 404].includes(student.status) || (student.status === 200 && student.shell),
     'La cuenta de prueba recibió una respuesta inesperada al abrir el editor.');
   console.log(`Konae asignó el rol ${student.role}. La cuenta no recibió el editor.`);
-  await card('你好');
+  await card('你');
   await button('Continuar').click();
-  await card('我');
+  await card('今天');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.goto(origin + '/palabras');
-  await button(/^Guardar .+ en listas$/).first().click();
+  await page.getByRole('region', { name: 'Resultados' }).getByRole('button').first().click();
+  await button('Guardar en una lista').click();
   await page.getByRole('checkbox', { name: /Favoritas/ }).check();
   await button('Listo').click();
   await page.goto(origin + '/opciones');
-  await page.getByText('1 favorita', { exact: false }).waitFor();
-  await pace.click();
-  await page.getByText('Las listas seleccionadas están preparadas sin conexión.').waitFor();
+  await page.getByText('También entra tu favorita.', { exact: false }).waitFor();
+  await button('Más palabras nuevas').click();
+  assert.equal(await pace.textContent(), '10');
+  await page.goto(origin + '/opciones/sin-internet');
+  await page.getByText('ya funciona sin internet', { exact: false }).waitFor();
   await page.goto(origin + '/repaso');
-  await card('我');
+  await card('今天');
   const before = await page.evaluate(snapshot);
   assert.equal(before.events.length, 1);
   assert.ok(before.device);
@@ -205,7 +208,7 @@ async function exercise(page, project, link, origin) {
   await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
   await button('Actualizar').click();
   await page.locator(`meta[name="jy09"][content="${marker}"]`).waitFor({ state: 'attached' });
-  await card('我');
+  await card('今天');
   assert.deepEqual(await page.evaluate(snapshot), before);
   console.log('La actualización conservó la tarjeta, el historial, el plan y las listas.');
 
@@ -219,17 +222,17 @@ async function exercise(page, project, link, origin) {
   await page.context().setOffline(true);
   const response = await page.reload();
   assert.ok(response.fromServiceWorker());
-  await card('我');
+  await card('今天');
   await page.getByRole('button', { name: 'Escuchar', exact: true, pressed: false }).first().click();
   await page.waitForFunction(() => window.finishedClip > 0);
-  await button('Ver el carácter 我: trazos y palabras').click();
-  const strokes = button('Repetir los trazos de 我').locator('.glyph-stroke');
+  await button('Ver el carácter 今: trazos y palabras').click();
+  const strokes = button('Repetir los trazos de 今').locator('.glyph-stroke');
   await strokes.first().waitFor({ state: 'attached' });
-  assert.equal(await strokes.count(), 7);
+  assert.equal(await strokes.count(), 4);
   await button('Cerrar').click();
-  console.log('Sin red, Chrome reprodujo el audio de 我 hasta el final y mostró los siete trazos.');
+  console.log('Sin red, Chrome reprodujo el audio de 今天 hasta el final y mostró los cuatro trazos de 今.');
   await button('Continuar').click();
-  await page.getByRole('group', { name: '我', exact: true }).waitFor({ state: 'hidden' });
+  await page.getByRole('group', { name: '今天', exact: true }).waitFor({ state: 'hidden' });
   await button(/^(Continuar|Practicar)$/).click();
   await button('No lo sé').click();
   await button('Continuar').click();
@@ -241,8 +244,8 @@ async function exercise(page, project, link, origin) {
   assert.equal(offline.events.filter(event => event.type === 'practice').length, 1);
   await page.context().setOffline(false);
   await page.goto(origin + '/opciones');
-  await page.getByText('1 favorita', { exact: false }).waitFor();
-  assert.equal(await pace.getAttribute('aria-checked'), 'true');
+  await page.getByText('También entra tu favorita.', { exact: false }).waitFor();
+  assert.equal(await pace.textContent(), '10');
   assert.deepEqual(await page.evaluate(snapshot), offline);
   console.log('La respuesta sin conexión sigue registrada una sola vez al volver la red.');
 }

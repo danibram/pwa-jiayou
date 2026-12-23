@@ -27,7 +27,7 @@ it('lets a returning learner cancel or choose HSK 1 without a claim check', asyn
   expect(check).toBeChecked();
   fireEvent.click(check);
   fireEvent.click(screen.getByText('No sé mi nivel'));
-  expect(await screen.findByRole('group', { name: '你好' })).toBeVisible();
+  expect(await screen.findByRole('group', { name: '你' })).toBeVisible();
   expect(learningSettings.settings()).toMatchObject({ todayNewPerDay: 10, growPace: true, checkKnown: false });
   expect(store.newBudget().cap).toBe(5);
   store.close();

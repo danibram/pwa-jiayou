@@ -43,8 +43,8 @@ describe('screen from the url', () => {
     expect(screen.queryByText('Ya la sabías')).toBeNull();
     window.dispatchEvent(new PopStateEvent('popstate', { state: { jiayou: true, screen: { page: 'vocabulario', topic: true } } }));
     expect(await screen.findByRole('button', { name: 'HSK 3', pressed: true })).toBeInTheDocument();
-    expect(screen.getByLabelText('Guardar 菜单 en listas')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Guardar 饭馆 en listas')).toBeNull();
+    expect(screen.getByRole('button', { name: /^菜单,/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^饭馆,/ })).toBeNull();
   });
 
   it('keeps the saved screen on reload, including where to go back', () => {
@@ -57,7 +57,7 @@ describe('screen from the url', () => {
 
   it('writes the url as the user moves', async () => {
     renderWithStore(() => <App />);
-    (await screen.findByRole('button', { name: 'Aprender 10 palabras' })).click();
+    (await screen.findByRole('button', { name: /^Empezar HSK 1/ })).click();
     expect(location.pathname).toBe('/repaso');
   });
 });

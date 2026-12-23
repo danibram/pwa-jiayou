@@ -1,10 +1,9 @@
 import { personalLists } from './personalLists';
 import { createStore } from 'solid-js/store';
-import { allWords, vocabularyLevels, BUNDLED_WORD_LEVEL, catalogWords, hasLevelWords, levelWords, type VocabularyEntry } from '../data/vocabulary';
+import { allWords, vocabularyLevels, BUNDLED_WORD_LEVEL, hasLevelWords, type VocabularyEntry } from '../data/vocabulary';
 import { DEFAULT_LIST, hskListId, hskLevelsOf, knownLists, listLabel, type ListId } from '../data/lists';
 import type { HskLevel } from '../types';
 import { studyList, studyLists, wordsInLists } from './studyLists';
-import { dayNumber } from './characterStore';
 import { isRecord } from '../utils/parse';
 import { KEYS } from '../persistence/keys';
 import { storage } from '../persistence/keyValue';
@@ -121,19 +120,6 @@ export const vocabularyStore = {
   /** A word in the daily plan, by stable catalogue id. */
   findSelectedWord(id: string): VocabularyEntry | undefined {
     return selectedWords().byId.get(id);
-  },
-
-  /**
-   * From the lists being studied, seeded by the date: a word being learned, so the tile is a nudge
-   * to recall it, or one of the next new words when nothing is in progress yet. `status` comes from
-   * the learning store; without it every word counts as new.
-   */
-  getDailyWord(status: (wordId: string) => 'new' | 'learning' | 'mastered' = () => 'new'): VocabularyEntry {
-    const words = this.getSelectedWords();
-    const learning = words.filter((word) => status(word.id) === 'learning');
-    const fresh = words.filter((word) => status(word.id) === 'new').slice(0, 20);
-    const list = learning.length > 0 ? learning : fresh.length > 0 ? fresh : words.length > 0 ? words : levelWords(1).length > 0 ? levelWords(1) : catalogWords();
-    return list[dayNumber() % list.length];
   },
 
   reset() {

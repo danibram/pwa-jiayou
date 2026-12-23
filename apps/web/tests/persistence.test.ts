@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { homeLastKey, KEYS } from '../src/persistence/keys';
+import { KEYS } from '../src/persistence/keys';
 import { storage } from '../src/persistence/keyValue';
 
 describe('storage keys', () => {
@@ -19,7 +19,6 @@ describe('storage keys', () => {
       voiceMode: 'hsk-voice-mode',
       legacyVoice: 'hsk-voice',
     });
-    expect(homeLastKey('vocabulary')).toBe('jiayou-home-last-vocabulary');
   });
 });
 

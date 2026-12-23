@@ -33,7 +33,7 @@ describe('app start over the learning store', () => {
     renderWithStore(() => <App />, store);
     expect(await screen.findByText('No se puede abrir tu progreso')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByRole('button', { name: 'Aprender 10 palabras' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Empezar HSK 1/ })).toBeTruthy();
   });
 
   it('applies changed study settings to the next plan', async () => {
@@ -50,9 +50,9 @@ describe('app start over the learning store', () => {
   it('puts the study settings and the dev reset in Opciones', async () => {
     const store = testLearningStore();
     stores.push(store);
-    renderWithStore(() => <Opciones onBack={() => {}} onManageLists={() => {}} />, store);
+    renderWithStore(() => <Opciones onBack={() => {}} onOpen={() => {}} onManageLists={() => {}} onAbout={() => {}} />, store);
     expect(screen.getByRole('heading', { name: 'Estudio' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Copia de seguridad' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Copia de seguridad/ })).toBeTruthy();
     // Vitest runs with the dev flag on, so the reset is offered.
     expect(screen.getByRole('button', { name: 'Reiniciar progreso de aprendizaje' })).toBeTruthy();
   });
@@ -62,7 +62,7 @@ describe('app start over the learning store', () => {
     const store = testLearningStore();
     stores.push(store);
     renderWithStore(() => <App />, store);
-    fireEvent.click(await screen.findByRole('button', { name: 'Aprender 10 palabras' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Empezar HSK 1/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events()).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));

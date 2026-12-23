@@ -28,7 +28,7 @@ const mocks = (overrides: Partial<LearningBackupProps> = {}) => ({
 const choose = (text: string) => {
   const file = new File(['backup'], 'backup.json', { type: 'application/json' });
   Object.defineProperty(file, 'text', { value: vi.fn().mockResolvedValue(text) });
-  fireEvent.change(screen.getByLabelText('Importar copia'), { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [file] } });
 };
 
 describe('learning backup UI', () => {
@@ -42,7 +42,7 @@ describe('learning backup UI', () => {
   it('downloads the learning backup the export returns', async () => {
     const props = mocks();
     render(() => <LearningBackup {...props} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Exportar progreso' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar una copia' }));
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
     expect(props.exportBackup).toHaveBeenCalledTimes(1);
     const blob = vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob;
@@ -58,8 +58,8 @@ describe('learning backup UI', () => {
 
   it('says so when the export fails', async () => {
     render(() => <LearningBackup {...mocks({ exportBackup: vi.fn().mockRejectedValue(new Error('locked')) })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Exportar progreso' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('No se pudo exportar la copia.');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar una copia' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('No se pudo guardar la copia en un archivo.');
     expect(click).not.toHaveBeenCalled();
   });
 
@@ -81,7 +81,7 @@ describe('learning backup UI', () => {
     choose(combinedFile);
     fireEvent.click(await screen.findByRole('button', { name: 'Reemplazar progreso' }));
     expect(props.replaceBackup).not.toHaveBeenCalled();
-    expect(screen.getByText(/Reemplazar borra el progreso de este dispositivo/)).toBeTruthy();
+    expect(screen.getByText(/Reemplazar borra el progreso, los niveles y las listas de este dispositivo/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     expect(screen.queryByRole('button', { name: 'Sí, reemplazar' })).toBeNull();
@@ -112,7 +112,7 @@ describe('learning backup UI', () => {
     const text = vi.fn().mockResolvedValue(learningFile);
     Object.defineProperty(file, 'text', { value: text });
     Object.defineProperty(file, 'size', { value: MAX_BACKUP_BYTES + 1 });
-    fireEvent.change(screen.getByLabelText('Importar copia'), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [file] } });
     expect(await screen.findByRole('status')).toHaveTextContent('El archivo es demasiado grande para ser una copia de progreso (más de 100 MB).');
     expect(text).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Combinar con mi progreso' })).toBeNull();
@@ -136,16 +136,15 @@ describe('learning backup UI', () => {
     expect(status).toHaveTextContent('El evento e1 aparece con dos contenidos distintos');
   });
 
-  it('shows the warnings of an old file before and after merging', async () => {
-    const props = mocks({ mergeBackup: vi.fn().mockResolvedValue({ ok: true, added: 0, warnings: ['Se ignoró el progreso de 1 palabra.'] }) });
+  it('says an old file has nothing to import and offers only to cancel', async () => {
+    const props = mocks();
     render(() => <LearningBackup {...props} />);
     choose(v4File);
     await screen.findByText(/La copia es del formato antiguo y no trae progreso que importar\./);
     expect(screen.getByText(/progreso antiguo de 1 carácter y 1 palabra/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Combinar con mi progreso' }));
-    const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent('Copia combinada. No traía nada que no tuvieras ya.');
-    expect(status).toHaveTextContent('Se ignoró el progreso de 1 palabra.');
+    expect(screen.queryByRole('button', { name: /Combinar|Reemplazar/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByText(/formato antiguo/)).toBeNull();
   });
 
   it('ignores an older file read when another file is chosen', async () => {
@@ -154,7 +153,7 @@ describe('learning backup UI', () => {
     let resolveFirst!: (value: string) => void;
     const first = new File(['first'], 'first.json');
     Object.defineProperty(first, 'text', { value: () => new Promise<string>((resolve) => { resolveFirst = resolve; }) });
-    fireEvent.change(screen.getByLabelText('Importar copia'), { target: { files: [first] } });
+    fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [first] } });
     choose(combinedFile);
     await screen.findByText(/La copia tiene/);
     resolveFirst('{');
@@ -170,7 +169,7 @@ it('offers the JSON file in the iOS share sheet and respects cancellation', asyn
   vi.stubGlobal('navigator', { standalone: true, canShare: () => true, share });
   try {
     render(() => <LearningBackup {...mocks()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Exportar progreso' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar una copia' }));
     await waitFor(() => expect(share).toHaveBeenCalledOnce());
     const [file] = share.mock.calls[0][0].files;
     expect(file.name).toBe('jiayou-progreso.json');

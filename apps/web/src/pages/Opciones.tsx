@@ -1,22 +1,34 @@
-import { Component, createSignal, Show } from 'solid-js';
+import { Component, createSignal, Match, Show, Switch } from 'solid-js';
 import { listLabel } from '../data/lists';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { personalLists } from '../stores/personalLists';
 import BetaFeedback from '../components/BetaFeedback';
-import ThemeToggle from '../components/ThemeToggle';
+import ThemePicker from '../components/ThemePicker';
 import TopBar from '../components/TopBar';
 import VoicePicker from '../components/VoicePicker';
 import OfflineStatus from '../components/OfflineStatus';
+import { OptionGroup, OptionRow } from '../components/OptionRow';
 import ProgressBackup from '../components/ProgressBackup';
+import LearningReset from '../components/learning/settings/LearningReset';
 import StudySettings from '../components/learning/settings/StudySettings';
 import { useLearningStore } from '../components/LearningStoreContext';
+import type { OptionsSection } from '../screen';
+import { downloadState } from '../utils/levelPacks';
+import { currentVoiceMode, voices } from '../utils/speech';
 
 interface OpcionesProps {
+  /** The part with a page of its own on screen. Without it, the index. */
+  section?: OptionsSection;
   onBack: () => void;
+  onOpen: (section: OptionsSection) => void;
   onManageLists: () => void;
+  onAbout: () => void;
 }
 
-/** Settings: levels, study budgets, voice, offline use and the progress backup. Credits live in Acerca de. */
+const TITLES: Record<OptionsSection, string> = { voz: 'Voz', 'sin-internet': 'Usar sin internet', copia: 'Copia de seguridad' };
+const OFFLINE = { idle: '', downloading: 'Guardando…', ready: 'Guardado', error: 'Incompleto' } as const;
+
+/** Settings. Each row says its value, and what is rarely changed opens on its own page. */
 const Opciones: Component<OpcionesProps> = (props) => {
   const store = useLearningStore();
   const favorites = () => personalLists.favorites().length;
@@ -24,49 +36,47 @@ const Opciones: Component<OpcionesProps> = (props) => {
   return (
     <div class="screen">
       <div class="animate-rise -mx-4 px-4" classList={{ 'border-b border-line': scrolled() }}>
-        <TopBar title="Opciones" onBack={props.onBack} backLabel="Volver" right={<ThemeToggle />} />
+        <TopBar title={props.section ? TITLES[props.section] : 'Opciones'} onBack={props.onBack} backLabel="Volver" />
       </div>
-      <div
-        class="-mx-4 -mb-[var(--edge)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8"
-        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
-      >
-        <section aria-labelledby="plan-heading" class="sheet p-4 animate-rise [animation-delay:60ms]">
-          <h2 id="plan-heading" class="font-display text-lg font-semibold">Mi plan</h2>
-          <div class="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
-            <span class="font-semibold">{listLabel(vocabularyStore.state.selectedLists)}</span>
-            <span class="text-ink-soft">· {favorites()} {favorites() === 1 ? 'favorita' : 'favoritas'}</span>
+      <Show when={props.section ?? 'index'} keyed>
+        {(section) => (
+          <div
+            class="-mx-4 -mb-[var(--edge)] min-h-0 flex-1 overflow-y-auto no-scrollbar px-4 pb-8 animate-rise"
+            onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
+          >
+            <Switch fallback={
+              <>
+                <OptionGroup title="Estudio">
+                  <OptionRow title="Niveles" value={listLabel(vocabularyStore.state.selectedLists)} onOpen={props.onManageLists}
+                    help={`De aquí salen tus palabras nuevas y tus repasos.${favorites() ? favorites() === 1 ? ' También entra tu favorita.' : ` También entran tus ${favorites()} favoritas.` : ''}`} />
+                  <StudySettings newToday={store.newBudget().cap} />
+                </OptionGroup>
+                <OptionGroup title="Aspecto y sonido">
+                  <div class="px-4 py-3">
+                    <ThemePicker />
+                    <p class="mt-2 text-sm leading-snug text-ink-soft">El automático cambia a la vez que tu dispositivo.</p>
+                  </div>
+                  <OptionRow title="Voz" value={voices.find(voice => voice.id === currentVoiceMode())?.region} help="Quién habla al tocar el altavoz." onOpen={() => props.onOpen('voz')} />
+                </OptionGroup>
+                <OptionGroup title="Este dispositivo">
+                  <OptionRow title="Usar sin internet" value={OFFLINE[downloadState().state]} help="Lo que estudias se guarda solo." onOpen={() => props.onOpen('sin-internet')} />
+                  <OptionRow title="Copia de seguridad" help="Para no perder tu progreso al cambiar de móvil." onOpen={() => props.onOpen('copia')} />
+                  <OptionRow title="Acerca de Jiāyóu" help="De dónde salen las palabras, las voces y los trazos." onOpen={props.onAbout} />
+                </OptionGroup>
+                <BetaFeedback />
+                <Show when={import.meta.env.DEV}><LearningReset onReset={() => store.resetLearningData()} /></Show>
+                <Show when={import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1'}>
+                  <a class="btn-quiet mt-5 inline-flex h-11 items-center px-4 text-sm" href="/editor.html">Editor de contenidos</a>
+                </Show>
+              </>
+            }>
+              <Match when={section === 'voz'}><VoicePicker /></Match>
+              <Match when={section === 'sin-internet'}><OfflineStatus /></Match>
+              <Match when={section === 'copia'}><ProgressBackup /></Match>
+            </Switch>
           </div>
-          <p class="mt-1 text-sm leading-relaxed text-ink-soft">
-            Tu progreso se guarda en este navegador. Puedes añadir palabras a Favoritas desde Temas.
-          </p>
-          <button type="button" class="btn-quiet mt-3 h-11 px-4 text-sm" onClick={props.onManageLists}>
-            Elegir niveles
-          </button>
-        </section>
-
-        <div class="animate-rise [animation-delay:90ms]">
-          <StudySettings newToday={store.newBudget().cap} onReset={() => store.resetLearningData()} />
-        </div>
-
-        <section class="sheet mt-5 p-4 animate-rise [animation-delay:120ms]">
-          <h2 class="font-display text-lg font-semibold">Voz</h2>
-          <p class="mt-1 text-sm leading-relaxed text-ink-soft">Fuente del botón de escuchar en palabras y caracteres. Entre paréntesis, lo que hace cada toque.</p>
-          <div class="mt-3">
-            <VoicePicker />
-          </div>
-        </section>
-
-        <div class="animate-rise [animation-delay:180ms]">
-          <OfflineStatus />
-        </div>
-        <div class="animate-rise [animation-delay:240ms]">
-          <ProgressBackup />
-        </div>
-        <BetaFeedback />
-        <Show when={import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1'}>
-          <a class="btn-quiet mt-5 inline-flex h-11 items-center px-4 text-sm" href="/editor.html">Editor de contenidos</a>
-        </Show>
-      </div>
+        )}
+      </Show>
     </div>
   );
 };

@@ -5,8 +5,6 @@ import { storage } from '../persistence/keyValue';
 /** Preference: follow the OS, or lock light / dark. */
 export type ThemePreference = 'system' | 'dark' | 'light';
 
-const ORDER: ThemePreference[] = ['system', 'dark', 'light'];
-
 const THEME_COLOR = { light: '#ecdcb8', dark: '#10333a' } as const;
 
 const isPreference = (value: unknown): value is ThemePreference =>
@@ -61,21 +59,6 @@ export const setThemePreference = (next: ThemePreference): void => {
   }
   window.dispatchEvent(new Event('jiayou-theme'));
 };
-
-/** system → dark → light → system. */
-export const cycleTheme = (): ThemePreference => {
-  const next = ORDER[(ORDER.indexOf(preference()) + 1) % ORDER.length];
-  setThemePreference(next);
-  return next;
-};
-
-const THEME_LABEL: Record<ThemePreference, string> = {
-  system: 'Tema del sistema',
-  dark: 'Tema oscuro',
-  light: 'Tema claro',
-};
-
-export const themeLabel = (value: ThemePreference = preference()): string => THEME_LABEL[value];
 
 /** Apply stored preference and keep "system" in sync with the OS. Call once at boot. */
 export const initTheme = (): void => {

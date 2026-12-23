@@ -205,7 +205,8 @@ describe('published id registry', () => {
   });
 
   it('matches the snapshot the editor publishes from', () => {
-    const snapshot = JSON.parse(readFileSync('../../content/snapshot.json', 'utf8')) as { vocabulary: RawWord[]; characters: { character: string }[] };
+    const snapshot = JSON.parse(readFileSync('../../content/snapshot.json', 'utf8')) as { vocabulary: RawWord[]; characters: { character: string }[]; topics: typeof topics };
+    expect(topics).toEqual(snapshot.topics);
     expect(Object.keys(registry.words).sort()).toEqual(snapshot.vocabulary.map((row) => row.id).sort());
     for (const row of snapshot.vocabulary) expect(registry.words[row.id].status, row.id).toBe(row.retired ? 'retired' : 'available');
     expect(Object.keys(registry.characters).sort()).toEqual(snapshot.characters.map((row) => characterContentId(row.character)).sort());

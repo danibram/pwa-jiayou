@@ -76,11 +76,30 @@ export async function readDictionaryList(release: DictionaryRelease, list: Dicti
   return topics;
 }
 
+export function upgradeDictionaryTopics(topics: readonly unknown[], version: number) {
+  // Konae v13 published the eight lessons as separate lists. Later releases use the editor's hierarchy.
+  if (version !== 13) return;
+  const lists = topics.filter(record).filter(row => row.kind === 'collection');
+  const book = lists.find(row => row.id === 'chinopractico');
+  if (!book || book.parentId) return;
+  const lessons = new Set(['practicouno', 'practicodos', 'practicotres', 'practicocuatro',
+    'practicocinco', 'practicoseis', 'practicosiete', 'practicoocho']);
+  for (const list of lists) {
+    if (typeof list.id !== 'string' || !lessons.has(list.id) || list.parentId || typeof list.title !== 'string') continue;
+    // A lesson separated in a saved draft already has its new title.
+    const title = list.title.replace(/^Chino práctico (\d+\. )/, 'Lección $1');
+    if (title === list.title) continue;
+    list.parentId = book.id;
+    list.title = title;
+  }
+}
+
 export async function readDictionarySnapshot(release: DictionaryRelease) {
   const characters = await readDictionaryList(release, 'characters');
   const topics = await readDictionaryList(release, 'topics');
   const vocabulary: unknown[] = [];
   for (const list of dictionaryLists.slice(2)) vocabulary.push(...await readDictionaryList(release, list));
+  upgradeDictionaryTopics(topics, release.version);
   const snapshot = { schemaVersion: 1, characters, topics, vocabulary };
   validateSnapshot(snapshot);
   return snapshot;

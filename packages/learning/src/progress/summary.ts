@@ -8,7 +8,7 @@ export interface ProgressSummary {
   fresh: number;
   learning: number;
   mastered: number;
-  /** Of the learning ones, how many are on each step. The rest have no recall on a later day yet. */
+  /** Of the learning ones, how many are on each step. The rest have no recall on a later day yet. Words recalled in lists count. */
   recalled: number;
   firm: number;
   /** A scheduled Again in the last 30 days not yet followed by two passes. */
@@ -22,6 +22,24 @@ export interface ProgressSummary {
   /** Not studied here yet but met elsewhere, e.g. a character known from a word. Counted in learning. */
   metElsewhere: number;
 }
+
+/**
+ * How many of these items come up on each of the next `days` days, today first. What is overdue counts
+ * for today, and each item once, on its next review. A word taught today waits for the day it becomes eligible.
+ */
+export const reviewForecast = (states: Iterable<SchedulerState>, now: Timestamp, rule: LocalDayRule, days = 7): { day: LocalDay; count: number }[] => {
+  const today = rule.localDay(now);
+  const forecast = Array.from({ length: days }, (_, i) => ({ day: addLocalDays(today, i), count: 0 }));
+  for (const state of states) {
+    const day = state.state === 'new' ? state.eligibleFrom : rule.localDay(state.dueAt);
+    if (day === null) continue;
+    const slot = day <= today ? forecast[0] : forecast.find((entry) => entry.day === day);
+    // Reviewed today and due again before midnight: Hoy leaves it for tomorrow.
+    if (slot === forecast[0] && state.state === 'review' && !pendingToday(state, now, rule)) forecast[1].count++;
+    else if (slot) slot.count++;
+  }
+  return forecast;
+};
 
 /**
  * The Home bar and the next-review line for these items. Weak items also count as learning; a word
@@ -38,7 +56,7 @@ export const summarizeProgress = (
   const summary: ProgressSummary = { total: items.length, fresh: 0, learning: 0, mastered: 0, recalled: 0, firm: 0, weak: 0, laterToday: 0, tomorrow: 0, nextDay: null, metElsewhere: 0 };
   const later: LocalDay[] = [];
   for (const { status, state, recalled } of items) {
-    if (status === 'new') {
+    if (status === 'new' && !recalled) {
       summary.fresh++;
       continue;
     }

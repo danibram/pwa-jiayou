@@ -11,7 +11,7 @@ Los nombres de archivo de la columna web se ejecutan con `npm run test -w @jiayo
 | Ficha | Preparación y resultado esperado | Archivo web o comando completo |
 |---|---|---|
 | JY-01 Mi plan | Abre un perfil con 15 nuevas y favoritas. Cambia el ritmo, recarga y fuerza un fallo al guardar. Conserva los demás límites y muestra el aviso. | `studyPlan.test.tsx` |
-| JY-02 Bienvenida | Con el navegador vacío entra en 你好 y continúa por 我 tras recargar. Comprueba el enlace a un tema, una copia y un perfil anterior. | `welcome.test.tsx` |
+| JY-02 Bienvenida | Con el navegador vacío entra en 你 y continúa por 今天 tras recargar. Comprueba el enlace a un tema, una copia y un perfil anterior. | `welcome.test.tsx` |
 | JY-03 Selección de nivel | Cancela, prueba "No sé mi nivel" y simula que HSK 2 falla al descargar. Solo el reintento correcto debe crear una sesión. | `initialLevels.test.tsx` |
 | JY-04 Recuerdo | Invierte los eventos de las cinco palabras del diseño. El resultado debe ser 2 de 4. Prueba también pistas, anulaciones y una pausa de varios días. | `npm run test -w @jiayou/learning -- tests/progress/recall.test.ts` |
 | JY-05 Primer repaso | Destapa una tarjeta de significado. La ayuda desaparece y no vuelve después de un repaso válido. | `firstRecall.test.tsx` |
@@ -71,9 +71,9 @@ Con `--https`, [el servidor de prueba](../../scripts/beta-local-https.mjs) escuc
 
 Un perfil limpio debe recibir el formulario de acceso en la portada, `/progreso` y `/editor.html`. La prueba confirma que Chrome ha negociado TLS al usar `--https`. En otro perfil, la cuenta local debe tener el rol `member` y poder estudiar sin recibir el editor. Tras actualizar, la prueba repite las tres visitas anónimas en un perfil nuevo. Para validar el certificado público, los permisos del despliegue y las sesiones de los teléfonos, repite la tabla de comprobaciones en la instancia privada autorizada.
 
-Chrome abre una ventana de 390 × 844, empieza Hoy, guarda una favorita y cambia el límite de cinco a diez nuevas. La prueba modifica una etiqueta del HTML y la revisión que guarda el service worker. Pulsa "Actualizar" y comprueba que la etiqueta nueva llegó al navegador, que reaparece 我 y que coinciden los datos de IndexedDB y las preferencias. Este cambio comprueba el mecanismo de actualización con el mismo esquema de datos. Una migración de esquema necesita su propio ensayo.
+Chrome abre una ventana de 390 × 844, empieza Hoy, guarda una favorita y cambia el límite de cinco a diez nuevas. La prueba modifica una etiqueta del HTML y la revisión que guarda el service worker. Pulsa "Actualizar" y comprueba que la etiqueta nueva llegó al navegador, que reaparece 今天 y que coinciden los datos de IndexedDB y las preferencias. Este cambio comprueba el mecanismo de actualización con el mismo esquema de datos. Una migración de esquema necesita su propio ensayo.
 
-Después, Chrome corta la red, recarga desde el service worker, reproduce 我 y comprueba los siete trazos. Al elegir "No lo sé" debe guardar un único evento de práctica. Tras reconectar y abrir Opciones deben coincidir los registros, el límite de diez nuevas y la favorita. Con `--audio`, Chrome también pide cada MP3 a `media.read`, lo descodifica y busca señal en el primer canal. Esta comprobación detecta archivos rotos o silenciosos. La pronunciación y el volumen se comprueban de oído.
+Después, Chrome corta la red, recarga desde el service worker, reproduce 今天 y comprueba los cuatro trazos de 今. Al elegir "No lo sé" debe guardar un único evento de práctica. Tras reconectar y abrir Opciones deben coincidir los registros, el límite de diez nuevas y la favorita. Con `--audio`, Chrome también pide cada MP3 a `media.read`, lo descodifica y busca señal en el primer canal. Esta comprobación detecta archivos rotos o silenciosos. La pronunciación y el volumen se comprueban de oído.
 
 ## Repetir JY-09 en simuladores
 
@@ -83,13 +83,13 @@ Usa un perfil de prueba vacío y la cuenta ficticia del servidor local. Los coma
 
 1. Elige un simulador de prueba con `xcrun simctl list devices available`. Guarda su identificador en `IOS_UDID`, arráncalo con `xcrun simctl boot "$IOS_UDID"` y espera con `xcrun simctl bootstatus "$IOS_UDID"`.
 2. Abre `xcrun simctl openurl "$IOS_UDID" http://jiayou-beta.localhost:53187/`. Inicia sesión. Antes de estudiar, usa Compartir y "Añadir a pantalla de inicio". Abre el icono e inicia sesión de nuevo si lo pide. Comprueba por separado la bienvenida en Safari y en la app instalada. En iOS 18.4 observamos historiales separados.
-3. Entra en Hoy y avanza de 你好 a 我. Espera la descarga. Para cerrar la PWA usa `xcrun simctl terminate "$IOS_UDID" com.apple.webapp`. Detén el servidor y vuelve a entrar desde el icono. Comprueba la reanudación, el botón de audio y los trazos. Reinicia el servidor al terminar.
-4. Si hay una actualización, cierra la ficha de trazos y pulsa "Actualizar". Comprueba que sigues en 我 o que "Continuar sesión" lleva a esa tarjeta. Para automatizar la interacción, XCTest puede abrir el icono 加油 en `com.apple.springboard` y buscar el control "Escuchar" en `com.apple.webapp` como interruptor.
+3. Entra en Hoy y avanza de 你 a 今天. Espera la descarga. Para cerrar la PWA usa `xcrun simctl terminate "$IOS_UDID" com.apple.webapp`. Detén el servidor y vuelve a entrar desde el icono. Comprueba la reanudación, el botón de audio y los trazos. Reinicia el servidor al terminar.
+4. Si hay una actualización, cierra la ficha de trazos y pulsa "Actualizar". Comprueba que sigues en 今天 o que "Continuar sesión" lleva a esa tarjeta. Para automatizar la interacción, XCTest puede abrir el icono 加油 en `com.apple.springboard` y buscar el control "Escuchar" en `com.apple.webapp` como interruptor.
 
 ### Android con Chrome
 
 1. Usa `emulator -list-avds` y elige una imagen de prueba con Chrome. Arranca `emulator -avd "$AVD" -read-only -no-snapshot`. Identifica el emulador con `adb devices` y guarda su serie en `ANDROID_SERIAL`. No uses un dispositivo personal.
-2. Ejecuta `adb -s "$ANDROID_SERIAL" reverse tcp:53187 tcp:53187` y después `adb -s "$ANDROID_SERIAL" shell am start -a android.intent.action.VIEW -d http://jiayou-beta.localhost:53187/ com.android.chrome`. Comprueba la bienvenida, comienza una sesión y avanza hasta 我.
+2. Ejecuta `adb -s "$ANDROID_SERIAL" reverse tcp:53187 tcp:53187` y después `adb -s "$ANDROID_SERIAL" shell am start -a android.intent.action.VIEW -d http://jiayou-beta.localhost:53187/ com.android.chrome`. Comprueba la bienvenida, comienza una sesión y avanza hasta 今天.
 3. En Opciones espera el mensaje de listas preparadas sin conexión. Abre "Descargar trazos por nivel" y guarda HSK 2. Espera a que coincidan el número guardado y el total. Instala desde el menú de Chrome y confirma la creación del icono.
 4. Corta el acceso al servidor con `adb -s "$ANDROID_SERIAL" reverse --remove tcp:53187`. Vuelve a abrir desde el icono, reanuda y comprueba la misma tarjeta. Repite con conexión y una actualización en el mismo origen. Al terminar retira la redirección y cierra el emulador de prueba.
 
@@ -97,12 +97,12 @@ Usa un perfil de prueba vacío y la cuenta ficticia del servidor local. Los coma
 
 1. En la app instalada en iOS, abre Opciones, pulsa "Exportar progreso" y elige "Guardar en Archivos". Guarda el JSON en el dispositivo de prueba. En el simulador puedes localizarlo con `find "$HOME/Library/Developer/CoreSimulator/Devices/$IOS_UDID/data/Containers" -name 'jiayou-progreso*.json'`.
 2. Guarda la ruta de esa copia ficticia en `IOS_COPY`. Transfiérela con `adb -s "$ANDROID_SERIAL" push "$IOS_COPY" /sdcard/Download/jiayou-progreso.json`. En un perfil de prueba vacío de Android, pulsa "Importar progreso" en la bienvenida y luego "Importar copia". Elige el archivo desde Descargas con el selector del sistema. Comprueba el número de registros y pulsa "Combinar con mi progreso".
-3. Exporta en Android. Recupera el archivo nuevo con `adb -s "$ANDROID_SERIAL" pull "/sdcard/Download/jiayou-progreso (1).json" ./android.json` en una carpeta temporal. Ajusta el nombre si Chrome eligió otro. Compara los dos archivos con `jq -e -s 'map({schemaVersion,events,configs}) | .[0] == .[1]' "$IOS_COPY" ./android.json`. El dispositivo y la fecha de exportación pueden cambiar.
+3. Exporta en Android. Recupera el archivo nuevo con `adb -s "$ANDROID_SERIAL" pull "/sdcard/Download/jiayou-progreso (1).json" ./android.json` en una carpeta temporal. Ajusta el nombre si Chrome eligió otro. Compara los dos archivos con `jq -e -s 'map(.learning | {schemaVersion,events,configs}) | .[0] == .[1]' "$IOS_COPY" ./android.json`. El dispositivo y la fecha de exportación pueden cambiar.
 4. Vuelve a importar la misma copia en Opciones. Debe indicar que ya tenías todos los registros. Borra las copias ficticias al terminar.
 
 ### Comprobar el primer toque al reanudar
 
-Cierra el navegador en la tarjeta 我 y vuelve a abrir `/repaso` sin acceso al servidor. Espera al menos dos segundos sin tocar la página. El control "Escuchar" debe estar inactivo. Tócalo una vez. Debe activarse y desactivarse al terminar la palabra. Abre la ficha y pulsa "Repetir los trazos de 我". Comprueba que se dibujen los siete. En Safari, XCTest expone "Escuchar" como un interruptor. En Chrome, comprueba los eventos `playing` y `ended` del audio.
+Cierra el navegador en la tarjeta 今天 y vuelve a abrir `/repaso` sin acceso al servidor. Espera al menos dos segundos sin tocar la página. El control "Escuchar" debe estar inactivo. Tócalo una vez. Debe activarse y desactivarse al terminar la palabra. Abre la ficha y pulsa "Repetir los trazos de 今". Comprueba que se dibujen los cuatro. En Safari, XCTest expone "Escuchar" como un interruptor. En Chrome, comprueba los eventos `playing` y `ended` del audio.
 
 Para repetir la prueba de componentes, ejecuta `npm run test -w @jiayou/web -- --run tests/learning/components/learningCard.test.tsx tests/speech.test.ts`. Cubre tanto la lección como la pregunta de escucha al abrir una página sin interacción previa.
 
@@ -123,9 +123,9 @@ Repite la tabla en la instancia privada autorizada. Registra versión, fecha, di
 
 Usa dos cuentas internas de prueba en el origen HTTPS privado autorizado. Instala la app desde Safari en el iPhone y desde Chrome en Android. En cada dispositivo, anota la versión del sistema, el navegador y las dos versiones de la app que vas a comparar.
 
-1. Empieza con cinco palabras. Escucha las dos sílabas de 你好 y avanza hasta 我. Comprueba el sonido por el altavoz con la voz continental y los dos turnos de Taiwán. Abre los trazos y repite la animación.
+1. Empieza con cinco palabras. Avanza de 你 a 今天 y escucha sus dos sílabas. Comprueba el sonido por el altavoz con la voz continental y los dos turnos de Taiwán. Abre los trazos y repite la animación.
 2. Deja la sesión pendiente. Guarda una palabra en Favoritas, cambia "Nuevas en Hoy" a diez y descarga los trazos de HSK 2. Espera al mensaje de listas preparadas y comprueba la cantidad guardada.
-3. Exporta una copia. Actualiza la app en el mismo origen, vuelve a 我 y compara la nueva copia con la anterior mediante el comando de `jq` del apartado de traslado. Revisa también Favoritas y el ritmo en Opciones porque el archivo no incluye esos datos.
+3. Exporta una copia. Actualiza la app en el mismo origen, vuelve a 今天 y compara la nueva copia con la anterior mediante el comando de `jq` del apartado de traslado. Revisa también los niveles, las listas, Favoritas y el ritmo, que van en el mismo archivo.
 4. Activa el modo avión y desactiva el wifi. Cierra la app, ábrela desde el icono y repite el audio y los trazos. Avanza hasta la primera práctica, pulsa "No lo sé" una vez y continúa. Exporta una copia antes de recuperar la red y otra tras volver a abrir la app. Compara los eventos y comprueba que la respuesta aparece una sola vez.
 5. Anota en JY-09 los resultados y cualquier fallo por dispositivo. Guarda solo las evidencias del ensayo sin enlaces de acceso, credenciales ni datos de alumnos.
 

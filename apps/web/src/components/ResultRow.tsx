@@ -1,17 +1,20 @@
 import { Component, Show } from 'solid-js';
 import Icon from './Icon';
 import Pinyin from './Pinyin';
-import { StatusDot, type StudyStatus } from './TopicProgress';
+import { statusWord, type StudyStatus } from './TopicProgress';
 
 interface ResultRowProps {
   hanzi: string;
   pinyin: string;
   meaning: string;
-  badge: string;
+  /** The level or source. Left out where every row would say the same. */
+  badge?: string;
   showChevron?: boolean;
   /** Outside the levels the learner studies: the badge goes quiet. */
   outsidePlan?: boolean;
   status?: StudyStatus;
+  /** The row is a character, so its status is masculine. */
+  character?: boolean;
   /** One quiet extra line: an example or the topics. */
   detail?: string;
   label?: string;
@@ -49,15 +52,17 @@ const ResultRow: Component<ResultRowProps> = (props) => (
         <span class="mt-0.5 block truncate text-xs text-ink-soft">{props.detail}</span>
       </Show>
     </span>
-    <Show when={props.status}>{(status) => <StatusDot status={status()} />}</Show>
-    <span
-      class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums"
-      classList={{
-        'border-line text-ink-soft': !props.outsidePlan,
-        'border-dashed border-line/80 text-ink-faint': props.outsidePlan,
-      }}
-    >
-      {props.badge}
+    <span class="flex shrink-0 flex-col items-end gap-1 text-xs">
+      <Show when={props.status}>{(status) => (
+        <span class="first-letter:uppercase" classList={{
+          'font-semibold text-jade': status() === 'recalled' || status() === 'mastered',
+          'font-medium text-ink': status() === 'learning',
+          'text-ink-soft': status() === 'new',
+        }}>{statusWord(status(), !props.character)}</span>
+      )}</Show>
+      <Show when={props.badge}>
+        <span class="tabular-nums" classList={{ 'text-ink-soft': !props.outsidePlan, 'text-ink-faint': props.outsidePlan }}>{props.badge}</span>
+      </Show>
     </span>
     <Show when={props.showChevron !== false}><Icon name="next" size={16} class="shrink-0 text-ink-faint" /></Show>
   </button>

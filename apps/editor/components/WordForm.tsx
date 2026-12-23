@@ -217,43 +217,35 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
       </fieldset>
 
       <div class="field">
-        <span id="word-topics" class="label">Temas y etiquetas</span>
-        <For each={['theme', 'tag'] as const}>{(kind) => {
-          const roots = () => editor.snapshot().topics.filter((topic) => topic.kind === kind);
-          return (
-            <Show when={roots().length}>
-              <p class="hint" style={{ 'margin-bottom': '0.35rem' }}>{kind === 'theme' ? 'Temas y subtemas' : 'Etiquetas (se combinan con cualquier tema)'}</p>
-              <div class="flex flex-wrap gap-2" role="group" aria-labelledby="word-topics" style={{ 'margin-bottom': '0.75rem' }}>
-                <For each={roots()}>{(topic) => {
-                  const children = () => editor.snapshot().topics.filter((row) => row.parentId === topic.id);
-                  const chip = (row: typeof topic, nested = false) => {
-                    const on = () => props.word.topicIds.includes(row.id);
-                    return (
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on()}
-                        class="flex min-h-10 items-center gap-1.5 rounded-tile border-2 px-3 text-sm transition-colors"
-                        classList={{ 'border-ink bg-ink text-paper': on(), 'border-line bg-surface text-ink-soft hover:text-ink': !on(), 'opacity-90': nested }}
-                        onClick={() => editor.toggleWordTopic(props.word.id, row.id, !on())}
-                      >
-                        <span class="font-hanzi text-base" lang="zh-Hans" aria-hidden="true">{row.glyph || '·'}</span>
-                        {nested ? `↳ ${row.title || row.id}` : row.title || 'Tema nuevo'}
-                      </button>
-                    );
-                  };
-                  return (
-                    <>
-                      {chip(topic)}
-                      <For each={children()}>{(child) => chip(child, true)}</For>
-                    </>
-                  );
-                }}</For>
-              </div>
-            </Show>
-          );
-        }}</For>
-        <p class="hint">Una palabra puede estar en varios temas. Las etiquetas (verbos, preguntas…) se cruzan con ellos.</p>
+        <span id="word-topics" class="label">Temas y subtemas</span>
+        <div class="flex flex-wrap gap-2" role="group" aria-labelledby="word-topics" style={{ 'margin-bottom': '0.75rem' }}>
+          <For each={editor.snapshot().topics.filter((topic) => topic.kind === 'theme')}>{(topic) => {
+            const children = () => editor.snapshot().topics.filter((row) => row.parentId === topic.id);
+            const chip = (row: typeof topic, nested = false) => {
+              const on = () => props.word.topicIds.includes(row.id);
+              return (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on()}
+                  class="flex min-h-10 items-center gap-1.5 rounded-tile border-2 px-3 text-sm transition-colors"
+                  classList={{ 'border-ink bg-ink text-paper': on(), 'border-line bg-surface text-ink-soft hover:text-ink': !on(), 'opacity-90': nested }}
+                  onClick={() => editor.toggleWordTopic(props.word.id, row.id, !on())}
+                >
+                  <span class="font-hanzi text-base" lang="zh-Hans" aria-hidden="true">{row.glyph || '·'}</span>
+                  {nested ? `↳ ${row.title || row.id}` : row.title || 'Tema nuevo'}
+                </button>
+              );
+            };
+            return (
+              <>
+                {chip(topic)}
+                <For each={children()}>{(child) => chip(child, true)}</For>
+              </>
+            );
+          }}</For>
+        </div>
+        <p class="hint">Puedes asignar una palabra a varios temas y subtemas.</p>
       </div>
 
       <fieldset class="relations-field">

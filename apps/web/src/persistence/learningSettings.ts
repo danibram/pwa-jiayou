@@ -47,6 +47,20 @@ export const STUDY_SETTING_RANGES: Record<StudyNumber, { min: number; max: numbe
   practiceLimit: { min: 0, max: 200 },
 };
 
+/** How long a session is. One choice sets its cards, its new words and its free practice. */
+export type SessionSize = 'corta' | 'normal' | 'larga';
+export const SESSION_SIZES: Record<SessionSize, Pick<StudySettings, 'workLimit' | 'newPerSession' | 'practiceLimit'>> = {
+  corta: { workLimit: 20, newPerSession: 5, practiceLimit: 10 },
+  normal: { workLimit: DEFAULT_STUDY_SETTINGS.workLimit, newPerSession: DEFAULT_STUDY_SETTINGS.newPerSession, practiceLimit: DEFAULT_STUDY_SETTINGS.practiceLimit },
+  larga: { workLimit: 45, newPerSession: 15, practiceLimit: 30 },
+};
+/** The size these settings match. Undefined for numbers saved before the sizes existed. */
+export const sessionSizeOf = (settings: StudySettings): SessionSize | undefined =>
+  (Object.keys(SESSION_SIZES) as SessionSize[]).find((size) => {
+    const { workLimit, newPerSession, practiceLimit } = SESSION_SIZES[size];
+    return settings.workLimit === workLimit && settings.newPerSession === newPerSession && settings.practiceLimit === practiceLimit;
+  });
+
 const FIELDS = Object.keys(STUDY_SETTING_RANGES) as (keyof typeof STUDY_SETTING_RANGES)[];
 
 const inRange = (field: keyof typeof STUDY_SETTING_RANGES, value: unknown): value is number =>

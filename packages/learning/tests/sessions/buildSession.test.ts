@@ -249,6 +249,56 @@ describe('priority', () => {
       expect(round({ pool: list([waiting], false), states }).cards).toEqual([expect.objectContaining({ itemId: waiting, intent: 'scheduled' })]);
     });
 
+    it('asks the meaning of a word without reviews on another day, until it is recalled', () => {
+      const [old, recent] = words(1, 2);
+      const events = [exposure({ id: 'old', itemId: old, occurredAt: on(8, -2) }), exposure({ id: 'recent', itemId: recent, occurredAt: on(8) })];
+      const reasons = (log: typeof events) => Object.fromEntries(round({ pool: list([old, recent]), events: log }).cards.map((card) => [card.itemId, card.reason]));
+      expect(reasons(events)).toEqual({ [old]: 'recall', [recent]: 'chosen' });
+      const recalled = practice({ id: 'yes', itemId: old, occurredAt: on(8, -1) });
+      expect(reasons([...events, recalled])[old]).toBe('chosen');
+    });
+
+    it('keeps a third of the round for the words of other days, and the rest for new ones', () => {
+      const ids = words(1, 60);
+      const met = ids.slice(0, 15).map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8, -2) + i * 1000 }));
+      const plan = round({ pool: list(ids), events: met });
+      expect(plan.cards.filter((card) => card.reason === 'recall').map((card) => card.itemId).sort()).toEqual(ids.slice(0, 10).sort());
+      expect(taught(plan)).toEqual(ids.slice(15, 25));
+    });
+
+    it('asks the meaning of plan words met as free practice while the plan is full, once each and next to the due reviews', () => {
+      const [free, due, unseen] = words(1, 3);
+      const shown = exposure({ id: 'free', itemId: free, occurredAt: on(8, -2) });
+      const events = shown.type === 'exposure' ? [{ ...shown, card: { ...shown.card, reason: 'preview' as const } }] : [];
+      const settings = { ...DEFAULT_SESSION_SETTINGS, newPerDay: { 'word-meaning': 0, 'character-writing': 8 } };
+      const plan = round({ pool: list([free, due, unseen], false), events, states: statesOf(reviewed(due, on(7))), settings });
+      expect(plan.cards.filter((card) => card.itemId === free)).toEqual([{ itemId: free, intent: 'practice', reason: 'recall', outsidePlan: true }]);
+      expect(plan.cards.filter((card) => card.itemId === due)).toEqual([{ itemId: due, intent: 'scheduled', reason: 'due-review' }]);
+      expect(plan.counts.newItems).toBe(0);
+    });
+
+    it('keeps the words to recall inside the practice limit', () => {
+      const ids = words(1, 40);
+      const events = ids.map((itemId, i) => exposure({ id: `met-${i}`, itemId, occurredAt: on(8, -1) + i * 1000 }));
+      const plan = round({ pool: list(ids), events, settings: { ...DEFAULT_SESSION_SETTINGS, workLimit: 60, practiceLimit: 10 } });
+      expect(plan.cards).toHaveLength(10);
+    });
+
+    it('asks the meaning of a word outside the plan first when it is practised alone on another day', () => {
+      const [met] = words(1, 1);
+      const events = [exposure({ id: 'met', itemId: met, occurredAt: on(8, -1) })];
+      const alone = (log: typeof events) => buildSession(input({ mode: 'word', scope: { kind: 'item', itemId: met }, pool: list([met]), events: log })).cards;
+      expect(alone(events)).toEqual([expect.objectContaining({ itemId: met, reason: 'recall' })]);
+      expect(alone([...events, practice({ id: 'today', itemId: met, occurredAt: on(8) })])[0].reason).toBe('chosen');
+    });
+
+    it('plans the round of a list again on another day, so what was met yesterday can be recalled', () => {
+      const session = (scope: SessionScope) => ({ mode: 'topic' as const, scope, startedAt: on(8) });
+      const lesson: SessionScope = { kind: 'topics', topicIds: ['lesson'] };
+      expect(canResume(session(lesson), on(9), utcRule)).toBe(true);
+      expect(canResume(session(lesson), on(9, 1), utcRule)).toBe(false);
+    });
+
     it('repeats a word met as free practice for free while the plan is full, and teaches it when it has room', () => {
       const [met] = words(1, 1);
       const shown = exposure({ id: 'met', itemId: met, occurredAt: on(8) });

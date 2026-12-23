@@ -1,10 +1,11 @@
 import { batch } from 'solid-js';
 import {
   currentDictionary, konaeRuntime, parseDictionaryRelease, parseVocabularyList, readDictionaryList,
-  validateSnapshot, type DictionaryList, type DictionaryRelease,
+  upgradeDictionaryTopics, validateSnapshot, type DictionaryList, type DictionaryRelease,
 } from '@jiayou/content';
 import { BUNDLED_LEVEL } from '../data/catalog';
 import { setContentVersion } from '../data/contentVersion';
+import { levelsRead } from '../data/phrases';
 import { setTopics } from '../data/topics';
 import { installExtraWords, setLevelWords, parseExtraWords } from '../data/vocabulary';
 import { characterStore } from '../stores/characterStore';
@@ -57,6 +58,7 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
       }
     })),
   ]);
+  upgradeDictionaryTopics(topics, release.version);
   const globals = { schemaVersion: 1, characters, topics, vocabulary: [] };
   validateSnapshot(globals, undefined, [], { partialVocabulary: true });
   const extraWords = parseExtraWords(extra.filter(isActiveWord));
@@ -109,12 +111,15 @@ export const openHostedDictionary = (levels: readonly HskLevel[]) =>
   initial ??= open(levels).catch(() => {});
 export const waitForHostedDictionary = () => initial;
 
+/** The levels of the plan and the ones their sentences read, so an update works offline from its first launch. */
+const levelsToSave = () => [...vocabularyStore.dictionaryLevels(), ...levelsRead(vocabularyStore.studiedLevels())];
+
 export async function ensureDictionarySaved() {
   await initial;
   if (!konaeRuntime() && !import.meta.env.VITE_KONAE_MEDIA_ROOT) return;
   if (savedVersion) return;
   const release = active?.release ?? await currentDictionary();
-  if (!release || !await load(release, vocabularyStore.dictionaryLevels())) {
+  if (!release || !await load(release, levelsToSave())) {
     throw new Error('No se pudo guardar el diccionario.');
   }
 }
@@ -125,5 +130,5 @@ export async function newerHostedDictionary() {
   if (active && savedVersion > active.release.version) return true;
   const current = await currentDictionary().catch(() => undefined);
   if (!current || current.version <= (active?.release.version ?? 0)) return false;
-  return load(current, vocabularyStore.dictionaryLevels()).catch(() => false);
+  return load(current, levelsToSave()).catch(() => false);
 }
