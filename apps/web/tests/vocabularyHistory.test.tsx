@@ -149,6 +149,20 @@ describe('Temas on mobile', () => {
     expect(await screen.findByRole('button', { name: /^Favoritas,/ })).toBeTruthy();
   });
 
+  it('shows Verbos in Temas and opens the same group from search', async () => {
+    renderWithStore(() => <App />);
+    await click(/^Temas/);
+    const themes = within(await screen.findByRole('list', { name: 'Temas' }));
+    expect(themes.getByRole('button', { name: /^Verbos,/ })).toBeVisible();
+    expect(screen.queryByText('Etiquetas')).toBeNull();
+    await click('Buscar un tema o una lista');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'verbos' } });
+    await click(/^Verbos,/);
+    await title('Verbos');
+    expect(location.pathname).toBe('/temas/verbos');
+    expect(await screen.findByRole('button', { name: /^吃,/ })).toBeVisible();
+  });
+
   it('finds a subtopic by name, and takes the text to the word search', async () => {
     renderWithStore(() => <App />);
     await click(/^Temas/);

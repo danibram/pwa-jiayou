@@ -14,7 +14,7 @@ const base = {
   schemaVersion: 1,
   vocabulary: [{ id: 'word-1', simplified: '一', traditional: '一', pinyin: 'yī', senses: [{ text: 'uno' }], level: 1, characters: ['一'], topicIds: ['numbers'], sourceId: 'hsk-2-0' }],
   characters: ['一', '二', '三', '四', '五'].map((character, index) => ({ character, traditional: character, pinyin: 'yī', definition: index === 0 ? 'uno' : 'número', radical: '一', stroke_count: index + 1, hsk_level: 1, general_standard: index + 1, frequency_rank: index + 1 })),
-  topics: [{ id: 'numbers', title: 'Números', glyph: '一', kind: 'tag', characters: ['一', '二', '三', '四', '五'] }],
+  topics: [{ id: 'numbers', title: 'Números', glyph: '一', kind: 'theme', characters: ['一', '二', '三', '四', '五'] }],
 };
 const setup = () => {
   const dir = mkdtempSync(join(tmpdir(), 'jiayou-export-'));

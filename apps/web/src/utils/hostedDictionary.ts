@@ -1,7 +1,7 @@
 import { batch } from 'solid-js';
 import {
   currentDictionary, konaeRuntime, parseDictionaryRelease, parseVocabularyList, readDictionaryList,
-  validateSnapshot, type DictionaryList, type DictionaryRelease,
+  upgradeDictionaryTopics, validateSnapshot, type DictionaryList, type DictionaryRelease,
 } from '@jiayou/content';
 import { BUNDLED_LEVEL } from '../data/catalog';
 import { setContentVersion } from '../data/contentVersion';
@@ -58,6 +58,7 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
       }
     })),
   ]);
+  upgradeDictionaryTopics(topics, release.version);
   const globals = { schemaVersion: 1, characters, topics, vocabulary: [] };
   validateSnapshot(globals, undefined, [], { partialVocabulary: true });
   const extraWords = parseExtraWords(extra.filter(isActiveWord));

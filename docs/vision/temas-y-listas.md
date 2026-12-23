@@ -10,7 +10,7 @@ La portada de Temas tiene tres partes, Temas, Listas y HSK. Las filas con subtem
 
 La lupa está en la misma fila que las tres partes. Al tocarla se convierte en un campo que las aparta, y la X borra el texto, lo cierra y las devuelve. Busca un tema, un subtema, una lista o un nivel por su nombre. El mismo texto se puede buscar entre las palabras del plan. Debajo salen los cinco últimos grupos que se han practicado, con sus niveles. Se guardan en el navegador, fuera de la copia de progreso.
 
-Los [16 temas iniciales](../data/temas.md) agrupan palabras por su significado o uso. Cada tema ofrece filtros de subtema. En las listas se puede filtrar por nivel HSK o elegir "Mis niveles" para ver los niveles activos. Los filtros solo cambian la vista.
+Los [17 temas](../data/temas.md) agrupan palabras por su significado o uso. Una palabra puede aparecer en varios temas. Por ejemplo, puedes encontrar 吃 en Verbos y en Comida y bebida. Si un tema tiene subtemas, puedes filtrar por ellos. En las listas se puede filtrar por nivel HSK o elegir "Mis niveles" para ver los niveles activos. Los filtros solo cambian la vista.
 
 Por ejemplo, una persona que estudia HSK 1 puede abrir Comida y bebida, elegir Restaurante y filtrar por HSK 3 para encontrar 菜单, "menú". Desde la ficha puede consultar 菜 y 单. Explorar esa palabra deja HSK 3 desactivado.
 
@@ -29,7 +29,7 @@ La escritura va en rondas de diez caracteres como máximo. Empieza por los que n
 
 ## Listas dentro de listas
 
-Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho lecciones. En Temas aparece solo el libro. La flecha despliega sus lecciones, y al abrirlo se ven primero las lecciones y después todas sus palabras. Cada lección tiene sus dos ejercicios. La mayoría de las listas no contiene ninguna otra y se ve como hasta ahora. Si un editor oculta el libro, sus lecciones visibles aparecen sueltas en Temas. Para esconderlo entero hay que ocultar también cada lección.
+Una lista pública puede contener otras. "Chino práctico 1" contiene sus ocho lecciones. En Temas aparece solo el libro. La flecha despliega sus lecciones, y al abrirlo se ven primero las lecciones y después todas sus palabras. Cada lección tiene sus dos ejercicios. En el editor, abre Listas y elige el libro. En Sublistas puedes crear una lección, añadir una lista independiente, ordenar las lecciones con las flechas o separar una lección sin borrar sus palabras. Si un editor oculta el libro, sus lecciones visibles aparecen sueltas en Temas. Para esconderlo entero hay que ocultar también cada lección.
 
 ## Volver en móvil
 
@@ -49,7 +49,7 @@ El equipo editorial puede crear y modificar temas, subtemas y listas públicas d
 | Listas HSK y Extra | El nivel de cada palabra y su pertenencia a Extra. |
 | Listas públicas personalizadas | Nombre, selección de palabras y, si hace falta, la lista que la contiene. El editor permite combinar filtros y ajustar el resultado a mano. |
 
-Los 16 temas son el punto de partida. Si el equipo mueve Restaurante a otro tema, el explorador mostrará el filtro en su nueva ubicación. Las listas que ya incluyen palabras de Restaurante conservarán su selección.
+Si el equipo mueve Restaurante a otro tema, el explorador mostrará el filtro en su nueva ubicación. Las listas que ya incluyen palabras de Restaurante conservarán su selección.
 
 Solo cada alumno puede modificar sus listas personales y Favoritas desde el explorador. Los cambios editoriales conservan esas listas y el progreso de cada palabra.
 

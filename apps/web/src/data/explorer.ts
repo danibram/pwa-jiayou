@@ -1,5 +1,5 @@
 import { topicMembers, type HskLevel, type Topic } from '@jiayou/content';
-import { currentTopics, listedThemes, subtopicsOf, topicById, topicTags } from './topics';
+import { currentTopics, listedThemes, subtopicsOf, topicById } from './topics';
 import { personalLists } from '../stores/personalLists';
 import { WEAK_CHARACTERS, type ExplorerPane } from '../screen';
 import { foldSpanish } from '../utils/searchRank';
@@ -99,7 +99,7 @@ export function searchGroups(query: string): Group[] {
   const typed = foldSpanish(query).split(/[^a-zñ0-9]+/).filter(Boolean);
   if (!typed.length) return [];
   const inside = (group: Group): Group[] => [group, ...childGroups(group.id).flatMap(inside)];
-  const groups = [...levelGroups, ...listedThemes(), ...topicTags(), ...personalLists.lists(), ...publicLists()].flatMap(inside);
+  const groups = [...levelGroups, ...listedThemes(), ...personalLists.lists(), ...publicLists()].flatMap(inside);
   const words = (group: Group) => foldSpanish(group.title).split(/[^a-zñ0-9]+/).filter(Boolean);
   return groups
     .filter((group) => { const title = words(group); return typed.every((part) => title.some((word) => word.startsWith(part))); })

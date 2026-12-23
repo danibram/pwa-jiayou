@@ -147,6 +147,14 @@ fieldset legend { padding: 0; margin: .5rem 0 .6rem; font-size: .8rem; font-weig
 .bulk .count { padding: 0; margin-right: auto; white-space: nowrap; }
 .list.words { flex: none; max-height: 24rem; padding: 0; border: 1px solid rgb(var(--line-soft)); border-radius: .6rem; }
 .check-row { grid-template-columns: auto minmax(2rem, auto) minmax(0, 1fr); cursor: pointer; border-radius: 0; }
+.sublists { margin: .75rem 0 1.25rem; }
+.sublists li { display: flex; align-items: center; border-bottom: 1px solid rgb(var(--line-soft)); }
+.sublists li .btn { padding: 0 .65rem; min-width: 2.25rem; }
+.sublist-title { flex: 1; min-width: 0; padding: .5rem 0; font-size: .9rem; text-align: left; overflow-wrap: anywhere; }
+.sublist-title:hover { text-decoration: underline; }
+.sublist-title .row-sub { display: block; }
+.sublist-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.sublist-actions select, .field select { min-width: 0; max-width: 100%; padding: .4rem .55rem; border: 1px solid rgb(var(--line)); border-radius: .55rem; background: rgb(var(--surface)); font-size: .88rem; }
 .collection .check-row { grid-template-columns: auto minmax(2rem, auto) minmax(0, 1fr) auto; }
 .collection .row-meta { font-size: .75rem; color: rgb(var(--ink-soft)); }
 .collection .list-tools, .collection .bulk { flex-wrap: wrap; }

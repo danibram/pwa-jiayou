@@ -722,7 +722,7 @@ export const topics: Topic[] = [
     id: 'verbos',
     title: 'Verbos',
     glyph: '做',
-    kind: 'tag',
+    kind: 'theme',
     characters: [
       '是', '在', '有', '来', '上', '说', '出', '会', '能', '作', '去', '学', '看', '开', '想', '见',
       '打', '认', '听', '住', '飞', '请', '写', '吃', '读', '买', '睡', '喝', '坐', '叫', '爱', '谢',
@@ -896,8 +896,6 @@ export const topicScope = (topicId: string): string[] => [...topicMembers(curren
 
 export const listedThemes = (): Topic[] =>
   currentTopics().filter((topic) => topic.kind === 'theme' && topic.listed !== false);
-
-export const topicTags = (): Topic[] => currentTopics().filter((topic) => topic.kind === 'tag');
 
 export const subtopicsOf = (themeId: string): Topic[] =>
   currentTopics().filter((topic) => topic.kind === 'subtopic' && topic.parentId === themeId);

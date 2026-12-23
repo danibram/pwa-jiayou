@@ -95,7 +95,7 @@ const ReviewSection: Component = () => {
             <option value="character">Caracteres</option>
             <option value="topic">Temas</option>
             <option value="collection">Listas</option>
-            <option value="order">Orden de temas</option>
+            <option value="order">Orden de temas y listas</option>
           </select>
         </div>
         <EntryList
