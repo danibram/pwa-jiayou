@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 class FakeAudio {
   static srcs: string[] = [];
@@ -47,6 +47,124 @@ describe('listen button voice modes', () => {
     FakeAudio.instances.at(-1)?.end();
     speak('wǒ', '我');
     expect(FakeAudio.srcs).toEqual(['/audio/c/wo3.mp3', '/audio/c/wo3.mp3']);
+  });
+
+  it('rotates recordings online and keeps the selected mode for previews and offline use', async () => {
+    const { setVoiceMode, setRotateVoices, speak } = await import('../src/utils/speech');
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    try {
+      setVoiceMode('taiwan');
+      setRotateVoices(true);
+      speak('wǒ', '我');
+      speak('wǒ', '我');
+      speak('wǒ', '我', false);
+      online.mockReturnValue(false);
+      speak('wǒ', '我');
+      online.mockReturnValue(true);
+      speak('wǒ', '我');
+      speak('wǒ', '我');
+      expect(FakeAudio.srcs).toEqual([
+        '/audio/c/wo3.mp3', '/audio/f/wo3.mp3', '/audio/f/wo3.mp3',
+        '/audio/f/wo3.mp3', '/audio/m/wo3.mp3', '/audio/c/wo3.mp3',
+      ]);
+      vi.resetModules();
+      const restored = await import('../src/utils/speech');
+      expect(restored.rotateVoices()).toBe(true);
+      expect(restored.currentVoiceMode()).toBe('taiwan');
+      restored.setRotateVoices(false);
+      restored.speak('wǒ', '我');
+      expect(FakeAudio.srcs.at(-1)).toBe('/audio/f/wo3.mp3');
+    } finally {
+      online.mockRestore();
+    }
+  });
+
+  it('skips recordings missing a syllable instead of repeating a fallback voice', async () => {
+    vi.useFakeTimers();
+    try {
+      const { setRotateVoices, speakWord } = await import('../src/utils/speech');
+      setRotateVoices(true);
+      for (let i = 0; i < 3; i++) {
+        speakWord('bà ba', '爸爸');
+        FakeAudio.instances.at(-1)?.end();
+        vi.runAllTimers();
+      }
+      expect(FakeAudio.srcs).toEqual(['f', 'm', 'f'].flatMap(voice => [
+        `/audio/${voice}/ba4.mp3`, `/audio/${voice}/ba5.mp3`,
+      ]));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ignores a saved Hàndiǎn choice without the local recordings', async () => {
+    localStorage.setItem('hsk-voice-mode', 'handian');
+    const { currentVoiceMode, voices } = await import('../src/utils/speech');
+    expect(voices.map(voice => voice.id)).toEqual(['mainland', 'taiwan', 'tts']);
+    expect(currentVoiceMode()).toBe('mainland');
+  });
+
+  describe('with the local Hàndiǎn recordings', () => {
+    beforeEach(() => {
+      vi.stubGlobal('__HANDIAN__', ['ni3', 'hao3', 'wo3', 'chong4']);
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    it('uses each complete recording once per word, even if a tap interrupts playback', async () => {
+      const { setRotateVoices, speak, speakWord } = await import('../src/utils/speech');
+      setRotateVoices(true);
+      speak('wǒ', '我');
+      speakWord('nǐ hǎo', '你好');
+      FakeAudio.instances[0].end();
+      FakeAudio.instances[1].end();
+      vi.runAllTimers();
+      for (let i = 0; i < 3; i++) speak('wǒ', '我');
+      expect(FakeAudio.srcs).toEqual([
+        '/audio/c/wo3.mp3', '/handian/ni3.mp3', '/handian/hao3.mp3',
+        '/audio/f/wo3.mp3', '/audio/m/wo3.mp3', '/audio/c/wo3.mp3',
+      ]);
+    });
+
+    it('keeps the default and restores the local voice after selection', async () => {
+      const { currentVoiceMode, setVoiceMode, voices } = await import('../src/utils/speech');
+      expect(currentVoiceMode()).toBe('mainland');
+      expect(voices.some(voice => voice.id === 'handian')).toBe(true);
+      setVoiceMode('handian');
+      vi.resetModules();
+      const { currentVoiceLabel, speak } = await import('../src/utils/speech');
+      expect(currentVoiceLabel()).toBe('Hàndiǎn');
+      speak('nǐ hǎo', '你好', false);
+      FakeAudio.instances[0].end();
+      vi.runAllTimers();
+      expect(FakeAudio.srcs).toEqual(['/handian/ni3.mp3', '/handian/hao3.mp3']);
+    });
+
+    it('plays extra syllables and falls back only for the missing part', async () => {
+      const { setVoiceMode, speak, speakWord } = await import('../src/utils/speech');
+      setVoiceMode('handian');
+      speak('chòng', '冲');
+      speakWord('wǒ men', '我们');
+      FakeAudio.instances.at(-1)?.end();
+      vi.runAllTimers();
+      expect(FakeAudio.srcs).toEqual(['/handian/chong4.mp3', '/handian/wo3.mp3', '/audio/f/men5.mp3']);
+    });
+
+    it('retries a broken clip once and ignores errors after stopping', async () => {
+      const { setVoiceMode, speak, stopSpeech } = await import('../src/utils/speech');
+      setVoiceMode('handian');
+      speak('wǒ', '我');
+      FakeAudio.instances[0].onerror?.();
+      FakeAudio.instances[0].onerror?.();
+      speak('nǐ', '你');
+      stopSpeech();
+      FakeAudio.instances.at(-1)?.onerror?.();
+      expect(FakeAudio.srcs).toEqual(['/handian/wo3.mp3', '/audio/c/wo3.mp3', '/handian/ni3.mp3']);
+    });
   });
 
   it('alternates Taiwan woman then man on each tap', async () => {

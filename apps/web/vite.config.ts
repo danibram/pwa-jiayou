@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { contentManifest, LEVELS, strokeMetadata, wordListPath } from '../../scripts/content-manifest.ts';
 import { packCacheName } from '@jiayou/content';
+import { handian } from './handian';
 
 // Hashed from the files themselves, so a pack changed without rebuilding content.json still gets a
 // new cache. Only that pack's cache changes; the others keep what the learner already downloaded.
@@ -79,6 +80,7 @@ export default defineConfig({
   },
   plugins: [
     solid(),
+    handian(),
     levelWordFiles(),
     VitePWA({
       registerType: 'prompt',

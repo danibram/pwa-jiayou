@@ -17,6 +17,7 @@ describe('storage keys', () => {
       hanziScript: 'jiayou-hanzi-script',
       theme: 'jiayou-theme',
       voiceMode: 'hsk-voice-mode',
+      rotateVoices: 'jiayou-rotate-voices',
       legacyVoice: 'hsk-voice',
     });
   });

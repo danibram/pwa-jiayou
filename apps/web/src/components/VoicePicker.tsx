@@ -1,6 +1,7 @@
 import { For, Show } from 'solid-js';
 import Icon from './Icon';
-import { currentVoiceMode, setVoiceMode, speak, voices } from '../utils/speech';
+import SpeakButton from './SpeakButton';
+import { currentVoiceMode, rotateVoices, setRotateVoices, setVoiceMode, speak, voices } from '../utils/speech';
 
 /** Choose where the listen button gets its sound. Each choice plays a short sample. */
 export default function VoicePicker() {
@@ -19,7 +20,28 @@ export default function VoicePicker() {
   };
   return (
     <>
-      <p class="mt-1 px-1 text-sm leading-relaxed text-ink-soft">Quién habla cuando tocas el altavoz. Al elegir una, suena 你好.</p>
+      <div class="sheet mt-2">
+        <label class="flex cursor-pointer items-center gap-3 px-4 py-3">
+          <span class="min-w-0 flex-1">
+            <span class="block font-semibold leading-tight">Alternar voces</span>
+            <span id="rotation-help" class="mt-1 block text-sm leading-snug text-ink-soft">
+              Con conexión, cada toque en el altavoz cambia de voz entre las grabaciones disponibles.
+            </span>
+          </span>
+          <input type="checkbox" role="switch" class="switch" aria-label="Alternar voces"
+            aria-describedby="rotation-help" checked={rotateVoices()}
+            onChange={(event) => setRotateVoices(event.currentTarget.checked)} />
+        </label>
+        <Show when={rotateVoices()}>
+          <div class="flex items-center justify-between gap-3 border-t border-line/70 px-4 py-2">
+            <span>Prueba con <span lang="zh-CN" class="font-hanzi text-lg">你好</span></span>
+            <SpeakButton pinyin="nǐ hǎo" hanzi="你好" label="Escuchar 你好" />
+          </div>
+        </Show>
+      </div>
+      <p class="mt-5 px-1 text-sm leading-relaxed text-ink-soft">
+        {rotateVoices() ? 'Elige la voz que sonará sin conexión.' : 'Elige una voz para escuchar 你好.'}
+      </p>
       <div ref={group} role="radiogroup" aria-label="Voz del audio" class="sheet mt-3 overflow-hidden" onKeyDown={onKeyDown}>
         <For each={voices}>{(voice, index) => {
           const on = () => currentVoiceMode() === voice.id;

@@ -12,25 +12,26 @@ import { storage } from '../persistence/keyValue';
 
 const CLIP = new Set(clips);
 const CMN = new Set(cmnClips);
+const HANDIAN = new Set(typeof __HANDIAN__ === 'undefined' ? [] : __HANDIAN__);
 
 type Speaker = 'f' | 'm' | 'c';
+type Recording = Speaker | 'handian';
 type TtsGender = 'f' | 'm';
 
-/** Three listen modes: one mainland clip, Taiwan clips that alternate, or device TTS. */
-export type VoiceMode = 'mainland' | 'taiwan' | 'tts';
+export type VoiceMode = 'mainland' | 'handian' | 'taiwan' | 'tts';
 
 /** Before Chen Wang led, the index pointed into woman, man, Chen Wang. */
 const LEGACY_INDEX_KEY = 'hsk-voice-index';
 const LEGACY_ORDER: Speaker[] = ['f', 'm', 'c'];
 
 const isSpeaker = (value: unknown): value is Speaker => value === 'f' || value === 'm' || value === 'c';
-const isMode = (value: unknown): value is VoiceMode =>
-  value === 'mainland' || value === 'taiwan' || value === 'tts';
+const isMode = (value: unknown): value is VoiceMode => voices.some((voice) => voice.id === value);
 
 const speakerToMode = (speaker: Speaker): VoiceMode => (speaker === 'c' ? 'mainland' : 'taiwan');
 
 const MODE_LABEL: Record<VoiceMode, string> = {
   mainland: 'China continental',
+  handian: 'Hàndiǎn',
   taiwan: 'Taiwán',
   tts: 'Sintética',
 };
@@ -45,6 +46,9 @@ export interface VoiceOption {
 
 export const voices: VoiceOption[] = [
   { id: 'mainland', name: 'Una persona, con acento del continente', region: 'China' },
+  ...(HANDIAN.size ? [{
+    id: 'handian' as const, name: 'Grabaciones del diccionario 汉典', region: 'Hàndiǎn',
+  }] : []),
   { id: 'taiwan', name: 'Una mujer y un hombre, se turnan', region: 'Taiwán' },
   { id: 'tts', name: 'Sintética, la pone tu móvil u ordenador', region: 'Voz del dispositivo' },
 ];
@@ -72,12 +76,29 @@ const readMode = (): VoiceMode => {
 };
 
 const [mode, setModeSignal] = createSignal<VoiceMode>(readMode());
+const readRotation = () => {
+  try { return storage.read(KEYS.rotateVoices) === '1'; } catch { return false; }
+};
+const [rotateVoices, setRotation] = createSignal(readRotation());
+export { rotateVoices };
+export const isVoiceRotationActive = () => rotateVoices() && navigator.onLine !== false;
+export const setRotateVoices = (enabled: boolean) => {
+  setRotation(enabled);
+  rotationIndex = 0;
+  try {
+    storage.write(KEYS.rotateVoices, enabled ? '1' : '0');
+  } catch {
+    // Keep the setting for this visit.
+  }
+};
+
 export const currentVoiceMode = mode;
 /** @deprecated Prefer currentVoiceMode; kept for call sites that only need the signal. */
 export const currentVoice = mode;
 export const currentVoiceLabel = (): string => MODE_LABEL[mode()];
 
 export const setVoiceMode = (next: VoiceMode): void => {
+  if (!isMode(next)) return;
   setModeSignal(next);
   turn = 0;
   try {
@@ -129,8 +150,7 @@ const citationKey = (hanzi: string): string | null => {
   return citations.get(hanzi) ?? null;
 };
 
-const resolveKey = (syllable: string, hanzi?: string, exact = false): string | null => {
-  const key = syllableKey(syllable);
+const resolveKey = (key: string | null, hanzi?: string, exact = false): string | null => {
   if (!key) return null;
   const level = hanzi ? characterLevel(hanzi) : undefined;
   if (CLIP.has(key)) return key;
@@ -230,6 +250,22 @@ const tts = (
   try { synth.speak(utterance); } catch { unavailable?.(); finish(); }
 };
 
+const recordings: Recording[] = HANDIAN.size ? ['c', 'handian', 'f', 'm'] : ['c', 'f', 'm'];
+let rotationIndex = 0;
+
+function nextRecording(syllables: { key: string | null; local: string | null }[]): Recording {
+  for (let offset = 0; offset < recordings.length; offset++) {
+    const index = (rotationIndex + offset) % recordings.length;
+    const speaker = recordings[index];
+    const complete = syllables.every(({ key, local }) =>
+      speaker === 'handian' ? local !== null : key && fileVoice(speaker, key) === speaker);
+    if (!complete) continue;
+    rotationIndex = (index + 1) % recordings.length;
+    return speaker;
+  }
+  return HANDIAN.size ? 'handian' : 'c';
+}
+
 /**
  * Play the pinyin in the chosen clip voice. `hanzi` lines syllables up with
  * characters, so a neutral tone that has no clip can use that character's
@@ -241,7 +277,7 @@ const playClips = (
   hanzi: string | undefined,
   exact: boolean,
   unavailable: (() => void) | undefined,
-  speaker: Speaker,
+  choice: Recording | 'rotate',
 ): void => {
   const id = ++playId;
   stopClip();
@@ -250,7 +286,19 @@ const playClips = (
   const parts = pinyinParts(pinyin);
   const chars = [...(hanzi ?? '')];
   const align = chars.length === parts.length && chars.length > 0;
-  const keys = parts.map((part, index) => resolveKey(part.syllable, align ? chars[index] : undefined, exact));
+  const syllables = parts.map((part, index) => {
+    const char = align ? chars[index] : undefined;
+    const requested = syllableKey(part.syllable);
+    const key = resolveKey(requested, char, exact);
+    const local = requested && HANDIAN.has(requested) ? requested : null;
+    return { char, key, local };
+  });
+  const speaker = choice === 'rotate' ? nextRecording(syllables) : choice;
+  const urls = syllables.map(({ char, key, local }) => {
+    const standard = key ? clipUrl(speaker === 'handian' ? 'c' : speaker, key, char) : null;
+    if (speaker === 'handian' && local) return [`/handian/${local}.mp3`, standard];
+    return [standard];
+  });
 
   setSpeakingKey(speechKey(pinyin, hanzi));
   const finish = (token: number) => {
@@ -258,12 +306,10 @@ const playClips = (
     setSpeakingKey(null);
   };
 
-  if (!canSpeak() || keys.length === 0 || keys.some((key) => !key)) {
+  if (!canSpeak() || urls.length === 0 || urls.some(([url]) => !url)) {
     tts(hanzi || pinyin, () => finish(id), () => { if (id === playId) unavailable?.(); });
     return;
   }
-
-  const ready = keys.filter((key): key is string => key !== null);
 
   const giveUp = () => {
     if (id !== playId) return;
@@ -271,9 +317,10 @@ const playClips = (
     const fallbackId = ++playId;
     tts(hanzi || pinyin, () => finish(fallbackId), () => { if (fallbackId === playId) unavailable?.(); });
   };
-  const playSyllables = async (index: number) => {
+  const playSyllables = async (index: number, attempt = 0) => {
     if (id !== playId) return;
-    const url = clipUrl(speaker, ready[index], align ? chars[index] : hanzi);
+    const url = urls[index][attempt];
+    if (!url) return giveUp();
     let source = url;
     if (remoteStudyMedia(url)) {
       try {
@@ -291,17 +338,23 @@ const playClips = (
     const audio = new Audio(source);
     current = audio;
     audio.onended = () => {
-      if (id !== playId) return;
+      if (id !== playId || current !== audio) return;
       stopClip();
       const next = index + 1;
-      if (next >= ready.length) {
+      if (next >= urls.length) {
         finish(id);
         return;
       }
       window.setTimeout(() => void playSyllables(next), parts[next].gap);
     };
-    audio.onerror = giveUp;
-    void audio.play().catch(giveUp);
+    const failed = () => {
+      if (id !== playId || current !== audio) return;
+      if (!urls[index][attempt + 1]) return giveUp();
+      stopClip();
+      void playSyllables(index, attempt + 1);
+    };
+    audio.onerror = failed;
+    void audio.play().catch(failed);
   };
 
   void playSyllables(0);
@@ -331,6 +384,10 @@ const playForMode = (
   unavailable: (() => void) | undefined,
   advance: boolean,
 ): void => {
+  if (advance && isVoiceRotationActive()) {
+    playClips(pinyin, hanzi, exact, unavailable, 'rotate');
+    return;
+  }
   const currentMode = mode();
   if (currentMode === 'tts') {
     const id = ++playId;
@@ -346,7 +403,7 @@ const playForMode = (
     );
     return;
   }
-  const speaker = currentMode === 'mainland' ? 'c' : nextTaiwan(advance);
+  const speaker = currentMode === 'taiwan' ? nextTaiwan(advance) : currentMode === 'handian' ? 'handian' : 'c';
   playClips(pinyin, hanzi, exact, unavailable, speaker);
 };
 

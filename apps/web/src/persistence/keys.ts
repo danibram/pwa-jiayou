@@ -18,6 +18,7 @@ export const KEYS = {
   hanziScript: 'jiayou-hanzi-script',
   theme: 'jiayou-theme',
   voiceMode: 'hsk-voice-mode',
+  rotateVoices: 'jiayou-rotate-voices',
   /** Older builds stored a single speaker id here. Read once, then removed. */
   legacyVoice: 'hsk-voice',
 } as const;

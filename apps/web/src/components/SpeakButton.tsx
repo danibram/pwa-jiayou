@@ -1,5 +1,5 @@
 import { Component, onCleanup } from 'solid-js';
-import { canSpeak, isSpeaking, speak, speakWord, speaking, speechKey, stopSpeech } from '../utils/speech';
+import { canSpeak, isSpeaking, isVoiceRotationActive, speak, speakWord, speaking, speechKey, stopSpeech } from '../utils/speech';
 
 interface SpeakButtonProps {
   pinyin: string;
@@ -26,7 +26,7 @@ const SpeakButton: Component<SpeakButtonProps> = (props) => {
   let started: string | null = null;
 
   const toggle = () => {
-    if (playing()) {
+    if (playing() && !isVoiceRotationActive()) {
       stopSpeech();
       return;
     }

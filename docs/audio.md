@@ -1,6 +1,6 @@
 # Actualizar las voces
 
-Dos fuentes. Cada una tiene un script. Vuelve a lanzarlo cuando el origen publique archivos nuevos. Los dos reescriben `apps/web/public/audio/NOTICE.txt`.
+La versión pública incluye dos fuentes. Sus scripts actualizan `apps/web/public/audio/NOTICE.txt`. La versión local admite también las grabaciones de Hàndiǎn.
 
 ## Mujer y hombre, CNS11643
 
@@ -44,6 +44,38 @@ python3 scripts/copy-cmn-audio.py ~/src/audio-cmn
 ```
 
 El script avisa de las sílabas que Chen Wang no grabó. Esas, al reproducir, usan el clip de la mujer. Lanza este script después del de CNS11643, porque la lista de sílabas sale de `syllable-clips.json`.
+
+## Alternar voces
+
+En Opciones → Voz, activa «Alternar voces» y toca varias veces el altavoz de 你好. Con conexión, cada pulsación pasa a la siguiente voz grabada, incluso si la anterior sigue sonando. Jiayou prueba en orden a Chen Wang, Hàndiǎn cuando está disponible y las dos voces de Taiwán. Da prioridad a las voces que pueden reproducir la palabra entera. Si ninguna puede, usa las sustituciones habituales por sílaba.
+
+Sin conexión, Jiayou usa la opción que elegiste en la lista. Cuando vuelve la conexión, retoma la rotación. Puedes escuchar las muestras de la lista sin avanzar el turno.
+
+## Hàndiǎn en local
+
+En Opciones → Voz, Hàndiǎn reproduce la sílaba exacta cuando existe. Si falta o falla el archivo, la app usa el modo China continental para esa sílaba. La voz predeterminada sigue siendo China continental.
+
+La [colección de SReading](https://github.com/zispace/hanyu-pinyin-audio/tree/2b4e7e6ba31d6cc79ebca6c910729767d9168a7e/sreading.org/audio) contiene 1.655 MP3. De ellos, 1.247 llevan la marca `zdic.net`. Cotejamos seis archivos con Hàndiǎn. Las grabaciones de `wǒ`, `nǐ`, `hǎo`, `mā`, `shì` y `zhōng` coinciden byte a byte.
+
+La [declaración CC0 de Hàndiǎn](https://zdic.net/terms/) excluye los derechos de terceros. La etiqueta identifica la fuente, pero queda por confirmar si la declaración cubre las grabaciones. Por eso las versiones públicas y la beta omiten estos archivos.
+
+Para preparar la colección por primera vez, ejecuta desde la raíz del proyecto:
+
+```bash
+git clone --filter=blob:none --no-checkout --single-branch --branch data https://github.com/zispace/hanyu-pinyin-audio.git .cache/hanyu-pinyin-audio
+git -C .cache/hanyu-pinyin-audio sparse-checkout set sreading.org/audio
+git -C .cache/hanyu-pinyin-audio checkout --detach 2b4e7e6ba31d6cc79ebca6c910729767d9168a7e
+npm run dev
+```
+
+Para probar la PWA sin conexión, crea la versión local en `apps/web/.cache/handian-dist` y espera a que el navegador termine de guardar los audios antes de desconectarte.
+
+```bash
+npm run build -w @jiayou/web -- --mode handian
+npm run preview -w @jiayou/web -- --mode handian
+```
+
+La PWA local guarda la colección completa. Si Hàndiǎn pasa a los paquetes por nivel, conviene que `speech.ts` y `levelPacks.ts` compartan la función que elige el archivo de cada sílaba. Así la descarga sin conexión guardará los mismos audios que pide el reproductor.
 
 ## Lectura oficial y audio
 

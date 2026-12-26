@@ -14,7 +14,7 @@ import StudySettings from '../components/learning/settings/StudySettings';
 import { useLearningStore } from '../components/LearningStoreContext';
 import type { OptionsSection } from '../screen';
 import { downloadState } from '../utils/levelPacks';
-import { currentVoiceMode, voices } from '../utils/speech';
+import { currentVoiceMode, rotateVoices, voices } from '../utils/speech';
 
 interface OpcionesProps {
   /** The part with a page of its own on screen. Without it, the index. */
@@ -56,7 +56,7 @@ const Opciones: Component<OpcionesProps> = (props) => {
                     <ThemePicker />
                     <p class="mt-2 text-sm leading-snug text-ink-soft">El automático cambia a la vez que tu dispositivo.</p>
                   </div>
-                  <OptionRow title="Voz" value={voices.find(voice => voice.id === currentVoiceMode())?.region} help="Quién habla al tocar el altavoz." onOpen={() => props.onOpen('voz')} />
+                  <OptionRow title="Voz" value={rotateVoices() ? 'Alternar voces' : voices.find(voice => voice.id === currentVoiceMode())?.region} help="Quién habla al tocar el altavoz." onOpen={() => props.onOpen('voz')} />
                 </OptionGroup>
                 <OptionGroup title="Este dispositivo">
                   <OptionRow title="Usar sin internet" value={OFFLINE[downloadState().state]} help="Lo que estudias se guarda solo." onOpen={() => props.onOpen('sin-internet')} />

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.node.json && tsc --noEmit",
     "check": "npm run test -- --run && npm run build"
   },
   "dependencies": {
