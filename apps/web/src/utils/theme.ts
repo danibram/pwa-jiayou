@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js';
 import { KEYS } from '../persistence/keys';
-import { storage } from '../persistence/keyValue';
+import { deviceStorage as storage } from '../persistence/keyValue';
 
 /** Preference: follow the OS, or lock light / dark. */
 export type ThemePreference = 'system' | 'dark' | 'light';

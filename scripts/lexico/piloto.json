@@ -1,0 +1,131 @@
+{
+  "baseRevision": "0569a9756ef137062d3f92be8ed3e0c189043ab753fd10fc2c3d292542b7b8b8",
+  "changes": [
+    {
+      "id": "word-8bf7-qing3",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "adverbio",
+          "text": "por favor"
+        },
+        {
+          "pos": "verbo",
+          "text": "invitar"
+        }
+      ],
+      "after": [
+        {
+          "pos": "adverbio",
+          "text": "por favor"
+        },
+        {
+          "pos": "verbo",
+          "text": "invitar"
+        },
+        {
+          "pos": "verbo",
+          "text": "pedir",
+          "note": "solicitar algo a alguien"
+        }
+      ],
+      "reason": "La ficha de carácter recoge este uso, pero falta en la palabra.",
+      "source": "https://www.zdic.net/hans/请",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-4e66-shu",
+      "field": "relations",
+      "before": null,
+      "after": [
+        {
+          "kind": "classifier",
+          "id": "word-672c-ben3"
+        }
+      ],
+      "reason": "CC-CEDICT vincula el sustantivo con 本. Han Dian recoge su uso para contar libros.",
+      "source": "https://www.zdic.net/hans/本",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-684c-5b50-zhuo-zi5",
+      "field": "relations",
+      "before": null,
+      "after": [
+        {
+          "kind": "classifier",
+          "id": "word-5f20-zhang"
+        }
+      ],
+      "reason": "CC-CEDICT vincula el sustantivo con 张. Han Dian recoge su uso para contar mesas.",
+      "source": "https://www.zdic.net/hans/张",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-5546-5e97-shang-dian4",
+      "field": "relations",
+      "before": null,
+      "after": [
+        {
+          "kind": "classifier",
+          "id": "word-5bb6-jia"
+        }
+      ],
+      "reason": "CC-CEDICT vincula el sustantivo con 家. Han Dian recoge su uso para contar tiendas.",
+      "source": "https://www.zdic.net/hans/家",
+      "status": "pendiente"
+    },
+    {
+      "id": "请",
+      "field": "components",
+      "before": null,
+      "after": {
+        "semantic": "讠",
+        "phonetic": "青",
+        "meaning": "habla"
+      },
+      "reason": "Han Dian y Make Me a Hanzi señalan a 青 como componente fonético. La pista de significado se refiere a 讠.",
+      "source": "https://www.zdic.net/hans/请",
+      "status": "pendiente"
+    },
+    {
+      "id": "情",
+      "field": "components",
+      "before": null,
+      "after": {
+        "semantic": "忄",
+        "phonetic": "青",
+        "meaning": "corazón y emociones"
+      },
+      "reason": "Han Dian y Make Me a Hanzi señalan a 青 como componente fonético. La pista de significado se refiere a 忄.",
+      "source": "https://www.zdic.net/hans/情",
+      "status": "pendiente"
+    },
+    {
+      "id": "晴",
+      "field": "components",
+      "before": null,
+      "after": {
+        "semantic": "日",
+        "phonetic": "青",
+        "meaning": "sol"
+      },
+      "reason": "Han Dian y Make Me a Hanzi señalan a 青 como componente fonético. La pista de significado se refiere a 日.",
+      "source": "https://www.zdic.net/hans/晴",
+      "status": "pendiente"
+    },
+    {
+      "id": "清",
+      "field": "components",
+      "before": null,
+      "after": {
+        "semantic": "氵",
+        "phonetic": "青",
+        "meaning": "agua"
+      },
+      "reason": "Han Dian y Make Me a Hanzi señalan a 青 como componente fonético. La pista de significado se refiere a 氵.",
+      "source": "https://www.zdic.net/hans/清",
+      "status": "pendiente"
+    }
+  ]
+}

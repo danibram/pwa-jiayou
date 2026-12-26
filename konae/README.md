@@ -2,9 +2,33 @@
 
 La PWA se publica como una app pública. En `/editor.html`, una cuenta de la app con permiso de edición puede corregir palabras, caracteres y temas. Revisar → Publicar guarda el diccionario en SQLite y activa la versión completa. Quien estudie la recibe al abrir la PWA con conexión. Las listas descargadas se pueden seguir usando sin conexión.
 
+## Cuentas de alumnos
+
+La bienvenida y **Opciones → Cuenta** permiten entrar o crear una cuenta. Como invitado puedes estudiar sin registrarte. El navegador guarda tu progreso y tus listas hasta que inicies sesión o borres los datos del sitio.
+
+En **Crear cuenta → Sin contraseña** escribe tu nombre y guarda la clave de acceso que te ofrece el dispositivo. Para volver, elige **Iniciar sesión → Entrar sin contraseña**. Si prefieres usar correo, elige **Con correo electrónico** al registrarte y **Entrar con correo** al volver. Crear otra cuenta con el mismo nombre abre un perfil distinto. Para añadir una clave a tu cuenta, abre **Opciones → Cuenta → Gestionar claves de acceso**. Usa el dominio donde registraste la clave.
+
+Jiāyóu consulta los métodos disponibles con `miniapp.auth.options()`. En una instalación existente, abre **Access → Sign-in**, elige **Open** y activa **Let people create an account with only a passkey**. Conserva el acceso con correo y contraseña. El primer despliegue usa [konae.json](konae.json). Los siguientes conservan los ajustes de Konae. La beta privada mantiene el acceso por invitación y no sincroniza el progreso.
+
+Para activar Google en `jiayou.konae.app`:
+
+1. Crea un cliente OAuth de aplicación web en Google Cloud. Registra `https://jiayou.konae.app/_konae/auth/google/callback` como URI de redirección. Para otro dominio, consulta `modules.auth.current.redirectUris` en `modules_read`.
+2. Guarda el ID y el secreto en **Access → Sign-in** o usa estos comandos. El CLI pide cada valor por separado.
+
+   ```sh
+   konae secret set google_client_id --dir konae
+   konae secret set google_client_secret --dir konae
+   ```
+
+3. Activa Google en Konae. Al volver a abrir **Cuenta**, Jiāyóu mostrará **Continuar con Google** sin tener que publicar otra versión.
+
+Las acciones de aprendizaje y de listas usan el ID de la sesión de Konae. Al entrar, Jiāyóu combina el historial por ID de evento y las listas por ID de lista y palabra. Si dos listas distintas se llaman igual, la segunda recibe un número. La cuenta conserva sus niveles y su ritmo de estudio si ya los tenía. En una cuenta nueva, Jiāyóu copia los del navegador.
+
+`study.read` devuelve los cambios desde la última sincronización. `study.save` guarda una fila por palabra y lista. Al quitar una palabra, la fila conserva el cambio para que los demás dispositivos también la quiten al volver a conectarse. Cerrar sesión abre un perfil de invitado vacío. Las descargas y las sesiones a medias quedan en el dispositivo. La sincronización no da permisos sobre el diccionario.
+
 ## Primera publicación
 
-Desde la raíz del repositorio, con Node.js 24 o posterior y el CLI de Konae instalado:
+Desde la raíz del repositorio, con Node.js 24 o posterior y el CLI de Konae 0.30.0 o posterior:
 
 ```sh
 npm ci
@@ -17,13 +41,29 @@ konae push --dir konae
 
 Comprueba que la publicación apunta a `jiayou.konae.app` y que la base publicada está vacía antes de ejecutar `konae push --dir konae --yes`. El comando instala la versión inicial de `content/snapshot.json`.
 
-En Konae, invita a la persona que publicará desde **Access → Users**. Cuando acepte, copia su ID de cuenta de Jiāyóu y ejecuta en **Data**:
+## Dar o quitar acceso al editor
+
+Cualquier persona puede estudiar. Para entrar en `/editor` o `/editor.html` hace falta una cuenta de Jiāyóu cuyo ID esté en `dictionary_editors`. El servidor comprueba ese ID en cada operación que modifica el diccionario.
+
+1. En **Access → Users**, copia el ID de la cuenta. Las cuentas con passkey pueden compartir nombre. Comprueba el ID con la persona antes de concederle acceso. Si aún no tiene cuenta, la persona puede registrarse en Jiāyóu.
+2. En **Data → Live app**, abre la tabla `dictionary_editors`.
+3. Para dar acceso, pulsa **Insert row** y pega el ID en `user_id`. Para retirarlo, usa **Delete row** en la fila de esa cuenta. La persona conserva su cuenta, sus listas y su progreso.
+
+Al volver a **Opciones**, las personas con permiso verán **Editor de contenidos**. Si retiras el permiso mientras alguien edita, el servidor rechazará la siguiente publicación.
+
+Desde el MCP de Konae, usa `app_users_list` con `manage_users` para localizar el ID por correo. Si ya tienes el ID, puedes ir directamente a `database_execute` con `write`. Para conceder acceso, ejecuta:
 
 ```sql
-INSERT INTO dictionary_editors (user_id) VALUES ('ID_DE_LA_CUENTA');
+INSERT OR IGNORE INTO dictionary_editors (user_id) VALUES ('ID_DE_LA_CUENTA');
 ```
 
-Comprueba la fila y abre `/editor.html` con esa cuenta.
+Para retirarlo, ejecuta:
+
+```sql
+DELETE FROM dictionary_editors WHERE user_id = 'ID_DE_LA_CUENTA';
+```
+
+Comprueba el resultado en la misma tabla. Los permisos del MCP controlan lo que puede hacer el agente en Konae. Jiāyóu decide qué acciones requieren el permiso de edición.
 
 ## Desplegar cambios de código
 

@@ -96,6 +96,20 @@ const GROUPS: { title: string; credits: Credit[] }[] = [
         source: 'Make Me a Hanzi',
       },
       {
+        kind: 'source',
+        title: 'Componentes y familias',
+        body: 'Jiayou revisó las funciones de las piezas y adaptó las pistas al castellano a partir del diccionario de Make Me a Hanzi. Los datos se distribuyen bajo la licencia LGPL 3 o posterior.',
+        href: 'https://github.com/skishore/makemeahanzi/tree/bddc96d41bef78427ed0e034e9f7e31d71fd1b92',
+        source: 'Diccionario original',
+      },
+      {
+        kind: 'links',
+        links: [
+          { href: import.meta.env.BASE_URL + 'licenses/makemeahanzi/COPYING.txt', label: 'Fuentes y permisos' },
+          { href: import.meta.env.BASE_URL + 'licenses/makemeahanzi/LGPL.txt', label: 'Licencia LGPL' },
+        ],
+      },
+      {
         kind: 'sample',
         title: 'Tipo de letra',
         body: 'Las tarjetas usan la letra LXGW WenKai. El modelo de trazos es otro dibujo.',

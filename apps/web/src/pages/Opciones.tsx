@@ -1,4 +1,8 @@
-import { Component, createSignal, Match, Show, Switch } from 'solid-js';
+import { Component, createResource, createSignal, Match, onCleanup, Show, Switch } from 'solid-js';
+import { editorAccess } from '@jiayou/content';
+import { profile } from '../persistence/keyValue';
+import Account, { AccountLinks, type AccountMode } from '../account/AccountPanel';
+import { accountName, accountStatus, accountsEnabled, signedIn } from '../account/account';
 import { listLabel } from '../data/lists';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { personalLists } from '../stores/personalLists';
@@ -25,14 +29,22 @@ interface OpcionesProps {
   onAbout: () => void;
 }
 
-const TITLES: Record<OptionsSection, string> = { voz: 'Voz', 'sin-internet': 'Usar sin internet', copia: 'Copia de seguridad' };
+const TITLES: Record<OptionsSection, string> = { cuenta: 'Cuenta', voz: 'Voz', 'sin-internet': 'Usar sin internet', copia: 'Copia de seguridad' };
 const OFFLINE = { idle: '', downloading: 'Guardando…', ready: 'Guardado', error: 'Incompleto' } as const;
 
 /** Settings. Each row says its value, and what is rarely changed opens on its own page. */
 const Opciones: Component<OpcionesProps> = (props) => {
   const store = useLearningStore();
   const favorites = () => personalLists.favorites().length;
+  const [accountMode, setAccountMode] = createSignal<AccountMode>('login');
   const [scrolled, setScrolled] = createSignal(false);
+  const [access, { refetch }] = createResource(
+    () => accountsEnabled && profile.owner,
+    userId => editorAccess(userId),
+  );
+  const recheck = () => { if (!document.hidden) void refetch(); };
+  document.addEventListener('visibilitychange', recheck);
+  onCleanup(() => document.removeEventListener('visibilitychange', recheck));
   return (
     <div class="screen">
       <div class="animate-rise -mx-4 px-4" classList={{ 'border-b border-line': scrolled() }}>
@@ -46,6 +58,20 @@ const Opciones: Component<OpcionesProps> = (props) => {
           >
             <Switch fallback={
               <>
+                <Show when={accountsEnabled}>
+                  <OptionGroup title="Cuenta">
+                    <Show when={signedIn} fallback={
+                      <div class="px-4 py-3">
+                        <p class="text-sm leading-snug text-ink-soft">Tus listas y tu progreso solo están en este navegador. Entra para guardarlos en tu cuenta.</p>
+                        <AccountLinks open={mode => { setAccountMode(mode); props.onOpen('cuenta'); }} />
+                      </div>
+                    }>
+                      <OptionRow title={accountName() || 'Mi cuenta'}
+                        help={accountStatus() === 'pending' ? 'Hay cambios pendientes de sincronizar.' : 'Gestiona tu sesión y la sincronización.'}
+                        onOpen={() => props.onOpen('cuenta')} />
+                    </Show>
+                  </OptionGroup>
+                </Show>
                 <OptionGroup title="Estudio">
                   <OptionRow title="Niveles" value={listLabel(vocabularyStore.state.selectedLists)} onOpen={props.onManageLists}
                     help={`De aquí salen tus palabras nuevas y tus repasos.${favorites() ? favorites() === 1 ? ' También entra tu favorita.' : ` También entran tus ${favorites()} favoritas.` : ''}`} />
@@ -60,16 +86,19 @@ const Opciones: Component<OpcionesProps> = (props) => {
                 </OptionGroup>
                 <OptionGroup title="Este dispositivo">
                   <OptionRow title="Usar sin internet" value={OFFLINE[downloadState().state]} help="Lo que estudias se guarda solo." onOpen={() => props.onOpen('sin-internet')} />
-                  <OptionRow title="Copia de seguridad" help="Para no perder tu progreso al cambiar de móvil." onOpen={() => props.onOpen('copia')} />
+                  <OptionRow title="Copia de seguridad" help={signedIn ? "Guarda un archivo o combina una copia con tu cuenta." : "Para no perder tu progreso al cambiar de móvil."} onOpen={() => props.onOpen('copia')} />
                   <OptionRow title="Acerca de Jiāyóu" help="De dónde salen las palabras, las voces y los trazos." onOpen={props.onAbout} />
                 </OptionGroup>
                 <BetaFeedback />
-                <Show when={import.meta.env.DEV}><LearningReset onReset={() => store.resetLearningData()} /></Show>
-                <Show when={import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1'}>
+                <Show when={import.meta.env.DEV && !signedIn}><LearningReset onReset={() => store.resetLearningData()} /></Show>
+                <Show when={!access.loading && access() === 'editor'}>
                   <a class="btn-quiet mt-5 inline-flex h-11 items-center px-4 text-sm" href="/editor.html">Editor de contenidos</a>
                 </Show>
               </>
             }>
+              <Match when={section === 'cuenta' && accountsEnabled}>
+                <div class="sheet mx-auto mt-2 w-full max-w-sm p-5"><Account initialMode={accountMode()} /></div>
+              </Match>
               <Match when={section === 'voz'}><VoicePicker /></Match>
               <Match when={section === 'sin-internet'}><OfflineStatus /></Match>
               <Match when={section === 'copia'}><ProgressBackup /></Match>

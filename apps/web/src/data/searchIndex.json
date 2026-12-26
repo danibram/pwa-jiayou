@@ -283,7 +283,7 @@
   },
   {
     "character": "里",
-    "traditional": "里",
+    "traditional": "裡",
     "pinyin": "lǐ",
     "hsk_level": 1,
     "gloss": "dentro; interior",
@@ -413,7 +413,8 @@
     "traditional": "好",
     "pinyin": "hǎo",
     "hsk_level": 1,
-    "gloss": "bueno; bien",
+    "gloss": "bueno; bien; afición (hào, en 爱好)",
+    "definition": "bueno; bien; gustar, afición (hào, en 爱好)",
     "radical": "女"
   },
   {
@@ -830,6 +831,7 @@
     "pinyin": "jué",
     "hsk_level": 1,
     "gloss": "sentir; (en 睡觉) sueño",
+    "definition": "sentir; sueño (jiào, en 睡觉)",
     "radical": "見"
   },
   {
@@ -1152,7 +1154,7 @@
   {
     "character": "谁",
     "traditional": "誰",
-    "pinyin": "shuí",
+    "pinyin": "shéi",
     "hsk_level": 1,
     "gloss": "¿quién?",
     "radical": "言"
@@ -1416,7 +1418,7 @@
     "pinyin": "piào",
     "hsk_level": 1,
     "gloss": "(en 漂亮) bonito",
-    "definition": "flotar; (en 漂亮) bonito",
+    "definition": "bonito (en 漂亮); flotar (piāo)",
     "radical": "水"
   },
   {
@@ -1569,8 +1571,8 @@
     "traditional": "著",
     "pinyin": "zhe",
     "hsk_level": 2,
-    "gloss": "(partícula de continuidad)",
-    "definition": "partícula de continuidad o estado",
+    "gloss": "partícula de continuidad",
+    "definition": "partícula de continuidad o estado; alcanzar, sentir (zháo, en 着急)",
     "radical": "目",
     "example": {
       "word": "看着",
@@ -1602,7 +1604,7 @@
     "radical": "辵",
     "example": {
       "word": "知道",
-      "pinyin": "zhī dao",
+      "pinyin": "zhī dào",
       "es": "saber"
     }
   },
@@ -1791,8 +1793,8 @@
     "traditional": "長",
     "pinyin": "zhǎng",
     "hsk_level": 2,
-    "gloss": "crecer; jefe",
-    "definition": "crecer; jefe; mayor",
+    "gloss": "crecer; jefe (zhǎng); largo (cháng)",
+    "definition": "crecer; jefe; mayor (zhǎng); largo (cháng)",
     "radical": "長",
     "example": {
       "word": "长大",
@@ -1865,7 +1867,7 @@
     "radical": "矢",
     "example": {
       "word": "知道",
-      "pinyin": "zhī dao",
+      "pinyin": "zhī dào",
       "es": "saber"
     }
   },
@@ -1987,7 +1989,7 @@
     "radical": "竹",
     "example": {
       "word": "等一下",
-      "pinyin": "děng yí xià",
+      "pinyin": "děng yī xià",
       "es": "espera un momento"
     }
   },
@@ -2090,7 +2092,7 @@
     "traditional": "教",
     "pinyin": "jiào",
     "hsk_level": 2,
-    "gloss": "enseñar",
+    "gloss": "enseñanza (jiào); enseñar (jiāo)",
     "radical": "攴",
     "example": {
       "word": "教室",
@@ -4090,7 +4092,7 @@
     "radical": "手",
     "example": {
       "word": "一把伞",
-      "pinyin": "yì bǎ sǎn",
+      "pinyin": "yī bǎ sǎn",
       "es": "un paraguas"
     }
   },
@@ -5914,8 +5916,8 @@
     "traditional": "啊",
     "pinyin": "a",
     "hsk_level": 3,
-    "gloss": "(partícula exclamativa)",
-    "definition": "partícula exclamativa",
+    "gloss": "(partícula exclamativa); ¡ah! (ā)",
+    "definition": "partícula exclamativa; ¡ah! (interjección, ā)",
     "radical": "口",
     "example": {
       "word": "好啊",
@@ -6844,7 +6846,7 @@
   {
     "character": "绩",
     "traditional": "績",
-    "pinyin": "jī",
+    "pinyin": "jì",
     "hsk_level": 3,
     "gloss": "logro; resultado",
     "radical": "糸",

@@ -2,7 +2,7 @@ import type { HskLevel } from './contracts.ts';
 import { wordExamples, type VocabularyEntry, type VocabularyExample } from './vocabulary.ts';
 
 /** A piece of a sentence: a word of the catalog, or the punctuation between words. */
-export interface PhrasePart { text: string; wordId?: string }
+export interface PhrasePart { text: string; wordId?: string; context?: true }
 
 export interface Phrase extends VocabularyExample {
   parts: readonly PhrasePart[];
@@ -18,6 +18,7 @@ const LONGEST_WORD = 5;
 const EASY = 3;
 /** One word in pinyin that a learner still reads as its parts: 这个, 中国人, 二十. */
 const TRANSPARENT = /^([这那哪几][个些]|.国人|[一二三四五六七八九十]+[月岁]?)$/;
+const WITH_SUFFIX = /^([春夏秋冬]天|[东南西北]边|带子|下面)$/;
 
 const TONES = /[\u0300\u0301\u0304\u030c]/g;
 /**
@@ -27,7 +28,26 @@ const TONES = /[\u0300\u0301\u0304\u030c]/g;
 const charactersRead = (word: string): number => {
   const marked = word.normalize('NFD').replace(/\u0308/g, '').toLowerCase();
   const syllables = (marked.match(/[aeiou][aeiou\u0300\u0301\u0304\u030c]*/g) ?? []).reduce((sum, run) => sum + Math.max(1, run.match(TONES)?.length ?? 0), 0);
-  return syllables + (/[^e]r$/.test(marked.replace(TONES, '')) ? 1 : 0);
+  const bare = marked.replace(TONES, '');
+  if (/^(m|ng?)$/.test(bare)) return 1;
+  const erhua = bare.endsWith('r') && !/(?:^|[aeiou'’])er$/.test(bare);
+  return syllables + (erhua ? 1 : 0);
+};
+
+/** Match a whole spoken word at the same position in both lines, so 东西 cannot illustrate 东. */
+export const readsWord = (example: VocabularyExample, word: Pick<VocabularyEntry, 'simplified' | 'pinyin'>): boolean => {
+  if (!example.pinyin || !example.chinese.includes(word.simplified) || example.context?.includes(word.simplified)) return false;
+  const hanzi = [...example.chinese].filter(char => HAN.test(char)).join('');
+  const reading = word.pinyin.toLowerCase().replace(/[\s'’]/g, '');
+  let matches = 0;
+  let at = 0;
+  for (const token of example.pinyin.toLowerCase().split(/\s+/)) {
+    const sound = token.replace(/[^\p{L}\p{M}'’]/gu, '');
+    const size = charactersRead(sound);
+    if (hanzi.slice(at, at + size) === word.simplified && sound.replace(/['’]/g, '') === reading) matches++;
+    at += size;
+  }
+  return at === hanzi.length && matches === example.chinese.split(word.simplified).length - 1;
 };
 
 /** Where each word of the reading ends, in characters, or null when the reading does not fit the sentence. */
@@ -53,14 +73,42 @@ export const phraseParts = (example: VocabularyExample, ids: ReadonlyMap<string,
     const [first] = rest;
     if (!HAN.test(first)) {
       const last = parts.at(-1);
-      if (last && !last.wordId) last.text += first;
+      if (last && !last.wordId && !last.context) last.text += first;
       else parts.push({ text: first });
       rest = rest.slice(first.length);
+      continue;
+    }
+    // The reading separates 片 from 面包 even when the catalog also contains 片面.
+    let size = 1;
+    while (size < rest.length && !ends.has(read + size) && HAN.test(rest[size])) size++;
+    const token = rest.slice(0, size);
+    if (!open && ends.has(read + size) && example.context?.includes(token)) {
+      parts.push({ text: token, context: true });
+      rest = rest.slice(size);
+      read += size;
+      continue;
+    }
+    // Keep chūntiān together in pinyin while teaching 春 with 天 as an explicit suffix.
+    if (!open && WITH_SUFFIX.test(token) && ends.has(read + size) && example.context?.includes(token[1]) && ids.has(first)) {
+      parts.push({ text: first, wordId: ids.get(first) }, { text: token[1], context: true });
+      rest = rest.slice(size);
+      read += size;
       continue;
     }
     let text = rest.slice(0, LONGEST_WORD);
     while (text && !ids.has(text)) text = text.slice(0, -1);
     if (!text) return null;
+    // Keep yào bu yào as 要 + 不 + 要 even when the learner also knows 要不.
+    for (let i = 1; i < text.length; i++) {
+      if (!ends.has(read + i) || !ids.has(text.slice(0, i))) continue;
+      let end = i + 1;
+      while (end < rest.length && !ends.has(read + end) && HAN.test(rest[end])) end++;
+      const next = rest.slice(i, end);
+      if (ids.has(text.slice(i)) || ids.has(next) || example.context?.includes(next)) {
+        text = text.slice(0, i);
+        break;
+      }
+    }
     parts.push({ text, wordId: ids.get(text)! });
     rest = rest.slice(text.length);
     read += text.length;
@@ -90,12 +138,14 @@ export const phrasePath = (levels: readonly HskLevel[], words: readonly PhraseWo
     if (word.level! >= lowest) own.add(word.id);
   }
   const left = new Map<string, Omit<Phrase, 'introduces'> & { own: string[] }>();
+  const characters = new Set([...ids.keys()].flatMap((text) => [...text]));
   for (const word of words) {
     if (!inReach(word)) continue;
     // 还 is hái in HSK 2 and huán in HSK 3: in its own examples a word means itself.
     const reading = ids.get(word.simplified) === word.id ? ids : new Map(ids).set(word.simplified, word.id);
     for (const example of wordExamples(word)) {
       if (left.has(example.chinese)) continue;
+      if (example.context?.some((text) => [...text].some((char) => !characters.has(char)))) continue;
       const parts = phraseParts(example, reading);
       const used = [...new Set(parts?.flatMap((part) => part.wordId ?? []))].filter((id) => own.has(id));
       if (parts && used.length) left.set(example.chinese, { ...example, parts, own: used });
@@ -104,6 +154,19 @@ export const phrasePath = (levels: readonly HskLevel[], words: readonly PhraseWo
 
   const path: Phrase[] = [];
   const known = new Set<string>();
+  // Each new word changes the score of only the sentences that use it.
+  type Candidate = { chinese: string; length: number; fresh: number; linkedAt: number };
+  const candidates: Candidate[] = [];
+  const byWord = new Map<string, Candidate[]>();
+  for (const [chinese, phrase] of left) {
+    const candidate = { chinese, length: phrase.parts.length, fresh: phrase.own.length, linkedAt: -1 };
+    candidates.push(candidate);
+    for (const id of phrase.own) {
+      const group = byWord.get(id) ?? [];
+      group.push(candidate);
+      byWord.set(id, group);
+    }
+  }
   const take = (chinese: string) => {
     const found = left.get(chinese);
     if (!found) return;
@@ -111,19 +174,27 @@ export const phrasePath = (levels: readonly HskLevel[], words: readonly PhraseWo
     const { own: used, ...phrase } = found;
     const introduces = used.filter((id) => !known.has(id));
     if (!introduces.length) return;
-    introduces.forEach((id) => known.add(id));
     path.push({ ...phrase, introduces });
+    for (const id of introduces) {
+      known.add(id);
+      for (const candidate of byWord.get(id) ?? []) {
+        candidate.fresh--;
+        candidate.linkedAt = path.length;
+      }
+    }
   };
   opening.forEach(take);
   for (;;) {
-    const before = new Set(path.at(-1)?.introduces);
-    let best: { chinese: string; cost: number } | null = null;
-    for (const [chinese, phrase] of left) {
-      const fresh = phrase.own.filter((id) => !known.has(id)).length;
-      if (!fresh) { left.delete(chinese); continue; }
-      const linked = phrase.own.some((id) => before.has(id));
-      const cost = Math.max(0, fresh - EASY) * 10_000 + (linked ? 0 : 100) + phrase.parts.length;
-      if (!best || cost < best.cost) best = { chinese, cost };
+    let best: Candidate | undefined;
+    let lowestCost = Infinity;
+    for (const candidate of candidates) {
+      if (!candidate.fresh) continue;
+      const linked = candidate.linkedAt === path.length;
+      const cost = Math.max(0, candidate.fresh - EASY) * 10_000 + (linked ? 0 : 100) + candidate.length;
+      if (cost < lowestCost) {
+        best = candidate;
+        lowestCost = cost;
+      }
     }
     if (!best) return path;
     take(best.chinese);

@@ -1,7 +1,9 @@
-import { Component, For, Show } from 'solid-js';
+import { Component, createMemo, For, Show } from 'solid-js';
 import { vocabularyExamples, type VocabularyEntry } from '../data/vocabulary';
 import { markWord } from '../utils/wordDetail';
 import Pinyin from './Pinyin';
+import { higherExample } from '../data/exampleSentences';
+import { vocabularyStore } from '../stores/vocabularyStore';
 
 interface Props {
   word: VocabularyEntry;
@@ -14,13 +16,21 @@ interface Props {
 
 /** The word in its sentences, marked, each character tappable, with the reading and the Spanish under it. */
 const WordExample: Component<Props> = (props) => {
-  const sentences = () => vocabularyExamples(props.word).filter((example) => example.chinese !== props.omit);
+  const higher = createMemo(() => higherExample(props.word, vocabularyStore.getSelectedWords(), props.omit));
+  const sentences = createMemo(() => {
+    const own = vocabularyExamples(props.word).filter((example) => example.chinese !== props.omit);
+    const more = higher();
+    return more ? [...own, more.example] : own;
+  });
   return (
     <Show when={sentences().length > 0}>
       <section class={`text-left ${props.class ?? ''}`} aria-label={sentences().length > 1 ? 'En frases' : 'En una frase'}>
         <h3 class="eyebrow">{sentences().length > 1 ? 'En frases' : 'En una frase'}</h3>
         <For each={sentences()}>{(example) => (
           <figure class="mt-2 border-l-2 border-line pl-4 [&+figure]:mt-4">
+            <Show when={higher()?.example === example}>
+              <p class="eyebrow mb-1">HSK {higher()?.level}</p>
+            </Show>
             <p class="font-hanzi text-[1.375rem] leading-relaxed" lang="zh-CN">
               <For each={markWord(example.chinese, props.word.simplified)}>{(part) => {
                 // Buttons are inline-block, so the mark is drawn on each one: an underline would not reach them.

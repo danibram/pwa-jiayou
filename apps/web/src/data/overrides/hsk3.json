@@ -10,7 +10,12 @@
   },
   "把": {
     "gloss": "marca de objeto; clasificador con mango",
-    "definition": "marca de objeto (construcción 把); clasificador de objetos con mango o asa"
+    "definition": "marca de objeto (construcción 把); clasificador de objetos con mango o asa",
+    "example": {
+      "word": "一把伞",
+      "pinyin": "yī bǎ sǎn",
+      "es": "un paraguas"
+    }
   },
   "张": {
     "gloss": "clasificador de objetos planos",
@@ -684,8 +689,8 @@
     "gloss": "piel; cuero"
   },
   "啊": {
-    "definition": "partícula exclamativa",
-    "gloss": "(partícula exclamativa)"
+    "definition": "partícula exclamativa; ¡ah! (interjección, ā)",
+    "gloss": "(partícula exclamativa); ¡ah! (ā)"
   },
   "超": {
     "definition": "superar",
@@ -957,7 +962,8 @@
   },
   "绩": {
     "definition": "logro; resultado",
-    "gloss": "logro; resultado"
+    "gloss": "logro; resultado",
+    "pinyin": "jì"
   },
   "饮": {
     "definition": "beber",

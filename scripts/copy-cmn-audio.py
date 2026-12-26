@@ -21,8 +21,9 @@ from pathlib import Path
 
 from audio_notice import write_notice
 
-ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / ".cache" / "audio-cmn"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT / "apps" / "web"
+CACHE = REPO_ROOT / ".cache" / "audio-cmn"
 REPO = "https://github.com/hugolpz/audio-cmn.git"
 DATA = ROOT / "src" / "data"
 OUT = ROOT / "public" / "audio" / "c"

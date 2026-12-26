@@ -107,6 +107,7 @@ export interface LearningSettingsStore {
    * storage refused the write; the new values still apply until the app closes.
    */
   update(patch: Partial<StudySettings>): boolean;
+  reload(): void;
   reset(): boolean;
 }
 
@@ -133,6 +134,7 @@ export const createLearningSettings = (kv: KeyValueStore = storage): LearningSet
   return {
     settings,
     sessionSettings: () => toSessionSettings(settings()),
+    reload: () => setSettings(read()),
     update: (patch) => {
       const next = { ...settings() };
       if (typeof patch.checkKnown === 'boolean') next.checkKnown = patch.checkKnown;

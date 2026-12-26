@@ -27,6 +27,8 @@ Crea `apps/web/public/packs/hskN/strokes/`, `apps/web/public/packs/hskN/audio/` 
 
 Licencia: CC BY-SA 3.0, según la etiqueta de cada MP3. Repositorio: https://github.com/hugolpz/audio-cmn
 
+Para 谁, los modos China continental y Taiwán usan la grabación de shéi de Chen Wang. Los archivos de Taiwán solo incluyen la lectura shuí.
+
 La etiqueta de cada archivo dice que Chen Wang es mujer, de Jiangsu, y que la grabación es de 2013.
 
 Los archivos se copian tal cual desde `64k/syllabs`. No los reencodes: la licencia pide compartir igual cualquier cambio.

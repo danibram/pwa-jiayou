@@ -136,6 +136,8 @@ export interface LearningRepositoryOptions {
 }
 
 export interface LearningRepository {
+  loadSync(): Promise<SyncCheckpoint | undefined>;
+  saveSync(checkpoint: SyncCheckpoint): Promise<void>;
   /** This device's id, read from `meta`. Valid after `open()`. */
   readonly deviceId: string;
   /**
@@ -180,4 +182,11 @@ export interface LearningRepository {
   rebuildAll(): Promise<readonly ItemId[]>;
   /** Called when another tab or repository instance commits a write. Returns the unsubscribe. */
   onExternalChange(callback: (change: LearningChange) => void): () => void;
+}
+
+export interface SyncCheckpoint {
+  account: string;
+  cursor: number;
+  event: Set<string>;
+  config: Set<string>;
 }

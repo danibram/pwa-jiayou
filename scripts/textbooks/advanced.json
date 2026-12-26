@@ -1,0 +1,86 @@
+{
+  "guide-4.pdf": {
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK4.pdf",
+    "sha256": "f385fefdb5a042fb69f129653355547b6537dc96447fdce14da5372baef3af40",
+    "level": 4,
+    "pages": [
+      16,
+      19
+    ]
+  },
+  "model-4.pdf": {
+    "url": "https://download.chinesetest.cn/newhsk-site/model/HSK4_yj.pdf",
+    "sha256": "75eab819247d8a85d504962e6f280a68560ae8cc4f4a59465fa8b9c61abcb630",
+    "level": 4,
+    "pages": [
+      13,
+      16
+    ]
+  },
+  "guide-5.pdf": {
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK5.pdf",
+    "sha256": "59e46a479fe55401c300d8b416e66a07272fef079f6df67de0e299bc50de3ed8",
+    "level": 5,
+    "pages": [
+      16,
+      20
+    ]
+  },
+  "model-5.pdf": {
+    "url": "https://download.chinesetest.cn/newhsk-site/model/HSK5_yj.pdf",
+    "sha256": "08ede0e6eda6bcf074d52463ccc3898db6bf25ec917559b150b75deedbc034f4",
+    "level": 5,
+    "pages": [
+      12,
+      16
+    ]
+  },
+  "guide-6.pdf": {
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK6.pdf",
+    "sha256": "e4704ecc1506c135d8565aeaf4bab506bd6ead6ad5a1376259bbe41f592a535e",
+    "level": 6,
+    "pages": [
+      19,
+      23
+    ]
+  },
+  "model-6.pdf": {
+    "url": "https://download.chinesetest.cn/newhsk-site/model/HSK6_yj.pdf",
+    "sha256": "1971b2ea784f6b149fda2ba704f7be9371f17b77ccb5dae989d104a61ac146b0",
+    "level": 6,
+    "pages": [
+      15,
+      19
+    ]
+  },
+  "leipzig-4.pdf": {
+    "url": "https://www.konfuziusinstitut-leipzig.de/fileadmin/user_upload/HSK/Vokabelkarten/HSK4_A7.pdf",
+    "sha256": "a8f78d851085393bd35205d54bc465df6ba8a6e1b670f6d7a94051c015f178c1",
+    "level": 4
+  },
+  "moe.zip": {
+    "url": "https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/download/dict_concised_2014_20260929.zip",
+    "sha256": "5bab99dac44ad7a6ccdcf481e770e8aca05ede7445c4cc25b8199e0e5df64cf2"
+  },
+  "revised.zip": {
+    "url": "https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/download/dict_revised_2015_20260929.zip",
+    "sha256": "65a24fff76d0fbfa078541f39761bb9f302bdf7ad6bb48be4ce1052d1b49f609"
+  },
+  "cedict.gz": {
+    "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+    "sha256": "e48e7cde9b2f2b267d16c3fd6aa3082879cfd56314776ef4cfc865515252e4d5",
+    "rolling": true
+  },
+  "GlobalVoices-es-zhs.zip": {
+    "url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/moses/es-zhs.txt.zip",
+    "sha256": "697f55118c0dd9d2387c513c61a9bcb8f35e49b93f95acfd06a0018f82b6af3e"
+  },
+  "News-Commentary-es-zh.zip": {
+    "url": "https://object.pouta.csc.fi/OPUS-News-Commentary/v16/moses/es-zh.txt.zip",
+    "sha256": "f5042ea714e47844d0671062161ad986db3ee11f64fbd04595f1560949bafac2"
+  },
+  "es-zh_cn.zip": {
+    "url": "https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-zh_cn.txt.zip",
+    "sha256": "afe8d0397ce0a618ba865fde4f6a2efc671d1d634d2d8ff97d38945ac8c877d1"
+  }
+}

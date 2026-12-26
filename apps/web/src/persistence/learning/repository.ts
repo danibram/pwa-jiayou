@@ -28,6 +28,7 @@ import type {
   LearningChangedMessage,
   LearningRepository,
   LearningRepositoryOptions,
+  SyncCheckpoint,
   LocksLike,
   VoidEvent,
 } from './types';
@@ -41,8 +42,8 @@ const randomId = (): string =>
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
-const defaultChannel = (): ChannelLike | null =>
-  typeof BroadcastChannel === 'function' ? new BroadcastChannel(LEARNING_CHANNEL_NAME) : null;
+const defaultChannel = (name = LEARNING_CHANNEL_NAME): ChannelLike | null =>
+  typeof BroadcastChannel === 'function' ? new BroadcastChannel(name) : null;
 
 const defaultLocks = (): LocksLike | null => {
   const locks = (globalThis as { navigator?: { locks?: unknown } }).navigator?.locks;
@@ -126,7 +127,7 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
   const newId = options.newId ?? randomId;
   const locks = options.locks === undefined ? defaultLocks() : options.locks;
   const ownsChannel = options.channel === undefined;
-  const channel = ownsChannel ? defaultChannel() : options.channel;
+  const channel = ownsChannel ? defaultChannel(dbName) : options.channel;
   /** Tells this instance's messages apart if a channel echoes them back. */
   const source = randomId();
   /** One scheduler per known config, so a rebuild inside a transaction never awaits. */
@@ -268,6 +269,17 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
       // An injected channel belongs to the caller.
       if (ownsChannel) channel?.close();
       listeners.clear();
+    },
+
+    loadSync() {
+      return transaction(database(), [STORES.meta], 'readonly', tx =>
+        request<SyncCheckpoint | undefined>(tx.objectStore(STORES.meta).get(META.sync)));
+    },
+
+    saveSync(checkpoint) {
+      return transaction(database(), [STORES.meta], 'readwrite', async tx => {
+        tx.objectStore(STORES.meta).put(checkpoint, META.sync);
+      });
     },
 
     loadAll() {
@@ -501,6 +513,7 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
           return transaction(database(), ALL_STORES, 'readwrite', async (tx) => {
             const meta = tx.objectStore(STORES.meta);
             const sequence = Math.max(await readSequence(meta), next);
+            meta.delete(META.sync);
             for (const name of [STORES.events, STORES.schedulerStates, STORES.configs, STORES.sessions]) tx.objectStore(name).clear();
             const configStore = tx.objectStore(STORES.configs);
             for (const config of kept) configStore.put(config);
@@ -578,7 +591,7 @@ export const resetLearningData = async (options: ResetOptions = {}): Promise<voi
   } catch (error) {
     throw toStorageError(error);
   }
-  const channel = options.channel === undefined ? defaultChannel() : options.channel;
+  const channel = options.channel === undefined ? defaultChannel(options.dbName) : options.channel;
   const message: LearningChangedMessage = { type: 'learning-changed', source: 'reset', change: { kind: 'reset', itemIds: [] } };
   try {
     channel?.postMessage(message);

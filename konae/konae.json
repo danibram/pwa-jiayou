@@ -4,8 +4,9 @@
   "slug": "jiayou",
   "visibility": "public",
   "signupPolicy": {
-    "mode": "invitation",
-    "allowlist": []
+    "mode": "open",
+    "allowlist": [],
+    "passkeys": true
   },
   "manifest": {
     "version": 1,
@@ -28,7 +29,8 @@
     }
   },
   "signInMethods": [
-    "password"
+    "password",
+    "passkey"
   ],
-  "kernel": "0.13.0"
+  "kernel": "0.30.0"
 }

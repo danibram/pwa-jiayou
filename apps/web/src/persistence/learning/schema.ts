@@ -1,7 +1,6 @@
 /**
- * The learning database: one IndexedDB database, versioned here. There are no users yet, so a new
- * version may drop and recreate stores instead of migrating them; the log would then be lost, so
- * any version that keeps data must say how in `upgrade`.
+ * Each profile has its own IndexedDB database. The first profile retains the original name
+ * and learning log. Migrate existing stores in `upgrade` when the version changes.
  */
 export const LEARNING_DB_NAME = 'jiayou-learning';
 export const LEARNING_DB_VERSION = 1;
@@ -29,6 +28,7 @@ export const EVENT_INDEXES = {
 } as const;
 
 export const META = {
+  sync: 'sync',
   deviceId: 'deviceId',
   /** The next `sequence` this device writes. Starts at 0 and only grows. */
   sequence: 'sequence',

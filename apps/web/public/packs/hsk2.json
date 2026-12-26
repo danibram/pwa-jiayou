@@ -139,13 +139,13 @@
         "character": "着",
         "traditional": "著",
         "pinyin": "zhe",
-        "definition": "partícula de continuidad o estado",
+        "definition": "partícula de continuidad o estado; alcanzar, sentir (zháo, en 着急)",
         "radical": "目",
         "stroke_count": 11,
         "hsk_level": 2,
         "general_standard": 0,
         "frequency_rank": 0,
-        "gloss": "(partícula de continuidad)",
+        "gloss": "partícula de continuidad",
         "example": {
             "word": "看着",
             "pinyin": "kàn zhe",
@@ -182,7 +182,7 @@
         "gloss": "camino; decir",
         "example": {
             "word": "知道",
-            "pinyin": "zhī dao",
+            "pinyin": "zhī dào",
             "es": "saber"
         }
     },
@@ -411,13 +411,13 @@
         "character": "长",
         "traditional": "長",
         "pinyin": "zhǎng",
-        "definition": "crecer; jefe; mayor",
+        "definition": "crecer; jefe; mayor (zhǎng); largo (cháng)",
         "radical": "長",
         "stroke_count": 4,
         "hsk_level": 2,
         "general_standard": 0,
         "frequency_rank": 0,
-        "gloss": "crecer; jefe",
+        "gloss": "crecer; jefe (zhǎng); largo (cháng)",
         "example": {
             "word": "长大",
             "pinyin": "zhǎng dà",
@@ -505,7 +505,7 @@
         "gloss": "saber",
         "example": {
             "word": "知道",
-            "pinyin": "zhī dao",
+            "pinyin": "zhī dào",
             "es": "saber"
         }
     },
@@ -658,7 +658,7 @@
         "gloss": "esperar; etcétera",
         "example": {
             "word": "等一下",
-            "pinyin": "děng yí xià",
+            "pinyin": "děng yī xià",
             "es": "espera un momento"
         }
     },
@@ -785,13 +785,13 @@
         "character": "教",
         "traditional": "教",
         "pinyin": "jiào",
-        "definition": "enseñar",
+        "definition": "enseñanza (jiào); enseñar (jiāo)",
         "radical": "攴",
         "stroke_count": 11,
         "hsk_level": 2,
         "general_standard": 0,
         "frequency_rank": 0,
-        "gloss": "enseñar",
+        "gloss": "enseñanza (jiào); enseñar (jiāo)",
         "example": {
             "word": "教室",
             "pinyin": "jiào shì",

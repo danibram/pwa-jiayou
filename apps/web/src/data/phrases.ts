@@ -1,4 +1,4 @@
-import { phrasePath, wordExamples, type Phrase } from '@jiayou/content';
+import { phrasePath, wordExamples, type Phrase, type PhrasePart, type PhraseWord } from '@jiayou/content';
 import type { HskLevel } from '../types';
 import { hasLevelWords, levelWords, vocabularyLevels, type CatalogEntry } from './vocabulary';
 
@@ -29,6 +29,20 @@ export const levelsRead = (levels: readonly HskLevel[]): HskLevel[] =>
 export const phrasesOfLevel = (level: HskLevel, planned: readonly HskLevel[]): PhrasePath => phrasesOf(planned.includes(level) ? planned : [level]);
 
 const paths = new Map<string, PhrasePath & { words: readonly CatalogEntry[][] }>();
+
+/** A card can show its own sentence before the other levels of the study path have downloaded. */
+export const exampleForWord = (word: PhraseWord, omit?: string): Phrase | undefined => {
+  const example = wordExamples(word).find((row) => row.chinese !== omit && row.pinyin && row.chinese.includes(word.simplified));
+  if (!example) return;
+  const parts: PhrasePart[] = [];
+  for (const [index, piece] of example.chinese.split(word.simplified).entries()) {
+    if (index) parts.push({ text: word.simplified, wordId: word.id });
+    for (const text of piece.match(/\p{Script=Han}|\P{Script=Han}+/gu) ?? []) {
+      parts.push(/\p{Script=Han}/u.test(text) ? { text, context: true } : { text });
+    }
+  }
+  return { ...example, parts, introduces: [] };
+};
 
 /**
  * The path of these levels studied together. Worked out once, and again when the words it reads change.

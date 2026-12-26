@@ -23,7 +23,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 ### Browse
 
 - Buscar searches the study plan by Chinese, pinyin or Spanish. The plan combines active levels, Extra if selected and individual words from Favoritas.
-- [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners save personal lists locally and can practise words outside their plan without scheduling reviews.
+- [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners create personal lists and can practise words outside their plan without scheduling reviews.
 - Every word opens its characters. A character sheet shows the gloss HSK uses, the dictionary definition, radical, stroke count, an example word, and the other words that use it.
 - Home shows a word of the day.
 - A bottom menu opens Hoy, Temas, Trazos and Buscar. It hides in sessions, topics, words and settings. Trazos opens Tus caracteres, a grid with how each character of your levels is going, and its badge counts the ones due.
@@ -45,9 +45,11 @@ Opciones offers three voice modes. "China" plays recordings by Chen Wang. "Taiw�
 - Studied levels download on their own, with their audio and strokes. "Usar sin internet" in Opciones shows what is saved, how much storage it uses, and whether a new version is waiting. Strokes of other levels can be downloaded there.
 - A banner offers new versions. The app checks hourly and when it comes back to the foreground.
 
-### Backup
+### Accounts and backup
 
-"Copia de seguridad" in Opciones saves a JSON file with the learning log, the studied levels, the personal lists with Favoritas, and the study pace. Files from before the learning log hold nothing the app can import, and the screen says so. If local storage fails, a notice offers to retry, export, or recover the last saved copy.
+You can study as a guest. Clearing browser data removes the guest history. On [Konae](konae/README.md), sign in from the welcome screen or Opciones to merge that history into your account. Jiāyóu saves new answers in IndexedDB and syncs them when online. Your account also syncs personal lists, favourites, selected levels and study pace. Downloads and paused sessions stay on this device.
+
+Copia de seguridad in Opciones saves a JSON file with the learning log, levels, lists, favourites and study pace. Signed-in learners can merge a backup. Guests can also replace their local history.
 
 ### Look and feel
 

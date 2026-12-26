@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { storage, type KeyValueStore } from '../persistence/keyValue';
+import { profile, storage, type KeyValueStore } from '../persistence/keyValue';
 import { KEYS } from '../persistence/keys';
 
 export interface PersonalList {
@@ -20,7 +20,7 @@ export function parsePersonalLists(data: unknown): PersonalList[] {
   return data.map(({ id, title, wordIds }) => ({ id, title, wordIds }));
 }
 
-function read(repo: KeyValueStore): PersonalList[] {
+export function readPersonalLists(repo: KeyValueStore): PersonalList[] {
   const raw = repo.read(KEYS.personalLists);
   return raw ? parsePersonalLists(JSON.parse(raw)) : initial();
 }
@@ -28,11 +28,11 @@ function read(repo: KeyValueStore): PersonalList[] {
 export function createPersonalLists(repo: KeyValueStore) {
   const [lists, setLists] = createSignal(initial());
   const reload = () => {
-    try { setLists(read(repo)); } catch { /* Keep the last readable copy. */ }
+    try { setLists(readPersonalLists(repo)); } catch { /* Keep the last readable copy. */ }
   };
   reload();
   function save(wordId: string, selected: ReadonlySet<string>, additions: PersonalList[]) {
-    const current = read(repo);
+    const current = readPersonalLists(repo);
     const names = new Set(current.map(l => l.title.toLowerCase()));
     for (const list of additions) {
       const name = list.title.trim().toLowerCase();
@@ -50,7 +50,7 @@ export function createPersonalLists(repo: KeyValueStore) {
   }
   /** Brings the lists of a backup. Merging adds lists and words and removes none. */
   function restore(incoming: readonly PersonalList[], replace: boolean) {
-    const next = replace ? [...incoming] : read(repo);
+    const next = replace ? [...incoming] : readPersonalLists(repo);
     if (!replace) for (const list of incoming) {
       const at = next.findIndex(own => own.id === list.id || own.title.trim().toLowerCase() === list.title.trim().toLowerCase());
       if (at < 0) next.push(list);
@@ -64,5 +64,5 @@ export function createPersonalLists(repo: KeyValueStore) {
 
 export const personalLists = createPersonalLists(storage);
 if (typeof window !== 'undefined') window.addEventListener('storage', event => {
-  if (event.key === KEYS.personalLists || event.key === null) personalLists.reload();
+  if (event.key === profile.key(KEYS.personalLists) || event.key === null) personalLists.reload();
 });

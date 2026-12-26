@@ -1,0 +1,330 @@
+{
+  "baseRevision": "0569a9756ef137062d3f92be8ed3e0c189043ab753fd10fc2c3d292542b7b8b8",
+  "changes": [
+    {
+      "id": "word-83dc-cai4",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "sustantivo",
+          "text": "plato"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "verdura"
+        }
+      ],
+      "after": [
+        {
+          "pos": "sustantivo",
+          "text": "plato",
+          "note": "comida preparada, como en 这个菜很好吃"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "verdura"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=c",
+      "reason": "En 这个菜很好吃 se valora la comida. La nota distingue el plato preparado del recipiente.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-6253-7535-8bdd-da3-dian4-hua4",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "verbo",
+          "text": "hacer una llamada"
+        }
+      ],
+      "after": [
+        {
+          "pos": "verbo",
+          "text": "llamar por teléfono"
+        },
+        {
+          "pos": "verbo",
+          "text": "hacer una llamada"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=d",
+      "reason": "La pregunta 你现在能打电话吗？ se traduce con el verbo llamar.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-7535-8111-dian4-nao3",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "sustantivo",
+          "text": "ordenador"
+        }
+      ],
+      "after": [
+        {
+          "pos": "sustantivo",
+          "text": "ordenador"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "computadora"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=d",
+      "reason": "La variante computadora permite reconocer el término habitual en buena parte de América.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-4e86-le5",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "partícula",
+          "text": "ya"
+        },
+        {
+          "pos": "partícula",
+          "text": "terminado"
+        }
+      ],
+      "after": [
+        {
+          "pos": "partícula",
+          "text": "acción completa",
+          "note": "Después del verbo, presenta la acción como un todo. En 我买了一本书 se traduce con \"he comprado\"."
+        },
+        {
+          "pos": "partícula",
+          "text": "cambio de situación",
+          "note": "Al final de la oración puede indicar que algo ha cambiado. 我不想去了 significa \"ya no quiero ir\"."
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=l",
+      "reason": "Los ejemplos muestran dos usos. 买了 presenta la compra como un hecho completo. 不想去了 expresa un cambio de intención.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-5417-ma5",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "partícula",
+          "text": "partícula interrogativa",
+          "note": "interrogativa"
+        }
+      ],
+      "after": [
+        {
+          "pos": "partícula",
+          "text": "partícula interrogativa",
+          "note": "Al final de una afirmación la convierte en una pregunta de sí o no, como en 你喜欢喝茶吗？"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=m",
+      "reason": "La nota actual repite la categoría. El ejemplo 你喜欢喝茶吗？ muestra dónde va la partícula.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-7761-89c9-shui4-jiao4",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "verbo",
+          "text": "dormir"
+        }
+      ],
+      "after": [
+        {
+          "pos": "verbo",
+          "text": "dormir"
+        },
+        {
+          "pos": "verbo",
+          "text": "acostarse",
+          "note": "al hablar de la hora de irse a dormir, como en 你几点睡觉？"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=s",
+      "reason": "La primera frase pregunta a qué hora se acuesta alguien. La segunda habla de dormir.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-5148-751f-xian-sheng5",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "sustantivo",
+          "text": "señor"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "marido"
+        }
+      ],
+      "after": [
+        {
+          "pos": "sustantivo",
+          "text": "señor",
+          "note": "tratamiento de cortesía, solo o detrás del apellido"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "marido",
+          "note": "我先生 significa \"mi marido\""
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=1&pinyin=x",
+      "reason": "La primera frase usa 先生 como tratamiento de cortesía. En la segunda, 我先生 se refiere al marido.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-5427-ba5",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "partícula",
+          "text": "partícula de sugerencia",
+          "note": "de sugerencia"
+        },
+        {
+          "pos": "partícula",
+          "text": "¿verdad?",
+          "note": "pide confirmación al final de una pregunta: 你是老师吧？"
+        }
+      ],
+      "after": [
+        {
+          "pos": "partícula",
+          "text": "partícula de sugerencia",
+          "note": "Al final de la frase invita a hacer algo. 我们一起走吧 significa \"vámonos juntos\"."
+        },
+        {
+          "pos": "partícula",
+          "text": "¿verdad?",
+          "note": "pide confirmación al final de una pregunta: 你是老师吧？"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=2&pinyin=b",
+      "reason": "La primera nota repite la glosa. El ejemplo propone una acción compartida.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-9999-8549-xiang-jiao",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "sustantivo",
+          "text": "plátano"
+        }
+      ],
+      "after": [
+        {
+          "pos": "sustantivo",
+          "text": "plátano"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "banana"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=3&pinyin=x",
+      "reason": "La segunda traducción recoge la variante regional banana.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-7533-8bf7-shen-qing3",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "verbo",
+          "text": "solicitar",
+          "note": "un trabajo, beca, visa, etc."
+        }
+      ],
+      "after": [
+        {
+          "pos": "verbo",
+          "text": "solicitar",
+          "note": "un trabajo, beca, visa, etc."
+        },
+        {
+          "pos": "sustantivo",
+          "text": "solicitud",
+          "note": "como en 提交申请, presentar una solicitud"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=4&pinyin=s",
+      "reason": "La web recoge el sustantivo. El ejemplo de la ficha usa el verbo para pedir un puesto.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-4fe1-5c01-xin4-feng",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "sustantivo",
+          "text": "sobre"
+        }
+      ],
+      "after": [
+        {
+          "pos": "sustantivo",
+          "text": "sobre",
+          "note": "para enviar cartas o guardar documentos"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=5&pinyin=x",
+      "reason": "El ejemplo distingue la foto que se guarda del sobre que la contiene.",
+      "status": "pendiente"
+    },
+    {
+      "id": "word-6570-shu3",
+      "field": "senses",
+      "before": [
+        {
+          "pos": "verbo",
+          "text": "contar"
+        },
+        {
+          "pos": "verbo",
+          "text": "enumerar"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "número, cifra",
+          "note": "shù"
+        },
+        {
+          "pos": "numeral",
+          "text": "varios",
+          "note": "shù, como en 数千, varios miles"
+        }
+      ],
+      "after": [
+        {
+          "pos": "verbo",
+          "text": "contar",
+          "note": "para saber cuántos hay, como en 数一数"
+        },
+        {
+          "pos": "verbo",
+          "text": "enumerar"
+        },
+        {
+          "pos": "sustantivo",
+          "text": "número, cifra",
+          "note": "shù"
+        },
+        {
+          "pos": "numeral",
+          "text": "varios",
+          "note": "shù, como en 数千, varios miles"
+        }
+      ],
+      "source": "https://www.chinosimplificado.com/hskvocabulario.php?hsk=6&pinyin=s",
+      "reason": "La frase pide contar entradas. La nota distingue el verbo de las acepciones que se leen shù.",
+      "status": "pendiente"
+    }
+  ]
+}

@@ -1,10 +1,13 @@
-import { Component, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
+import { Component, createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from 'solid-js';
 import CharacterGlyph from './CharacterGlyph';
+import CharacterParts from './CharacterParts';
 import ScriptSwitch, { createHanziForms } from './ScriptSwitch';
 import Drawer from './Drawer';
 import SpeakButton from './SpeakButton';
 import Icon from './Icon';
 import Pinyin from './Pinyin';
+import PhraseLine from './PhraseLine';
+import { characterExamples, type CharacterExample } from '../data/exampleSentences';
 import ToneNeighbors from './ToneNeighbors';
 import { StatusTag, type StudyStatus } from './TopicProgress';
 import type { VocabularyEntry } from '../data/vocabulary';
@@ -49,6 +52,16 @@ const wordsWith = (char: string, currentWordId?: string) =>
       a.simplified.length - b.simplified.length)
     .slice(0, 6);
 
+function CharacterSentence(props: { example: CharacterExample; character: string }) {
+  return (
+    <>
+      <PhraseLine phrase={props.example.phrase} highlight={props.example.wordId} highlightCharacter={props.example.wordId ? undefined : props.character} missing={[]} class="text-2xl" />
+      <Show when={props.example.phrase.pinyin}>{(reading) => <Pinyin text={reading()} class="mt-1 block text-sm" />}</Show>
+      <p class="mt-1 text-sm text-ink-soft">{props.example.phrase.spanish}</p>
+    </>
+  );
+}
+
 /** One look at a character, the same from search, a word page or anywhere else. Nothing here changes what you study. */
 const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   const char = () => props.character;
@@ -59,6 +72,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   });
   const [loadedStrokes, setLoadedStrokes] = createSignal(0);
   const words = createMemo(() => wordsWith(char().character, props.currentWord?.id));
+  const examples = createMemo(() => characterExamples(char(), vocabularyStore.getSelectedWords(), vocabularyStore.studiedLevels(), props.currentWord));
   const headline = () => glossHead(mainMeaning(char()));
   const fold = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
   /** The extra senses, minus any the headline already says. */
@@ -76,6 +90,10 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   });
   let header: HTMLDivElement | undefined;
   let info: HTMLDivElement | undefined;
+  createEffect(on(() => char().character, () => {
+    const sheet = header?.closest<HTMLElement>('[role="dialog"]');
+    if (sheet) sheet.scrollTop = 0;
+  }, { defer: true }));
   /** Square side for the glyph: the info column's height, never more than 45% of the row. */
   const [glyphSize, setGlyphSize] = createSignal(112);
   onMount(() => {
@@ -142,6 +160,13 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
         </div>
       </div>
 
+      <CharacterParts
+        character={char().character}
+        pinyin={char().pinyin}
+        traditional={forms.swapped()}
+        onOpenCharacter={props.onOpenCharacter}
+      />
+
       {/* The radical is the part a learner can spot in other characters, so it gets its own card. */}
       <Show when={radical()}>
         {(r) => (
@@ -179,6 +204,19 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
           </section>
         )}
       </Show>
+
+      <Show when={examples()[0]}>{(example) => (
+        <section class="mt-5" aria-label="En una frase">
+          <h3 class="eyebrow mb-2">En una frase · HSK {example().level}</h3>
+          <CharacterSentence example={example()} character={char().character} />
+          <Show when={examples()[1]} keyed>{(more) => (
+            <details class="mt-2">
+              <summary class="cursor-pointer py-2 text-sm font-medium text-jade">Otra frase · HSK {more.level}</summary>
+              <CharacterSentence example={more} character={char().character} />
+            </details>
+          )}</Show>
+        </section>
+      )}</Show>
 
       <Show when={words().length > 0 || char().example}>
         <h3 class="eyebrow mt-5">Palabras con <span class="font-hanzi text-sm normal-case tracking-normal" lang="zh-CN">{char().character}</span></h3>

@@ -74,8 +74,8 @@
     "gloss": "obtener; (partícula)"
   },
   "着": {
-    "definition": "partícula de continuidad o estado",
-    "gloss": "(partícula de continuidad)"
+    "definition": "partícula de continuidad o estado; alcanzar, sentir (zháo, en 着急)",
+    "gloss": "partícula de continuidad"
   },
   "过": {
     "definition": "pasar; cruzar; (experiencia pasada)",
@@ -83,7 +83,12 @@
   },
   "道": {
     "definition": "camino; método; decir",
-    "gloss": "camino; decir"
+    "gloss": "camino; decir",
+    "example": {
+      "word": "知道",
+      "pinyin": "zhī dào",
+      "es": "saber"
+    }
   },
   "所": {
     "definition": "lugar; clasificador de edificios; lo que…",
@@ -138,8 +143,8 @@
     "gloss": "ello (cosa, animal)"
   },
   "长": {
-    "definition": "crecer; jefe; mayor",
-    "gloss": "crecer; jefe"
+    "definition": "crecer; jefe; mayor (zhǎng); largo (cháng)",
+    "gloss": "crecer; jefe (zhǎng); largo (cháng)"
   },
   "第": {
     "definition": "prefijo de números ordinales",
@@ -159,7 +164,12 @@
   },
   "知": {
     "definition": "saber; conocer",
-    "gloss": "saber"
+    "gloss": "saber",
+    "example": {
+      "word": "知道",
+      "pinyin": "zhī dào",
+      "es": "saber"
+    }
   },
   "正": {
     "definition": "justo; correcto; exactamente",
@@ -195,7 +205,12 @@
   },
   "等": {
     "definition": "esperar; etcétera; clase",
-    "gloss": "esperar; etcétera"
+    "gloss": "esperar; etcétera",
+    "example": {
+      "word": "等一下",
+      "pinyin": "děng yī xià",
+      "es": "espera un momento"
+    }
   },
   "新": {
     "definition": "nuevo",
@@ -218,8 +233,8 @@
     "gloss": "a menudo; normal"
   },
   "教": {
-    "definition": "enseñar",
-    "gloss": "enseñar"
+    "definition": "enseñanza (jiào); enseñar (jiāo)",
+    "gloss": "enseñanza (jiào); enseñar (jiāo)"
   },
   "比": {
     "definition": "comparar; que (comparativo)",

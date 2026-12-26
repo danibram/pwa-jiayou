@@ -117,7 +117,7 @@ export default defineConfig({
         additionalManifestEntries: konae
           ? [{ url: '/runtime.js', revision: JSON.parse(readFileSync('../../konae/konae.json', 'utf8')).kernel }]
           : [],
-        navigateFallbackDenylist: [/^\/editor(?:\.html)?$/, /^\/_konae(?:\/|$)/],
+        navigateFallbackDenylist: [/^\/editor(?:\.html|\/)?$/, /^\/_konae(?:\/|$)/],
         globPatterns: ['**/*.{js,css,html,json,png,webp,svg,ico,woff2,mp3}'],
         // Optional HSK lists are fetched into their own cache after the user asks for them.
         globIgnores: ['**/packs/**', '**/audio/**', ...(konae ? ['strokes/**'] : [])],

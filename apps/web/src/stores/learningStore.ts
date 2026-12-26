@@ -61,7 +61,8 @@ import {
   type VoidReason,
 } from '../persistence/learning';
 import { deviceIdIn, renewDeviceIdIn } from '../persistence/deviceId';
-import { storage } from '../persistence/keyValue';
+import { profile, storage } from '../persistence/keyValue';
+import { databaseFor } from '../persistence/profiles';
 import { learningSettings } from '../persistence/learningSettings';
 import { canSpeak } from '../utils/speech';
 import { orderByLevel, orderForLearning, STARTER_WORDS } from '../utils/wordOrder';
@@ -682,6 +683,9 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
 export type LearningStore = ReturnType<typeof createLearningStore>;
 
 /** The app's instance. Call `learningStore.init()` from an async startup path. */
-export const learningStore = createLearningStore({ settings: learningSettings.sessionSettings });
+export const learningStore = createLearningStore({
+  settings: learningSettings.sessionSettings,
+  dbName: databaseFor(profile.active),
+});
 
 export { isLearningStorageError };

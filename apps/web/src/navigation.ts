@@ -12,7 +12,7 @@
  *   /trazos/<char>             strokes for one character
  *   /trazos?tema=<key>         writing the characters of a topic, level or list, with its level filter
  *   /caracteres                the characters of the plan, the front page of Trazos
- *   /opciones/<part>           settings, or one part of them: voz, sin-internet, copia
+ *   /opciones/<part>           settings, or one part of them: cuenta, voz, sin-internet, copia
  *   /mis-palabras, /acerca
  *
  * Only what a shared link or a fresh tab can honour goes in the URL. These fields stay out:

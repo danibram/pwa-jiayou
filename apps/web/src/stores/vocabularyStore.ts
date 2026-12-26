@@ -56,6 +56,10 @@ const save = () => {
 };
 
 export const vocabularyStore = {
+  reloadSelection() {
+    setStore('selectedLists', loadSelection());
+  },
+
   get state() {
     return store;
   },

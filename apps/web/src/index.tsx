@@ -2,6 +2,8 @@
 import { render } from 'solid-js/web';
 import './index.css';
 import App from './App';
+import { accountNotice, dismissNotice, startAccount } from './account/account';
+import Toast from './components/Toast';
 import UpdateNotice from './components/UpdateNotice';
 import { initTheme } from './utils/theme';
 import { initAnalytics } from './analytics';
@@ -9,6 +11,19 @@ import { loadSelectedWords } from './utils/levelPacks';
 import { learningStore } from './stores/learningStore';
 import { removeObsoleteKeys } from './persistence/obsoleteKeys';
 import { storage } from './persistence/keyValue';
+import { KEYS } from './persistence/keys';
+
+function openingEditor() {
+  if (!import.meta.env.VITE_KONAE_MEDIA_ROOT || import.meta.env.VITE_PRIVATE_BETA === '1') return false;
+  if (/^\/editor\/?$/.test(location.pathname)) return true;
+  try {
+    const started = Number(sessionStorage.getItem(KEYS.editorSignIn));
+    sessionStorage.removeItem(KEYS.editorSignIn);
+    return location.pathname === '/' && Date.now() - started < 15 * 60_000;
+  } catch {
+    return false;
+  }
+}
 
 initAnalytics();
 initTheme();
@@ -38,6 +53,11 @@ if (!(root instanceof HTMLElement)) {
 // screen, a shared word link or a resumed session already finds them. A slow network does not hold
 // the first screen back: after a moment the app opens and the words fill in as they arrive.
 const FIRST_PAINT_WAIT_MS = 1500;
-void Promise.race([loadSelectedWords(), new Promise((resolve) => setTimeout(resolve, FIRST_PAINT_WAIT_MS))])
+if (openingEditor()) location.replace('/editor.html');
+else void Promise.race([Promise.all([loadSelectedWords(), startAccount()]), new Promise((resolve) => setTimeout(resolve, FIRST_PAINT_WAIT_MS))])
   .catch(() => {})
-  .finally(() => render(() => <><App /><UpdateNotice /></>, root));
+  .finally(() => render(() => <>
+    <App />
+    <Toast open={!!accountNotice()} title={accountNotice()} onClose={dismissNotice} />
+    <UpdateNotice />
+  </>, root));

@@ -1,3 +1,4 @@
+import { signedIn } from '../account/account';
 import { parseUserBackup, serializeBackup } from '@jiayou/learning/backup';
 import { DEFAULT_STUDY_SETTINGS, learningSettings, parseStudySettings } from '../persistence/learningSettings';
 import { knownLists } from '../data/lists';
@@ -65,6 +66,7 @@ export default function ProgressBackup(props: { onImported?: () => void }) {
   };
   return (
     <LearningBackup
+      mergeOnly={signedIn}
       exportBackup={() => exportUserBackup(store)}
       mergeBackup={(raw) => apply(raw, false)}
       replaceBackup={(raw) => apply(raw, true)}

@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_notice import write_notice
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "apps" / "web"
 DATA = ROOT / "src" / "data"
 OUT = ROOT / "public" / "audio"
 
@@ -171,6 +171,9 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(lambda job: encode(*job), jobs))
 
+    # 谁 uses Chen Wang's shéi recording when the Taiwan set only has shuí.
+    if "shei2" in missing:
+        keys = sorted([*keys, "shei2"])
     (DATA / "syllable-clips.json").write_text(json.dumps(keys, ensure_ascii=False, indent=2) + "\n")
     write_notice(OUT / "NOTICE.txt")
     print(f"{len(keys)} syllables, {len(jobs)} files")

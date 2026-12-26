@@ -15,8 +15,8 @@ export type ExplorerPane = 'temas' | 'listas';
 const isPane = (value: unknown): value is ExplorerPane => value === 'temas' || value === 'listas';
 
 /** The parts of Opciones with a page of their own. */
-export type OptionsSection = 'voz' | 'sin-internet' | 'copia';
-export const isOptionsSection = (value: unknown): value is OptionsSection => value === 'voz' || value === 'sin-internet' || value === 'copia';
+export type OptionsSection = 'cuenta' | 'voz' | 'sin-internet' | 'copia';
+export const isOptionsSection = (value: unknown): value is OptionsSection => value === 'cuenta' || value === 'voz' || value === 'sin-internet' || value === 'copia';
 
 export interface VocabularyBrowseState {
   query: string;

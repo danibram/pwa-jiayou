@@ -1,26 +1,20 @@
-import { createResource, Match, Switch } from 'solid-js';
+import { createResource, lazy, Match, onCleanup, Switch } from 'solid-js';
 import { render } from 'solid-js/web';
-import { dictionaryAction, konaeRuntime } from '@jiayou/content';
-import Editor from './Editor';
+import { editorAccess, konaeRuntime } from '@jiayou/content';
+import { KEYS } from '../web/src/persistence/keys';
 import './base.css';
 import './tailwind.css';
 import './content-editor.css';
 
-async function permission() {
-  const runtime = konaeRuntime();
-  if (!runtime) return 'editor';
-  try {
-    const session = await runtime.auth.session();
-    if (session.role === 'anonymous') return 'sign-in';
-    const rows = await dictionaryAction('editor');
-    return Array.isArray(rows) && rows.length === 1 ? 'editor' : 'forbidden';
-  } catch {
-    return 'unavailable';
-  }
-}
+const Editor = lazy(() => import('./Editor'));
+const permission = async () => !import.meta.env.VITE_KONAE_MEDIA_ROOT && !konaeRuntime() ? 'editor' : editorAccess();
 
 function App() {
+  try { sessionStorage.removeItem(KEYS.editorSignIn); } catch { /* The login link also works without storage. */ }
   const [access, { refetch }] = createResource(permission);
+  const recheck = () => { if (!document.hidden) void refetch(); };
+  document.addEventListener('visibilitychange', recheck);
+  onCleanup(() => document.removeEventListener('visibilitychange', recheck));
   return (
     <Switch fallback={<p class="loading">Comprobando el acceso al editor…</p>}>
       <Match when={access() === 'editor'}><Editor /></Match>
@@ -28,13 +22,16 @@ function App() {
         <main class="ed loading">
           <h1>Editor de contenidos</h1>
           <p>Entra con tu cuenta de Jiāyóu para editar el diccionario.</p>
-          <a class="btn btn-ink" href="/_konae/login">Entrar</a>
+          <a class="btn btn-ink" href="/_konae/login" onClick={() => {
+            try { sessionStorage.setItem(KEYS.editorSignIn, String(Date.now())); } catch { /* Konae will return to the app. */ }
+          }}>Entrar</a>
+          <a class="btn btn-ghost" href="/">Volver a Jiāyóu</a>
         </main>
       </Match>
       <Match when={access() === 'forbidden'}>
         <main class="ed loading">
           <h1>Editor de contenidos</h1>
-          <p>Tu cuenta de Jiāyóu no tiene permiso para publicar en el diccionario.</p>
+          <p>Tu cuenta de Jiāyóu no tiene permiso para abrir el editor.</p>
           <a class="btn btn-ghost" href="/">Volver a Jiāyóu</a>
         </main>
       </Match>

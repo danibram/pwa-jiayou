@@ -68,7 +68,8 @@
     "senses": [
       {
         "pos": "pronombre",
-        "text": "ellos"
+        "text": "ellos",
+        "note": "También se usa para un grupo mixto. Para un grupo de mujeres se puede escribir 她们."
       }
     ],
     "characters": [
@@ -89,7 +90,7 @@
       {
         "pos": "partícula",
         "text": "plural",
-        "note": "Se añade a los pronombres y a algunos nombres."
+        "note": "Marca el plural en 你们 y en nombres de personas como 同学们. Con un número se dice 三个同学, sin 们."
       }
     ],
     "characters": [
@@ -108,7 +109,13 @@
     "senses": [
       {
         "pos": "adjetivo",
-        "text": "varón"
+        "text": "masculino",
+        "note": "Delante de un nombre indica que se habla de un hombre o un chico. 男同学 significa \"compañero de clase\"."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "hombre, varón",
+        "note": "En formularios, 男 indica sexo masculino y 女, femenino."
       }
     ],
     "characters": [
@@ -166,7 +173,8 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "abuela materna"
+        "text": "abuela materna",
+        "note": "Es la madre de tu madre. La madre de tu padre es 奶奶."
       }
     ],
     "characters": [
@@ -205,7 +213,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "entrar"
+        "text": "entrar",
+        "note": "Indica movimiento hacia quien habla. Desde dentro de una habitación puedes decir 请进来, \"pasa, por favor\"."
       }
     ],
     "characters": [
@@ -227,7 +236,7 @@
       {
         "pos": "expresión",
         "text": "disculpe",
-        "note": "Se usa para pedir una información."
+        "note": "Abre una pregunta cortés. 请问，地铁站在哪儿？ significa \"Disculpe, ¿dónde está la estación de metro?\"."
       }
     ],
     "characters": [
@@ -248,8 +257,8 @@
     "senses": [
       {
         "pos": "expresión",
-        "text": "su apellido",
-        "note": "Pregunta de cortesía por el apellido."
+        "text": "¿cómo se apellida usted?",
+        "note": "您贵姓？ significa \"¿Cómo se apellida usted?\". Al responder se omite 贵, como en 我姓陈."
       }
     ],
     "characters": [
@@ -288,7 +297,12 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "instituto"
+        "text": "facultad",
+        "note": "Dentro de una universidad, como en 医学院, Facultad de Medicina."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "escuela superior, instituto de enseñanza superior"
       }
     ],
     "characters": [
@@ -390,7 +404,13 @@
     "senses": [
       {
         "pos": "adjetivo",
-        "text": "mujer"
+        "text": "femenino",
+        "note": "Delante de un nombre indica que se habla de una mujer o una chica. 女同学 significa \"compañera de clase\"."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "mujer",
+        "note": "En formularios, 女 indica sexo femenino y 男, masculino."
       }
     ],
     "characters": [
@@ -430,6 +450,11 @@
     "senses": [
       {
         "pos": "verbo",
+        "text": "no hacer falta",
+        "note": "Delante de un verbo indica que algo es innecesario. 不用等我 significa \"no hace falta que me esperes\"."
+      },
+      {
+        "pos": "verbo",
         "text": "no necesitar"
       }
     ],
@@ -450,7 +475,18 @@
     "senses": [
       {
         "pos": "adjetivo",
-        "text": "tarde"
+        "text": "tardío, tarde",
+        "note": "太晚了 significa \"es demasiado tarde\"."
+      },
+      {
+        "pos": "adverbio",
+        "text": "tarde",
+        "note": "晚点儿来, venir un poco más tarde."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "noche",
+        "note": "Aparece en 今晚, esta noche, y 昨晚, anoche. Para hablar de la noche también se usa 晚上."
       }
     ],
     "characters": [
@@ -490,6 +526,10 @@
       {
         "pos": "adjetivo",
         "text": "interesante"
+      },
+      {
+        "pos": "adjetivo",
+        "text": "divertido, entretenido"
       }
     ],
     "characters": [
@@ -510,7 +550,18 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "día"
+        "text": "día",
+        "note": "Para contar días se coloca justo después del número. 三天 significa \"tres días\"."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "cielo",
+        "note": "天上, en el cielo."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "tiempo",
+        "note": "天晴了, ha despejado."
       }
     ],
     "characters": [
@@ -529,7 +580,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "jugar a la pelota"
+        "text": "jugar a la pelota",
+        "note": "Puede referirse a distintos deportes, como el baloncesto o el tenis. Para el fútbol se dice 踢足球."
       }
     ],
     "characters": [
@@ -551,7 +603,22 @@
       {
         "pos": "verbo",
         "text": "jugar",
-        "note": "A la pelota y en otros deportes."
+        "note": "Se usa con 篮球 y 网球. Para jugar al fútbol se dice 踢足球."
+      },
+      {
+        "pos": "verbo",
+        "text": "golpear, pegar",
+        "note": "打人 significa \"pegar a alguien\"."
+      },
+      {
+        "pos": "expresión",
+        "text": "llamar por teléfono",
+        "note": "En 打电话."
+      },
+      {
+        "pos": "expresión",
+        "text": "abrir, encender",
+        "note": "En 打开, como en 打开电视, \"encender el televisor\"."
       }
     ],
     "characters": [
@@ -570,7 +637,13 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "pelota"
+        "text": "pelota, balón",
+        "note": "足球, balón de fútbol o fútbol, según el contexto."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "esfera",
+        "note": "en geometría"
       }
     ],
     "characters": [
@@ -589,7 +662,8 @@
     "senses": [
       {
         "pos": "pronombre",
-        "text": "vosotros"
+        "text": "vosotros",
+        "note": "Se dirige a varias personas. También equivale a \"vosotras\" o \"ustedes\"."
       }
     ],
     "characters": [
@@ -631,7 +705,7 @@
       {
         "pos": "expresión",
         "text": "un momento",
-        "note": "Detrás de un verbo, una acción breve."
+        "note": "Después de un verbo indica una acción breve o suaviza una petición. 等一下 significa \"espera un momento\"."
       }
     ],
     "characters": [
@@ -651,8 +725,8 @@
     "senses": [
       {
         "pos": "interjección",
-        "text": "ah",
-        "note": "Cuarto tono: sorpresa, o que ya se ha entendido."
+        "text": "¡ah!",
+        "note": "Con cuarto tono, à puede expresar sorpresa o indicar que se acaba de entender algo."
       }
     ],
     "characters": [
@@ -692,7 +766,12 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "estudiar"
+        "text": "estudiar",
+        "note": "学中文 puede traducirse como \"estudiar chino\" o \"aprender chino\"."
+      },
+      {
+        "pos": "verbo",
+        "text": "aprender"
       }
     ],
     "characters": [
@@ -712,7 +791,12 @@
     "senses": [
       {
         "pos": "adjetivo",
-        "text": "bello"
+        "text": "bello, bonito, hermoso"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "belleza",
+        "note": "自然之美 significa \"la belleza de la naturaleza\"."
       }
     ],
     "characters": [
@@ -731,7 +815,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "elegir una optativa"
+        "text": "cursar una optativa",
+        "note": "Se usa para una asignatura que eliges. 选修课 es una optativa y 必修课, una asignatura obligatoria."
       }
     ],
     "characters": [
@@ -772,7 +857,8 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "lengua"
+        "text": "lengua",
+        "note": "Aparece al final de nombres de idiomas como 汉语, \"chino\", y 英语, \"inglés\"."
       }
     ],
     "characters": [
@@ -792,6 +878,11 @@
       {
         "pos": "sustantivo",
         "text": "país extranjero"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "el extranjero",
+        "note": "去外国, ir al extranjero."
       }
     ],
     "characters": [
@@ -811,7 +902,12 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "coche"
+        "text": "coche",
+        "note": "Puede referirse a distintos vehículos. En 坐车 significa ir en un vehículo, que puede ser un coche o un autobús."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "vehículo"
       }
     ],
     "characters": [
@@ -830,7 +926,8 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "abuelo materno"
+        "text": "abuelo materno",
+        "note": "Es el padre de tu madre. El padre de tu padre es 爷爷."
       }
     ],
     "characters": [

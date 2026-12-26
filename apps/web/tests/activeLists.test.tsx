@@ -79,4 +79,52 @@ describe('vocabulary scope', () => {
     expect(dialog.textContent).not.toContain('爱戴');
     expect(dialog.textContent).not.toContain('爱情');
   });
+
+  it('shows a phrase with its reading and meaning for the selected character', () => {
+    vocabularyStore.selectLists(['hsk-1']);
+    render(() => <CharacterDetailSheet character={characterOrWordStub('喝', [])!} onClose={() => {}} />);
+    const example = screen.getByRole('region', { name: 'En una frase' });
+    expect(example).toHaveTextContent('你想喝什么？');
+    expect(example).toHaveTextContent('¿Qué quieres beber?');
+    expect(example.querySelector('[lang="zh-Latn-pinyin"]')).toHaveTextContent('hē');
+  });
+
+  it('does not use a sentence about length to teach zhǎng', () => {
+    vocabularyStore.selectLists(['hsk-2']);
+    const char = characterOrWordStub('长', [])!;
+    render(() => <CharacterDetailSheet character={char} onClose={() => {}} />);
+    const example = screen.getByRole('region', { name: 'En una frase' });
+    expect(example).toHaveTextContent('你长大了想做什么？');
+    expect(example).not.toHaveTextContent('cháng');
+    expect(example.querySelector('summary')).toBeNull();
+    vocabularyStore.selectLists(['hsk-2', 'hsk-3']);
+    expect(example).toHaveTextContent('zhǎng');
+    expect(example.querySelector('summary')).toHaveTextContent('Otra frase · HSK 3');
+    expect(example.querySelector('details')).toHaveTextContent('zhǎng');
+  });
+
+  it('only adds a higher-level example to the word when that list is active', () => {
+    vocabularyStore.selectLists(['hsk-1']);
+    page({ wordId: word('喝').id });
+    const sentences = screen.getByRole('region', { name: 'En frases' });
+    expect(sentences).not.toHaveTextContent('HSK 2');
+    vocabularyStore.selectLists(['hsk-1', 'hsk-2']);
+    const last = sentences.querySelector('figure:last-child');
+    expect(last).toHaveTextContent('HSK 2');
+    expect(last?.querySelector('mark')).toHaveTextContent('喝');
+    vocabularyStore.selectLists(['hsk-1']);
+    expect(sentences).not.toHaveTextContent('HSK 2');
+  });
+
+  it.each(['弹', '针对', '一丝不苟'])('shows the example from the open word %s even outside the plan', (text) => {
+    vocabularyStore.selectLists(['hsk-1']);
+    const entry = word(text);
+    const sentence = entry.examples![0];
+    render(() => <CharacterDetailSheet character={characterOrWordStub(text[0], [])!} currentWord={entry} onClose={() => {}} />);
+    const example = screen.getByRole('region', { name: 'En una frase' });
+    expect(example).toHaveTextContent(sentence.chinese);
+    expect(example).toHaveTextContent(sentence.spanish);
+    expect(example.querySelector('[lang="zh-Latn-pinyin"]')).toBeTruthy();
+    expect(vocabularyStore.studiedLevels()).toEqual([1]);
+  });
 });

@@ -30,6 +30,12 @@ const [downloadState, setDownloadState] = createSignal<DownloadState>({ state: '
 export { downloadState };
 const USED_KEYS = [KEYS.characterDeck];
 const VOICES = ['f', 'm', 'c'] as const;
+
+export const clipVoice = (voice: (typeof VOICES)[number], key: string) => {
+  if (key === 'shei2') return 'c';
+  return voice === 'c' && !mainlandClips.has(key) ? 'f' : voice;
+};
+
 /** Parallel media requests. Thousands at once stall a phone on a slow connection. */
 const PARALLEL = import.meta.env.VITE_PRIVATE_BETA === '1' && import.meta.env.VITE_KONAE_MEDIA_ROOT ? batchSize : 6;
 
@@ -308,7 +314,7 @@ const wordMediaUrls = (words: readonly VocabularyEntry[]): string[] => {
       for (const key of new Set(keys)) {
         if (!key || !bundledClips.has(key)) continue;
         for (const voice of VOICES) {
-          const actualVoice = voice === 'c' && !mainlandClips.has(key) ? 'f' : voice;
+          const actualVoice = clipVoice(voice, key);
           urls.add(`${base()}audio/${actualVoice}/${key}.mp3`);
         }
       }
@@ -319,7 +325,7 @@ const wordMediaUrls = (words: readonly VocabularyEntry[]): string[] => {
       for (const key of new Set(keys)) {
         if (!key || bundledClips.has(key) || !packHasClip(level, key)) continue;
         for (const voice of VOICES) {
-          const actualVoice = voice === 'c' && !mainlandClips.has(key) ? 'f' : voice;
+          const actualVoice = clipVoice(voice, key);
           urls.add(`${root}audio/${actualVoice}/${key}.mp3`);
         }
       }

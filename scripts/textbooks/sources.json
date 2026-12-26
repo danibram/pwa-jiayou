@@ -1,0 +1,410 @@
+[
+  {
+    "id": "mit-1",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char01.pdf",
+    "sha256": "622d43e514252238952f05834742025dfed39ca01ccc794a90de22b33261a35a",
+    "book": "mit"
+  },
+  {
+    "id": "mit-2",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char02.pdf",
+    "sha256": "735f04cfac8cc6855ef1cb93e61468743ebdf3c855cfae99dce6e28807e6f3ac",
+    "book": "mit"
+  },
+  {
+    "id": "mit-3",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char03.pdf",
+    "sha256": "2139679a62bb2a663ef03b38faab4b2acf746272d8ce285e5723f2fc5eea4be6",
+    "book": "mit"
+  },
+  {
+    "id": "mit-4",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char04.pdf",
+    "sha256": "2c4fc28a324f2e306f80482b19793bd2442283497ca713769aa3ce3134fee85d",
+    "book": "mit"
+  },
+  {
+    "id": "mit-5",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char05.pdf",
+    "sha256": "f70a19822d4d71056b11e5b651a301b566c5f3ed4782db08f6ece832fd6253b8",
+    "book": "mit"
+  },
+  {
+    "id": "mit-6",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char06.pdf",
+    "sha256": "e22589296261aa8dea2d258b16f3414f1ed2b0b51a6e106432149e786f702da3",
+    "book": "mit"
+  },
+  {
+    "id": "mit-7",
+    "format": "reading",
+    "url": "https://ocw.mit.edu/courses/res-21g-003-learning-chinese-a-foundation-course-in-mandarin-spring-2011/MITRES_21G_003S11_char07.pdf",
+    "sha256": "053672ba10179c7af7b398149833ff2e2b55c9423ec4eabd4630a57a879c4f05",
+    "book": "mit"
+  },
+  {
+    "id": "eoi-a1-1-1",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u1/ch_u1_t1_dialogos.pdf",
+    "sha256": "1c9470c470ad216e7532dfb2f3e10cde679f5b49793a487900b2d8c2998cda56",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-2-1",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u2/ch_u2_t1_dialogos.pdf",
+    "sha256": "51b0f6ea5effc086a64a08839435c6d79997a0d2793b22fb6d7798c52687d0da",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-2-2",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u2/ch_u2_t2_dialogos.pdf",
+    "sha256": "990c3bd933076b1ee3b33944282539ad0c2d01d08868e5e4f2912bdcc36b955b",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-2-3",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u2/ch_u2_t3_dialogos.pdf",
+    "sha256": "2ada7d0b1f01736a008c74009b3e637b392429e572263b7d2d12708218bc7c4e",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-2-4",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u2/ch_u2_t4_dialogos.pdf",
+    "sha256": "9d20c5a8c63212c7f76bbce45ed1a42637318dcc37bae5bb8ce9e8171b389daa",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-3-1",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u3/ch_u3_t1_dialogos.pdf",
+    "sha256": "9476fbace9485c913390e767df76a36eda3bac3a286dfb5de8dc408ff42f9d88",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-3-2",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u3/ch_u3_t2_dialogos.pdf",
+    "sha256": "092804569ec7519ffadcbb9726602512a451dbacbeaba10397d658b665bef2eb",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-3-3",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u3/ch_u3_t3_dialogos.pdf",
+    "sha256": "e3f566f9c7a564b61d47a72b532374aea068bfff68af886319497bf889c0c1ce",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a1-3-4",
+    "format": "parallel",
+    "url": "https://www.juntadeandalucia.es/educacion/permanente/materiales/chino1/pdf/u3/ch_u3_t4_dialogos.pdf",
+    "sha256": "4e5f46049424c641c606ae9a1ca59eb2bb75d29c15787fc398692a5cffd72bab",
+    "book": "eoi-a1"
+  },
+  {
+    "id": "eoi-a2-4-1",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/6a45d777-9be1-4d35-833f-c6a5d8d84c29/1/es-an_2013070413_9153145.zip/EOI_CHI_U4/EOI_CHI_U4/pdf/u4/ch_u4_t1_dialogos.pdf",
+    "sha256": "9fe6e71b633ed3844e8b74570aae2155ca35d6a600ff59d975442167606ab41c",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-4-2",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/6a45d777-9be1-4d35-833f-c6a5d8d84c29/1/es-an_2013070413_9153145.zip/EOI_CHI_U4/EOI_CHI_U4/pdf/u4/ch_u4_t2_dialogos.pdf",
+    "sha256": "dc95afe755dd00dbb22094b6bdf25583e0c203d07ee4eafe4c3dfc3f72e64274",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-4-3",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/6a45d777-9be1-4d35-833f-c6a5d8d84c29/1/es-an_2013070413_9153145.zip/EOI_CHI_U4/EOI_CHI_U4/pdf/u4/ch_u4_t3_dialogos.pdf",
+    "sha256": "dbb0c189e92228c3e781b4b651c92bbc50f5f4b3d40706a4d201d15da0f77a0b",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-4-4",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/6a45d777-9be1-4d35-833f-c6a5d8d84c29/1/es-an_2013070413_9153145.zip/EOI_CHI_U4/EOI_CHI_U4/pdf/u4/ch_u4_t4_dialogos.pdf",
+    "sha256": "5fe3dbe9cd7e057137941e437d7928dc4c5cd3fe2146e9eea6ce9e751c36edf2",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-5-1",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/eb57bbba-1b8a-4bd8-a840-3fed21e0e656/1/es-an_2013112513_9102942.zip/EOI_CH2_U5/pdf/u5/ch_u5_t1_dialogos.pdf",
+    "sha256": "e792736ce1ea7c8de150ab239027c0983db3f46c98ed3b82ae182b9217b38812",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-5-2",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/eb57bbba-1b8a-4bd8-a840-3fed21e0e656/1/es-an_2013112513_9102942.zip/EOI_CH2_U5/pdf/u5/ch_u5_t2_dialogos.pdf",
+    "sha256": "136eb7b018bcdb15e780baad039400b01d7ceb03bc4d5acc45eae16a8df45d8c",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-5-3",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/eb57bbba-1b8a-4bd8-a840-3fed21e0e656/1/es-an_2013112513_9102942.zip/EOI_CH2_U5/pdf/u5/ch_u5_t3_dialogos.pdf",
+    "sha256": "ff71f921e89292a421600b6530f4104b5fe2e730649febd161463994b848eb65",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-5-4",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/eb57bbba-1b8a-4bd8-a840-3fed21e0e656/1/es-an_2013112513_9102942.zip/EOI_CH2_U5/pdf/u5/ch_u5_t4_dialogos.pdf",
+    "sha256": "38a59f6fb670f744a9bae1cd78d9d7075652bd8188e64c6ea670805542354266",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-6-1",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/0f8b0884-85f4-4352-84f3-bb894453b666/1/es-an_2013112513_9103005.zip/EOI_CH2_U6/pdf/u6/ch_u6_t1_dialogos.pdf",
+    "sha256": "cc8f1ec4ffb35945f8f370e712dbd487cb2dc179d12956d99d61436f1d3f08f0",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-6-2",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/0f8b0884-85f4-4352-84f3-bb894453b666/1/es-an_2013112513_9103005.zip/EOI_CH2_U6/pdf/u6/ch_u6_t2_dialogos.pdf",
+    "sha256": "9df124eadb89876db9a40e144b41d63a7b0898697e0d9eea14f702fc78d1fd60",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-6-3",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/0f8b0884-85f4-4352-84f3-bb894453b666/1/es-an_2013112513_9103005.zip/EOI_CH2_U6/pdf/u6/ch_u6_t3_dialogos.pdf",
+    "sha256": "c6354ee98c788682d75d652bfdab62cfacdeac21f1c66a0bcdbc1a8a165ecca2",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-a2-6-4",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/0f8b0884-85f4-4352-84f3-bb894453b666/1/es-an_2013112513_9103005.zip/EOI_CH2_U6/pdf/u6/ch_u6_t4_dialogos.pdf",
+    "sha256": "af2baf0822a493eae37859fc06cf75a977c9b6212dff8b5dc60edc5eb65066f1",
+    "book": "eoi-a2"
+  },
+  {
+    "id": "eoi-b1-7-1",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/3df320cd-6937-425b-9dd1-654b75391ac7/1/es-an_2015012913_9120912.zip/pdf/u1/ch_u1_t1_dialogos.pdf",
+    "sha256": "20324981df3e65a0e3645d98e99577c71699d1b89e4947670d4624503f2d9253",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-7-2",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/3df320cd-6937-425b-9dd1-654b75391ac7/1/es-an_2015012913_9120912.zip/pdf/u1/ch_u1_t2_dialogos.pdf",
+    "sha256": "b40a761b271913b1734267f95803d8c11a5a9f0417cfa30fbeebec3ebf581729",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-7-3",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/3df320cd-6937-425b-9dd1-654b75391ac7/1/es-an_2015012913_9120912.zip/pdf/u1/ch_u1_t3_dialogos.pdf",
+    "sha256": "c7804e28e866d02ad701998661760e2d436b4c6267923c08f0aa45200c5d5276",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-7-4",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/3df320cd-6937-425b-9dd1-654b75391ac7/1/es-an_2015012913_9120912.zip/pdf/u1/ch_u1_t4_dialogos.pdf",
+    "sha256": "2fd96aa3174b23a5d5087166d32bfc84fe9bea79341b5d489ec04fe340b576cb",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-8-1",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/400d418f-34fc-4adc-9f76-844f5f1c2606/1/es-an_2015040613_9111718.zip/EOI_CH3_U2/EOI_CH3_U2/pdf/u2/ch_u2_t1_dialogos.pdf",
+    "sha256": "e288f6e81325a7dc25fd477b93c007bb635f4126d45a1f8d9c58674dc3dd2d8f",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-8-2",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/400d418f-34fc-4adc-9f76-844f5f1c2606/1/es-an_2015040613_9111718.zip/EOI_CH3_U2/EOI_CH3_U2/pdf/u2/ch_u2_t2_dialogos.pdf",
+    "sha256": "4b191678fdfa6aabe8038059168df87db05d66eb7f5b8775b4b448f6b3b33ad1",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-8-3",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/400d418f-34fc-4adc-9f76-844f5f1c2606/1/es-an_2015040613_9111718.zip/EOI_CH3_U2/EOI_CH3_U2/pdf/u2/ch_u2_t3_dialogos.pdf",
+    "sha256": "bdcc3a5fa14a36cdb40c95938ef76aef5866e6ba53e655fffc6380eaf34dbe38",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-8-4",
+    "format": "parallel",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/400d418f-34fc-4adc-9f76-844f5f1c2606/1/es-an_2015040613_9111718.zip/EOI_CH3_U2/EOI_CH3_U2/pdf/u2/ch_u2_t4_dialogos.pdf",
+    "sha256": "a201c213d0bdbe87b320dd35cfc124d92b0d3fadd17714a1b22e180f96e0ee6a",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-9-1",
+    "format": "speaker",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/f5a1b338-bfdb-462c-ad76-d8d5ff519e8f/1/es-an_2017062812_9114522.zip/UNIDAD_9_TEMA_1.pdf",
+    "sha256": "b75ad7dfd3595d15c3a8360c0bdaddfea6a4e9568627ce3168f593a4830358ec",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-9-2",
+    "format": "speaker",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/832b7226-863b-4b45-bc17-731cbf2c1dba/1/es-an_2017062812_9114528.zip/UNIDAD_9_TEMA_2.pdf",
+    "sha256": "7005d5f01b9f34a8695928b8f4185bc896dceceae17bb01ff2219fd3269028c9",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-9-3",
+    "format": "speaker",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/1150f0ca-d8d9-4aab-9e58-d6589228a498/1/es-an_2017062812_9114534.zip/UNIDAD_9_TEMA_3.pdf",
+    "sha256": "44dc19cde64fb53b36306ddd5ce17a63770892395a072acd6d43adb0108cdd72",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "eoi-b1-9-4",
+    "format": "speaker",
+    "url": "https://edea.juntadeandalucia.es/bancorecursos/file/9f8162cd-c6ee-402f-97c5-94a740746c88/1/es-an_2017062812_9114541.zip/UNIDAD_9_TEMA_4.pdf",
+    "sha256": "ea304dbf7e150a7a73ec7cd98e84125e3fe30283756125f67b47968d5510cb55",
+    "book": "eoi-b1"
+  },
+  {
+    "id": "hong-1",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1t-SUKL1px9EQCo2-Zy1N7mV0oquZTs6m",
+    "sha256": "c4f2bfe0b946f1e4f579327248c61b144bbe440ec75dccab896e7ef53430c42b",
+    "book": "hong"
+  },
+  {
+    "id": "hong-2",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1qFbnVOEc7JErxSc_q0vKv-mQ2nocA7Ju",
+    "sha256": "1fccddc9fd7b71e98ffa6f8f10c1af9d984a9a49984e88397e08cccafec33123",
+    "book": "hong"
+  },
+  {
+    "id": "hong-3",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=10BIqDjDSplzVupNokEESiTPg9yIKybD8",
+    "sha256": "fa29f7809be29b52e666cd1f28e788247ca6b0279df60142e507c0f7e8c05483",
+    "book": "hong"
+  },
+  {
+    "id": "hong-4",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1ZkOQI2czs5lmZDUjC6gwT8fh_vWLmn6V",
+    "sha256": "9cc4082fbcff7126c27b27042135a476e51804695fb1a2e9605f74e7dba96c22",
+    "book": "hong"
+  },
+  {
+    "id": "hong-5",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1dEFWEKw6I89RKv_smN655xwVD5qv8NN2",
+    "sha256": "2a593b2d0824b99d94d7fedc19c5431855ff2200aa3ec39784e26965bd1e7902",
+    "book": "hong"
+  },
+  {
+    "id": "hong-6",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1rfaprWX-Av6zaZ5rx0snZ_EirkR-8OKt",
+    "sha256": "8642efabe2cab40956a04374da53ed8f16aa8e6f1f7bf5edcdac3462af36fc97",
+    "book": "hong"
+  },
+  {
+    "id": "hong-7",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1vJIifPpKRvDsTfJKLi2wraBmo1hcBDcL",
+    "sha256": "e6560c6e512ec97af088bb88303c3036440e4678640ccdb9e181b89e7734a13b",
+    "book": "hong"
+  },
+  {
+    "id": "hong-8",
+    "format": "dialogue",
+    "url": "https://drive.google.com/uc?export=download&id=1SXY1TA457vJ8osnPKR1iXvCU6nnJce9V",
+    "sha256": "56699f00655ac517e5e2c0ff485a572133af9d03ee7a24140ba3e7f700c6d6fa",
+    "book": "hong"
+  },
+  {
+    "id": "guide-1",
+    "format": "listening",
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK1.pdf",
+    "sha256": "c1682447f514406cf4008601ca02f65601f49aa6eeb95b3cb5d0a0cb50d67c1e",
+    "book": "hsk",
+    "level": 1,
+    "pages": [
+      16,
+      19
+    ]
+  },
+  {
+    "id": "exam-1",
+    "format": "listening",
+    "url": "https://admin.chinesetest.cn/userfiles/file/HSK/level1/H10901.pdf",
+    "sha256": "550263995e8882e75bca1ad90a3c8468226fbbe1139fbecd058a5fc1f9928e53",
+    "book": "hsk",
+    "level": 1,
+    "pages": [
+      11,
+      13
+    ]
+  },
+  {
+    "id": "guide-2",
+    "format": "listening",
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK2.pdf",
+    "sha256": "f0b8839358e405b5b2852a2b655e005b4684ad271879ad6f505fb01bc8e5a81c",
+    "book": "hsk",
+    "level": 2,
+    "pages": [
+      19,
+      26
+    ]
+  },
+  {
+    "id": "exam-2",
+    "format": "listening",
+    "url": "https://admin.chinesetest.cn/userfiles/file/HSK/level2/H20901.pdf",
+    "sha256": "61575a9aa25c564e0d7fe147d52c10da49581543ec597074701bce4a308affe9",
+    "book": "hsk",
+    "level": 2,
+    "pages": [
+      14,
+      17
+    ]
+  },
+  {
+    "id": "guide-3",
+    "format": "listening",
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/HSK3.pdf",
+    "sha256": "83ea0340f01eba535a9314df52ccc7a2a3f84beb13849ca506d946e4d1f1ef7e",
+    "book": "hsk",
+    "level": 3,
+    "pages": [
+      20,
+      25
+    ]
+  },
+  {
+    "id": "exam-3",
+    "format": "listening",
+    "url": "https://admin.chinesetest.cn/userfiles/file/HSK/level3/H31001.pdf",
+    "sha256": "fafdab23a1a63a7f571bf44fb8dd0df8907f7c20d4b0c0840fac1c2b8ac3194f",
+    "book": "hsk",
+    "level": 3,
+    "pages": [
+      15,
+      20
+    ]
+  }
+]

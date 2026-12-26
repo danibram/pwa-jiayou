@@ -2,13 +2,48 @@ import { dictionaryLists, dictionaryParts, type DictionaryList, type DictionaryM
 import { validateSnapshot, type ContentSnapshot } from './snapshot.ts';
 
 type ActionInput = Record<string, string | number>;
+interface Session { userId: string; name: string; role: string }
+interface SignInOptions {
+  passkey: boolean;
+  passkeySignup: boolean;
+  google: boolean;
+  password: boolean;
+  emailSignup: boolean;
+  verifiesEmail: boolean;
+}
+
 interface KonaeRuntime {
   actions: { call(name: string, input?: ActionInput): Promise<unknown> };
-  auth: { session(): Promise<{ userId: string; name: string; role: string }> };
+  auth: {
+    session(): Promise<Session>;
+    options?(): Promise<SignInOptions>;
+    signIn(options?: { returnTo: string }): Promise<void>;
+    signInWithGoogle(options?: { returnTo: string }): void;
+    signInWithPasskey(): Promise<Session>;
+    signUpWithPasskey(input: { name: string }): Promise<Session>;
+    signInWithPassword(input: { email: string; password: string }): Promise<Session>;
+    signUp(input: { email: string; password?: string }): Promise<{ status: 'signed-in'; session: Session } | { status: 'link-sent' }>;
+    managePasskeys?(): void;
+    signOut(): Promise<{ ok: boolean }>;
+  };
 }
 
 export const konaeRuntime = () =>
   (globalThis as typeof globalThis & { miniapp?: KonaeRuntime }).miniapp;
+
+export async function editorAccess(expectedUser?: string): Promise<'editor' | 'sign-in' | 'forbidden' | 'unavailable'> {
+  const runtime = konaeRuntime();
+  if (!runtime) return 'unavailable';
+  try {
+    const { userId, role } = await runtime.auth.session();
+    if (!userId || userId === 'anonymous' || role === 'anonymous') return 'sign-in';
+    if (expectedUser && expectedUser !== userId) return 'forbidden';
+    const rows = await runtime.actions.call('dictionary.editor');
+    return Array.isArray(rows) && rows.length === 1 && rows[0]?.user_id === userId ? 'editor' : 'forbidden';
+  } catch {
+    return 'unavailable';
+  }
+}
 
 const record = (value: unknown): value is Record<string, unknown> => (
   !!value && typeof value === 'object' && !Array.isArray(value)

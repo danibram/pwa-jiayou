@@ -1,3 +1,5 @@
+import { openProfile } from './profiles';
+
 /**
  * The only module that touches localStorage. Every method throws when the browser does, so each
  * caller keeps its own policy: a store that must not overwrite unreadable data needs to know a
@@ -12,7 +14,7 @@ export interface KeyValueStore {
 }
 
 // Reads `localStorage` on each call, so a test that swaps or spies on it sees every access.
-export const storage: KeyValueStore = {
+export const deviceStorage: KeyValueStore = {
   read: (key) => localStorage.getItem(key),
   write: (key, value) => localStorage.setItem(key, value),
   remove: (key) => localStorage.removeItem(key),
@@ -31,3 +33,6 @@ export const createMemoryKeyValue = (entries: Record<string, string> = {}): KeyV
     keys: (prefix) => [...items.keys()].filter((key) => key.startsWith(prefix)),
   };
 };
+
+export const profile = openProfile(deviceStorage);
+export const storage = profile.storage;

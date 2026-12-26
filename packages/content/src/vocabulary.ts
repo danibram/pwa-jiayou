@@ -8,6 +8,8 @@ export interface VocabularyExample {
   spanish: string;
   /** The sentence's reading, words separated by spaces. Older sentences have none. */
   pinyin?: string;
+  /** Words read in this sentence without teaching a separate card for them. */
+  context?: string[];
 }
 
 /** A sentence with its Chinese and Spanish filled in; pinyin, when present, is text too. */
@@ -15,7 +17,8 @@ export const isVocabularyExample = (value: unknown): value is VocabularyExample 
   if (!value || typeof value !== 'object') return false;
   const row = value as Record<string, unknown>;
   return typeof row.chinese === 'string' && !!row.chinese.trim() && typeof row.spanish === 'string' && !!row.spanish.trim() &&
-    (row.pinyin === undefined || (typeof row.pinyin === 'string' && !!row.pinyin.trim()));
+    (row.pinyin === undefined || (typeof row.pinyin === 'string' && !!row.pinyin.trim())) &&
+    (row.context === undefined || (Array.isArray(row.context) && row.context.every((piece) => typeof piece === 'string' && /^\p{Script=Han}+$/u.test(piece))));
 };
 
 /**

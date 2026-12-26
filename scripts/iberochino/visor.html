@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IberoChino · Ejemplos para Jiayou</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f8f6ef;color:#183737;font:16px/1.5 system-ui;max-width:1080px;padding:32px 5%}
+h1{font:500 clamp(30px,5vw,46px) Georgia,serif;margin:8px 0}
+small,a{color:#146258}small{font-size:13px;font-weight:600;letter-spacing:.04em}
+header p{max-width:720px;color:#425657;margin:8px 0 20px}
+nav{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#f8f6ef;padding:10px 0;border-bottom:1px solid #bdcbc3}
+select,input{font:inherit;background:white;color:inherit;min-width:0;max-width:100%;border:1px solid #9faeaa;padding:10px;border-radius:6px}
+input{flex:1 1 200px}#count{margin:14px 0;font-size:15px}
+article{border-top:1px solid #d5dad3;padding:18px 0;overflow-wrap:anywhere}
+article a{float:right;font-size:14px}h2{font:500 24px/1.5 system-ui;margin:6px 0}
+p{margin:4px 0}.py{color:#526a6b}.warning{color:#963d19}
+@media(max-width:620px){body{padding:18px}nav>*{flex:1 1 auto}article a{float:none;display:block}}
+</style>
+<header>
+<small>JIAYOU · IBEROCHINO</small>
+<h1>Ejemplos por lección</h1>
+<p>Las novedades se comparan con la primera extracción de IberoChino. El nivel corresponde al curso. Las traducciones proceden de las lecciones y pueden contener errores.</p>
+<a href="lecciones.csv">Resumen por lección</a> · <a href="nuevas.csv">Ejemplos nuevos</a> · <a href="ejercicios.csv">Ejercicios</a> · <a href="parrafos.csv">Notas completas</a>
+</header>
+<nav>
+<select id="type" aria-label="Sección"></select>
+<select id="lesson" aria-label="Lección"><option value="">Todas las lecciones</option></select>
+<input type="search" id="search" placeholder="Chino, pinyin o español" aria-label="Buscar">
+</nav>
+<div id="count" aria-live="polite"></div>
+<main></main>
+<script>
+const {summary,phrases,notes,words,segments}=/*DATA*/;
+const $=s=>document.querySelector(s);
+const groups={
+ 'Nuevas de gramática':notes.filter(n=>n.status==='nueva'),
+ 'Frases y expresiones':phrases,
+ 'Segmentos con contexto':segments,
+ 'Solo pinyin y fragmentos en pinyin':notes.filter(n=>!n.zh),
+ 'Todos los ejemplos y estructuras':notes,
+ 'Expresiones del vocabulario':words.filter(w=>w.kind==='expresión breve'),
+ 'Todo el vocabulario':words
+};
+for(const [title,list] of Object.entries(groups)) $('#type').add(new Option(title+' · '+list.length,title));
+for(const r of summary) $('#lesson').add(new Option('Nivel '+r.level+' · Lección '+r.lesson,r.lesson));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\p{M}\s]/gu,'');
+function render(){
+  const query=norm($('#search').value), lesson=$('#lesson').value;
+  const list=groups[$('#type').value].filter(r=>(!lesson||r.lesson===Number(lesson))&&
+    norm([r.zh,r.py,r.es,r.patterns,r.context,r.originalPy,r.originalEs].join(' ')).includes(query));
+  $('#count').textContent=list.length+' resultados';
+  const main=$('main');
+  main.replaceChildren();
+  for (const r of list){
+    const article=document.createElement('article');
+    const add=(tag,str,cls='')=>{
+      const el=document.createElement(tag);
+      el.textContent=str;el.className=cls;article.append(el);return el;
+    };
+    const a=add('a','Abrir en IberoChino ↗');
+    a.href=r.source;a.target='_blank';a.rel='noreferrer';
+    add('small',['Lección '+r.lesson,r.block?'Bloque '+r.block+' · Párrafo '+r.n:'Fila '+r.n,r.kind||'Segmento '+r.order,r.status].filter(Boolean).join(' · '));
+    add('h2',r.zh||r.py).lang='zh';
+    if(r.py&&r.zh) add('p',r.py,'py');
+    if(r.es) add('p',r.es);
+    if(r.context){
+      add('p','Fila completa · '+r.context);
+      add('p',r.originalPy,'py');add('p',r.originalEs);
+    }
+    if(r.patterns) add('small','Patrones posibles · '+r.patterns);
+    if(r.matches) add('p','Coincide con un ejemplo de Jiayou · '+r.matches);
+    if(r.warning) add('p',r.warning,'warning');
+    main.append(article);
+  }
+}
+$('nav').addEventListener('input',render);
+render();
+</script>
+</html>

@@ -114,7 +114,12 @@ describe('word content revision', () => {
     expect(canonicalWord(raw('word-4e0d-5ba2-6c14-bu4-ke4-qi5'))).toContain('"bú kè qi"');
     expect(canonicalWord(raw('word-4e00-5b9a-yi-ding4'))).toContain('"yí dìng"');
     expect(wordRevision(raw('word-4e0d-5ba2-6c14-bu4-ke4-qi5'))).toBe('w1:e62e1d9bf9d64545');
-    expect(wordRevision(raw('word-4e00-5b9a-yi-ding4'))).toBe('w1:7d9822febd40f968');
+    const yiding = raw('word-4e00-5b9a-yi-ding4');
+    expect(wordRevision(yiding)).toBe('w1:16ea405d769d7599');
+    expect(wordRevision({ ...yiding, senses: [
+      { pos: 'adverbio', text: 'seguramente' },
+      { pos: 'adverbio', text: 'necesariamente' },
+    ] })).toBe('w1:7d9822febd40f968');
   });
 });
 
@@ -187,7 +192,14 @@ describe('bundled catalog', () => {
     // Content v5 revises the Spanish, readings and examples of HSK 4 to 6 characters.
     // Content v6 revises HSK 5 and 6 characters and vocabulary.
     // Content v13 adds 44 words to Extra. Every earlier revision stays the same.
-    expect(hash64(lines.join('\n'))).toBe('719e6fa351cb162a');
+    // Content v14 corrects the readings of ten HSK 4 words and one HSK 6 word.
+    // Human review (HSK 2): 药 traditional 葯 -> 藥.
+    // Human review (HSK 2): 长 card adds largo (cháng) alongside zhǎng.
+    // Human review (HSK 3): 草 traditional 艸 -> 草.
+    // Content v19 revises 15 words. Only the secondary category of 圈 changes, so 14 revisions change.
+    // Content v20 changes 392 words and the short gloss of 着. Only secondary notes change on 19 of them.
+    // Content v21 revises 866 words. The client revision changes for 831 of them.
+    expect(hash64(lines.join('\n'))).toBe('9235a409c3a406b1');
   });
 });
 

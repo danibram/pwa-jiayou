@@ -11,6 +11,7 @@ export function betaPackage(production, source) {
   config.slug = 'jiayou-beta';
   config.name = 'Jiāyóu beta';
   config.visibility = 'private';
+  config.signInMethods = ['password'];
   config.signupPolicy = { mode: 'invitation', allowlist: [] };
   const actions = Object.fromEntries(queries.map(name =>
     [name, { ...source.actions[name], access: 'authenticated' }]));

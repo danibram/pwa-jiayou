@@ -14,6 +14,7 @@ export interface LearningBackupProps {
   replaceBackup(raw: string): Promise<BackupWriteResult>;
   /** Name of the downloaded file. */
   fileName?: string;
+  mergeOnly?: boolean;
 }
 
 /** Errors listed before the rest are summed up, so a broken file does not fill the screen. */
@@ -133,7 +134,7 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
 
   return (
     <section class="sheet mt-2 p-4" aria-label="Copia de seguridad">
-      <p class="text-sm leading-relaxed text-ink-soft">Tu progreso solo está en este navegador. Si cambias de móvil o borras sus datos, se pierde. Guarda un archivo de vez en cuando y ábrelo desde aquí en el otro dispositivo.</p>
+      <p class="text-sm leading-relaxed text-ink-soft">{props.mergeOnly ? 'Tu cuenta guarda el progreso cuando tienes conexión. Puedes combinar una copia con lo que ya tienes.' : 'Tu progreso solo está en este navegador. Si cambias de móvil o borras sus datos, se pierde. Guarda un archivo de vez en cuando y ábrelo desde aquí en el otro dispositivo.'}</p>
       <p class="mt-2 text-sm leading-relaxed text-ink-soft">El archivo lleva tu progreso, tus niveles, tus listas, tus Favoritas y tu ritmo de estudio.</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void download()}>Guardar una copia</button>
@@ -160,7 +161,9 @@ const LearningBackup: Component<LearningBackupProps> = (props) => {
                 <div class="mt-2 flex flex-wrap gap-2">
                   <Show when={!file().empty}>
                     <button type="button" class="btn-ink h-11 px-4 text-sm" disabled={busy()} onClick={() => void write(false)}>Combinar con mi progreso</button>
-                    <button type="button" class="btn-quiet h-11 px-4 text-sm" disabled={busy()} onClick={() => setConfirmReplace(true)}>Reemplazar progreso</button>
+                    <Show when={!props.mergeOnly}>
+                      <button type="button" class="btn-quiet h-11 px-4 text-sm" disabled={busy()} onClick={() => setConfirmReplace(true)}>Reemplazar progreso</button>
+                    </Show>
                   </Show>
                   <button type="button" class="btn-quiet h-11 px-4 text-sm" onClick={cancel}>Cancelar</button>
                 </div>

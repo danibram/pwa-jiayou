@@ -1,0 +1,1293 @@
+n	revisor	carácter	pinyin	línea	estructura original	funciones	piezas	pistas	trazos	nota
+1	D	的	de	4867	⿰白勺	sp	白勺	blanco/sháo	00000111	serie histórica de 勺 en Zhengzhang
+2	D	一	yī	41	？	-				un solo trazo horizontal
+3	D	是	shì	3096	⿱日疋	vv	日𤴓	sol/variante de 正	000011111	desglose gráfico de la forma simplificada
+4	D	不	bù	52	⿱一？	-				los trazos bajo la horizontal no forman otra pieza clara
+5	D	了	le	132	⿱乛亅	-				los dos ganchos forman una sola grafía
+6	D	人	rén	169	？	-				forma simple de persona
+7	D	有	yǒu	3185	⿸？月	vv	𠂇月	mano/forma de luna	001111	desglose gráfico de la forma simplificada
+8	D	我	wǒ	2572	⿰扌戈	vv	扌戈	mano/alabarda	0100111	desglose gráfico de la forma simplificada
+9	D	他	tā	192	⿰亻也	sp	亻也	persona/yě	00111	serie histórica de 也 en Zhengzhang
+10	D	这	zhè	7813	⿺辶文	vv	辶文	camino/escritura	1111000	desglose gráfico de la forma simplificada
+11	D	个	gè	76	⿱人丨	vv	人丨	persona/línea vertical	001	desglose gráfico de la forma simplificada
+12	D	中	zhōng	79	⿻口丨	vv	口丨	boca/línea vertical	0001	desglose gráfico de la forma simplificada
+13	D	来	lái	3229	⿻未丷	vv	未丷	aún no/dos puntos	0110000	desglose gráfico de la forma simplificada
+14	D	上	shàng	49	⿱⺊一	vv	⺊一	trazo en ángulo/línea horizontal	001	desglose gráfico de la forma simplificada
+15	D	大	dà	1546	⿻一人	-				figura de una persona con los brazos abiertos
+16	D	国	guó	1309	⿴囗玉	sv	囗玉	recinto/jade	00111110	desglose gráfico de la forma simplificada
+17	D	时	shí	3069	⿰日寸	sv	日寸	día/pulgada china	0000111	日 apunta al tiempo y 寸 queda de la simplificación de 時
+18	D	出	chū	590	⿱屮凵	vv	屮凵	brote/marco abierto	00011	desglose gráfico de la forma simplificada
+19	D	会	huì	229	⿱人云	vv	人云	persona/nube	001111	desglose gráfico de la forma simplificada
+20	D	你	nǐ	273	⿰亻尔	sp	亻尔	persona/ěr	0011111	serie histórica de 尔 en Zhengzhang
+21	D	对	duì	1844	⿰又寸	vv	又寸	otra vez/pulgada china	00111	desglose gráfico de la forma simplificada
+22	D	生	shēng	4666	⿻一土	-				el brote y la base comparten trazos
+23	D	能	néng	6052	⿰⿱厶⺼⿱匕匕	vvvv	厶⺼匕匕	privado/carne/cuchara/cuchara	0011112233	desglose gráfico de la forma simplificada
+24	D	子	zi	1745	⿻了一	-				figura simple de un niño
+25	D	那	nà	7938	⿰⿹？？阝	vv	𭃂阝	cuchillo con dos líneas/ciudad	000011	desglose gráfico de la forma simplificada
+26	D	下	xià	50	⿱一卜	vv	一卜	línea horizontal/adivinar	011	desglose gráfico de la forma simplificada
+27	D	年	nián	2117	⿻干？	-				la forma actual no conserva dos piezas distinguibles
+28	D	后	hòu	898	⿸？口	vvv	⺁一口	dos trazos oblicuos/línea horizontal/boca	001222	desglose gráfico de la forma simplificada
+29	D	作	zuò	269	⿰亻乍	sp	亻乍	persona/zhà	0011111	pista fonética en la forma actual
+30	D	里	lǐ	8079	⿱田土	ss	田土	campo/tierra	0000111	田 y 土 comparten una horizontal que el dibujo asigna a 土
+31	D	家	jiā	1811	⿱宀豕	sv	宀豕	techo/cerdo	0001111111	la función fonética de 豕 es discutida
+32	D	多	duō	1539	⿱夕夕	vv	夕夕	atardecer/atardecer	000111	desglose gráfico de la forma simplificada
+33	D	么	me	98	⿱丿厶	vv	丿厶	trazo oblicuo/privado	011	desglose gráfico de la forma simplificada
+34	D	去	qù	837	⿱土厶	vv	土厶	tierra/privado	00011	desglose gráfico de la forma simplificada
+35	D	学	xué	1762	⿱⿱⺍冖子	vvs	⺍冖子	tres puntos/cubierta/niño	00011222	desglose gráfico de la forma simplificada
+36	D	同	tóng	896	⿵凡口	vvv	冂一口	marco/línea horizontal/boca	001222	desglose gráfico de la forma simplificada
+37	D	现	xiàn	4549	⿰王见	sp	王见	jade/jiàn	00001111	pista fonética en la forma actual
+38	D	没	méi	3785	⿰氵殳	vv	氵殳	agua/arma	0001111	segunda revisión de la forma simplificada
+39	D	面	miàn	8723	⿱？？	vv	丆囬	línea y trazo oblicuo/marco con trazos interiores	001111111	desglose gráfico de la forma simplificada
+40	D	看	kàn	4931	⿱手目	ss	手目	mano/ojo	000011111	combinación de significados
+41	D	天	tiān	1547	⿱一大	vv	一大	línea horizontal/grande	0111	desglose gráfico de la forma simplificada
+42	D	分	fēn	600	⿱八刀	ss	八刀	separar/cuchillo	0011	combinación de significados
+43	D	好	hǎo	1595	⿰女子	ss	女子	mujer/niño	000111	combinación de significados
+44	D	小	xiǎo	1862	⿻亅八	-				los dos puntos y el gancho forman un signo simple
+45	D	些	xiē	148	⿱此二	vv	此二	este/dos	00000011	segunda revisión de la forma simplificada
+46	D	她	tā	1593	⿰女也	sv	女也	mujer/también	000111	la analogía con 他 no prueba que 也 aporte el sonido moderno
+47	D	本	běn	3201	⿻木一	ss	木一	árbol/marca de la raíz	00001	combinación de significados
+48	D	前	qián	642	⿱⿱丷一刖	vvvv	丷一月刂	dos puntos/línea horizontal/luna/cuchillo	001222233	desglose gráfico de la forma simplificada
+49	D	开	kāi	2190	⿱一廾	vv	一廾	línea horizontal/dos manos	0111	desglose gráfico de la forma simplificada
+50	D	机	jī	3208	⿰木几	sp	木几	madera/jī	000011	pista fonética en la forma actual
+51	D	十	shí	761	⿻一丨	-				cruz simple de dos trazos
+52	D	工	gōng	2045	⿱一丄	-				forma simple de herramienta
+53	D	明	míng	3080	⿰日月	ss	日月	sol/luna	00001111	combinación de significados
+54	D	三	sān	48	⿱一二	-				tres líneas que representan el número
+55	D	关	guān	508	⿱丷天	vv	丷天	dos puntos/cielo	001111	desglose gráfico de la forma simplificada
+56	D	点	diǎn	4247	⿱占灬	vv	占灬	ocupar/cuatro puntos	000001111	segunda revisión de la forma simplificada
+57	D	高	gāo	9107	⿳亠口冋	vvv	亠口冋	tapa/boca/marco con boca	0011122222	desglose gráfico de la forma simplificada
+58	D	见	jiàn	7029	⿵冂儿	vv	冂儿	marco/piernas	0011	desglose gráfico de la forma simplificada
+59	D	什	shén	174	⿰亻十	sv	亻十	persona/diez	0011	la lectura shén en 什么 difiere de shí
+60	D	二	èr	136	⿱一一	-				dos líneas que representan el número
+61	D	果	guǒ	3256	⿱田木	vv	田木	campo/árbol	00001111	la vertical central recorre las dos piezas
+62	D	西	xī	7009	⿻兀囗	vv	兀囗	elevado/recinto	011001	desglose gráfico de la forma simplificada
+63	D	月	yuè	3184	⿵冂二	-				forma simple de la luna
+64	D	话	huà	7271	⿰讠舌	sv	讠舌	habla/lengua	00111111	el origen de la parte derecha de 話 admite distintas interpretaciones
+65	D	回	huí	1293	⿴囗口	vv	囗口	recinto/boca	001110	desglose gráfico de la forma simplificada
+66	D	老	lǎo	5911	⿱耂匕	vv	耂匕	anciano/cuchara	000011	desglose gráfico de la forma simplificada
+67	D	先	xiān	482	⿱⿰？土儿	vv	⺧儿	parte superior de 告/piernas	000011	desglose gráfico de la forma simplificada
+68	D	儿	ér	474	⿰丿乚	-				dos trazos que representan las piernas
+69	D	东	dōng	65	⿻七小	vv	七小	siete/pequeño	00111	desglose gráfico de la forma simplificada
+70	D	水	shuǐ	3726	⿻亅？	-				los trazos laterales del agua no forman otra pieza
+71	D	名	míng	897	⿸夕口	ss	夕口	anochecer/boca	000111	combinación de significados
+72	D	几	jǐ	576	⿰丿乙	-				forma simple de una mesita
+73	D	系	xì	5532	⿱丿糸	vv	丿糸	trazo oblicuo/hilo	0111111	desglose gráfico de la forma simplificada
+74	D	气	qì	3702	⿱亻？	-				forma simple del aire
+75	D	女	nǚ	1589	？	-				figura simple de una mujer
+76	D	四	sì	1291	⿴囗儿	vv	囗儿	recinto/piernas	00110	desglose gráfico de la forma simplificada
+77	D	电	diàn	4684	⿻曰乚	vv	曰乚	decir/gancho	00001	desglose gráfico de la forma simplificada
+78	D	少	shǎo	1863	⿱小丿	vv	小丿	pequeño/trazo oblicuo	0001	desglose gráfico de la forma simplificada
+79	D	太	tài	1548	⿵大丶	vv	大丶	grande/punto	0001	desglose gráfico de la forma simplificada
+80	D	再	zài	528	⿱一冉	vv	一冉	línea horizontal/gradualmente	011111	desglose gráfico de la forma simplificada
+81	D	做	zuò	395	⿰亻故	sv	亻故	persona/causa	00111111111	desglose gráfico de la forma simplificada
+82	D	五	wǔ	143	⿴二？	-				los trazos centrales no forman una pieza independiente
+83	D	书	shū	121	⿻？丨	-				la forma cursiva simplificada une los trazos del libro
+84	D	听	tīng	919	⿰口斤	sv	口斤	boca/hacha	0001111	la forma simplificada no conserva el desglose de 聽
+85	D	住	zhù	258	⿰亻主	sp	亻主	persona/zhǔ	0011111	pista fonética en la forma actual
+86	D	北	běi	738	⿰？匕	-				la figura izquierda es una forma invertida sin pieza clara
+87	D	觉	jué	7036	⿳⺍冖见	vvs	⺍冖见	tres puntos/cubierta/ver	000112222	desglose gráfico de la forma simplificada
+88	D	师	shī	2070	⿰刂帀	vv	刂帀	cuchillo/rodear	001111	desglose gráfico de la forma simplificada
+89	D	今	jīn	183	⿱人？	vvv	人丶乛	persona/punto/gancho horizontal	0012	desglose gráfico de la forma simplificada
+90	D	候	hòu	366	⿰亻矦	vv	侯丨	marqués/trazo vertical intercalado	0010000000	el tercer trazo distingue 候 de 侯
+91	D	飞	fēi	8881	⿻？？	-				forma simple de alas en vuelo
+92	D	车	chē	7728	⿻七十	vv	七十	siete/diez	0011	desglose gráfico de la forma simplificada
+93	D	服	fú	3188	⿰月⿸卩又	vvv	月卩又	luna/sello/otra vez	00001122	desglose gráfico de la forma simplificada
+94	D	字	zì	1750	⿱宀子	sp	宀子	techo/zǐ	000111	pista fonética en la forma actual
+95	D	爱	ài	4375	⿱⿱爫冖友	vvv	爫冖友	garra/cubierta/amigo	0000112222	desglose gráfico de la forma simplificada
+96	D	商	shāng	1089	⿱⿱亠丷冏	vvv	亠丷冏	tapa/dos puntos/marco con boca y dos trazos	00112222222	desglose gráfico de la forma simplificada
+97	D	九	jiǔ	116	⿻丿乙	-				forma simple de dos trazos
+98	D	写	xiě	538	⿱冖与	vv	冖与	cubierta/con	00111	desglose gráfico de la forma simplificada
+99	D	八	bā	502	？	-				dos trazos abiertos
+100	D	六	liù	504	⿱亠八	vv	亠八	tapa/ocho	0011	desglose gráfico de la forma simplificada
+101	D	医	yī	756	⿷匸矢	vv	匚矢	caja abierta/flecha	0111110	segunda revisión de la forma simplificada
+102	D	号	hào	881	⿱口丂	vv	口丂	boca/gancho bajo una línea	00011	segunda revisión de la forma simplificada
+103	D	七	qī	44	⿻一乚	-				forma simple de dos trazos
+104	D	兴	xìng	509	⿳⺍一八	vvv	⺍一八	tres puntos/línea horizontal/ocho	000122	desglose gráfico de la forma simplificada
+105	D	京	jīng	161	⿳亠口小	vvv	亠口小	tapa/boca/pequeño	00111222	desglose gráfico de la forma simplificada
+106	D	米	mǐ	5479	⿻丷木	vv	丷木	dos puntos/árbol	001111	desglose gráfico de la forma simplificada
+107	D	客	kè	1799	⿱宀各	sp	宀各	techo/gè	000111111	pista fonética en la forma actual
+108	D	友	yǒu	847	⿸？又	ss	𠂇又	mano/mano	0011	dos manos, sin atribuirles una función fonética
+109	D	热	rè	4273	⿱执灬	vs	执灬	sujetar/fuego	0000001111	segunda revisión de la forma simplificada
+110	D	坐	zuò	1353	⿻从土	sss	人人土	persona/persona/tierra	0011222	combinación de significados
+111	D	脑	nǎo	6063	⿰⺼⿱亠凶	svv	⺼亠凶	carne/tapa/feroz	0000112222	desglose gráfico de la forma simplificada
+112	D	喜	xǐ	1138	⿱壴口	ss	壴口	tambor/boca	000000000111	combinación de significados
+113	D	习	xí	119	⿹？冫	vv	𠃌冫	gancho doblado/dos puntos	011	desglose gráfico de la forma simplificada
+114	D	欢	huān	3587	⿰又欠	vv	又欠	otra vez/bostezar	001111	desglose gráfico de la forma simplificada
+115	D	汉	hàn	3740	⿰氵又	sv	氵又	agua/otra vez	00011	desglose gráfico de la forma simplificada
+116	D	衣	yī	6902	⿱亠？	-				forma simple de una prenda
+117	D	读	dú	7300	⿰讠卖	sv	讠卖	habla/vender	0011111111	desglose gráfico de la forma simplificada
+118	D	买	mǎi	123	⿱乛头	vv	乛头	gancho horizontal/cabeza	011111	desglose gráfico de la forma simplificada
+119	D	岁	suì	1932	⿱山夕	vs	山夕	montaña/atardecer	000111	desglose gráfico de la forma simplificada
+120	D	亮	liàng	163	⿳亠口⿱冖几	vvvv	亠口冖几	tapa/boca/cubierta/mesa baja	001112233	desglose gráfico de la forma simplificada
+121	D	朋	péng	3187	⿰月月	vv	月月	luna/luna	00001111	desglose gráfico de la forma simplificada
+122	D	雨	yǔ	8670	⿻帀？	-				la figura de la lluvia incluye cuatro gotas sueltas
+123	D	午	wǔ	767	⿻丿干	vv	丿干	trazo oblicuo/seco	0111	desglose gráfico de la forma simplificada
+124	D	桌	zhuō	3342	⿱卓木	vvs	⺊日木	trazo en ángulo/sol/madera	0011112222	desglose gráfico de la forma simplificada
+125	D	茶	chá	6354	⿱艹⿱人木	svv	艹人木	planta/persona/árbol	000112222	la parte superior clasifica el té como planta
+126	D	租	zū	5217	⿰禾且	sp	禾且	cereal/qiě	0000011111	serie histórica de 且 en Zhengzhang
+127	D	为	wèi	89	⿻丶⿴力丶	vvv	丶力丶	punto/fuerza/punto	0112	desglose gráfico de la forma simplificada
+128	D	以	yǐ	202	⿰？人	-				los trazos de la izquierda no forman una pieza clara
+129	D	要	yào	7011	⿱覀女	vv	覀女	variante de oeste/mujer	000000111	desglose gráfico de la forma simplificada
+130	D	就	jiù	1881	⿰京尤	vv	京尤	capital/especialmente	000000001111	segunda revisión de la forma simplificada
+131	D	可	kě	874	⿻丁口	vv	丁口	clavo/boca	01110	segunda revisión de la forma simplificada
+132	D	也	yě	118	⿻？乚	-				forma simple de tres trazos unidos
+133	D	得	dé	2278	⿰彳⿱旦寸	vvv	彳旦寸	paso/amanecer/pulgada china	00011111222	desglose gráfico de la forma simplificada
+134	D	着	zhe	4956	⿸羊目	vv	羊目	oveja/ojo	00000011111	desglose gráfico de la forma simplificada
+135	D	过	guò	7804	⿺辶寸	vv	辶寸	camino/pulgada china	111000	desglose gráfico de la forma simplificada
+136	D	所	suǒ	2601	⿰户斤	sp	斤户	hacha/hù	11110000	el Shuowen atribuye a 戶 el sonido
+137	D	事	shì	135	⿻⿳一口彐亅	vvvv	一口彐亅	línea horizontal/boca/mano/gancho vertical	01112223	desglose gráfico de la forma simplificada
+138	D	经	jīng	5726	⿰纟⿱？工	sp	纟𢀖	hilo/jīng	00011111	forma simplificada de 巠
+139	D	动	dòng	686	⿰云力	vs	云力	nube/fuerza	000011	desglose gráfico de la forma simplificada
+140	D	还	hái	7812	⿺辶不	vv	辶不	camino/no	1111000	desglose gráfico de la forma simplificada
+141	D	但	dàn	252	⿰亻旦	sp	亻旦	persona/dàn	0011111	pista fonética en la forma actual
+142	D	因	yīn	1295	⿴囗大	vv	囗大	recinto/grande	001110	desglose gráfico de la forma simplificada
+143	D	从	cóng	187	⿰人人	ss	人人	persona/persona	0011	combinación de significados
+144	D	日	rì	3057	⿴口一	-				figura simple del sol
+145	D	意	yì	2472	⿱音心	vs	音心	sonido/corazón	0000000001111	segunda revisión de la forma simplificada
+146	D	它	tā	1778	⿱宀匕	vv	宀匕	techo/cuchara	00011	desglose gráfico de la forma simplificada
+147	D	长	zhǎng	8462	⿻？一	-				la simplificación funde los trazos de 長
+148	D	第	dì	5353	⿱⺮弟	sv	⺮𢎨	bambú/parte inferior de 弟	00000011111	desglose gráfico de la forma simplificada
+149	D	公	gōng	503	⿱八厶	vv	八厶	ocho/privado	0011	desglose gráfico de la forma simplificada
+150	D	已	yǐ	2054	？	-				forma simple de tres trazos
+151	D	正	zhèng	3614	⿱一止	vv	一止	línea horizontal/detenerse	01111	desglose gráfico de la forma simplificada
+152	D	外	wài	1536	⿰夕卜	vv	夕卜	atardecer/adivinar	00011	desglose gráfico de la forma simplificada
+153	D	两	liǎng	70	⿱一⿻冂从	vvv	一冂从	línea horizontal/marco/seguir	0112222	desglose gráfico de la forma simplificada
+154	D	间	jiān	8516	⿵门日	vv	门日	puerta/sol	0001111	desglose gráfico de la forma simplificada
+155	D	最	zuì	3181	⿱日取	vv	日取	sol/tomar	000011111111	desglose gráfico de la forma simplificada
+156	D	手	shǒu	2609	？	-				forma simple de la mano
+157	D	体	tǐ	261	⿰亻本	sv	亻本	persona/raíz	0011111	desglose gráfico de la forma simplificada
+158	D	等	děng	5365	⿱⺮寺	sp	⺮寺	bambú/sì	000000111111	serie histórica de 寺 en Zhengzhang
+159	D	新	xīn	3034	⿰亲斤	vv	亲斤	pariente/hacha	0000000001111	desglose gráfico de la forma simplificada
+160	D	身	shēn	7672	？	-				figura simple del cuerpo
+161	D	表	biǎo	6905	⿱毛衣	vv	龶𧘇	tres líneas con una vertical/parte inferior de 衣	00001111	desglose gráfico de la forma simplificada
+162	D	次	cì	3586	⿰冫欠	vv	冫欠	dos puntos/bostezar	001111	desglose gráfico de la forma simplificada
+163	D	门	mén	8505	⿰⿱丶丨？	-				contorno simplificado de la puerta
+164	D	教	jiào	2993	⿰孝攵	vv	孝攵	respeto filial/golpear	00000001111	segunda revisión de la forma simplificada
+165	D	比	bǐ	3677	⿰匕匕	vv	匕匕	cuchara/cuchara	0011	desglose gráfico de la forma simplificada
+166	D	员	yuán	950	⿱口贝	vv	口贝	boca/concha	0001111	desglose gráfico de la forma simplificada
+167	D	真	zhēn	4937	⿱直几	vv	十具	diez/utensilio	0011111111	desglose gráfico de la forma simplificada
+168	D	走	zǒu	7532	⿱土止	vv	土龰	tierra/pie	0001111	desglose gráfico de la forma simplificada
+169	D	条	tiáo	3228	⿱夂木	vv	夂木	paso/árbol	0001111	desglose gráfico de la forma simplificada
+170	D	别	bié	621	⿰另刂	vv	另刂	otro/cuchillo	0000011	desglose gráfico de la forma simplificada
+171	D	报	bào	2657	⿰扌⿸卩又	svv	扌卩又	mano/sello/otra vez	0001122	desglose gráfico de la forma simplificada
+172	D	务	wù	682	⿱夂力	vs	夂力	paso/fuerza	00011	desglose gráfico de la forma simplificada
+173	D	场	chǎng	1341	⿰土勿	sp	土𠃓	tierra/yáng	000111	forma simplificada de 昜
+174	D	件	jiàn	211	⿰亻牛	ss	亻牛	persona/buey	001111	combinación de significados
+175	D	便	biàn	320	⿰亻更	sv	亻更	persona/cambiar	001111111	desglose gráfico de la forma simplificada
+176	D	司	sī	882	⿹？口	vvv	𠃌一口	gancho doblado/línea horizontal/boca	01222	desglose gráfico de la forma simplificada
+177	D	非	fēi	8720	⿰？？	-				los dos lados simétricos no forman piezas independientes
+178	D	白	bái	4863	⿻？日	-				el trazo superior forma parte de la grafía simple de 白
+179	D	思	sī	2348	⿱田心	vs	田心	campo/corazón	000001111	desglose gráfico de la forma simplificada
+180	D	色	sè	6238	⿱⺈巴	vv	⺈巴	cuchillo/adherirse	001111	desglose gráfico de la forma simplificada
+181	D	告	gào	939	⿱牛口	vv	⺧口	buey/boca	0000111	desglose gráfico de la forma simplificada
+182	D	边	biān	7797	⿺辶力	vv	辶力	camino/fuerza	11000	desglose gráfico de la forma simplificada
+183	D	望	wàng	3193	⿱⿰亡月王	vvv	亡月王	perder/luna/rey	00011112222	desglose gráfico de la forma simplificada
+184	D	共	gòng	507	⿳廾一八	vv	龷八	parte superior de 昔/ocho	000011	desglose gráfico de la forma simplificada
+185	D	笑	xiào	5340	⿱⺮夭	sp	⺮夭	bambú/yāo	0000001111	serie histórica de 夭 en Zhengzhang
+186	D	步	bù	3616	⿱止？	vv	止𣥂	detenerse/tres trazos inferiores	0000111	desglose gráfico de la forma simplificada
+187	D	每	měi	3674	⿱？母	vv	𠂉母	dos trazos superiores/madre	0011111	desglose gráfico de la forma simplificada
+188	D	快	kuài	2320	⿰忄夬	sp	忄夬	corazón/guài	0001111	pista fonética en la forma actual
+189	D	往	wǎng	2263	⿰彳⿱？王	sv	彳主	paso/dueño	00011111	desglose gráfico de la forma simplificada
+190	D	夫	fū	1549	⿻一大	vv	一大	línea horizontal/grande	0111	desglose gráfico de la forma simplificada
+191	D	准	zhǔn	564	⿰冫隹	vv	冫隹	dos puntos/ave	0011111111	segunda revisión de la forma simplificada
+192	D	备	bèi	1528	⿱夂田	vv	夂田	paso/campo	00011111	desglose gráfico de la forma simplificada
+193	D	离	lí	5200	⿱⿱亠凶禸	vvv	亠凶禸	tapa/feroz/huella	0011112222	desglose gráfico de la forma simplificada
+194	D	息	xī	2388	⿱自心	ss	自心	nariz/corazón	0000001111	combinación de significados
+195	D	火	huǒ	4211	⿻丷人	-				figura simple de llamas
+196	D	早	zǎo	3061	⿱日十	vv	日十	sol/diez	000011	desglose gráfico de la forma simplificada
+197	D	找	zhǎo	2636	⿰扌戈	sv	扌戈	mano/alabarda	0001111	desglose gráfico de la forma simplificada
+198	D	虽	suī	6694	⿱口虫	vv	口虫	boca/insecto	000111111	desglose gráfico de la forma simplificada
+199	D	希	xī	2071	⿱乂布	vv	乂布	aspa/tela	0011111	desglose gráfico de la forma simplificada
+200	D	黑	hēi	9481	⿱？灬	vvvv	口丷土灬	recuadro/dos puntos/tierra/cuatro puntos	001102223333	desglose gráfico de la forma simplificada
+201	D	足	zú	7554	⿱口？	vv	口龰	boca/pie	0001111	desglose gráfico de la forma simplificada
+202	D	诉	sù	7252	⿰讠斥	sp	讠斥	habla/chì	0011111	análisis histórico de 訴
+203	D	千	qiān	763	⿱丿十	vv	丿十	trazo oblicuo/diez	011	desglose gráfico de la forma simplificada
+204	D	男	nán	4685	⿱田力	ss	田力	campo/fuerza	0000011	combinación de significados
+205	D	乐	lè	105	⿻⿱丿？小	-				la parte superior abreviada no forma una pieza clara
+206	D	错	cuò	8376	⿰钅昔	sp	钅昔	metal/xī	0000011111111	serie histórica de 昔
+207	D	晚	wǎn	3117	⿰日免	sp	日免	sol/miǎn	00001111111	pista fonética en la forma actual
+208	D	送	sòng	7838	⿺辶关	sv	辶关	camino/cerrar	111111000	desglose gráfico de la forma simplificada
+209	D	游	yóu	4005	⿰氵斿	sp	氵斿	agua/yóu	000111111111	pista fonética en la forma actual
+210	D	您	nín	2417	⿱你心	vv	你心	tú/corazón	00000001111	la división visual no establece por sí sola el origen del pronombre
+211	D	帮	bāng	2089	⿱邦巾	sp	巾邦	tela/bāng	111111000	邦 sustituyó al fonético 封 en 幚
+212	D	左	zuǒ	2046	⿸？工	vv	𠂇工	mano/trabajo	00111	desglose gráfico de la forma simplificada
+213	D	右	yòu	878	⿸？口	vv	𠂇口	mano/boca	00111	desglose gráfico de la forma simplificada
+214	D	穿	chuān	5277	⿱穴牙	ss	穴牙	agujero/diente	000001111	segunda revisión de la forma simplificada
+215	D	哥	gē	1038	⿱可可	vv	可可	poder/poder	0000011111	desglose gráfico de la forma simplificada
+216	D	弟	dì	2208	⿱丷⿻弓？	vv	丷𢎨	dos puntos/arco atravesado	0011111	desglose gráfico de la forma simplificada
+217	D	忙	máng	2312	⿰忄亡	sp	忄亡	corazón/wáng	000111	pista fonética en la forma actual
+218	D	介	jiè	184	⿱人？	vvv	人丿丨	persona/trazo oblicuo/línea vertical	0012	desglose gráfico de la forma simplificada
+219	D	鱼	yú	9219	⿱⿱⺈田一	vvv	⺈田一	cuchillo/campo/línea horizontal	00111112	desglose gráfico de la forma simplificada
+220	D	贵	guì	7482	⿱⿱中一贝	vvv	中一贝	centro/línea horizontal/concha	000012222	desglose gráfico de la forma simplificada
+221	D	班	bān	4571	⿲王刂王	sss	王刂王	jade/cuchillo/jade	0000112222	combinación de significados
+222	D	票	piào	5172	⿱覀示	vv	覀示	variante de oeste/mostrar	00000011111	desglose gráfico de la forma simplificada
+223	D	旅	lǚ	3044	⿰方⿱？氏	vvv	方𠂉𧘇	lado/dos trazos superiores/parte inferior de 衣	0000112222	desglose gráfico de la forma simplificada
+224	D	笔	bǐ	5341	⿱⺮毛	ss	⺮毛	bambú/pelo	0000001111	combinación de significados
+225	D	卖	mài	778	⿱十买	vv	十买	diez/comprar	00111111	desglose gráfico de la forma simplificada
+226	D	旁	páng	3041	⿱立方	vvvv	亠丷冖方	tapa/dos puntos/cubierta/lado	0011223333	segunda revisión de la forma simplificada
+227	D	阴	yīn	8563	⿰阝月	sv	阝月	colina/luna	001111	desglose gráfico de la forma simplificada
+228	D	雪	xuě	8672	⿱雨彐	sv	雨彐	lluvia/mano	00000000111	segunda revisión de la forma simplificada
+229	D	肉	ròu	5981	⿻冂仌	vvv	冂人人	marco/persona/persona	001122	desglose gráfico de la forma simplificada
+230	D	馆	guǎn	8967	⿰饣官	sp	饣官	comida/guān	00011111111	pista fonética en la forma actual
+231	D	牛	niú	4396	？	-				figura simple de un buey
+232	D	床	chuáng	2131	⿸广木	ss	广木	edificio/madera	0001111	combinación de significados
+233	D	妻	qī	1625	⿱⿻十彐女	vvv	十彐女	diez/mano/mujer	01110222	desglose gráfico de la forma simplificada
+234	D	休	xiū	224	⿰亻木	ss	亻木	persona/árbol	001111	combinación de significados
+235	D	舞	wǔ	6198	⿱無舛	vvvv	𠂉卌一舛	dos trazos superiores/cuarenta/línea horizontal/dos pies opuestos	00111112333333	desglose gráfico de la forma simplificada
+236	D	汽	qì	3765	⿰氵气	sp	氵气	agua/qì	0001111	pista fonética en la forma actual
+237	D	丈	zhàng	47	⿻一又	vv	一又	línea horizontal/otra vez	011	desglose gráfico de la forma simplificada
+238	D	宜	yí	1794	⿱宀且	vv	宀且	techo/además	00011111	desglose gráfico de la forma simplificada
+239	D	累	lèi	5561	⿱田糸	vv	田糸	campo/hilo	00000111111	desglose gráfico de la forma simplificada
+240	D	羊	yáng	5861	⿱丷？	-				figura simple de una oveja
+241	D	蛋	dàn	6729	⿱疋虫	vv	疋虫	pie/insecto	00000111111	desglose gráfico de la forma simplificada
+242	D	鸡	jī	9376	⿰又鸟	vs	又鸟	otra vez/ave	0011111	desglose gráfico de la forma simplificada
+243	D	宾	bīn	1815	⿱宀兵	sp	宀兵	techo/bīng	0001111111	兵 reemplaza la parte inferior de 賓
+244	D	瓜	guā	4642	⿵？厶	-				la figura del melón comparte trazos con las guías
+245	D	铅	qiān	8298	⿰钅⿱几口	sp	钅㕣	metal/yǎn	0000011111	la variante de 㕣 tiene 几 arriba
+246	D	而	ér	5918	？	-				el interior del marco no forma una pieza independiente
+247	D	于	yú	138	⿻二亅	vv	二亅	dos/gancho vertical	001	desglose gráfico de la forma simplificada
+248	D	自	zì	6166	⿻目？	vv	丿目	trazo oblicuo/ojo	011111	desglose gráfico de la forma simplificada
+249	D	发	fā	850	⿸？又	-				los trazos que rodean 又 no forman una pieza clara
+250	D	用	yòng	4672	⿵冂？	-				el trazo vertical central atraviesa el resto de la figura
+251	D	行	xíng	6889	⿰彳亍	vv	彳亍	paso/paso	000111	desglose gráfico de la forma simplificada
+252	D	成	chéng	2571	⿰丁戈	vv	戊𠃌	quinto tronco celeste/gancho doblado	001000	desglose gráfico de la forma simplificada
+253	D	方	fāng	3037	⿱亠？	-				los dos trazos bajo la tapa no forman otra pieza clara
+254	D	法	fǎ	3816	⿰氵去	vv	氵去	agua/ir	00011111	desglose gráfico de la forma simplificada
+255	D	如	rú	1597	⿰女口	sp	口女	boca/nǚ	111000	serie histórica de 女
+256	D	当	dāng	2234	⿱⺌彐	vv	⺌彐	tres trazos/mano	000111	desglose gráfico de la forma simplificada
+257	D	定	dìng	1792	⿱宀疋	sp	宀𤴓	techo/zhèng	00011111	variante de 正 documentada en el diccionario de variantes de Taiwán A02067-003
+258	D	其	qí	511	⿱甘⿱一八	vvv	甘一八	dulce/línea horizontal/ocho	00000122	desglose gráfico de la forma simplificada
+259	D	主	zhǔ	90	⿱丶王	vv	丶王	punto/rey	01111	desglose gráfico de la forma simplificada
+260	D	心	xīn	2297	？	-				figura simple del corazón
+261	D	只	zhǐ	869	⿱口八	vv	口八	boca/ocho	00011	desglose gráfico de la forma simplificada
+262	D	实	shí	1796	⿱宀头	vv	宀头	techo/cabeza	00011111	desglose gráfico de la forma simplificada
+263	D	者	zhě	5915	⿸耂日	vv	耂日	anciano/sol	00001111	desglose gráfico de la forma simplificada
+264	D	力	lì	677	⿻丿？	-				forma simple de dos trazos
+265	D	又	yòu	844	？	-				forma simple de una mano
+266	D	业	yè	63	⿱？一	-				los cuatro trazos sobre la base no forman una pieza clara
+267	D	重	zhòng	8080	⿻千里	-				la vertical atraviesa toda la figura y no permite separar 千 de 里
+268	D	应	yīng	2137	⿸广⿱⺍一	vvv	广⺍一	edificio/tres puntos/línea horizontal	0001112	desglose gráfico de la forma simplificada
+269	D	向	xiàng	901	⿵？口	vvv	丿冂口	trazo oblicuo/marco/boca	011222	desglose gráfico de la forma simplificada
+270	D	头	tóu	1556	⿻⺀大	vv	⺀大	dos puntos/grande	00111	desglose gráfico de la forma simplificada
+271	D	文	wén	3012	⿱亠乂	vv	亠乂	tapa/aspa	0011	desglose gráfico de la forma simplificada
+272	D	相	xiāng	4922	⿰木目	ss	木目	árbol/ojo	000011111	combinación de significados
+273	D	或	huò	2576	⿹戈⿱口一	vvv	戈口一	alabarda/boca/línea horizontal	01112000	desglose gráfico de la forma simplificada
+274	D	己	jǐ	2053	⿱？乚	-				forma simple de tres trazos unidos
+275	D	加	jiā	681	⿰力口	vv	力口	fuerza/boca	00111	desglose gráfico de la forma simplificada
+276	D	信	xìn	340	⿰亻言	ss	亻言	persona/palabra	001111111	se conserva la lectura semántica sin resolver el posible papel fonético de 亻
+277	D	化	huà	737	⿰亻匕	vv	亻匕	persona/cuchara	0011	desglose gráfico de la forma simplificada
+278	D	世	shì	60	⿻廿？	-				la línea doblada se integra en la base de 廿
+279	D	位	wèi	256	⿰亻立	ss	亻立	persona/estar de pie	0011111	combinación de significados
+280	D	声	shēng	1516	⿱士？	vv	士𠃜	erudito/marco partido	0001111	desglose gráfico de la forma simplificada
+281	D	解	jiě	7049	⿰角⿱刀牛	sss	角刀牛	cuerno/cuchillo/buey	0000000112222	combinación de significados
+282	D	口	kǒu	863	⿱冂一	-				contorno simple de una boca
+283	D	平	píng	2116	⿻干丷	vv	干丷	seco/dos puntos	01100	desglose gráfico de la forma simplificada
+284	D	更	gèng	3174	⿱一⿻曰乂	vvv	一曰乂	línea horizontal/decir/aspa	0111122	desglose gráfico de la forma simplificada
+285	D	变	biàn	856	⿱亦又	vv	亦又	también/otra vez	00000011	desglose gráfico de la forma simplificada
+286	D	总	zǒng	2361	⿳丷口心	vvs	丷口心	dos puntos/boca/corazón	001112222	desglose gráfico de la forma simplificada
+287	D	安	ān	1783	⿱宀女	ss	宀女	techo/mujer	000111	combinación de significados
+288	D	才	cái	2611	⿻扌？	-				los tres trazos forman una sola pieza
+289	D	目	mù	4917	⿴口二	-				forma simple de un ojo
+290	D	感	gǎn	2477	⿱咸心	sp	心咸	corazón/xián	1111111110000	serie histórica de 咸
+291	D	必	bì	2299	⿻心丿	vv	心丿	corazón/trazo oblicuo	00010	desglose gráfico de la forma simplificada
+292	D	市	shì	2066	⿱亠巾	vv	亠巾	tapa/tela	00111	desglose gráfico de la forma simplificada
+293	D	直	zhí	4921	⿳十目一	vvv	十目一	diez/ojo/línea horizontal	00111112	desglose gráfico de la forma simplificada
+294	D	山	shān	1927	⿶凵丨	-				figura simple de tres cumbres
+295	D	决	jué	555	⿰冫夬	sp	冫夬	agua/guài	001111	冫 abrevia 氵 en 決
+296	D	马	mǎ	9033	⿹？一	-				la simplificación del caballo fusiona el contorno
+297	D	且	qiě	58	⿱月一	vv	月一	luna/línea horizontal	00001	desglose gráfico de la forma simplificada
+298	D	难	nán	8642	⿰又隹	vv	又隹	otra vez/ave	0011111111	desglose gráfico de la forma simplificada
+299	D	记	jì	7230	⿰讠己	sp	讠己	habla/jǐ	00111	pista fonética en la forma actual
+300	D	南	nán	779	⿱十⿵冂⿱丷干	vvvv	十冂丷干	diez/marco/dos puntos/seco	001122333	desglose gráfico de la forma simplificada
+301	D	求	qiú	3737	⿻一氺	vvv	一氺丶	línea horizontal/agua/punto	0111112	desglose gráfico de la forma simplificada
+302	D	万	wàn	46	⿱一？	-				los dos trazos inferiores no forman otra pieza clara
+303	D	带	dài	2085	⿱卅⿱冖巾	vvv	卅冖巾	treinta/cubierta/tela	000011222	desglose gráfico de la forma simplificada
+304	D	风	fēng	8870	⿵几乂	vv	几乂	mesa baja/aspa	0011	desglose gráfico de la forma simplificada
+305	D	干	gàn	2115	⿱一十	-				figura simple de tres trazos
+306	D	办	bàn	679	⿻力八	vv	力八	fuerza/dos trazos abiertos	0011	segunda revisión de la forma simplificada
+307	D	元	yuán	477	⿱二儿	vv	二儿	dos/piernas	0011	desglose gráfico de la forma simplificada
+308	D	单	dān	777	⿱丷？	vvv	丷曰十	dos puntos/recuadro con una horizontal/diez	00111122	desglose gráfico de la forma simplificada
+309	D	算	suàn	5403	⿱⺮具	vvv	⺮目廾	bambú/ojo/dos manos	00000011111222	desglose gráfico de la forma simplificada
+310	D	需	xū	8681	⿱雨而	vv	雨而	lluvia/y	00000000111111	desglose gráfico de la forma simplificada
+311	D	花	huā	6278	⿱艹化	sp	艹化	hierba/huà	0001111	pista fonética en la forma actual
+312	D	复	fù	1532	⿱亻⿱日夂	vvv	𠂉日夂	dos trazos superiores/sol/paso	001111222	desglose gráfico de la forma simplificada
+313	D	满	mǎn	4075	⿰氵⿱艹两	svv	氵艹两	agua/hierba/dos	0001112222222	desglose gráfico de la forma simplificada
+314	D	容	róng	1813	⿱宀谷	vv	宀谷	techo/valle	0001111111	desglose gráfico de la forma simplificada
+315	D	须	xū	8821	⿰彡页	ss	彡页	pelo/cabeza	000111111	combinación de significados
+316	D	包	bāo	728	⿹勹巳	vv	勹巳	envolver/serpiente	00111	desglose gráfico de la forma simplificada
+317	D	片	piàn	4387	⿸？？	-				forma simple de madera partida
+318	D	史	shǐ	877	⿻口乂	vv	口乂	boca/aspa	00011	desglose gráfico de la forma simplificada
+319	D	乎	hū	103	⿻丿⿻？丷	-				los dos trazos que cruzan el centro no forman otra pieza clara
+320	D	查	chá	3293	⿱木旦	vv	木旦	árbol/amanecer	000011111	desglose gráfico de la forma simplificada
+321	D	轻	qīng	7748	⿰车⿱又工	sp	车𢀖	vehículo/jīng	000011111	forma simplificada de 巠
+322	D	易	yì	3082	⿱日勿	vv	日勿	sol/no	00001111	desglose gráfico de la forma simplificada
+323	D	除	chú	8594	⿰阝余	sp	阝余	colina/yú	001111111	pista fonética en la forma actual
+324	D	图	tú	1310	⿴囗冬	sv	囗冬	recinto/invierno	00111110	desglose gráfico de la forma simplificada
+325	D	历	lì	811	⿸厂力	sp	厂力	acantilado/lì	0011	汉典 identifica 力 como fonético en la forma simplificada
+326	D	突	tū	5279	⿱穴犬	ss	穴犬	cueva/perro	000001111	combinación de significados
+327	D	周	zhōu	958	⿵冂⿱土口	vvv	冂土口	marco/tierra/boca	00111222	desglose gráfico de la forma simplificada
+328	D	参	cān	842	⿱⿱厶大彡	vvv	厶大彡	privado/grande/tres trazos	00111222	desglose gráfico de la forma simplificada
+329	D	半	bàn	769	⿻丷牛	vv	丷干	dos puntos/seco	00111	desglose gráfico de la forma simplificada
+330	D	节	jié	6249	⿱艹？	vv	艹卩	hierba/sello	00011	desglose gráfico de la forma simplificada
+331	D	护	hù	2656	⿰扌户	sp	扌户	mano/hù	0001111	pista fonética en la forma actual
+332	D	音	yīn	8765	⿱立日	vv	立日	estar de pie/sol	000001111	desglose gráfico de la forma simplificada
+333	D	留	liú	4701	⿱卯田	vvv	𠂎刀田	tres trazos superiores/cuchillo/campo	0001122222	desglose gráfico de la forma simplificada
+334	D	料	liào	3020	⿰米斗	ss	米斗	arroz/medida de capacidad	0000001111	combinación de significados
+335	D	答	dá	5374	⿱⺮合	sp	⺮合	bambú/hé	000000111111	serie histórica de 合
+336	D	黄	huáng	9476	⿱？⿱由八	vvv	龷由八	parte superior de 昔/por/ocho	00001111122	desglose gráfico de la forma simplificada
+337	D	奇	qí	1566	⿱大可	sp	大可	grande/kě	00011111	pista fonética en la forma actual
+338	D	段	duàn	3657	⿰？殳	vvv	𠂆三殳	dos trazos oblicuos/tres/arma	001112222	desglose gráfico de la forma simplificada
+339	D	害	hài	1808	⿱宀⿱丰口	vvv	宀丰口	techo/abundante/boca	0001111222	desglose gráfico de la forma simplificada
+340	D	双	shuāng	848	⿰又又	vv	又又	otra vez/otra vez	0011	desglose gráfico de la forma simplificada
+341	D	网	wǎng	5833	⿵冂⿰乂乂	vvv	冂乂乂	marco/aspa/aspa	001122	desglose gráfico de la forma simplificada
+342	D	育	yù	6006	⿱⿱亠厶⺼	vvv	亠厶⺼	tapa/privado/carne	00112222	desglose gráfico de la forma simplificada
+343	D	船	chuán	6218	⿰舟⿱几口	sp	舟㕣	barco/yǎn	00000011111	la variante de 㕣 tiene 几 arriba
+344	D	般	bān	6206	⿰舟殳	vv	舟殳	barco/arma	0000001111	desglose gráfico de la forma simplificada
+345	D	假	jiǎ	388	⿰亻叚	sp	亻叚	persona/jiǎ	00111111111	pista fonética en la forma actual
+346	D	久	jiǔ	96	⿻勹？	-				los tres trazos de la forma simple no delimitan piezas
+347	D	拿	ná	2712	⿱合手	vs	合手	unir/mano	0000001111	segunda revisión de la forma simplificada
+348	D	阳	yáng	8562	⿰阝日	sv	阝日	colina/sol	001111	desglose gráfico de la forma simplificada
+349	D	急	jí	2351	⿱刍心	vs	刍心	forraje/corazón	000001111	segunda revisión de la forma simplificada
+350	D	环	huán	4548	⿰王不	sv	王不	jade/no	00001111	segunda revisión de la forma simplificada
+351	D	树	shù	3314	⿰木对	sv	木对	árbol/correcto	000011111	segunda revisión de la forma simplificada
+352	D	层	céng	1894	⿸尸云	sv	尸云	edificio/nube	0001111	尸 alude aquí a una casa y 云 sustituye a 曾
+353	D	句	jù	865	⿹勹口	vv	勹口	envolver/boca	00111	desglose gráfico de la forma simplificada
+354	D	卡	kǎ	785	⿱上卜	vv	上卜	arriba/adivinar	00011	desglose gráfico de la forma simplificada
+355	D	静	jìng	8716	⿰青争	vv	青争	verde azulado/disputar	00000000111111	segunda revisión de la forma simplificada
+356	D	差	chà	2051	⿸羊工	vv	羊工	oveja/trabajo	000000111	desglose gráfico de la forma simplificada
+357	D	角	jiǎo	7044	⿱⺈用	vv	⺈用	cuchillo/usar	0011111	desglose gráfico de la forma simplificada
+358	D	皮	pí	4883	⿸？攴	-				la mano inferior se une al contorno de la piel
+359	D	怪	guài	2356	⿰忄圣	sp	忄圣	corazón/kū	00011111	lectura de 圣 anterior a la simplificación de 聖
+360	D	香	xiāng	8983	⿱禾日	vv	禾日	cereal/sol	000001111	desglose gráfico de la forma simplificada
+361	D	铁	tiě	8294	⿰钅失	sv	钅失	metal/perder	0000011111	segunda revisión de la forma simplificada
+362	D	酒	jiǔ	8015	⿰氵酉	sp	氵酉	agua/yǒu	0001111111	pista fonética en la forma actual
+363	D	顾	gù	8824	⿰厄页	vs	厄页	adversidad/cabeza	0000111111	segunda revisión de la forma simplificada
+364	D	坏	huài	1352	⿰土不	sv	土不	tierra/no	0001111	segunda revisión de la forma simplificada
+365	D	楚	chǔ	3440	⿱林疋	sp	林疋	bosque/shū	0000000011111	serie histórica de 疋
+366	D	画	huà	4689	⿱一⿶凵田	vvv	一凵田	línea horizontal/marco abierto/campo	02222211	desglose gráfico de la forma simplificada
+367	D	耳	ěr	5940	⿻？二	-				figura simple de una oreja
+368	D	康	kāng	2155	⿸广隶	vv	广隶	edificio/sirviente	00011111111	desglose gráfico de la forma simplificada
+369	D	旧	jiù	3059	⿰丨日	vv	丨日	línea vertical/sol	01111	desglose gráfico de la forma simplificada
+370	D	春	chūn	3090	⿱？日	vs	𡗗日	parte superior de 奏/sol	000001111	desglose gráfico de la forma simplificada
+371	D	礼	lǐ	5148	⿰礻乚	sv	礻乚	altar/gancho	00001	segunda revisión de la forma simplificada
+372	D	鲜	xiān	9240	⿰鱼羊	vv	鱼羊	pez/oveja	00000000111111	segunda revisión de la forma simplificada
+373	D	择	zé	2699	⿰扌？	sp	扌𠬤	mano/yì	00011111	forma simplificada de 睪
+374	D	健	jiàn	397	⿰亻建	sp	亻建	persona/jiàn	0011111111	pista fonética en la forma actual
+375	D	牙	yá	4394	？	-				figura simple de dientes
+376	D	束	shù	3226	⿻木口	vv	木口	árbol/boca	0111000	desglose gráfico de la forma simplificada
+377	D	练	liàn	5714	⿰纟柬	sp	纟𫠣	hilo/jiǎn	00011111	forma simplificada de 柬
+378	D	爷	yé	4378	⿱父卩	vv	父卩	padre/sello	000011	desglose gráfico de la forma simplificada
+379	D	戏	xì	2570	⿰又戈	vv	又戈	otra vez/alabarda	001111	desglose gráfico de la forma simplificada
+380	D	典	diǎn	513	⿱曲八	vv	曲八	curva/ocho	00000011	desglose gráfico de la forma simplificada
+381	D	盘	pán	4906	⿱舟皿	vs	舟皿	barco/recipiente	00000011111	desglose gráfico de la forma simplificada
+382	D	赛	sài	7519	⿱宀⿱？贝	sp	贝𡨄	concha/sè	11111111110000	forma abreviada de 塞 en 賽, lectura documentada en el diccionario de variantes de Taiwán C02480
+383	D	冰	bīng	552	⿰冫水	ss	冫水	hielo/agua	001111	combinación de significados
+384	D	夏	xià	1533	⿳一自夂	vvv	一自夂	línea horizontal/uno mismo/paso	0111111222	desglose gráfico de la forma simplificada
+385	D	秋	qiū	5210	⿰禾火	vv	禾火	cereal/fuego	000001111	desglose gráfico de la forma simplificada
+386	D	末	mò	3200	⿻木一	vv	木一	árbol/marca horizontal	10000	desglose gráfico de la forma simplificada
+387	D	哭	kū	1044	⿱⿰口口犬	vvv	口口犬	boca/boca/perro	0001112222	desglose gráfico de la forma simplificada
+388	D	冒	mào	532	⿱日目	sp	目冃	ojo/mào	111100000	pista fonética en la forma actual
+389	D	鸟	niǎo	9374	？	-				contorno simplificado de un ave
+390	D	季	jì	1759	⿱禾子	ss	禾子	cereal/niño	00000111	combinación de significados
+391	D	腿	tuǐ	6118	⿰⺼退	sp	⺼退	carne/tuì	0000111111111	pista fonética en la forma actual
+392	D	辆	liàng	7758	⿰车两	sp	车两	vehículo/liǎng	00001111111	pista fonética en la forma actual
+393	D	净	jìng	562	⿰冫争	sp	冫争	agua/zhēng	00111111	冫 abrevia 氵 en 淨
+394	D	冬	dōng	550	⿱夂⺀	vv	夂⺀	paso/dos puntos	00011	desglose gráfico de la forma simplificada
+395	D	叔	shū	852	⿰⿱上小又	sp	又尗	mano/shú	11111100	pista fonética en la forma actual
+396	D	扫	sǎo	2626	⿰扌彐	vv	扌彐	mano/tres líneas unidas	000111	desglose gráfico de la forma simplificada
+397	D	舒	shū	6193	⿰舍予	vv	舍予	casa/dar	000000001111	segunda revisión de la forma simplificada
+398	D	绩	jì	5750	⿰纟责	sp	纟责	hilo/zé	00011111111	pista fonética en la forma actual
+399	D	饮	yǐn	8947	⿰饣欠	sv	饣欠	comida/bostezar	0001111	segunda revisión de la forma simplificada
+400	D	朵	duǒ	3207	⿱几木	vv	几木	mesa baja/árbol	001111	desglose gráfico de la forma simplificada
+401	D	熊	xióng	4321	⿱能灬	vv	能灬	poder/cuatro puntos	00000000001111	desglose gráfico de la forma simplificada
+402	D	炼	liàn	4250	⿰火柬	sp	火𫠣	fuego/jiǎn	000011111	forma simplificada de 柬
+403	D	刷	shuā	627	⿰⿸尸巾刂	vvv	尸巾刂	cuerpo/tela/cuchillo	00011122	desglose gráfico de la forma simplificada
+404	D	斤	jīn	3025	⿸厂下	-				figura simple de un hacha
+405	D	饿	è	8961	⿰饣我	sp	饣我	comida/wǒ	0001111111	pista fonética en la forma actual
+406	D	甜	tián	4665	⿰舌甘	ss	舌甘	lengua/dulce	00000011111	combinación de significados
+407	D	伞	sǎn	231	⿱人？	vvv	人丷十	persona/dos puntos/diez	001122	desglose gráfico de la forma simplificada
+408	D	刮	guā	623	⿰舌刂	vs	舌刂	lengua/cuchillo	00000011	segunda revisión de la forma simplificada
+409	D	拜	bài	2691	⿰手手	vvv	手一丰	mano/línea horizontal/abundante	000012222	desglose gráfico de la forma simplificada
+410	D	保	bǎo	336	⿰亻呆	sv	亻呆	persona/aturdido	001111111	segunda revisión de la forma simplificada
+411	D	抱	bào	2661	⿰扌包	sp	扌包	mano/bāo	00011111	pista fonética en la forma actual
+412	D	倍	bèi	359	⿰亻咅	sp	亻咅	persona/pǒu	0011111111	pista fonética en la forma actual
+413	D	毕	bì	3678	⿱比十	vv	比十	comparar/diez	000011	segunda revisión de la forma simplificada
+414	D	标	biāo	3306	⿰木示	sv	木示	árbol/mostrar	000011111	desglose gráfico de la forma simplificada
+415	D	并	bìng	2118	⿱丷开	vv	丷开	dos puntos/abrir	001111	desglose gráfico de la forma simplificada
+416	D	播	bō	2906	⿰扌番	sp	扌番	mano/fān	000111111111111	pista fonética en la forma actual
+417	D	餐	cān	8906	⿱⿰歺又食	sp	食𣦼	comida/cán	1111111000000000	pista fonética en la forma actual
+418	D	尝	cháng	1872	⿱尚云	vvv	⺌冖云	tres trazos/cubierta/nube	000112222	segunda revisión de la forma simplificada
+419	D	乘	chéng	111	⿻禾北	vv	禾北	cereal/norte	0001111100	desglose gráfico de la forma simplificada
+420	D	厨	chú	828	⿸厂⿰豆寸	vvv	厂豆寸	acantilado/judía/pulgada china	001111111222	desglose gráfico de la forma simplificada
+421	D	处	chù	1525	⿺夂卜	vv	夂卜	paso/adivinar	00011	desglose gráfico de la forma simplificada
+422	D	此	cǐ	3615	⿰止匕	vv	止匕	detenerse/cuchara	000011	segunda revisión de la forma simplificada
+423	D	戴	dài	2595	⿻⿱十異戈	vvv	十異戈	diez/diferente/alabarda	00211111111111222	desglose gráfico de la forma simplificada
+424	D	刀	dāo	595	⿹？丿	-				figura simple de un cuchillo
+425	D	导	dǎo	1847	⿱巳寸	vv	巳寸	serpiente/pulgada china	000111	desglose gráfico de la forma simplificada
+426	D	低	dī	257	⿰亻氐	sp	亻氐	persona/dī	0011111	pista fonética en la forma actual
+427	D	丢	diū	69	⿱王厶	vv	丿去	trazo oblicuo/ir	011111	desglose gráfico de la forma simplificada
+428	D	度	dù	2148	⿸广⿱廿又	vvv	广廿又	edificio/veinte/otra vez	000111122	desglose gráfico de la forma simplificada
+429	D	断	duàn	3032	⿰⿺？米斤	vvv	𠃊米斤	ángulo/arroz/hacha	11111102222	desglose gráfico de la forma simplificada
+430	D	队	duì	8555	⿰阝人	vv	阝人	colina/persona	0011	desglose gráfico de la forma simplificada
+431	E	尔	ěr	1864	⿱⺈小	vv	⺈小	parte superior de 角/pequeño	00111	desglose gráfico de la forma simplificada
+432	E	烦	fán	4267	⿰火页	vv	火页	fuego/cabeza	0000111111	segunda revisión de la forma simplificada
+433	E	反	fǎn	849	⿸厂又	vv	厂又	acantilado/mano	0011	desglose gráfico de la forma simplificada
+434	E	肥	féi	5997	⿰⺼巴	sv	⺼巴	carne/adherirse	00001111	segunda revisión de la forma simplificada
+435	E	份	fèn	214	⿰亻分	sp	亻分	persona/fēn	001111	《说文》从人分聲
+436	E	奋	fèn	1569	⿱大田	vv	大田	grande/campo	00011111	desglose gráfico de la forma simplificada
+437	E	丰	fēng	80	⿻三丨	-				forma simple de espiga
+438	E	封	fēng	1850	⿰圭寸	vv	圭寸	tablilla de jade/mano	000000111	desglose gráfico de la forma simplificada
+439	E	父	fù	4377	⿱八乂	-				forma simple de padre
+440	E	付	fù	194	⿰亻寸	ss	亻寸	persona/mano	00111	combinación de significados
+441	E	负	fù	7461	⿱⺈贝	vv	⺈贝	parte superior de 角/concha	001111	desglose gráfico de la forma simplificada
+442	E	傅	fù	408	⿰亻尃	sp	亻尃	persona/fū	001111111111	pista fonética en la forma actual
+443	E	改	gǎi	2977	⿰己攵	vv	己攵	uno mismo/golpear	0001111	desglose gráfico de la forma simplificada
+444	E	敢	gǎn	2997	⿰⿱？耳攵	vvv	乛耳攵	gancho horizontal/oreja/golpear	01111112222	desglose gráfico de la forma simplificada
+445	E	各	gè	890	⿱夂口	vv	夂口	pie/boca	000111	desglose gráfico de la forma simplificada
+446	E	功	gōng	680	⿰工力	sp	力工	fuerza/gōng	11100	pista fonética en la forma actual
+447	E	供	gōng	304	⿰亻共	sp	亻共	persona/gòng	00111111	pista fonética en la forma actual
+448	E	鼓	gǔ	9511	⿰壴支	ss	壴支	tambor/mano con una vara	0000000001111	segunda revisión de la forma simplificada
+449	E	观	guān	7030	⿰又见	vv	又见	mano/ver	001111	desglose gráfico de la forma simplificada
+450	E	光	guāng	483	⿱⺌兀	vv	⺌兀	parte superior de 当/elevado	000111	desglose gráfico de la forma simplificada
+451	E	广	guǎng	2126	⿱丶厂	-				forma simple de cobertizo
+452	E	规	guī	7031	⿰夫见	vv	夫见	hombre/ver	00001111	segunda revisión de la forma simplificada
+453	E	寒	hán	1824	⿱宀⿱？？	vv	𡨄冫	parte superior de 塞/dos puntos	000000000011	desglose gráfico de la forma simplificada
+454	E	合	hé	892	⿱亼口	vv	亼口	reunir/boca	000111	desglose gráfico de la forma simplificada
+455	E	何	hé	263	⿰亻可	sp	亻可	persona/kě	0011111	《说文》从人可聲
+456	E	贺	hè	7487	⿱加贝	sp	贝加	concha/jiā	111110000	《说文》从貝加聲
+457	E	厚	hòu	820	⿸⿸厂日子	vvv	厂日子	acantilado/sol/hijo	001111222	desglose gráfico de la forma simplificada
+458	E	虎	hǔ	6669	⿸虍几	vv	虍几	cabeza de tigre/mesa baja	00000011	desglose gráfico de la forma simplificada
+459	E	互	hù	141	⿴二？	-				los ganchos se entrelazan
+460	E	户	hù	2597	⿱丶尸	-				forma simple de puerta
+461	E	划	huá	607	⿰戈刂	vv	戈刂	alabarda/cuchillo	000011	desglose gráfico de la forma simplificada
+462	E	怀	huái	2330	⿰忄不	sv	忄不	corazón/no	0001111	segunda revisión de la forma simplificada
+463	E	活	huó	3871	⿰氵舌	sv	氵舌	agua/lengua	000111111	segunda revisión de la forma simplificada
+464	E	获	huò	6421	⿱艹犾	vvv	艹犭犬	hierba/animal/perro	0001112222	desglose gráfico de la forma simplificada
+465	E	及	jí	846	⿻？又	-				el primer trazo atraviesa la mano
+466	E	即	jí	798	⿰？卩	-				la forma abreviada de la izquierda no coincide con 皀
+467	E	计	jì	7215	⿰讠十	ss	讠十	habla/diez	0011	segunda revisión de la forma simplificada
+468	E	际	jì	8573	⿰阝示	sv	阝示	colina/mostrar	0011111	segunda revisión de la forma simplificada
+469	E	既	jì	3056	⿰？旡	-				la parte izquierda no conserva la forma completa de 皀
+470	E	继	jì	5748	⿰纟⿺？米	vvv	纟𠃊米	hilo/ángulo inferior/arroz	0002222221	desglose gráfico de la forma simplificada
+471	E	价	jià	212	⿰亻介	sp	亻介	persona/jiè	001111	《说文》从人介聲 para la grafía 价
+472	E	坚	jiān	1357	⿱⿰？又土	vvv	刂又土	cuchillo/mano/tierra	0011222	desglose gráfico de la forma simplificada
+473	E	减	jiǎn	571	⿰冫咸	sp	冫咸	agua/xián	00111111111	冫 representa aquí el agua de 減 y 咸 aporta el sonido
+474	E	建	jiàn	2187	⿺廴聿	sv	廴聿	paso largo/pincel	11111100	segunda revisión de la forma simplificada
+475	E	将	jiāng	1853	⿰丬⿱夕寸	vvv	丬夕寸	tablón/anochecer/mano	000111222	desglose gráfico de la forma simplificada
+476	E	奖	jiǎng	1577	⿱⿰丬夕大	vvv	丬夕大	tablón/anochecer/grande	000111222	desglose gráfico de la forma simplificada
+477	E	交	jiāo	154	⿱六乂	vv	六乂	seis/aspa	000011	desglose gráfico de la forma simplificada
+478	E	骄	jiāo	9055	⿰马乔	sp	马乔	caballo/qiáo	000111111	pista fonética en la forma actual
+479	E	巾	jīn	2062	⿻冂丨	-				forma simple de paño
+480	E	金	jīn	8084	⿱人⿻王丷	vvv	人王丷	persona/rey/dos puntos	00111221	los puntos se intercalan antes de la última horizontal
+481	E	仅	jǐn	179	⿰亻又	sv	亻又	persona/mano	0011	desglose gráfico de la forma simplificada
+482	E	尽	jìn	1889	⿵尺⺀	vv	尺⺀	regla/dos puntos	000011	desglose gráfico de la forma simplificada
+483	E	紧	jǐn	5558	⿱⿰？又糸	vvv	刂又糸	cuchillo/mano/seda	0011222222	desglose gráfico de la forma simplificada
+484	E	景	jǐng	3126	⿱日京	sp	日京	sol/jīng	000011111111	pista fonética en la forma actual
+485	E	竞	jìng	5320	⿱立兄	vv	立兄	estar de pie/hermano mayor	0000011111	desglose gráfico de la forma simplificada
+486	E	竟	jìng	5321	⿱音儿	vv	音儿	sonido/piernas	00000000011	desglose gráfico de la forma simplificada
+487	E	局	jú	1892	⿵尺口	vvv	尸𠃌口	cuerpo/gancho doblado/boca	0001222	el gancho envuelve a 口
+488	E	举	jǔ	92	⿱兴扌	vv	兴𰀁	prosperar/dos horizontales con una vertical	000000111	la base se distingue de 扌 por sus horizontales
+489	E	具	jù	512	⿱目⿱一八	vvv	目一八	ojo/uno/ocho	00000122	desglose gráfico de la forma simplificada
+490	E	聚	jù	5960	⿱取乑	sp	乑取	grupo de personas/qǔ	11111111000000	《说文》从乑取聲
+491	E	绝	jué	5739	⿰纟色	vv	纟色	seda/color	000111111	segunda revisión de la forma simplificada
+492	E	科	kē	5212	⿰禾斗	ss	禾斗	cereal/medida de grano	000001111	combinación de significados
+493	E	克	kè	484	⿱十兄	vv	十兄	diez/hermano mayor	0011111	desglose gráfico de la forma simplificada
+494	E	肯	kěn	6003	⿱止⺼	vv	止⺼	parar/carne	00001111	desglose gráfico de la forma simplificada
+495	E	款	kuǎn	3600	⿰⿱士示欠	vvv	士示欠	erudito/mostrar/deber	000111112222	desglose gráfico de la forma simplificada
+496	E	况	kuàng	556	⿰冫兄	sp	冫兄	agua/xiōng	0011111	冫 representa aquí el agua de 況
+497	E	困	kùn	1302	⿴囗木	vv	囗木	recinto/árbol	0011110	desglose gráfico de la forma simplificada
+498	E	辣	là	7783	⿰辛束	vv	辛束	picante/haz	00000001111111	segunda revisión de la forma simplificada
+499	E	厉	lì	812	⿸厂万	vv	厂万	acantilado/diez mil	00111	desglose gráfico de la forma simplificada
+500	E	丽	lì	91	⿱一⿰⿵冂丶⿵冂丶	-				las dos mitades bajo la horizontal no forman caracteres completos
+501	E	利	lì	619	⿰禾刂	ss	禾刂	cereal/cuchillo	0000011	combinación de significados
+502	E	俩	liǎ	344	⿰亻两	sp	亻两	persona/liǎng	001111111	pista fonética en la forma actual
+503	E	连	lián	7817	⿺辶车	vv	辶车	caminar/carro	1111000	desglose gráfico de la forma simplificada
+504	E	联	lián	5957	⿰耳关	sv	耳关	oreja/cerrar	000000111111	segunda revisión de la forma simplificada
+505	E	量	liàng	8082	⿱旦里	vv	旦里	amanecer/aldea	000001111111	segunda revisión de la forma simplificada
+506	E	列	liè	609	⿰歹刂	vv	歹刂	muerte/cuchillo	000011	desglose gráfico de la forma simplificada
+507	E	林	lín	3253	⿰木木	ss	木木	árbol/árbol	00001111	combinación de significados
+508	E	另	lìng	866	⿱口力	vv	口力	boca/fuerza	00011	desglose gráfico de la forma simplificada
+509	E	律	lǜ	2272	⿰彳聿	sp	彳聿	paso/yù	000111111	汉典 从彳、聿声
+510	E	虑	lǜ	6672	⿸虍心	sp	心虍	mente/hū	1111110000	《说文》从思虍聲 en 慮, 心 abrevia 思
+511	E	乱	luàn	124	⿰舌乚	vv	舌乚	lengua/gancho	0000001	desglose gráfico de la forma simplificada
+512	E	论	lùn	7239	⿰讠仑	sp	讠仑	habla/lún	001111	pista fonética en la forma actual
+513	E	麻	má	9470	⿸广林	vv	广林	edificio/bosque	00011111111	desglose gráfico de la forma simplificada
+514	E	毛	máo	3683	⿻乇一	-				forma simple de pelo
+515	E	貌	mào	7392	⿰豸皃	sp	豸皃	animal/mào	00000001111111	pista fonética en la forma actual
+516	E	美	měi	5865	⿱羊大	vv	羊大	oveja/grande	000000111	desglose gráfico de la forma simplificada
+517	E	梦	mèng	3378	⿱林夕	vv	林夕	bosque/anochecer	00000000111	desglose gráfico de la forma simplificada
+518	E	密	mì	1820	⿱宓山	sp	山宓	montaña/mì	11111111000	pista fonética en la forma actual
+519	E	免	miǎn	486	⿱⺈⿻口儿	-				los trazos de la base se cruzan dentro del recuadro
+520	E	民	mín	3700	⿻巳戈	-				los últimos dos trazos no forman 戈
+521	E	命	mìng	969	⿹令口	ss	令口	orden/boca	00011100	combinación de significados
+522	E	默	mò	9483	⿰黑犬	sp	犬黑	perro/hēi	1111111111110000	《说文》从犬黑聲
+523	E	母	mǔ	3673	？	-				forma simple de madre
+524	E	耐	nài	5920	⿰而寸	sp	寸而	norma/ér	111111000	汉典 从而，从寸。而亦声
+525	E	恼	nǎo	2396	⿰忄⿱亠凶	svv	忄亠凶	corazón/cubierta/feroz	000112222	desglose gráfico de la forma simplificada
+526	E	闹	nào	8521	⿵门市	vv	门市	puerta/mercado	00011111	desglose gráfico de la forma simplificada
+527	E	内	nèi	521	⿻冂人	vv	冂人	marco/persona	0011	desglose gráfico de la forma simplificada
+528	E	弄	nòng	2194	⿱玉廾	ss	王廾	jade/dos manos	0000111	combinación de significados
+529	E	乓	pāng	108	⿱丘丶	vv	丘丶	colina/punto	000001	desglose gráfico de la forma simplificada
+530	E	篇	piān	5423	⿱⺮扁	sp	⺮扁	bambú/biǎn	000000111111111	pista fonética en la forma actual
+531	E	乒	pīng	107	⿱丘丿	vv	丘丿	colina/trazo hacia la izquierda	000001	desglose gráfico de la forma simplificada
+532	E	泼	pō	3841	⿰氵发	sp	氵发	agua/fā	00011111	汉典 从水，发声
+533	E	普	pǔ	3125	⿱並日	vv	並日	lado a lado/sol	000000001111	desglose gráfico de la forma simplificada
+534	E	戚	qī	2579	⿵戊尗	sp	戊尗	arma/shú	00111111000	戊 rodea a 尗 en la forma actual
+535	E	弃	qì	2193	⿳亠厶廾	vvv	亠厶廾	cubierta/privado/dos manos	0011222	desglose gráfico de la forma simplificada
+536	E	亲	qīn	164	⿱立⿻一小	vv	立朩	estar de pie/base de 杀	000001111	desglose gráfico de la forma simplificada
+537	E	琴	qín	4593	⿱玨今	sp	玨今	cuerdas del instrumento/jīn	000000001111	段玉裁《说文解字注》下作今聲
+538	E	穷	qióng	5273	⿱穴力	sv	穴力	cueva/fuerza	0000011	desglose gráfico de la forma simplificada
+539	E	区	qū	755	⿷匸乂	vv	匸乂	recinto abierto/aspa	0110	desglose gráfico de la forma simplificada
+540	E	取	qǔ	854	⿰耳又	ss	耳又	oreja/mano	00000011	combinación de significados
+541	E	全	quán	500	⿱入玉	vv	人王	persona/rey	001111	desglose gráfico de la forma simplificada
+542	E	泉	quán	3810	⿱白水	vv	白水	blanco/agua	000001111	desglose gráfico de la forma simplificada
+543	E	染	rǎn	3283	⿱氿木	vvv	氵九木	agua/nueve/árbol	000112222	desglose gráfico de la forma simplificada
+544	E	扰	rǎo	2631	⿰扌尤	sv	扌尤	mano/especialmente	0001111	segunda revisión de la forma simplificada
+545	E	入	rù	498	？	-				forma simple de entrar
+546	E	散	sàn	2998	⿰⿱？⺼攵	vvv	龷⺼攵	parte superior de 共/carne/golpear	000011112222	desglose gráfico de la forma simplificada
+547	E	森	sēn	3405	⿱木⿰木木	sss	木木木	árbol/árbol/árbol	000011112222	combinación de significados
+548	E	伤	shāng	235	⿰亻⿱？力	svv	亻𠂉力	persona/parte superior de 午/fuerza	001122	desglose gráfico de la forma simplificada
+549	E	稍	shāo	5237	⿰禾肖	sp	禾肖	cereal/xiào	000001111111	pista fonética en la forma actual
+550	E	勺	sháo	723	⿹勹丶	vv	勹丶	envolver/punto	001	desglose gráfico de la forma simplificada
+551	E	社	shè	5149	⿰礻土	sp	礻土	culto/tǔ	0000111	汉典 从示从土。土亦声
+552	E	申	shēn	4682	⿻日丨	vv	日丨	sol/trazo vertical	00001	desglose gráfico de la forma simplificada
+553	E	深	shēn	3969	⿰氵罙	sp	氵罙	agua/shēn	00011111111	pista fonética en la forma actual
+554	E	甚	shèn	4664	⿱甘匹	vv	甘匹	dulce/pareja	000001111	desglose gráfico de la forma simplificada
+555	E	省	shěng	4926	⿱少目	vs	少目	poco/ojo	000011111	segunda revisión de la forma simplificada
+556	E	失	shī	1554	⿻丿夫	-				el trazo superior forma parte de la mano original
+557	E	拾	shí	2711	⿰扌合	sp	扌合	mano/hé	000111111	《说文》从手合聲
+558	E	使	shǐ	290	⿰亻吏	sp	亻吏	persona/lì	00111111	汉典 从人，吏声
+559	E	士	shì	1512	？	-				forma simple de guerrero
+560	E	示	shì	5146	⿱二小	vv	二小	dos/pequeño	00111	desglose gráfico de la forma simplificada
+561	E	式	shì	2199	⿹弋工	sp	工弋	trabajo/yì	100011	汉典 从工、弋声
+562	E	适	shì	7839	⿺辶舌	sv	辶舌	caminar/lengua	111111000	segunda revisión de la forma simplificada
+563	E	释	shì	8077	⿰釆？	sp	釆𠬤	distinguir/yì	000000011111	汉典 𠬤同睪, fonético de 釋
+564	E	首	shǒu	8980	⿱丷自	vv	䒑自	dos puntos sobre una línea/uno mismo	000111111	desglose gráfico de la forma simplificada
+565	E	受	shòu	855	⿳爫冖又	vvv	爫冖又	mano/cubierta/mano	00001122	desglose gráfico de la forma simplificada
+566	E	售	shòu	1075	⿱隹口	vv	隹口	ave/boca	00000000111	desglose gráfico de la forma simplificada
+567	E	术	shù	3204	⿺木丶	vv	木丶	árbol/punto	00001	desglose gráfico de la forma simplificada
+568	E	帅	shuài	2068	⿰刂巾	vv	刂巾	cuchillo/tela	00111	desglose gráfico de la forma simplificada
+569	E	硕	shuò	5079	⿰石页	sp	页石	cabeza/shí	11111000000	《说文》从頁石聲
+570	E	死	sǐ	3627	⿸歹匕	vv	歹匕	muerte/cuchara	000011	desglose gráfico de la forma simplificada
+571	E	酸	suān	8040	⿰酉夋	sp	酉夋	vino/qūn	00000001111111	pista fonética en la forma actual
+572	E	随	suí	8618	⿰阝迶	vvv	阝辶有	colina/caminar/tener	00222222111	desglose gráfico de la forma simplificada
+573	E	孙	sūn	1752	⿰子小	vv	子小	niño/pequeño	000111	desglose gráfico de la forma simplificada
+574	E	台	tái	875	⿱厶口	vv	厶口	privado/boca	00111	desglose gráfico de la forma simplificada
+575	E	汤	tāng	3754	⿰氵昜	sp	氵𠃓	agua/yáng	000111	汉典 identifica 𠃓 como forma simplificada de 昜
+576	E	讨	tǎo	7222	⿰讠寸	sv	讠寸	habla/mano	00111	desglose gráfico de la forma simplificada
+577	E	厅	tīng	810	⿸厂丁	sp	厂丁	edificio/dīng	0011	汉典 从厂、丁声
+578	E	童	tóng	5324	⿱立里	vv	立里	estar de pie/aldea	000001111111	desglose gráfico de la forma simplificada
+579	E	危	wēi	797	⿱厃㔾	vv	厃㔾	persona sobre un precipicio/persona arrodillada	000011	desglose gráfico de la forma simplificada
+580	E	微	wēi	2289	⿲彳⿱山兀攵	vvvv	彳山兀攵	paso/montaña/elevado/golpear	0001112223333	desglose gráfico de la forma simplificada
+581	E	卫	wèi	792	⿱乛一	vv	卩一	sello/línea horizontal	001	un trazo horizontal bajo 卩
+582	E	污	wū	3753	⿰氵亏	sv	氵亏	agua/pérdida	000111	segunda revisión de la forma simplificada
+583	E	无	wú	3054	⿱一尢	vv	一尢	uno/cojera	0111	desglose gráfico de la forma simplificada
+584	E	悉	xī	2402	⿱釆心	ss	釆心	distinguir/mente	00000001111	segunda revisión de la forma simplificada
+585	E	惜	xī	2442	⿰忄昔	sp	忄昔	corazón/xī	00011111111	pista fonética en la forma actual
+586	E	细	xì	5717	⿰纟田	sv	纟田	seda/campo	00011111	segunda revisión de la forma simplificada
+587	E	咸	xián	1006	⿵戊⿱一口	vvv	戊一口	quinto tronco celeste/uno/boca	001222000	desglose gráfico de la forma simplificada
+588	E	羡	xiàn	5872	⿱羊次	vv	𦍌次	parte superior de 美/vez	000000111111	desglose gráfico de la forma simplificada
+589	E	象	xiàng	7374	⿳⺈口豕	-				el trazo central enlaza el recuadro con la base y no queda 豕
+590	E	辛	xīn	7779	⿱立十	vv	立十	estar de pie/diez	0000011	desglose gráfico de la forma simplificada
+591	E	幸	xìng	2119	⿱土⿱丷干	vvv	土丷干	tierra/dos puntos/escudo	00011222	desglose gráfico de la forma simplificada
+592	E	羞	xiū	5870	⿸羊丑	sp	羊丑	oveja/chǒu	0000001111	《说文》从丑，丑亦聲
+593	E	秀	xiù	5205	⿱禾乃	vv	禾乃	cereal/entonces	0000011	desglose gráfico de la forma simplificada
+594	E	续	xù	5753	⿰纟卖	sv	纟卖	seda/vender	00011111111	segunda revisión de la forma simplificada
+595	E	压	yā	813	⿸厂⿰土丶	vvv	厂土丶	acantilado/tierra/punto	001112	desglose gráfico de la forma simplificada
+596	E	亚	yà	147	⿱一业	vv	一业	uno/oficio	011111	desglose gráfico de la forma simplificada
+597	E	严	yán	71	⿻亚厂	-				厂 comparte la horizontal inferior de 亚
+598	E	言	yán	7058	⿱亠⿱二口	vvv	亠二口	cubierta/dos/boca	0011222	desglose gráfico de la forma simplificada
+599	E	研	yán	5046	⿰石开	sv	石开	piedra/abrir	000001111	segunda revisión de la forma simplificada
+600	E	盐	yán	4900	⿱圤皿	vvv	土卜皿	tierra/adivinar/recipiente	0001122222	desglose gráfico de la forma simplificada
+601	E	厌	yàn	814	⿸厂犬	vv	厂犬	acantilado/perro	001111	segunda revisión de la forma simplificada
+602	E	扬	yáng	2627	⿰扌昜	sp	扌𠃓	mano/yáng	000111	汉典 identifica 𠃓 como forma simplificada de 昜
+603	E	养	yǎng	515	⿱羊儿	vvvv	䒑夫丿丨	dos puntos sobre una línea/hombre/trazo hacia la izquierda/trazo vertical	000111123	la base termina en dos trazos separados
+604	E	叶	yè	880	⿰口十	vv	口十	boca/diez	00011	desglose gráfico de la forma simplificada
+605	E	页	yè	8815	⿱？贝	vv	丆贝	parte superior de 面/concha	001111	desglose gráfico de la forma simplificada
+606	E	疑	yí	4731	⿰⿱匕矢⿱？疋	vvvv	匕矢龴疋	cuchara/flecha/parte superior de 予/pie	00111112233333	desglose gráfico de la forma simplificada
+607	E	译	yì	7259	⿰讠？	sp	讠𠬤	habla/yì	0011111	汉典 𠬤同睪, fonético de 譯
+608	E	谊	yì	7314	⿰讠宜	sp	讠宜	habla/yí	0011111111	pista fonética en la forma actual
+609	E	引	yǐn	2204	⿰弓丨	ss	弓丨	arco/cuerda del arco	0001	combinación de significados
+610	E	印	yìn	796	⿰？卩	-				la mano abreviada de la izquierda no se reconoce como 爪
+611	E	赢	yíng	7525	⿱吂⿲⺼贝？	vvvv	吂月贝凡	亡 sobre 口/luna/dinero/común	00000011112222333	desglose gráfico de la forma simplificada
+612	E	永	yǒng	3729	⿱？水	-				el cuerpo del carácter no coincide con 水
+613	E	幽	yōu	2124	⿻山⿰幺幺	sp	山𢆶	montaña/yōu	011111100	汉典 从山、从二幺、二幺亦声
+614	E	尤	yóu	1876	⿻尢丶	vv	尢丶	cojera/punto	0001	desglose gráfico de la forma simplificada
+615	E	由	yóu	4680	田	-				la vertical sobresale del campo y no se puede separar
+616	E	与	yǔ	53	⿹？一	-				forma abreviada sin dos piezas completas
+617	E	羽	yǔ	5885	⿰习习	vv	习习	practicar/practicar	000111	desglose gráfico de la forma simplificada
+618	E	原	yuán	822	⿸厂泉	vvv	厂白小	acantilado/blanco/pequeño	0011111222	segunda revisión de la forma simplificada
+619	E	约	yuē	5688	⿰纟勺	sp	纟勺	hilo/sháo	000111	《说文》从糸勺聲
+620	E	阅	yuè	8532	⿵门兑	sp	门兑	puerta/duì	0001111111	汉典 从门、兑声, 《说文》說省聲
+621	E	云	yún	140	⿱二厶	vv	二厶	dos/privado	0011	desglose gráfico de la forma simplificada
+622	E	允	yǔn	476	⿱厶儿	vv	厶儿	privado/piernas	0011	desglose gráfico de la forma simplificada
+623	E	杂	zá	3212	⿱九木	vv	九朩	nueve/base de 杀	001111	desglose gráfico de la forma simplificada
+624	E	脏	zāng	6061	⿰⺼庄	vv	⺼庄	carne/aldea	0000111111	segunda revisión de la forma simplificada
+625	E	则	zé	611	⿰贝刂	vv	贝刂	concha/cuchillo	000011	desglose gráfico de la forma simplificada
+626	E	责	zé	7464	⿱龶贝	vs	龶贝	parte superior de 青/dinero	00001111	desglose gráfico de la forma simplificada
+627	E	展	zhǎn	1909	⿸尸⿻？衣	-				la ropa abreviada comparte trazos con la parte central
+628	E	占	zhàn	784	⿱⺊口	vv	⺊口	adivinación/boca	00111	desglose gráfico de la forma simplificada
+629	E	章	zhāng	5322	⿱音十	vv	音十	sonido/diez	00000000011	desglose gráfico de la forma simplificada
+630	E	招	zhāo	2690	⿰扌召	sp	扌召	mano/zhào	00011111	pista fonética en la forma actual
+631	E	折	zhé	2649	⿰扌斤	vv	扌斤	mano/hacha	0001111	desglose gráfico de la forma simplificada
+632	E	针	zhēn	8240	⿰钅十	sv	钅十	metal/diez	0000011	desglose gráfico de la forma simplificada
+633	E	争	zhēng	134	⿱⺈⿻彐亅	vvv	⺈彐亅	parte superior de 角/mano/gancho vertical	001112	desglose gráfico de la forma simplificada
+634	E	整	zhěng	3005	⿱敕正	sp	敕正	imponer orden/zhèng	0000000000011111	《说文》从攴从束从正，正亦聲. 敕 agrupa 束 y 攵
+635	E	证	zhèng	7245	⿰讠正	sp	讠正	habla/zhèng	0011111	pista fonética en la forma actual
+636	E	之	zhī	100	⿱丶？	-				forma simple de paso
+637	E	支	zhī	2972	⿱十又	vv	十又	diez/mano	0011	desglose gráfico de la forma simplificada
+638	E	止	zhǐ	3613	⿻上丨	-				forma simple de pie
+639	E	指	zhǐ	2715	⿰扌旨	sp	扌旨	mano/zhǐ	000111111	pista fonética en la forma actual
+640	E	至	zhì	6171	⿱⿱一厶土	vvv	一厶土	uno/privado/tierra	011222	desglose gráfico de la forma simplificada
+641	E	志	zhì	2310	⿱士心	sv	心士	mente/erudito	1110000	la forma antigua emplea 之 y la función de 士 admite varias lecturas
+642	E	质	zhì	7469	⿸厂⿱十贝	vvv	⺁十贝	acantilado/diez/dinero	00112222	desglose gráfico de la forma simplificada
+643	E	众	zhòng	226	⿱人⿰人人	sss	人人人	persona/persona/persona	001122	combinación de significados
+644	E	洲	zhōu	3866	⿰氵州	sp	氵州	agua/zhōu	000111111	pista fonética en la forma actual
+645	E	祝	zhù	5165	⿰礻兄	sv	礻兄	culto/hermano mayor	000011111	desglose gráfico de la forma simplificada
+646	E	专	zhuān	57	⿻？一	-				forma abreviada con trazos que se cruzan
+647	E	仔	zǐ	190	⿰亻子	sp	亻子	persona/zǐ	00111	pista fonética en la forma actual
+648	E	族	zú	3050	⿰方⿱？矢	vvv	方𠂉矢	dirección/parte superior de 午/flecha	00001122222	desglose gráfico de la forma simplificada
+649	E	尊	zūn	1857	⿱酋寸	ss	酋寸	vino/mano	000000000111	combinación de significados
+650	E	座	zuò	2149	⿸广坐	sp	广坐	edificio/zuò	0001111111	pista fonética en la forma actual
+651	E	碍	ài	5095	⿰石㝵	vv	石㝵	piedra/parte derecha de 得	0000011111111	segunda revisión de la forma simplificada
+652	E	岸	àn	1958	⿱山⿸厂干	sp	屵干	acantilado/gān	00000111	《说文》从屵干聲. 屵 reúne 山 y 厂
+653	E	巴	bā	2056	⿻巳？	-				el trazo interior no separa dos piezas
+654	E	膀	bǎng	6119	⿰⺼旁	sp	⺼旁	carne/páng	00001111111111	pista fonética en la forma actual
+655	E	傍	bàng	410	⿰亻旁	sp	亻旁	persona/páng	001111111111	pista fonética en la forma actual
+656	E	宝	bǎo	1795	⿱宀玉	ss	宀玉	techo/jade	00011111	combinación de significados
+657	E	贝	bèi	7459	⿵冂人	-				forma simple de concha
+658	E	币	bì	2065	⿻丿巾	vv	丿巾	trazo hacia la izquierda/tela	0111	desglose gráfico de la forma simplificada
+659	E	闭	bì	8509	⿵门才	vv	门才	puerta/talento	000111	desglose gráfico de la forma simplificada
+660	E	辩	biàn	7787	⿲辛讠辛	sp	讠辡	habla/biàn	1111111001111111	辡 rodea a 讠 con un 辛 a cada lado
+661	E	兵	bīng	510	⿱丘八	vv	丘八	colina/ocho	0000011	desglose gráfico de la forma simplificada
+662	E	布	bù	2067	⿸？巾	vv	𠂇巾	mano izquierda/tela	00111	desglose gráfico de la forma simplificada
+663	E	裁	cái	6939	⿹⿱十戈衣	sp	衣𢦏	ropa/zāi	111000000111	汉典 从衣，zāi声
+664	E	采	cǎi	8075	⿱爫木	ss	爫木	mano/árbol	00001111	combinación de significados
+665	E	册	cè	527	⿻⿰冂冂一	-				una línea cruza las tablillas y sus trazos no forman dos 冂
+666	E	曾	céng	3179	⿳丷？日	-				el centro de seis trazos no coincide con 田
+667	E	叉	chā	845	⿴又丶	vv	又丶	mano/punto	001	desglose gráfico de la forma simplificada
+668	E	产	chǎn	157	⿳亠丷厂	vvv	亠丷厂	cubierta/dos puntos/acantilado	001122	desglose gráfico de la forma simplificada
+669	E	肠	cháng	5993	⿰⺼昜	sp	⺼𠃓	carne/yáng	0000111	汉典 identifica 𠃓 como forma simplificada de 昜
+670	E	厂	chǎng	807	？	-				forma simple de acantilado
+671	E	倡	chàng	373	⿰亻昌	sp	亻昌	persona/chāng	0011111111	pista fonética en la forma actual
+672	E	朝	cháo	3194	⿰龺月	vv	龺月	parte izquierda de 韩/luna	000000001111	segunda revisión de la forma simplificada
+673	E	尘	chén	1868	⿱小土	ss	小土	pequeño/tierra	000111	combinación de significados
+674	E	沉	chén	3774	⿰氵冗	vv	氵冗	agua/superfluo	0001111	desglose gráfico de la forma simplificada
+675	E	称	chēng	5226	⿰禾尔	vv	禾尔	cereal/tú	0000011111	desglose gráfico de la forma simplificada
+676	E	承	chéng	2637	⿻⿻了三？	-				los trazos laterales se entrelazan con el cuerpo central
+677	E	池	chí	3752	⿰氵也	vv	氵也	agua/también	000111	segunda revisión de la forma simplificada
+678	E	尺	chǐ	1886	⿸尸乚	-				la diagonal final no coincide con 乚
+679	E	齿	chǐ	9549	⿱止⿶凵人	vvv	止凵人	parar/recipiente abierto/persona	00002211	desglose gráfico de la forma simplificada
+680	E	充	chōng	479	⿱亠允	vv	亠允	cubierta/permitir	001111	desglose gráfico de la forma simplificada
+681	E	虫	chóng	6685	⿱中？	-				forma simple de insecto
+682	E	丑	chǒu	56	⿻刀二	-				dos líneas cruzan una forma que no coincide con 刀
+683	E	臭	chòu	6168	⿱自犬	ss	自犬	nariz/perro	0000001111	combinación de significados
+684	E	初	chū	614	⿰衤刀	ss	衤刀	ropa/cuchillo	0000011	combinación de significados
+685	E	触	chù	7051	⿰角虫	vv	角虫	cuerno/insecto	0000000111111	segunda revisión de la forma simplificada
+686	E	闯	chuǎng	8511	⿵门马	ss	门马	puerta/caballo	000111	combinación de significados
+687	E	吹	chuī	930	⿰口欠	ss	口欠	boca/aliento	0001111	segunda revisión de la forma simplificada
+688	E	辞	cí	7781	⿰舌辛	vv	舌辛	lengua/picante	0000001111111	desglose gráfico de la forma simplificada
+689	E	匆	cōng	729	⿻勿丶	vv	勿丶	no hacer/punto	00001	desglose gráfico de la forma simplificada
+690	E	促	cù	322	⿰亻足	sp	亻足	persona/zú	001111111	pista fonética en la forma actual
+691	E	醋	cù	8050	⿰酉昔	sp	酉昔	vino/xī	000000011111111	《说文》从酉昔聲
+692	E	脆	cuì	6055	⿰⺼危	sv	⺼危	carne/peligro	0000111111	las fuentes discrepan sobre el componente fonético original
+693	E	呆	dāi	937	⿱口木	vv	口木	boca/árbol	0001111	desglose gráfico de la forma simplificada
+694	E	代	dài	200	⿰亻弋	sv	亻弋	persona/flecha con cuerda	00111	las fuentes discrepan sobre la función fonética de 弋
+695	E	待	dài	2267	⿰彳寺	sp	彳寺	paso/sì	000111111	《说文》从彳寺聲
+696	E	旦	dàn	3058	⿱日一	ss	日一	sol/horizonte	00001	combinación de significados
+697	E	挡	dǎng	2727	⿰扌当	sp	扌当	mano/dāng	000111111	pista fonética en la forma actual
+698	E	岛	dǎo	1945	⿹鸟山	sp	山鸟	montaña/niǎo	1111000	汉典 从山、鸟声. 鸟 pierde la horizontal inferior
+699	E	德	dé	2293	⿰彳⿱⿱十罒⿱一心	sp	彳𢛳	paso/dé	000111111111111	la grafía de 㥁 en 德 se escribe 𢛳
+700	E	敌	dí	2986	⿰舌攵	vv	舌攵	lengua/golpear	0000001111	desglose gráfico de la forma simplificada
+701	E	钓	diào	8250	⿰钅勺	sp	钅勺	metal/sháo	00000111	pista fonética en la forma actual
+702	E	斗	dòu	3019	⿻十？	-				forma simple de cucharón
+703	E	豆	dòu	7361	⿳一口⿱丷一	-				forma simple de vasija sobre un pie
+704	E	毒	dú	3675	⿱龶母	vv	龶母	parte superior de 青/madre	000011111	segunda revisión de la forma simplificada
+705	E	独	dú	4460	⿰犭虫	sv	犭虫	perro/insecto	000111111	segunda revisión de la forma simplificada
+706	E	兑	duì	487	⿱丷兄	vv	丷兄	dos puntos/hermano mayor	0011111	desglose gráfico de la forma simplificada
+707	E	盾	dùn	4925	⿸厂⿱十目	vvv	⺁十目	acantilado/diez/ojo	001122222	desglose gráfico de la forma simplificada
+708	E	乏	fá	104	⿱丿之	vv	丿之	trazo hacia la izquierda/de	0111	desglose gráfico de la forma simplificada
+709	E	罚	fá	5841	⿱罒⿰讠刂	vvv	罒讠刂	red/habla/cuchillo	000001122	desglose gráfico de la forma simplificada
+710	E	繁	fán	5650	⿱敏糸	vv	敏糸	ágil/seda	00000000000111111	segunda revisión de la forma simplificada
+711	E	返	fǎn	7810	⿺辶反	sp	辶反	caminar/fǎn	1111000	pista fonética en la forma actual
+712	E	废	fèi	2145	⿸广发	sp	广发	edificio/fā	00011111	pista fonética en la forma actual
+713	E	幅	fú	2102	⿰巾畐	sp	巾畐	tela/fú	000111111111	pista fonética en la forma actual
+714	E	腐	fǔ	6091	⿸广⿱付肉	sp	肉府	carne/fǔ	11111111000000	《说文》从肉府聲
+715	E	妇	fù	1601	⿰女彐	sv	女彐	mujer/mano	000111	desglose gráfico de la forma simplificada
+716	E	盖	gài	4904	⿱羊皿	vv	𦍌皿	parte superior de 美/recipiente	00000011111	desglose gráfico de la forma simplificada
+717	E	革	gé	8726	⿱廿？	-				la piel extendida forma una sola figura
+718	E	姑	gū	1631	⿰女古	sp	女古	mujer/gǔ	00011111	pista fonética en la forma actual
+719	E	古	gǔ	864	⿱十口	vv	十口	diez/boca	00111	desglose gráfico de la forma simplificada
+720	E	骨	gǔ	9086	⿵冎⺼	ss	冎⺼	hueso/carne	000001111	combinación de significados
+721	E	乖	guāi	110	⿻千北	vv	千北	mil/norte	00011111	desglose gráfico de la forma simplificada
+722	E	拐	guǎi	2680	⿰扌另	vv	扌另	mano/otro	00011111	desglose gráfico de la forma simplificada
+723	E	官	guān	1790	⿱宀㠯	vv	宀㠯	techo/forma antigua de 以	00011111	desglose gráfico de la forma simplificada
+724	E	冠	guàn	542	⿱冖⿺元寸	sss	冖元寸	cubierta/cabeza/mano	001111222	combinación de significados
+725	E	归	guī	2233	⿰？彐	vvv	丨丿彐	trazo vertical/trazo hacia la izquierda/mano	01222	los dos trazos de la izquierda se distinguen de 刂
+726	E	鬼	guǐ	9140	⿸？⿺乚厶	-				la cabeza y las piernas se unen en el trazo que baja a la izquierda
+727	E	毫	háo	3686	⿱⿳亠口冖毛	vvvv	亠口冖毛	cubierta/boca/cubierta/pelo	00111223333	desglose gráfico de la forma simplificada
+728	E	豪	háo	7378	⿱高豕	vvvv	亠口冖豕	cubierta/boca/cubierta/cerdo	00111223333333	segunda revisión de la forma simplificada
+729	E	衡	héng	6900	⿻行⿱角大	vvv	行角大	camino/cuerno/grande	0001111111222000	la grafía del centro no equivale por su significado al carácter 𩵋
+730	E	壶	hú	1519	⿱士⿱冖业	vvv	士冖业	guerrero/cubierta/oficio	0001122222	desglose gráfico de la forma simplificada
+731	E	华	huá	771	⿱化十	vv	化十	transformar/diez	000011	segunda revisión de la forma simplificada
+732	E	幻	huàn	2122	⿰幺？	vv	幺𠃌	hilo fino/gancho	0001	desglose gráfico de la forma simplificada
+733	E	灰	huī	4215	⿸？火	ss	𠂇火	mano izquierda/fuego	001111	combinación de significados
+734	E	挥	huī	2731	⿰扌军	sp	扌军	mano/jūn	000111111	《说文》从手軍聲
+735	E	汇	huì	3739	⿰氵匚	vv	氵匚	agua/caja	00011	desglose gráfico de la forma simplificada
+736	E	惠	huì	2445	⿱？心	sp	心叀	corazón/zhuān	111111110000	汉典 da zhuān como lectura independiente de 叀
+737	E	击	jī	591	⿱？凵	vv	二山	dos/montaña	00111	desglose gráfico de la forma simplificada
+738	E	集	jí	8647	⿱隹木	ss	隹木	ave/árbol	000000001111	combinación de significados
+739	E	夹	jiā	1559	⿻夫丷	vv	夫丷	hombre/dos puntos	011000	desglose gráfico de la forma simplificada
+740	E	嘉	jiā	1199	⿱壴加	sp	壴加	figura de tambor/jiā	00000000011111	《说文》从壴加聲
+741	E	甲	jiǎ	4681	⿻冂？	-				la vertical atraviesa el recuadro y sobresale por abajo
+742	E	肩	jiān	5998	⿸户⺼	vv	户⺼	puerta/carne	00001111	desglose gráfico de la forma simplificada
+743	E	艰	jiān	6236	⿰又艮	vv	又艮	mano/detenerse	00111111	desglose gráfico de la forma simplificada
+744	E	兼	jiān	516	⿱丷⿱彐⿰禾禾	-				las dos espigas se superponen con la mano
+745	E	荐	jiàn	6367	⿱艹存	sp	艹存	hierba/cún	000111111	《说文》从艸存聲
+746	E	酱	jiàng	8034	⿱⿰丬夕酉	vvv	丬夕酉	tablón/anochecer/vino	0001112222222	desglose gráfico de la forma simplificada
+747	E	胶	jiāo	6048	⿰⺼交	sp	⺼交	carne/jiāo	0000111111	pista fonética en la forma actual
+748	E	戒	jiè	2573	⿹戈廾	ss	戈廾	alabarda/dos manos	0111000	combinación de significados
+749	E	届	jiè	1901	⿸尸由	vv	尸由	cuerpo/por	00011111	desglose gráfico de la forma simplificada
+750	E	劲	jìn	693	⿰？力	sp	力𢀖	fuerza/jīng	1111100	𢀖 abrevia 巠 en 勁
+751	E	敬	jìng	3002	⿰苟攵	vv	苟攵	si/golpear	000000001111	desglose gráfico de la forma simplificada
+752	E	矩	jǔ	5025	⿰矢巨	sp	矢巨	flecha/jù	000001111	汉典 从矢，巨声
+753	E	巨	jù	2048	⿷匚？	-				la forma interior comparte la vertical del marco
+754	E	卷	juàn	801	⿱龹㔾	sp	㔾龹	persona arrodillada/quǎn	11111100	汉典 下形上声
+755	E	军	jūn	539	⿱冖车	vv	冖车	cubierta/carro	001111	desglose gráfico de la forma simplificada
+756	E	库	kù	2136	⿸广车	ss	广车	edificio/carro	0001111	combinación de significados
+757	E	宽	kuān	1814	⿱宀苋	vvv	宀艹见	techo/hierba/ver	0001112222	segunda revisión de la forma simplificada
+758	E	亏	kuī	139	⿱二？	-				el gancho inferior no forma una pieza por sí solo
+759	E	昆	kūn	3075	⿱日比	vv	日比	sol/comparar	00001111	desglose gráfico de la forma simplificada
+760	E	括	kuò	2700	⿰扌舌	vv	扌舌	mano/lengua	000111111	segunda revisión de la forma simplificada
+761	E	览	lǎn	7035	⿱？见	vvvv	〢𠂉丶见	dos verticales/parte superior de 午/punto/ver	001123333	desglose gráfico de la forma simplificada
+762	E	劳	láo	694	⿱艹⿱冖力	vvs	艹冖力	hierba/cubierta/fuerza	0001122	desglose gráfico de la forma simplificada
+763	E	姥	lǎo	1641	⿰女老	sp	女老	mujer/lǎo	000111111	pista fonética en la forma actual
+764	E	雷	léi	8677	⿱雨田	sv	雨田	lluvia/campo	0000000011111	desglose gráfico de la forma simplificada
+765	E	泪	lèi	3828	⿰氵目	ss	氵目	agua/ojo	00011111	combinación de significados
+766	E	类	lèi	5481	⿱米大	vv	米大	arroz/grande	000000111	desglose gráfico de la forma simplificada
+767	E	立	lì	5316	⿳亠丷一	-				forma simple de persona de pie
+768	E	帘	lián	2078	⿱穴巾	vv	穴巾	cueva/tela	00000111	desglose gráfico de la forma simplificada
+769	E	恋	liàn	2368	⿱亦心	vv	亦心	también/corazón	0000001111	segunda revisión de la forma simplificada
+770	E	链	liàn	8349	⿰钅连	sp	钅连	metal/lián	000001111111	pista fonética en la forma actual
+771	E	良	liáng	6235	⿱丶艮	vv	丶艮	punto/detenerse	0111111	desglose gráfico de la forma simplificada
+772	E	疗	liáo	4735	⿸疒了	sp	疒了	enfermedad/liǎo	0000011	pista fonética en la forma actual
+773	E	劣	liè	684	⿱少力	ss	少力	poco/fuerza	000011	segunda revisión de la forma simplificada
+774	E	临	lín	83	⿰⿰？丨？	vvvv	〢𠂉丶𫩏	dos verticales/parte superior de 午/punto/recuadro con una vertical	001123333	desglose gráfico de la forma simplificada
+775	E	灵	líng	4216	⿱彐火	vv	彐火	mano/fuego	0001111	segunda revisión de la forma simplificada
+776	E	令	lìng	201	⿱人？	vv	亽龴	persona sobre un punto/parte superior de 予	00011	desglose gráfico de la forma simplificada
+777	E	龙	lóng	9565	⿻尤丿	vv	尤丿	especialmente/trazo hacia la izquierda	00010	desglose gráfico de la forma simplificada
+778	E	漏	lòu	4096	⿰氵屚	sp	氵屚	agua/lòu	00011111111111	pista fonética en la forma actual
+779	E	陆	lù	8574	⿰阝击	vv	阝击	colina/golpear	0011111	segunda revisión de la forma simplificada
+780	E	录	lù	2236	⿱彐氺	vv	彐氺	mano/agua	00011111	desglose gráfico de la forma simplificada
+781	E	率	lǜ	4532	⿱亠⿱⿻幺？十	-				los trazos a ambos lados de 幺 no forman piezas independientes
+782	E	骂	mà	9054	⿱⿰口口马	sp	吅马	dos bocas/mǎ	000000111	pista fonética en la forma actual
+783	E	麦	mài	9464	⿱龶夂	vv	龶夂	parte superior de 青/pie	0000111	desglose gráfico de la forma simplificada
+784	E	矛	máo	5017	？	-				forma simple de lanza
+785	E	眉	méi	4930	⿸尸目	vv	𠃜目	ceja sobre el ojo/ojo	000011111	desglose gráfico de la forma simplificada
+786	E	魅	mèi	9145	⿺鬼未	sp	鬼未	espíritu/wèi	00000000011111	pista fonética en la forma actual
+787	E	苗	miáo	6302	⿱艹田	ss	艹田	hierba/campo	00011111	combinación de significados
+788	E	陌	mò	8579	⿰阝百	sp	阝百	colina/bǎi	00111111	汉典 从阜，百声
+789	E	某	mǒu	3280	⿱甘木	vv	甘木	dulce/árbol	000001111	desglose gráfico de la forma simplificada
+790	E	木	mù	3198	⿻十八	-				forma simple de árbol
+791	E	奈	nài	1567	⿱大示	vv	大示	grande/altar	00011111	desglose gráfico de la forma simplificada
+792	E	嫩	nèn	1723	⿰女敕	vv	女敕	mujer/orden imperial	00011111111111	segunda revisión de la forma simplificada
+793	E	念	niàn	2324	⿱今心	sp	心今	mente/jīn	11110000	《说文》从心今聲
+794	E	宁	níng	1777	⿱宀丁	vv	宀丁	techo/clavo	00011	segunda revisión de la forma simplificada
+795	E	农	nóng	540	⿻冖？	vv	冖𧘇	cubierta/parte inferior de 衣	001111	desglose gráfico de la forma simplificada
+796	E	欧	ōu	3590	⿰区欠	sp	欠区	abrir la boca/ōu	11110000	《说文》从欠區聲. 区 se lee ōu como apellido
+797	E	派	pài	3874	⿰氵⿸？氏	sp	氵𠂢	agua/pài	000111111	汉典 𠂢 pài
+798	E	佩	pèi	278	⿰亻⿵凡巾	vvvv	亻几一巾	persona/mesa baja/uno/tela	00112333	desglose gráfico de la forma simplificada
+799	E	配	pèi	8011	⿰酉己	vv	酉己	vino/uno mismo	0000000111	segunda revisión de la forma simplificada
+800	E	披	pī	2659	⿰扌皮	sp	扌皮	mano/pí	00011111	pista fonética en la forma actual
+801	E	匹	pǐ	754	⿷匸儿	vv	匸儿	recinto abierto/piernas	0110	desglose gráfico de la forma simplificada
+802	E	频	pín	8841	⿰步页	vv	步页	paso/cabeza	0000000111111	desglose gráfico de la forma simplificada
+803	E	品	pǐn	1013	⿱口⿰口口	vvv	口口口	boca/boca/boca	000111222	desglose gráfico de la forma simplificada
+804	E	凭	píng	581	⿱任几	vv	任几	confiar/mesa baja	00000011	desglose gráfico de la forma simplificada
+805	E	齐	qí	9532	⿱文？	-				los dos trazos inferiores no forman una pieza autónoma
+806	E	企	qǐ	216	⿱人止	ss	人止	persona/pie	001111	combinación de significados
+807	E	启	qǐ	922	⿸户口	vv	户口	puerta/boca	0000111	desglose gráfico de la forma simplificada
+808	E	器	qì	1248	⿳⿰口口犬⿰口口	vvvvv	口口犬口口	boca/boca/perro/boca/boca	0001112222333444	desglose gráfico de la forma simplificada
+809	E	欠	qiàn	3585	⿱⺈人	vv	⺈人	parte superior de 角/persona	0011	desglose gráfico de la forma simplificada
+810	E	强	qiáng	2223	⿰弓虽	vv	弓虽	arco/aunque	000111111111	desglose gráfico de la forma simplificada
+811	E	青	qīng	8713	⿱龶月	vv	龶月	tres horizontales y una vertical/luna	00001111	desglose gráfico de la forma simplificada
+812	E	庆	qìng	2129	⿸广大	vv	广大	edificio/grande	000111	desglose gráfico de la forma simplificada
+813	E	屈	qū	1899	⿸尸出	sp	尸出	cuerpo/chū	00011111	汉典 从尸、出声
+814	E	娶	qǔ	1674	⿱取女	sp	女取	mujer/qǔ	11111111000	pista fonética en la forma actual
+815	E	权	quán	3213	⿰木又	sv	木又	árbol/mano	000011	desglose gráfico de la forma simplificada
+816	E	劝	quàn	678	⿰又力	vs	又力	mano/fuerza	0011	desglose gráfico de la forma simplificada
+817	E	忍	rěn	2303	⿱刃心	sp	心刃	corazón/rèn	1110000	pista fonética en la forma actual
+818	E	荣	róng	6378	⿱艹⿱冖木	vvv	艹冖木	hierba/cubierta/árbol	000112222	desglose gráfico de la forma simplificada
+819	E	柔	róu	3284	⿱矛木	sp	木矛	madera/máo	111110000	《说文》从木矛聲
+820	E	软	ruǎn	7736	⿰车欠	sv	车欠	carro/faltar	00001111	segunda revisión de la forma simplificada
+821	E	弱	ruò	2218	⿰⿹弓冫⿹弓冫	vvvv	弓冫弓冫	arco/hielo/arco/hielo	0001122233	desglose gráfico de la forma simplificada
+822	E	杀	shā	3211	⿱乂木	vv	乂朩	aspa/base de 亲	001111	desglose gráfico de la forma simplificada
+823	E	傻	shǎ	431	⿰亻⿳囟八夂	vvvv	亻囟八夂	persona/fontanela/ocho/pie	0011111122333	desglose gráfico de la forma simplificada
+824	E	删	shān	615	⿰册刂	ss	册刂	libro/cuchillo	0000011	combinación de significados
+825	E	闪	shǎn	8507	⿵门人	ss	门人	puerta/persona	00011	combinación de significados
+826	E	扇	shàn	2606	⿸户羽	vs	户羽	puerta/pluma	0000111111	desglose gráfico de la forma simplificada
+827	E	善	shàn	1125	⿱羊⿱⿱丷一口	vvv	羊䒑口	oveja/dos puntos sobre una línea/boca	000000111222	desglose gráfico de la forma simplificada
+828	E	尚	shàng	1870	⿵⿱⺌冂口	vvv	⺌冂口	parte superior de 当/marco/boca	00011222	desglose gráfico de la forma simplificada
+829	E	舍	shè	6191	⿱人舌	vv	人舌	persona/lengua	00111111	segunda revisión de la forma simplificada
+830	E	设	shè	7242	⿰讠殳	sv	讠殳	habla/arma	001111	segunda revisión de la forma simplificada
+831	E	射	shè	1852	⿰身寸	vv	身寸	cuerpo/mano	0000000111	desglose gráfico de la forma simplificada
+832	E	伸	shēn	246	⿰亻申	sp	亻申	persona/shēn	0011111	pista fonética en la forma actual
+833	E	升	shēng	766	⿻十？	-				forma simple de medida
+834	E	施	shī	3039	⿰方㐌	sp	㫃也	bandera/yě	000000111	汉典 从㫃，也声. 㫃 reúne 方 y 𠂉
+835	E	湿	shī	4029	⿰氵显	sv	氵显	agua/visible	000111111111	segunda revisión de la forma simplificada
+836	E	石	shí	5031	⿸厂口	vv	厂口	acantilado/boca	00111	desglose gráfico de la forma simplificada
+837	E	食	shí	8882	⿱人良	vv	人良	persona/bueno	001111111	desglose gráfico de la forma simplificada
+838	E	饰	shì	8949	⿰饣⿱？巾	vvv	饣𠂉巾	comida/parte superior de 午/tela	00011222	desglose gráfico de la forma simplificada
+839	E	守	shǒu	1782	⿱宀寸	ss	宀寸	techo/mano	000111	combinación de significados
+840	E	寿	shòu	1849	⿸丰寸	vv	丰寸	abundante/mano	0000111	desglose gráfico de la forma simplificada
+841	E	属	shǔ	1913	⿸尸禹	vv	尸禹	cuerpo/nombre propio	000111111111	segunda revisión de la forma simplificada
+842	E	鼠	shǔ	9515	⿱臼？	-				la cola y las patas no forman piezas independientes
+843	E	甩	shuǎi	4673	⿻月乚	vv	月乚	luna/gancho	00001	desglose gráfico de la forma simplificada
+844	E	税	shuì	5238	⿰禾兑	sp	禾兑	cereal/duì	000001111111	pista fonética en la forma actual
+845	E	丝	sī	66	⿱⿰？？一	-				los dos hilos sobre la línea no forman dos 幺 completos
+846	E	私	sī	5206	⿰禾厶	sp	禾厶	cereal/sī	0000011	汉典 从禾、厶声
+847	E	似	sì	248	⿰亻以	sp	亻以	persona/yǐ	001111	汉典 从亻、以声
+848	E	肃	sù	5976	⿱肀？	-				los cuatro trazos inferiores se entrelazan con 肀
+849	E	素	sù	5554	⿱龶糸	vs	龶糸	parte superior de 青/seda	0000111111	desglose gráfico de la forma simplificada
+850	E	宿	sù	1816	⿱宀佰	svv	宀亻百	techo/persona/cien	00011222222	desglose gráfico de la forma simplificada
+851	E	索	suǒ	5556	⿱⿱十冖糸	vvv	十冖糸	diez/cubierta/hilo	0011222222	desglose gráfico de la forma simplificada
+852	E	锁	suǒ	8352	⿰钅⿱⺌贝	sp	钅𭕆	metal/suǒ	000001111111	𭕆 es la forma simplificada de 𧴪, fonético compartido con 琐
+853	E	滩	tān	4081	⿰氵难	sp	氵难	agua/nán	0001111111111	汉典 从水，难声
+854	E	炭	tàn	4240	⿱山灰	sp	火屵	fuego/àn	111110000	forma abreviada del fonético 岸
+855	E	套	tào	1578	⿱大镸	vv	大镸	grande/largo	0001111111	desglose gráfico de la forma simplificada
+856	E	屉	tì	1900	⿸尸世	vv	尸世	cuerpo/generación	00011111	desglose gráfico de la forma simplificada
+857	E	替	tì	3180	⿱⿰夫夫日	vvv	夫夫日	hombre/hombre/sol	000011112222	desglose gráfico de la forma simplificada
+858	E	庭	tíng	2151	⿸广廷	sp	广廷	edificio/tíng	000111111	pista fonética en la forma actual
+859	E	投	tóu	2646	⿰扌殳	ss	扌殳	mano/arma	0001111	segunda revisión de la forma simplificada
+860	E	土	tǔ	1328	⿱十一	-				forma simple de tierra
+861	E	兔	tù	490	⿸免丶	vv	免丶	evitar/punto	00000001	desglose gráfico de la forma simplificada
+862	F	团	tuán	1297	⿴囗才	vv	囗才	recinto/talento	001110	desglose gráfico de la forma simplificada
+863	F	退	tuì	7837	⿺辶艮	sv	辶艮	caminar/detenerse	111111000	segunda revisión de la forma simplificada
+864	F	托	tuō	2618	⿰扌乇	sp	扌乇	mano/tuō	000111	pista fonética en la forma actual
+865	F	歪	wāi	3620	⿱不正	ss	不正	no/recto	000011111	combinación de significados
+866	F	弯	wān	2217	⿱亦弓	vv	亦弓	también/arco	000000111	desglose gráfico de la forma simplificada
+867	F	王	wáng	4534	⿱一土	-				forma simple de rey
+868	F	威	wēi	1651	⿻戌女	ss	戌女	arma/mujer	000111000	combinación de significados
+869	F	唯	wéi	1076	⿰口隹	sp	口隹	boca/zhuī	00011111111	pista fonética en la forma actual
+870	F	尾	wěi	1890	⿸尸毛	ss	尸毛	cuerpo/pelo	0001111	combinación de significados
+871	F	委	wěi	1634	⿱禾女	vv	禾女	cereal/mujer	00000111	desglose gráfico de la forma simplificada
+872	F	未	wèi	3199	⿻一木	vv	一木	raya horizontal/árbol	01111	desglose gráfico de la forma simplificada
+873	F	胃	wèi	6017	⿱田⺼	vs	田⺼	campo/carne	000001111	desglose gráfico de la forma simplificada
+874	F	稳	wěn	5251	⿰禾急	sv	禾急	cereal/urgente	00000111111111	desglose gráfico de la forma simplificada
+875	F	卧	wò	790	⿰臣卜	vv	臣卜	ministro/adivinar	00000011	desglose gráfico de la forma simplificada
+876	F	屋	wū	1902	⿸尸至	vv	尸至	cuerpo/llegar	000111111	desglose gráfico de la forma simplificada
+877	F	武	wǔ	3617	⿸一⿹弋止	vvv	一弋止	raya horizontal/dardo/detenerse	01222211	desglose gráfico de la forma simplificada
+878	F	勿	wù	726	⿹勹⿰丿丿	-				las dos rayas interiores no forman una pieza autónoma
+879	F	夕	xī	1535	⿻勹丶	-				forma simple de luna creciente
+880	F	析	xī	3249	⿰木斤	ss	木斤	madera/hacha	00001111	combinación de significados
+881	F	席	xí	2088	⿸广⿱廿巾	vvv	广廿巾	edificio/veinte/paño	0001111222	desglose gráfico de la forma simplificada
+882	F	瞎	xiā	4989	⿰目害	sp	目害	ojo/hài	000001111111111	pista fonética en la forma actual
+883	F	闲	xián	8514	⿵门木	ss	门木	puerta/madera	0001111	combinación de significados
+884	F	显	xiǎn	3103	⿱日业	vv	日业	sol/oficio	000011111	segunda revisión de la forma simplificada
+885	F	县	xiàn	839	⿱且厶	vv	且厶	además/privado	0000011	desglose gráfico de la forma simplificada
+886	F	献	xiàn	4499	⿰南犬	vv	南犬	sur/perro	0000000001111	segunda revisión de la forma simplificada
+887	F	乡	xiāng	120	幺	-				forma abreviada sin dos piezas reconocibles
+888	F	享	xiǎng	160	⿳亠口子	vvv	亠口子	tapa/boca/hijo	00111222	desglose gráfico de la forma simplificada
+889	F	孝	xiào	1756	⿸耂子	ss	耂子	anciano/hijo	0000111	combinación de significados
+890	F	胁	xié	6015	⿰⺼办	sv	⺼办	carne/gestionar	00001111	desglose gráfico de la forma simplificada
+891	F	形	xíng	2245	⿰开彡	vv	开彡	abrir/tres rayas	0000111	desglose gráfico de la forma simplificada
+892	F	兄	xiōng	478	⿱口儿	vv	口儿	boca/piernas	00011	desglose gráfico de la forma simplificada
+893	F	胸	xiōng	6049	⿰⺼匈	sp	⺼匈	carne/xiōng	0000111111	pista fonética en la forma actual
+894	F	虚	xū	6678	⿸虍业	vv	虍业	tigre/oficio	00000011111	desglose gráfico de la forma simplificada
+895	F	宣	xuān	1800	⿱宀亘	sp	宀亘	techo/gèn	000111111	El Shuowen identifica 亘 como fonético de 宣
+896	F	血	xuè	6884	⿱丿皿	vv	丿皿	trazo descendente/recipiente	011111	desglose gráfico de la forma simplificada
+897	F	寻	xún	1846	⿱彐寸	vv	彐寸	mano/medida	000111	segunda revisión de la forma simplificada
+898	F	旬	xún	3062	⿹勹日	vv	勹日	envolver/día	001111	desglose gráfico de la forma simplificada
+899	F	迅	xùn	7803	⿺辶卂	sp	辶卂	caminar/xùn	111000	pista fonética en la forma actual
+900	F	延	yán	2185	⿱丿㢟	-				el trazo superior forma parte del pie y la pieza interior queda incompleta
+901	F	宴	yàn	1809	⿱宀妟	sp	宀妟	techo/yàn	0001111111	pista fonética en la forma actual
+902	F	艳	yàn	6239	⿰丰色	vv	丰色	abundante/color	0000111111	desglose gráfico de la forma simplificada
+903	F	夜	yè	1540	⿱亠⿰亻夕	vvvv	亠亻夂丶	tapa/persona/paso/punto	00112232	desglose gráfico de la forma simplificada
+904	F	移	yí	5228	⿰禾多	sp	禾多	cereal/duō	00000111111	El Shuowen identifica 多 como fonético de 移
+905	F	遗	yí	7894	⿺辶贵	sp	辶贵	caminar/guì	111111111000	贵 conserva la función de 貴 en 遺
+906	F	乙	yǐ	112	？	-				segundo tronco celeste de un solo trazo
+907	F	义	yì	99	⿻丶乂	vv	丶乂	punto/aspa	011	desglose gráfico de la forma simplificada
+908	F	益	yì	4896	⿱水皿	vvv	䒑八皿	dos puntos sobre una línea/ocho/recipiente	0001122222	desglose gráfico de la forma simplificada
+909	F	裔	yì	6949	⿱衣冏	vv	衣冏	ropa/ventana	0000001111111	segunda revisión de la forma simplificada
+910	F	姻	yīn	1649	⿰女因	sp	女因	mujer/yīn	000111111	pista fonética en la forma actual
+911	F	营	yíng	6470	⿱艹⿱冖吕	vvv	艹冖吕	hierba/cubierta/dos bocas	00011222222	desglose gráfico de la forma simplificada
+912	F	幼	yòu	2123	⿰幺力	sp	力幺	fuerza/yāo	11100	Duan Yucai también atribuye a 幺 una función fonética en su comentario al Shuowen
+913	F	余	yú	266	⿱人？	vv	亼朩	reunir/base de 杀	0001111	desglose gráfico de la forma simplificada
+914	F	玉	yù	4533	⿻王丶	vv	王丶	rey/punto	00001	desglose gráfico de la forma simplificada
+915	F	匀	yún	727	⿻勹冫	vv	勹冫	envolver/hielo	0011	desglose gráfico de la forma simplificada
+916	F	孕	yùn	1749	⿱乃子	vv	乃子	entonces/hijo	00111	desglose gráfico de la forma simplificada
+917	F	灾	zāi	4221	⿱宀火	ss	宀火	techo/fuego	0001111	combinación de significados
+918	F	载	zǎi	7750	⿹哉车	sp	车𢦏	vehículo/zāi	1110000111	La pieza exterior es 𢦏 sin la boca de 哉
+919	F	赞	zàn	7522	⿱兟贝	vs	兟贝	dos formas de 先/concha	0000000000001111	segunda revisión de la forma simplificada
+920	F	皂	zào	4865	⿱白七	vv	白七	blanco/siete	0000011	desglose gráfico de la forma simplificada
+921	F	炸	zhà	4246	⿰火乍	sp	火乍	fuego/zhà	000011111	pista fonética en la forma actual
+922	F	摘	zhāi	2873	⿰扌啇	sp	扌啇	mano/dì	00011111111111	pista fonética en la forma actual
+923	F	珍	zhēn	4560	⿰王⿱人彡	sp	王㐱	jade/zhěn	000011111	pista fonética en la forma actual
+924	F	阵	zhèn	8564	⿰阝车	vv	阝车	colina/vehículo	001111	desglose gráfico de la forma simplificada
+925	F	挣	zhèng	2729	⿰扌争	sp	扌争	mano/zhēng	000111111	pista fonética en la forma actual
+926	F	执	zhí	2623	⿰扌丸	vv	扌丸	mano/bolita	000111	desglose gráfico de la forma simplificada
+927	F	制	zhì	626	⿰⿻？巾刂	vvv	牛冂刂	buey/marco/cuchillo	00011022	desglose gráfico de la forma simplificada
+928	F	治	zhì	3801	⿰氵台	sp	氵台	agua/tái	00011111	El Shuowen describe un río y asigna el sonido a 台
+929	F	智	zhì	3131	⿱知日	sp	日知	sol/zhī	111111110000	汉典 identifica 知 como pista de significado y sonido
+930	F	竹	zhú	5329	⿰？？	-				forma simple de dos tallos de bambú
+931	F	逐	zhú	7849	⿺辶豕	ss	辶豕	caminar/cerdo	1111111000	segunda revisión de la forma simplificada
+932	F	筑	zhù	5372	⿱⺮巩	vv	⺮巩	bambú/consolidar	000000111111	desglose gráfico de la forma simplificada
+933	F	抓	zhuā	2645	⿰扌爪	sp	扌爪	mano/zhǎo	0001111	pista fonética en la forma actual
+934	F	追	zhuī	7836	⿺辶⿱丿㠯	sp	辶𠂤	caminar/duī	111111000	El Shuowen asigna el sonido al conjunto 𠂤
+935	F	遵	zūn	7910	⿺辶尊	sp	辶尊	caminar/zūn	111111111111000	pista fonética en la forma actual
+936	F	凹	āo	589	⿱？一	-				el contorno entero representa la concavidad
+937	F	奥	ào	1583	⿱⿵宀米大	vvvv	丿冂米大	trazo descendente/marco/arroz/grande	011222222333	desglose gráfico de la forma simplificada
+938	F	罢	bà	5844	⿱罒去	vv	罒去	red/irse	0000011111	desglose gráfico de la forma simplificada
+939	F	霸	bà	8706	⿱雨⿰革月	vvv	雨革月	lluvia/cuero/luna	000000001111111112222	desglose gráfico de la forma simplificada
+940	F	掰	bāi	2799	⿲手分手	sss	手分手	mano/separar/mano	000011112222	combinación de significados
+941	F	颁	bān	8827	⿰分页	sp	页分	cabeza/fēn	1111000000	El Shuowen describe la cabeza y asigna el sonido a 分
+942	F	斑	bān	3016	⿲王文王	sss	王文王	jade/dibujo/jade	000011112222	combinación de significados
+943	F	瓣	bàn	4646	⿲辛瓜辛	sp	瓜辡	melón/biàn	1111111000001111111	Los dos 辛 a ambos lados de 瓜 forman 辡
+944	F	榜	bǎng	3470	⿰木旁	sp	木旁	madera/páng	00001111111111	pista fonética en la forma actual
+945	F	堡	bǎo	1451	⿱保土	sp	土保	tierra/bǎo	111111111000	pista fonética en la forma actual
+946	F	暴	bào	3153	⿱日⿱共水	vvv	日共氺	sol/en común/agua	000011111122222	desglose gráfico de la forma simplificada
+947	F	爆	bào	4361	⿰火暴	sp	火暴	fuego/bào	0000111111111111111	pista fonética en la forma actual
+948	F	卑	bēi	773	⿱白十	vvv	白丿十	blanco/trazo descendente/diez	00000122	desglose gráfico de la forma simplificada
+949	F	奔	bēn	1575	⿱大卉	vv	大卉	grande/plantas	00011111	desglose gráfico de la forma simplificada
+950	F	甭	béng	4677	⿱不用	ss	不用	no/necesitar	000011111	combinación de significados
+951	F	弊	bì	2197	⿱敝廾	sp	廾敝	dos manos/bì	11111111111000	pista fonética en la forma actual
+952	F	贬	biǎn	7473	⿰贝乏	sp	贝乏	concha/fá	00001111	El diccionario de la Universidad China de Hong Kong identifica 乏 como fonético en 貶
+953	F	扁	biǎn	2602	⿸户？	vv	户冊	puerta/tablillas	000011111	desglose gráfico de la forma simplificada
+954	F	辨	biàn	7786	⿲辛刂辛	sp	刂辡	cuchillo/biàn	1111111001111111	El Shuowen identifica 辡 como fonético alrededor del cuchillo
+955	F	辫	biàn	7788	⿲辛纟辛	sp	纟辡	hilo/biàn	11111110001111111	Los dos 辛 a ambos lados de 纟 forman 辡
+956	F	丙	bǐng	62	⿱一内	vv	一内	raya horizontal/interior	01111	desglose gráfico de la forma simplificada
+957	F	拨	bō	2698	⿰扌发	sp	扌发	mano/fā	00011111	pista fonética en la forma actual
+958	F	簸	bǒ	5461	⿱⺮⿰其皮	sp	箕皮	criba/pí	0000000000000011111	El Shuowen atribuye a 箕 el sentido de criba y a 皮 el sonido
+959	F	仓	cāng	189	⿱人㔾	vv	人㔾	persona/figura arrodillada	0011	desglose gráfico de la forma simplificada
+960	F	舱	cāng	6210	⿰舟仓	sp	舟仓	barco/cāng	0000001111	pista fonética en la forma actual
+961	F	岔	chà	1939	⿱分山	ss	分山	dividir/montaña	0000111	combinación de significados
+962	F	搀	chān	2834	⿰扌⿱免⺀	svv	扌免⺀	mano/evitar/dos puntos	000111111122	desglose gráfico de la forma simplificada
+963	F	馋	chán	8971	⿰饣⿱兔？	svv	饣免⺀	comida/evitar/dos puntos	000111111122	desglose gráfico de la forma simplificada
+964	F	昌	chāng	3079	⿱日曰	vv	日曰	sol/decir	00001111	desglose gráfico de la forma simplificada
+965	F	畅	chàng	4692	⿰申昜	sp	申𠃓	extender/yáng	00000111	𠃓 abrevia el fonético 昜 de 暢
+966	F	巢	cháo	2043	⿱巛果	vv	巛果	río/fruto	00011111111	desglose gráfico de la forma simplificada
+967	F	撤	chè	2901	⿲扌育攵	svv	扌育攵	mano/criar/golpear	000111111112222	desglose gráfico de la forma simplificada
+968	F	澈	chè	4148	⿰氵⿰育攵	svv	氵育攵	agua/criar/golpear	000111111112222	desglose gráfico de la forma simplificada
+969	F	臣	chén	6161	⿷匚⿻⿱丨丨？	-				forma simple de un ojo vertical
+970	F	辰	chén	7792	⿸厂⿱二？	-				la parte inferior no forma una pieza inequívoca
+971	F	陈	chén	8576	⿰阝东	vv	阝东	colina/este	0011111	desglose gráfico de la forma simplificada
+972	F	呈	chéng	938	⿱口王	vv	口王	boca/rey	0001111	desglose gráfico de la forma simplificada
+973	F	秤	chèng	5219	⿰禾平	sp	禾平	cereal/píng	0000011111	El diccionario de la Universidad China de Hong Kong identifica 平 como fonético
+974	F	驰	chí	9037	⿰马也	sv	马也	caballo/también	000111	segunda revisión de la forma simplificada
+975	F	侈	chǐ	294	⿰亻多	sp	亻多	persona/duō	00111111	El Shuowen identifica 多 como fonético de 侈
+976	F	耻	chǐ	5946	⿰耳止	vv	耳止	oreja/detenerse	0000001111	segunda revisión de la forma simplificada
+977	F	斥	chì	3026	⿸斤丶	vv	斤丶	hacha/punto	00001	desglose gráfico de la forma simplificada
+978	F	赤	chì	7527	⿱土火	vv	土火	tierra/fuego	0001111	desglose gráfico de la forma simplificada
+979	F	畜	chù	4704	⿱玄田	vv	玄田	oscuro/campo	0000011111	segunda revisión de la forma simplificada
+980	F	川	chuān	2039	⿲丿丨丨	-				las tres líneas representan juntas el curso de un río
+981	F	串	chuàn	82	⿻⿱口口丨	vvv	口口丨	boca/boca/línea vertical	0001112	desglose gráfico de la forma simplificada
+982	F	炊	chuī	4227	⿰火欠	sv	火欠	fuego/bostezar	00001111	segunda revisión de la forma simplificada
+983	F	垂	chuí	1379	⿻⿱？士卄	-				las ramas colgantes atraviesan la figura central
+984	F	蠢	chǔn	6873	⿱春⿰虫虫	sp	䖵春	insectos/chūn	111111111000000000000	El Shuowen agrupa los dos 虫 en 䖵
+985	F	丛	cóng	64	⿱从一	vv	从一	seguir/raya horizontal	00001	segunda revisión de la forma simplificada
+986	F	窜	cuàn	5292	⿱穴串	sp	穴串	cueva/chuàn	000001111111	La simplificación reemplaza 鼠 por la pista sonora 串
+987	F	寸	cùn	1843	？	-				forma simple de una mano con la muñeca marcada
+988	F	歹	dǎi	3625	⿱一夕	vv	一夕	raya horizontal/atardecer	0111	desglose gráfico de la forma simplificada
+989	F	党	dǎng	494	⿻尚兄	vvv	⺌冖兄	tres trazos/cubierta/hermano mayor	0001122222	segunda revisión de la forma simplificada
+990	F	荡	dàng	6377	⿱艹汤	sp	艹汤	hierba/tāng	000111111	Han Dian asigna el sonido a 汤 en la forma simplificada
+991	F	盗	dào	4905	⿱次皿	vv	次皿	vez/recipiente	00000011111	desglose gráfico de la forma simplificada
+992	F	帝	dì	2083	⿱立巾	vvvv	亠丷冖巾	tapa/dos puntos/cubierta/paño	001122333	desglose gráfico de la forma simplificada
+993	F	奠	diàn	1581	⿱酋大	vv	酋大	jefe/grande	000000000111	desglose gráfico de la forma simplificada
+994	F	殿	diàn	3664	⿰⿸尸共殳	vvv	尸共殳	cuerpo/en común/arma	0001111112222	desglose gráfico de la forma simplificada
+995	F	吊	diào	894	⿱口巾	vv	口巾	boca/paño	000111	desglose gráfico de la forma simplificada
+996	F	跌	diē	7567	⿰足失	sp	足失	pie/shī	000000011111	pista fonética en la forma actual
+997	F	叠	dié	861	⿱叒冝	vv	叒冝	tres manos/forma antigua de 宜	0000001111111	desglose gráfico de la forma simplificada
+998	F	丁	dīng	42	一	-				figura simple de un clavo
+999	F	钉	dīng	8241	⿰钅丁	sp	钅丁	metal/dīng	0000011	pista fonética en la forma actual
+1000	F	兜	dōu	495	⿱⿴？白儿	-				el contorno de 白 queda incompleto si solo se añade 儿
+1001	F	夺	duó	1560	⿱大寸	vv	大寸	grande/medida	000111	desglose gráfico de la forma simplificada
+1002	F	惰	duò	2457	⿰忄⿱左⺼	vvv	忄左⺼	mente/izquierda/carne	000111112222	desglose gráfico de la forma simplificada
+1003	F	伐	fá	223	⿰亻戈	ss	亻戈	persona/alabarda	001111	combinación de significados
+1004	F	番	fān	4711	⿱⿱？米田	vv	釆田	distinguir/campo	000000011111	desglose gráfico de la forma simplificada
+1005	F	凡	fán	577	⿵几丶	vv	几丶	mesa baja/punto	001	desglose gráfico de la forma simplificada
+1006	F	奉	fèng	1568	⿱⿻？大？	vv	𡗗𰀁	parte superior de 春/dos horizontales con una vertical	00000111	desglose gráfico de la forma simplificada
+1007	F	伏	fú	222	⿰亻犬	ss	亻犬	persona/perro	001111	combinación de significados
+1008	F	袱	fú	6935	⿰衤伏	sp	衤伏	ropa/fú	00000111111	pista fonética en la forma actual
+1009	F	赴	fù	7534	⿺走卜	vv	走卜	caminar/adivinar	000000011	segunda revisión de la forma simplificada
+1010	F	赋	fù	7504	⿰贝武	sp	贝武	concha/wǔ	000011111111	pista fonética en la forma actual
+1011	F	丐	gài	55	⿱下？	-				el trazo curvo inferior no forma una pieza independiente
+1012	F	甘	gān	4662	⿵卄二	-				el contorno y la marca interior forman un solo dibujo
+1013	F	杠	gàng	3227	⿰木工	sp	木工	madera/gōng	0000111	pista fonética en la forma actual
+1014	F	宫	gōng	1805	⿱宀吕	sv	宀吕	techo/dos bocas	000111111	segunda revisión de la forma simplificada
+1015	F	躬	gōng	7673	⿰身弓	sp	身弓	cuerpo/gōng	0000000111	pista fonética en la forma actual
+1016	F	巩	gǒng	2049	⿰工凡	vv	工凡	trabajo/común	000111	segunda revisión de la forma simplificada
+1017	F	勾	gōu	725	⿹勹厶	vv	勹厶	envolver/privado	0011	desglose gráfico de la forma simplificada
+1018	F	钩	gōu	8270	⿰钅勾	sp	钅勾	metal/gōu	000001111	pista fonética en la forma actual
+1019	F	谷	gǔ	7358	⿱八⿱人口	vvv	八人口	ocho/persona/boca	0011222	desglose gráfico de la forma simplificada
+1020	F	罕	hǎn	5837	⿱⺳干	sp	⺳干	red/gān	0000111	pista fonética en la forma actual
+1021	F	旱	hàn	3067	⿱日干	sp	日干	sol/gān	0000111	pista fonética en la forma actual
+1022	F	恒	héng	2371	⿰忄亘	sp	忄亘	mente/gèn	000111111	pista fonética en la forma actual
+1023	F	轰	hōng	7737	⿱车双	vv	车双	vehículo/par	00001111	desglose gráfico de la forma simplificada
+1024	F	洪	hóng	3861	⿰氵共	sp	氵共	agua/gòng	000111111	pista fonética en la forma actual
+1025	F	徊	huái	2271	⿰彳回	sp	彳回	paso/huí	000111111	pista fonética en la forma actual
+1026	F	皇	huáng	4870	⿱白王	vv	白王	blanco/rey	000001111	desglose gráfico de la forma simplificada
+1027	F	毁	huǐ	3666	⿰⿱臼工殳	vvv	臼工殳	mortero/trabajo/arma	0000001112222	desglose gráfico de la forma simplificada
+1028	F	贿	huì	7492	⿰贝有	sp	贝有	concha/yǒu	0000111111	pista fonética en la forma actual
+1029	F	昏	hūn	3081	⿱氏日	vv	氏日	linaje/sol	00001111	desglose gráfico de la forma simplificada
+1030	F	惑	huò	2435	⿱或心	sp	心或	mente/huò	111111110000	pista fonética en la forma actual
+1031	F	霍	huò	8690	⿱雨隹	vv	雨隹	lluvia/ave	0000000011111111	desglose gráfico de la forma simplificada
+1032	F	吉	jí	893	⿱士口	vv	士口	erudito/boca	000111	desglose gráfico de la forma simplificada
+1033	F	嫉	jí	1710	⿰女疾	sp	女疾	mujer/jí	0001111111111	pista fonética en la forma actual
+1034	F	尖	jiān	1866	⿱小大	ss	小大	pequeño/grande	000111	combinación de significados
+1035	F	监	jiān	4901	⿱？皿	vvvv	〢𠂉丶皿	dos verticales/parte superior de 午/punto/recipiente	0011233333	desglose gráfico de la forma simplificada
+1036	F	拣	jiǎn	2694	⿰扌柬	sp	扌𫠣	mano/jiǎn	00011111	𫠣 es la forma abreviada del fonético 柬
+1037	F	柬	jiǎn	3295	⿻束八	vv	束八	haz/ocho	000110000	desglose gráfico de la forma simplificada
+1038	F	鉴	jiàn	8124	⿱？金	vvvv	〢𠂉丶金	dos verticales/parte superior de 午/punto/metal	0011233333333	desglose gráfico de la forma simplificada
+1039	F	疆	jiāng	4724	⿰⿹弓土畺	sp	土彊	tierra/jiàng	1110001111111111111	La Universidad China de Hong Kong identifica 彊 como fonético y 土 como la pieza de significado
+1040	F	桨	jiǎng	3357	⿱⿰丬夕木	vvv	丬夕木	tabla/atardecer/madera	0001112222	desglose gráfico de la forma simplificada
+1041	F	焦	jiāo	4292	⿱隹灬	ss	隹灬	ave/fuego	000000001111	combinación de significados
+1042	F	皆	jiē	4869	⿱比白	vv	比白	comparar/blanco	000011111	desglose gráfico de la forma simplificada
+1043	F	劫	jié	689	⿰去力	ss	去力	irse/fuerza	0000011	segunda revisión de la forma simplificada
+1044	F	杰	jié	3235	⿱木灬	vv	木灬	árbol/fuego	00001111	desglose gráfico de la forma simplificada
+1045	F	截	jié	2589	⿻⿱十隹戈	vvv	十隹戈	diez/ave/alabarda	00211111111222	desglose gráfico de la forma simplificada
+1046	F	诫	jiè	7284	⿰讠戒	sp	讠戒	habla/jiè	001111111	pista fonética en la forma actual
+1047	F	津	jīn	3857	⿰氵聿	sv	氵聿	agua/pincel	000111111	segunda revisión de la forma simplificada
+1048	F	筋	jīn	5367	⿱⺮肋	vv	⺮肋	bambú/costilla	000000111111	desglose gráfico de la forma simplificada
+1049	F	锦	jǐn	8387	⿰钅帛	sp	帛钅	seda/jīn	1111100000000	El Shuowen asigna el sonido a 金 y el significado a 帛
+1050	F	晋	jìn	3108	⿱亚日	vv	亚日	segundo/sol	0000001111	desglose gráfico de la forma simplificada
+1051	F	浸	jìn	3905	⿰氵⿳彐冖又	sp	氵𠬶	agua/jìn	0001111111	pista fonética en la forma actual
+1052	F	茎	jīng	6334	⿱艹？	sp	艹𢀖	hierba/jīng	00011111	pista fonética en la forma actual
+1053	F	晶	jīng	3129	⿱日⿰日日	sss	日日日	sol/sol/sol	000011112222	combinación de significados
+1054	F	兢	jīng	497	⿰克克	vv	克克	vencer/vencer	00000001111111	desglose gráfico de la forma simplificada
+1055	F	井	jǐng	144	⿻二？	-				el entramado completo representa un pozo
+1056	F	阱	jǐng	8560	⿰阝井	sp	阝井	colina/jǐng	001111	pista fonética en la forma actual
+1057	F	颈	jǐng	8834	⿰？页	sp	页𢀖	cabeza/jīng	11111000000	pista fonética en la forma actual
+1058	F	径	jìng	2266	⿰彳⿱又工	sp	彳𢀖	paso/jīng	00011111	pista fonética en la forma actual
+1059	F	纠	jiū	5682	⿰纟丩	sp	纟丩	hilo/jiū	00011	pista fonética en la forma actual
+1060	F	倦	juàn	375	⿰亻卷	sp	亻卷	persona/juǎn	0011111111	pista fonética en la forma actual
+1061	F	倔	jué	363	⿰亻屈	sp	亻屈	persona/qū	0011111111	pista fonética en la forma actual
+1062	F	君	jūn	907	⿸尹口	sp	口尹	boca/yǐn	1111000	La Universidad China de Hong Kong atribuye también una función fonética a 尹
+1063	F	堪	kān	1453	⿰土甚	sp	土甚	tierra/shèn	000111111111	pista fonética en la forma actual
+1064	F	侃	kǎn	291	⿰亻⿱口川	vvv	亻口川	persona/boca/río	00111222	desglose gráfico de la forma simplificada
+1065	F	扛	káng	2619	⿰扌工	sp	扌工	mano/gōng	000111	pista fonética en la forma actual
+1066	F	抗	kàng	2648	⿰扌亢	sp	扌亢	mano/kàng	0001111	pista fonética en la forma actual
+1067	F	壳	ké	1517	⿱士冗	vv	士冗	erudito/superfluo	0001111	desglose gráfico de la forma simplificada
+1068	F	孔	kǒng	1748	⿰子乚	vv	子乚	hijo/gancho	0001	desglose gráfico de la forma simplificada
+1069	F	枯	kū	3267	⿰木古	sp	木古	madera/gǔ	000011111	pista fonética en la forma actual
+1070	F	旷	kuàng	3070	⿰日广	sp	日广	sol/guǎng	0000111	pista fonética en la forma actual
+1071	F	馈	kuì	8969	⿰饣贵	sp	饣贵	comida/guì	000111111111	pista fonética en la forma actual
+1072	F	赖	lài	7515	⿰剌贝	vv	束负	haz/cargar	0000000111111	segunda revisión de la forma simplificada
+1073	F	郎	láng	7961	⿰良阝	sp	阝良	ciudad/liáng	11111100	pista fonética en la forma actual
+1074	F	牢	láo	4401	⿱宀牛	ss	宀牛	techo/buey	0001111	combinación de significados
+1075	F	愣	lèng	2479	⿰忄⿱罒方	vvv	忄罒方	mente/red/cuadrado	000111112222	desglose gráfico de la forma simplificada
+1076	F	黎	lí	9479	⿰黍？	vvvv	禾𠚣人氺	cereal/forma abreviada de 勿/persona/agua	000001112233333	desglose gráfico de la forma simplificada
+1077	F	隶	lì	8635	⿱彐氺	vv	彐氺	mano/agua	00011111	desglose gráfico de la forma simplificada
+1078	F	廉	lián	2163	⿸广兼	sp	广兼	edificio/jiān	0001111111111	pista fonética en la forma actual
+1079	F	梁	liáng	3366	⿱⿰氵刅木	vvv	氵刅木	agua/herida/madera	00011112222	desglose gráfico de la forma simplificada
+1080	F	猎	liè	4481	⿰犭昔	vv	犭昔	perro/antaño	00011111111	segunda revisión de la forma simplificada
+1081	F	吝	lìn	908	⿱文口	sp	口文	boca/wén	1111000	El Shuowen asigna el sonido a 文
+1082	F	赁	lìn	7494	⿱任贝	sp	贝任	dinero/rèn	1111110000	pista fonética en la forma actual
+1083	F	陵	líng	8604	⿰阝夌	sp	阝夌	colina/líng	0011111111	pista fonética en la forma actual
+1084	F	隆	lóng	8611	⿰阝⿳夂一生	vvvv	阝夂一生	colina/paso/raya horizontal/nacer	00111233333	desglose gráfico de la forma simplificada
+1085	F	陋	lòu	8578	⿰阝⿺乚丙	vvv	阝乚丙	colina/gancho/tercero	00222221	desglose gráfico de la forma simplificada
+1086	F	炉	lú	4226	⿰火户	sv	火户	fuego/puerta	00001111	desglose gráfico de la forma simplificada
+1087	F	鲁	lǔ	9221	⿱鱼日	vv	鱼日	pez/sol	000000001111	desglose gráfico de la forma simplificada
+1088	F	赂	lù	7495	⿰贝各	sp	贝各	dinero/gè	0000111111	El Shuowen y la Universidad China de Hong Kong asignan el sonido a 各
+1089	F	履	lǚ	1919	⿸尸復	vv	尸復	cuerpo/volver	000111111111111	desglose gráfico de la forma simplificada
+1090	F	伦	lún	237	⿰亻仑	sp	亻仑	persona/lún	001111	pista fonética en la forma actual
+1091	F	埋	mái	1410	⿰土里	vv	土里	tierra/interior	0001111111	segunda revisión de la forma simplificada
+1092	F	迈	mài	7805	⿺辶万	sp	辶万	caminar/wàn	111000	Han Dian identifica 万 como fonético en la forma simplificada
+1093	F	脉	mài	6057	⿰⺼永	vv	⺼永	carne/eterno	000011111	desglose gráfico de la forma simplificada
+1094	F	蛮	mán	6744	⿱亦虫	vv	亦虫	también/insecto	000000111111	desglose gráfico de la forma simplificada
+1095	F	瞒	mán	4991	⿰目⿱艹两	vvv	目艹两	ojo/hierba/dos	000001112222222	desglose gráfico de la forma simplificada
+1096	F	蔓	màn	6557	⿱艹曼	sp	艹曼	hierba/màn	00011111111111	pista fonética en la forma actual
+1097	F	盲	máng	4920	⿱亡目	sp	目亡	ojo/wáng	11100000	pista fonética en la forma actual
+1098	F	茫	máng	6345	⿱艹汒	sp	氵芒	agua/máng	111000111	La Universidad China de Hong Kong identifica 艹 y 亡 como un único fonético 芒
+1099	F	枚	méi	3255	⿰木攵	ss	木攵	madera/golpear	00001111	segunda revisión de la forma simplificada
+1100	F	谜	mí	7332	⿰讠迷	sp	讠迷	habla/mí	00111111111	pista fonética en la forma actual
+1101	F	觅	mì	7032	⿱爫见	ss	爫见	mano/ver	00001111	combinación de significados
+1102	F	棉	mián	3392	⿰木帛	vv	木帛	árbol/seda	000011111111	desglose gráfico de la forma simplificada
+1103	F	藐	miǎo	6631	⿱艹貌	sp	艹貌	hierba/mào	00011111111111111	pista fonética en la forma actual
+1104	F	庙	miào	2141	⿸广由	vv	广由	edificio/origen	00011111	desglose gráfico de la forma simplificada
+1105	F	灭	miè	4213	⿱一火	vv	一火	raya horizontal/fuego	01111	desglose gráfico de la forma simplificada
+1106	F	蔑	miè	6556	⿱艹⿱罒戍	vvv	艹罒戍	hierba/red/vigilar	00011111222222	desglose gráfico de la forma simplificada
+1107	F	鸣	míng	9378	⿰口鸟	ss	口鸟	boca/pájaro	00011111	combinación de significados
+1108	F	铭	míng	8333	⿰钅名	sp	钅名	metal/míng	00000111111	pista fonética en la forma actual
+1109	F	莫	mò	6414	⿱艹旲	vvv	艹日大	hierba/sol/grande	0001111222	desglose gráfico de la forma simplificada
+1110	F	墨	mò	1493	⿱黑土	sp	土黑	tierra/hēi	111111111111000	El Shuowen también asigna a 黑 una función fonética
+1111	F	牧	mù	4403	⿰牛攵	ss	牛攵	buey/golpear	00001111	combinación de significados
+1112	F	拟	nǐ	2692	⿰扌以	vv	扌以	mano/con	0001111	segunda revisión de la forma simplificada
+1113	F	逆	nì	7843	⿺辶屰	sp	辶屰	caminar/nì	111111000	pista fonética en la forma actual
+1114	F	奴	nú	1590	⿰女又	vv	女又	mujer/mano	00011	desglose gráfico de la forma simplificada
+1115	F	虐	nüè	6671	⿸虍彐	vv	虍彐	tigre/mano invertida	000000111	desglose gráfico de la forma simplificada
+1116	F	叛	pàn	859	⿰半反	vv	半反	mitad/oponerse	000001111	segunda revisión de la forma simplificada
+1117	F	畔	pàn	4700	⿰田半	sp	田半	campo/bàn	0000011111	pista fonética en la forma actual
+1118	F	庞	páng	2144	⿸广龙	sp	广龙	edificio/lóng	00011111	龙 conserva la función de 龍 en 龐
+1119	F	抛	pāo	2651	⿰扌⿺九力	vvv	扌九力	mano/nueve/fuerza	0001122	desglose gráfico de la forma simplificada
+1120	F	袍	páo	6923	⿰衤包	sp	衤包	ropa/bāo	0000011111	pista fonética en la forma actual
+1121	F	沛	pèi	3783	⿰氵巿	sp	氵巿	agua/fú	0001111	pista fonética en la forma actual
+1122	F	捧	pěng	2758	⿰扌奉	sp	扌奉	mano/fèng	00011111111	pista fonética en la forma actual
+1123	F	辟	pì	7782	⿰⿸尸口辛	vvv	尸口辛	cuerpo/boca/picante	0001112222222	desglose gráfico de la forma simplificada
+1124	F	贫	pín	7472	⿱分贝	sp	贝分	dinero/fēn	11110000	pista fonética en la forma actual
+1125	F	瀑	pù	4191	⿰氵暴	sp	氵暴	agua/bào	000111111111111111	pista fonética en la forma actual
+1126	F	漆	qī	4094	⿰氵桼	sp	氵桼	agua/qī	00011111111111	pista fonética en la forma actual
+1127	F	旗	qí	3053	⿰方⿱？其	sp	㫃其	bandera/qí	00000011111111	㫃 incluye 方 y los dos trazos sobre 其
+1128	F	乞	qǐ	117	⿱？乙	vv	𠂉乙	persona inclinada/segundo	001	desglose gráfico de la forma simplificada
+1129	F	岂	qǐ	1933	⿱山己	vv	山己	montaña/uno mismo	000111	desglose gráfico de la forma simplificada
+1130	F	洽	qià	3873	⿰氵合	sp	氵合	agua/hé	000111111	pista fonética en la forma actual
+1131	F	牵	qiān	4409	⿱大⿱冖牛	vvv	大冖牛	grande/cubierta/buey	000112222	desglose gráfico de la forma simplificada
+1132	F	潜	qián	4128	⿰氵替	sv	氵替	agua/sustituir	000111111111111	segunda revisión de la forma simplificada
+1133	F	遣	qiǎn	7902	⿺辶⿱⿱中一㠯	vvvv	辶中一㠯	caminar/centro/raya horizontal/forma antigua de 以	1111233333000	desglose gráfico de la forma simplificada
+1134	F	嵌	qiàn	2005	⿱山⿰甘欠	vvv	山甘欠	montaña/dulce/falta	000111112222	desglose gráfico de la forma simplificada
+1135	F	锲	qiè	8398	⿰钅契	sp	钅契	metal/qì	00000111111111	pista fonética en la forma actual
+1136	F	侵	qīn	317	⿰亻⿳彐冖又	vv	亻𠬶	persona/mano y escoba	001111111	desglose gráfico de la forma simplificada
+1137	F	禽	qín	5202	⿱人离	vv	人离	persona/separarse	001111111111	desglose gráfico de la forma simplificada
+1138	F	寝	qǐn	1826	⿱宀⿰丬⿳彐冖又	vvv	宀丬𠬶	techo/tabla/mano y escoba	0001112222222	desglose gráfico de la forma simplificada
+1139	F	丘	qiū	61	⿱斤一	vv	斤一	hacha/raya horizontal	00001	desglose gráfico de la forma simplificada
+1140	F	曲	qǔ	3172	⿻曰⿰丨丨	-				los trazos verticales forman parte de una figura continua
+1141	F	渠	qú	3992	⿱洰木	vvv	氵巨木	agua/enorme/madera	00011112222	desglose gráfico de la forma simplificada
+1142	F	犬	quǎn	4430	⿻大丶	vv	大丶	grande/punto	0001	desglose gráfico de la forma simplificada
+1143	F	瘸	qué	4827	⿸疒⿱加肉	svv	疒加肉	enfermedad/añadir/carne	0000011111222222	desglose gráfico de la forma simplificada
+1144	F	雀	què	8643	⿱小隹	ss	小隹	pequeño/ave	00011111111	combinación de significados
+1145	F	仁	rén	175	⿰亻二	vv	亻二	persona/dos	0011	desglose gráfico de la forma simplificada
+1146	F	揉	róu	2811	⿰扌柔	sp	扌柔	mano/róu	000111111111	pista fonética en la forma actual
+1147	F	乳	rǔ	125	⿰孚乚	vv	孚乚	confianza/gancho	00000001	segunda revisión de la forma simplificada
+1148	F	辱	rǔ	7793	⿸辰寸	vv	辰寸	momento/medida	0000000111	desglose gráfico de la forma simplificada
+1149	F	若	ruò	6312	⿱艹右	vv	艹右	hierba/derecha	00011111	desglose gráfico de la forma simplificada
+1150	F	撒	sā	2894	⿰扌散	sp	扌散	mano/sàn	000111111111111	pista fonética en la forma actual
+1151	F	塞	sè	1471	⿱宀⿱？土	ss	𡨄土	taponar/tierra	0000000000111	combinación de significados
+1152	F	桑	sāng	3345	⿱叒木	vv	叒木	tres manos/árbol	0000001111	desglose gráfico de la forma simplificada
+1153	F	丧	sàng	73	⿱？亡	-				la parte inferior carece de la forma completa de 亡
+1154	F	骚	sāo	9072	⿰马蚤	sp	马蚤	caballo/zǎo	000111111111	pista fonética en la forma actual
+1155	F	涩	sè	3932	⿰氵⿱刃止	svv	氵刃止	agua/filo/detenerse	0001112222	desglose gráfico de la forma simplificada
+1156	F	啬	sè	1109	⿱⿻土丷回	vvv	土丷回	tierra/dos puntos/volver	00110222222	desglose gráfico de la forma simplificada
+1157	F	舌	shé	6190	⿱千口	vv	千口	mil/boca	000111	desglose gráfico de la forma simplificada
+1158	F	涉	shè	3913	⿰氵步	ss	氵步	agua/paso	0001111111	combinación de significados
+1159	F	圣	shèng	1329	⿱又土	vv	又土	mano/tierra	00111	desglose gráfico de la forma simplificada
+1160	F	尸	shī	1884	⿰丿？	-				forma simple de un cuerpo
+1161	F	蚀	shí	6697	⿰饣虫	sp	虫饣	insecto/shí	111000000	El Shuowen atribuye a 食 una función fonética en 蝕
+1162	F	氏	shì	3698	？	-				forma simple de linaje sin divisiones claras
+1163	F	誓	shì	7121	⿱折言	sp	言折	habla/zhé	11111110000000	pista fonética en la forma actual
+1164	F	兽	shòu	517	⿱⿱丷田⿱一口	vvvv	丷田一口	dos puntos/campo/raya horizontal/boca	00111112333	desglose gráfico de la forma simplificada
+1165	F	疏	shū	4729	⿰疋㐬	sp	㐬疋	fluir/shū	111110000000	El Shuowen identifica 疋 como fonético
+1166	F	竖	shù	5317	⿱⿰刂又立	vvv	刂又立	cuchillo/mano/estar de pie	001122222	desglose gráfico de la forma simplificada
+1167	F	耍	shuǎ	5919	⿱而女	vv	而女	y/mujer	000000111	desglose gráfico de la forma simplificada
+1168	F	衰	shuāi	6910	⿻衣⿻口一	vvv	衣口一	ropa/boca/raya horizontal	0011210000	desglose gráfico de la forma simplificada
+1169	F	爽	shuǎng	4383	⿻大⿰爻爻	vvv	大爻爻	grande/dos aspas/dos aspas	01111222200	desglose gráfico de la forma simplificada
+1170	F	烁	shuò	4253	⿰火乐	sp	火乐	fuego/lè	000011111	乐 conserva la función de 樂 en 爍
+1171	F	斯	sī	3033	⿰其斤	sp	斤其	hacha/qí	111111110000	El Shuowen describe la acción de partir con un hacha y asigna el sonido a 其
+1172	F	寺	sì	1845	⿱土寸	vv	土寸	tierra/medida	000111	desglose gráfico de la forma simplificada
+1173	F	肆	sì	5979	⿰镸聿	vv	镸聿	largo/pincel	0000000111111	desglose gráfico de la forma simplificada
+1174	F	苏	sū	6296	⿱艹办	vv	艹办	hierba/gestionar	0001111	desglose gráfico de la forma simplificada
+1175	F	塌	tā	1463	⿰土⿱日羽	sp	土𦐇	tierra/tà	0001111111111	pista fonética en la forma actual
+1176	F	蹋	tà	7629	⿰足⿱日羽	sp	足𦐇	pie/tà	00000001111111111	pista fonética en la forma actual
+1177	F	泰	tài	3832	⿱？氺	vv	𡗗氺	parte superior de 春/agua	0000011111	desglose gráfico de la forma simplificada
+1178	F	坛	tán	1358	⿰土云	sv	土云	tierra/nube	0001111	segunda revisión de la forma simplificada
+1179	F	叹	tàn	883	⿰口又	sv	口又	boca/mano	00011	desglose gráfico de la forma simplificada
+1180	F	探	tàn	2789	⿰扌⿱？木	sp	扌罙	mano/shēn	00011111111	pista fonética en la forma actual
+1181	F	唐	táng	1061	⿸广⿱肀口	vvv	广肀口	edificio/mano con pincel/boca	0001111222	desglose gráfico de la forma simplificada
+1182	F	膛	táng	6129	⿰⺼堂	sp	⺼堂	carne/táng	000011111111111	pista fonética en la forma actual
+1183	F	陶	táo	8605	⿰阝匋	sp	阝匋	colina/táo	0011111111	pista fonética en la forma actual
+1184	F	田	tián	4679	⿵冂土	-				los límites y las divisiones dibujan un campo
+1185	F	帖	tiě	2077	⿰巾占	sp	巾占	paño/zhàn	00011111	pista fonética en la forma actual
+1186	F	亭	tíng	162	⿱⿳亠口冖丁	vvvv	亠口冖丁	tapa/boca/cubierta/clavo	001112233	desglose gráfico de la forma simplificada
+1187	F	凸	tū	588	⿱⿰？？一	-				el contorno entero representa la protuberancia
+1188	F	秃	tū	5207	⿱禾几	vv	禾几	cereal/mesa baja	0000011	desglose gráfico de la forma simplificada
+1189	F	徒	tú	2276	⿰彳走	vv	彳走	paso/caminar	0001111111	desglose gráfico de la forma simplificada
+1190	F	拖	tuō	2685	⿰扌⿱亻也	sp	扌㐌	mano/yí	00011111	La Universidad China de Hong Kong identifica 㐌 como fonético
+1191	F	妥	tuǒ	1615	⿱爫女	vv	爫女	mano/mujer	0000111	desglose gráfico de la forma simplificada
+1192	F	挖	wā	2720	⿰扌穵	sp	扌穵	mano/wā	000111111	pista fonética en la forma actual
+1193	F	娃	wá	1652	⿰女圭	sp	女圭	mujer/guī	000111111	pista fonética en la forma actual
+1194	F	瓦	wǎ	4648	？	-				figura simple de una teja
+1195	F	丸	wán	87	⿻九丶	vv	九丶	nueve/punto	001	desglose gráfico de la forma simplificada
+1196	F	亡	wáng	152	⿱亠？	-				la última curva no constituye una pieza distintiva
+1197	F	畏	wèi	4697	⿳田一？	-				los trazos bajo 田 no forman una pieza completa reconocible
+1198	F	沃	wò	3769	⿰氵夭	sv	氵夭	agua/morir joven	0001111	segunda revisión de la forma simplificada
+1199	F	乌	wū	101	⿱丿？	-				la forma abreviada del cuervo no conserva piezas independientes claras
+1200	F	诬	wū	7285	⿰讠巫	sp	讠巫	habla/wū	001111111	pista fonética en la forma actual
+1201	F	伍	wǔ	220	⿰亻五	sp	亻五	persona/wǔ	001111	Duan Yucai también atribuye a 五 una función fonética en su comentario al Shuowen
+1202	F	侮	wǔ	315	⿰亻每	sp	亻每	persona/měi	001111111	pista fonética en la forma actual
+1203	F	昔	xī	3083	⿱廿日	vv	廿日	veinte/día	00001111	desglose gráfico de la forma simplificada
+1204	F	熄	xī	4320	⿰火息	sp	火息	fuego/xī	00001111111111	pista fonética en la forma actual
+1205	F	袭	xí	6932	⿱龙衣	vs	龙衣	dragón/ropa	00000111111	segunda revisión de la forma simplificada
+1206	F	徙	xǐ	2280	⿰彳歨	vv	彳歨	paso/forma antigua de 步	00011111111	desglose gráfico de la forma simplificada
+1207	F	隙	xì	8624	⿰阝⿱小⿱日小	sp	阝𡭴	colina/xì	001111111111	𡭴 es la variante con 日 entre las dos formas de 小
+1208	F	峡	xiá	1967	⿰山夹	sp	山夹	montaña/jiā	000111111	pista fonética en la forma actual
+1209	F	仙	xiān	195	⿰亻山	sv	亻山	persona/montaña	00111	segunda revisión de la forma simplificada
+1210	F	贤	xián	7465	⿱⿰？又贝	vvv	刂又贝	cuchillo/mano/concha	00112222	desglose gráfico de la forma simplificada
+1211	F	衔	xián	6892	⿻行钅	ss	行钅	andar/metal	00011111000	segunda revisión de la forma simplificada
+1212	F	陷	xiàn	8606	⿰阝臽	sp	阝臽	colina/xiàn	0011111111	pista fonética en la forma actual
+1213	F	馅	xiàn	8966	⿰饣臽	sp	饣臽	comida/xiàn	00011111111	pista fonética en la forma actual
+1214	F	巷	xiàng	2058	⿱共巳	vv	共巳	en común/sexto signo	000000111	desglose gráfico de la forma simplificada
+1215	F	肖	xiào	5985	⿱⺌⺼	vv	⺌⺼	pequeño/carne	0001111	segunda revisión de la forma simplificada
+1216	F	协	xié	772	⿰十办	vv	十办	diez/gestionar	001111	segunda revisión de la forma simplificada
+1217	F	卸	xiè	802	⿰⿱午止卩	vv	𦈢卩	unión de 午 y 止/sello	000000011	se agrupa el trazo común a 午 y 止
+1218	F	薪	xīn	6617	⿱艹新	sp	艹新	hierba/xīn	0001111111111111	pista fonética en la forma actual
+1219	F	衅	xìn	6886	⿰血半	vv	血半	sangre/mitad	00000011111	segunda revisión de la forma simplificada
+1220	F	刑	xíng	606	⿰开刂	vs	开刂	abrir/cuchillo	000011	desglose gráfico de la forma simplificada
+1221	F	凶	xiōng	587	⿶凵乂	vv	凵乂	recipiente/aspa	1100	desglose gráfico de la forma simplificada
+1222	F	朽	xiǔ	3209	⿰木丂	sp	木丂	madera/kǎo	000011	pista fonética en la forma actual
+1223	F	嗅	xiù	1158	⿰口臭	sp	口臭	boca/xiù	0001111111111	臭 también se lee xiù con el sentido de olor
+1224	F	酗	xù	8018	⿰酉凶	sp	酉凶	vino/xiōng	00000001111	El diccionario Han Dian identifica 凶 como fonético en la forma actual
+1225	F	悬	xuán	2419	⿱县心	sp	心县	mente/xiàn	11111110000	pista fonética en la forma actual
+1226	F	旋	xuán	3047	⿰方⿱？疋	ss	㫃疋	bandera/pie	00000011111	combinación de significados
+1227	F	穴	xué	5270	⿱宀八	vv	宀八	techo/ocho	00011	desglose gráfico de la forma simplificada
+1228	F	熏	xūn	4322	⿱？灬	-				la forma sobre 灬 no se puede separar en partes autónomas claras
+1229	F	巡	xún	2042	⿺辶巛	sp	辶巛	caminar/chuān	111000	巛 es la variante de 川 que aporta el sonido
+1230	F	崖	yá	1987	⿱山厓	sp	山厓	montaña/yá	00011111111	pista fonética en la forma actual
+1231	F	岩	yán	1950	⿱山石	ss	山石	montaña/piedra	00011111	combinación de significados
+1232	F	沿	yán	3805	⿰氵⿱几口	sp	氵㕣	agua/yǎn	00011111	㕣 cambia su segundo trazo en la posición derecha según el diccionario de variantes del Ministerio de Educación de Taiwán
+1233	F	炎	yán	4228	⿱火火	ss	火火	fuego/fuego	00001111	combinación de significados
+1234	F	衍	yǎn	6890	⿻行氵	vv	行氵	camino/agua	000111000	desglose gráfico de la forma simplificada
+1235	F	央	yāng	1552	⿻冂大	vv	冂大	marco/grande	00111	desglose gráfico de la forma simplificada
+1236	F	仰	yǎng	207	⿰亻卬	sp	亻卬	persona/áng	001111	pista fonética en la forma actual
+1237	F	肴	yáo	6007	⿱乂有	vv	乂有	aspa/tener	00111111	la pieza histórica 爻 no aparece completa en la grafía actual
+1238	F	耀	yào	5910	⿰光翟	sp	光翟	luz/dí	00000011111111111111	pista fonética en la forma actual
+1239	F	仪	yí	204	⿰亻义	sp	亻义	persona/yì	00111	pista fonética en la forma actual
+1240	F	亦	yì	156	⿱亠？	-				los trazos bajo 亠 carecen de una forma autónoma clara
+1241	F	异	yì	2192	⿱巳廾	vv	巳廾	sexto signo/dos manos	000111	desglose gráfico de la forma simplificada
+1242	F	役	yì	2259	⿰彳殳	vv	彳殳	paso/arma	0001111	desglose gráfico de la forma simplificada
+1243	F	抑	yì	2643	⿰扌卬	sv	扌卬	mano/elevar	0001111	segunda revisión de la forma simplificada
+1244	F	绎	yì	5725	⿰纟？	sp	纟𠬤	hilo/yì	00011111	pista fonética en la forma actual
+1245	F	疫	yì	4745	⿸疒殳	sv	疒殳	enfermedad/arma	000001111	desglose gráfico de la forma simplificada
+1246	F	隐	yǐn	8619	⿰阝急	vv	阝急	colina/urgente	00111111111	desglose gráfico de la forma simplificada
+1247	F	婴	yīng	1688	⿱⿰贝贝女	sss	贝贝女	concha/concha/mujer	00001111222	combinación de significados
+1248	F	盈	yíng	4895	⿱夃皿	vv	夃皿	obtener de más/recipiente	000011111	desglose gráfico de la forma simplificada
+1249	F	颖	yǐng	8844	⿰⿱匕禾页	sp	禾顷	cereal/qǐng	1100000111111	El Shuowen identifica 頃 como fonético y 禾 como cereal
+1250	F	佣	yòng	274	⿰亻用	sp	亻用	persona/yòng	0011111	pista fonética en la forma actual
+1251	F	庸	yōng	2156	⿸广⿱彐用	vvv	广彐用	edificio/mano/usar	00011122222	desglose gráfico de la forma simplificada
+1252	F	诱	yòu	7290	⿰讠秀	sp	讠秀	habla/xiù	001111111	pista fonética en la forma actual
+1253	F	渔	yú	3985	⿰氵鱼	sp	氵鱼	agua/yú	00011111111	Han Dian asigna el sonido a 鱼 en la forma simplificada
+1254	F	舆	yú	6184	⿶舁车	sp	车舁	vehículo/yú	11110000111111	El Shuowen asigna el sonido al conjunto exterior 舁
+1255	F	予	yǔ	133	⿱？丁	-				los trazos superiores no forman una pieza independiente clara
+1256	F	狱	yù	4465	⿰犭⿰讠犬	vvv	犭讠犬	perro/habla/perro	000112222	desglose gráfico de la forma simplificada
+1257	F	御	yù	2284	⿰彳卸	vv	彳卸	paso/descargar	000111111111	segunda revisión de la forma simplificada
+1258	F	誉	yù	7115	⿱兴言	vs	兴言	prosperar/habla	0000001111111	desglose gráfico de la forma simplificada
+1259	F	冤	yuān	546	⿱冖兔	ss	冖兔	cubierta/conejo	0011111111	combinación de significados
+1260	F	援	yuán	2829	⿰扌爰	sp	扌爰	mano/yuán	000111111111	pista fonética en la forma actual
+1261	F	岳	yuè	1955	⿱丘山	ss	丘山	colina/montaña	00000111	combinación de significados
+1262	F	栽	zāi	3330	⿹戈木	sp	木𢦏	madera/zāi	1110000111	El fonético 𢦏 incluye 十 y 戈
+1263	F	宰	zǎi	1807	⿱宀辛	vv	宀辛	techo/picante	0001111111	desglose gráfico de la forma simplificada
+1264	F	葬	zàng	6493	⿱艹⿱死廾	sss	艹死廾	hierba/muerte/dos manos	000111111222	combinación de significados
+1265	F	灶	zào	4217	⿰火土	ss	火土	fuego/tierra	0000111	combinación de significados
+1266	F	噪	zào	1250	⿰口喿	sp	口喿	boca/zào	0001111111111111	pista fonética en la forma actual
+1267	F	泽	zé	3842	⿰氵？	sp	氵𠬤	agua/yì	00011111	pista fonética en la forma actual
+1268	F	贼	zéi	7489	⿰贝戎	sv	贝戎	concha/armas	0000111111	segunda revisión de la forma simplificada
+1269	F	扎	zhā	2612	⿰扌乚	sv	扌乚	mano/gancho	0001	desglose gráfico de la forma simplificada
+1270	F	眨	zhǎ	4942	⿰目乏	sp	目乏	ojo/fá	000001111	pista fonética en la forma actual
+1271	F	债	zhài	383	⿰亻责	sp	亻责	persona/zé	0011111111	pista fonética en la forma actual
+1272	F	斩	zhǎn	3029	⿰车斤	ss	车斤	vehículo/hacha	00001111	segunda revisión de la forma simplificada
+1273	F	兆	zhào	480	⿻儿？	-				las grietas del dibujo no forman piezas independientes
+1274	F	辙	zhé	7777	⿲车育攵	svv	车育攵	vehículo/criar/golpear	0000111111112222	desglose gráfico de la forma simplificada
+1275	F	蒸	zhēng	6523	⿱艹烝	sp	艹烝	hierba/zhēng	0001111111111	pista fonética en la forma actual
+1276	F	郑	zhèng	7964	⿰关阝	vv	关阝	cerrar/ciudad	00000011	desglose gráfico de la forma simplificada
+1277	F	旨	zhǐ	3060	⿱匕日	vv	匕日	cuchara/sol	001111	desglose gráfico de la forma simplificada
+1278	F	挚	zhì	2721	⿱执手	sp	手执	mano/zhí	1111110000	汉典 identifica 执 como fonético en la forma simplificada
+1279	F	衷	zhōng	6912	⿻衣中	sp	衣中	ropa/zhōng	0011110000	pista fonética en la forma actual
+1280	F	州	zhōu	2040	⿻川？	-				los puntos entre las líneas del río no forman una pieza independiente
+1281	F	舟	zhōu	6199	⿻？？	-				forma simple de una barca
+1282	F	粥	zhōu	5496	⿲弓米弓	vsv	弓米弓	arco que representa vapor/arroz/arco que representa vapor	000111111222	el diccionario de variantes de Taiwán explica las curvas como vapor
+1283	F	昼	zhòu	3102	⿵尺旦	vv	尺旦	regla/amanecer	000011111	desglose gráfico de la forma simplificada
+1284	F	烛	zhú	4262	⿰火虫	sv	火虫	fuego/insecto	0000111111	segunda revisión de la forma simplificada
+1285	F	拽	zhuài	2710	⿰扌曳	sp	扌曳	mano/yè	000111111	pista fonética en la forma actual
+1286	F	庄	zhuāng	2128	⿸广土	vv	广土	edificio/tierra	000111	desglose gráfico de la forma simplificada
+1287	F	缀	zhuì	5771	⿰纟叕	sp	纟叕	hilo/zhuó	00011111111	pista fonética en la forma actual
+1288	F	卓	zhuó	775	⿱⺊早	vv	⺊早	adivinar/temprano	00111111	desglose gráfico de la forma simplificada
+1289	F	浊	zhuó	3882	⿰氵虫	sv	氵虫	agua/insecto	000111111	desglose gráfico de la forma simplificada
+1290	F	宗	zōng	1789	⿱宀示	ss	宀示	techo/altar	00011111	combinación de significados
+1291	F	奏	zòu	1571	⿱？天	vv	𡗗天	parte superior de 春/cielo	000001111	desglose gráfico de la forma simplificada
+1292	F	罪	zuì	5847	⿱罒非	sp	罒非	red/fēi	0000011111111	La Universidad China de Hong Kong identifica 非 como fonético de 罪 en su sentido original de red de pesca

@@ -137,6 +137,104 @@
           "maxLength": 64
         }
       ]
+    },
+    "learning.read": {
+      "kind": "query",
+      "access": "authenticated",
+      "statement": "SELECT position, kind, payload FROM learning_records\nWHERE user_id = ?1 AND ?1 = ?2 AND position > ?3\nORDER BY position LIMIT 50",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "account",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "source": "input",
+          "key": "after",
+          "type": "number"
+        }
+      ]
+    },
+    "learning.append": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO learning_records (user_id, kind, record_id, payload)\nSELECT ?1, ?3, json_extract(entry.value, '$.id'), entry.value\nFROM json_each(?4) AS entry\nWHERE ?1 = ?2 AND json_type(?4) = 'array'\nON CONFLICT (user_id, kind, record_id) DO UPDATE SET payload = learning_records.payload",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "account",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "source": "input",
+          "key": "kind",
+          "type": "string",
+          "maxLength": 6
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ],
+      "guard": "No se pudo guardar el progreso en esta cuenta."
+    },
+    "study.read": {
+      "kind": "query",
+      "access": "authenticated",
+      "statement": "SELECT position, section, item, value FROM study_entries\nWHERE user_id = ?1 AND ?1 = ?2 AND position > ?3\nORDER BY position LIMIT 250",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "account",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "source": "input",
+          "key": "after",
+          "type": "number"
+        }
+      ]
+    },
+    "study.save": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO study_entries (user_id, section, item, value)\nSELECT ?1, json_extract(entry.value, '$.section'), json_extract(entry.value, '$.item'), json_extract(entry.value, '$.value')\nFROM json_each(?3) AS entry\nWHERE ?1 = ?2 AND json_type(?3) = 'array'\nON CONFLICT (user_id, section, item) DO UPDATE SET position = excluded.position, value = excluded.value",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "account",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ],
+      "guard": "No se pudieron guardar tus listas en esta cuenta."
     }
   }
 }

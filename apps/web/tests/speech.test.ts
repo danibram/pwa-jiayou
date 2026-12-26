@@ -167,6 +167,16 @@ describe('listen button voice modes', () => {
     });
   });
 
+  it('uses the available shéi recording for 谁 in either recorded mode', async () => {
+    const { setVoiceMode, speak } = await import('../src/utils/speech');
+    for (const mode of ['mainland', 'taiwan'] as const) {
+      setVoiceMode(mode);
+      speak('shéi', '谁');
+      FakeAudio.instances.at(-1)?.end();
+    }
+    expect(FakeAudio.srcs).toEqual(['/audio/c/shei2.mp3', '/audio/c/shei2.mp3']);
+  });
+
   it('alternates Taiwan woman then man on each tap', async () => {
     const { setVoiceMode, speak, speakWord } = await import('../src/utils/speech');
     setVoiceMode('taiwan');

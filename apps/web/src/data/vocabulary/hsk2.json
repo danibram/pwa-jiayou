@@ -8,7 +8,7 @@
       {
         "pos": "partícula",
         "text": "partícula de sugerencia",
-        "note": "de sugerencia"
+        "note": "Al final de la frase invita a hacer algo. 我们一起走吧 significa \"vámonos juntos\"."
       },
       {
         "pos": "partícula",
@@ -33,7 +33,20 @@
       {
         "chinese": "今天很热，喝点儿茶吧。",
         "pinyin": "Jīntiān hěn rè, hē diǎnr chá ba.",
-        "spanish": "Hoy hace calor, ¿tomamos un té?"
+        "spanish": "Hoy hace mucho calor. ¿Tomamos un té?",
+        "context": [
+          "点儿"
+        ]
+      },
+      {
+        "chinese": "太远了，我们坐公共汽车吧。",
+        "pinyin": "Tài yuǎn le, wǒmen zuò gōnggòng qìchē ba.",
+        "spanish": "Está muy lejos. Mejor vamos en autobús."
+      },
+      {
+        "chinese": "你是新来的老师吧？",
+        "pinyin": "Nǐ shì xīn lái de lǎoshī ba?",
+        "spanish": "Eres el profesor nuevo, ¿verdad?"
       }
     ]
   },
@@ -46,6 +59,16 @@
       {
         "pos": "adjetivo",
         "text": "blanco"
+      },
+      {
+        "pos": "adverbio",
+        "text": "en vano",
+        "note": "白跑一趟 significa \"hacer un viaje en balde\"."
+      },
+      {
+        "pos": "adverbio",
+        "text": "gratis",
+        "note": "白送 significa \"dar gratis\"."
       }
     ],
     "level": 2,
@@ -58,14 +81,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我的白衬衫很干净。",
-        "pinyin": "Wǒ de bái chènshān hěn gānjìng.",
-        "spanish": "Mi camisa blanca está muy limpia."
+        "chinese": "白的和红的，你喜欢哪个？",
+        "pinyin": "Bái de hé hóng de, nǐ xǐhuan nǎge?",
+        "spanish": "¿Cuál te gusta más, el blanco o el rojo?"
       },
       {
-        "chinese": "雪是白色的。",
-        "pinyin": "Xuě shì báisè de.",
-        "spanish": "La nieve es blanca."
+        "chinese": "我想买一件白衣服。",
+        "pinyin": "Wǒ xiǎng mǎi yí jiàn bái yīfu.",
+        "spanish": "Quiero comprar una prenda blanca."
+      },
+      {
+        "chinese": "商店没开，我白来了。",
+        "pinyin": "Shāngdiàn méi kāi, wǒ bái lái le.",
+        "spanish": "La tienda está cerrada. He venido para nada."
       }
     ]
   },
@@ -90,14 +118,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个包一百块。",
-        "pinyin": "Zhège bāo yìbǎi kuài.",
-        "spanish": "Este bolso cuesta cien yuanes."
+        "chinese": "我们学校有五百个学生。",
+        "pinyin": "Wǒmen xuéxiào yǒu wǔ bǎi ge xuésheng.",
+        "spanish": "En nuestro colegio hay quinientos alumnos."
       },
       {
-        "chinese": "我有一百个苹果。",
-        "pinyin": "Wǒ yǒu yìbǎi ge píngguǒ.",
-        "spanish": "Tengo cien manzanas."
+        "chinese": "这件衣服一百块钱。",
+        "pinyin": "Zhè jiàn yīfu yì bǎi kuài qián.",
+        "spanish": "Esta prenda cuesta cien yuanes."
+      },
+      {
+        "chinese": "这张票要一百多块钱。",
+        "pinyin": "Zhè zhāng piào yào yì bǎi duō kuài qián.",
+        "spanish": "Esta entrada cuesta algo más de cien yuanes."
       }
     ]
   },
@@ -128,14 +161,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "谢谢你帮助我。",
-        "pinyin": "Xièxie nǐ bāngzhù wǒ.",
-        "spanish": "Gracias por ayudarme."
+        "chinese": "谢谢你的帮助。",
+        "pinyin": "Xièxie nǐ de bāngzhù.",
+        "spanish": "Gracias por tu ayuda."
       },
       {
-        "chinese": "老师帮助我们，我们很高兴。",
-        "pinyin": "Lǎoshī bāngzhù wǒmen, wǒmen hěn gāoxìng.",
-        "spanish": "El profesor nos ayuda y estamos muy contentos."
+        "chinese": "老师帮助我们学习汉语。",
+        "pinyin": "Lǎoshī bāngzhù wǒmen xuéxí Hànyǔ.",
+        "spanish": "El profesor nos ayuda a aprender chino."
       }
     ]
   },
@@ -163,12 +196,15 @@
       {
         "chinese": "爸爸每天早上看报纸。",
         "pinyin": "Bàba měi tiān zǎoshang kàn bàozhǐ.",
-        "spanish": "Papá lee el periódico cada mañana."
+        "spanish": "Papá lee el periódico cada mañana.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "我想买一张报纸。",
-        "pinyin": "Wǒ xiǎng mǎi yì zhāng bàozhǐ.",
-        "spanish": "Quiero comprar un periódico."
+        "chinese": "这儿有今天的报纸吗？",
+        "pinyin": "Zhèr yǒu jīntiān de bàozhǐ ma?",
+        "spanish": "¿Tienen aquí el periódico de hoy?"
       }
     ]
   },
@@ -184,7 +220,8 @@
       },
       {
         "pos": "preposición",
-        "text": "más que"
+        "text": "más que",
+        "note": "En A 比 B + adjetivo se compara A con B, como en 我比他高."
       }
     ],
     "level": 2,
@@ -197,8 +234,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这家店的咖啡比那家便宜。",
-        "spanish": "El café de esta cafetería es más barato que el de aquella."
+        "chinese": "这本书比那本便宜。",
+        "pinyin": "Zhè běn shū bǐ nà běn piányi.",
+        "spanish": "Este libro es más barato que aquel."
       },
       {
         "chinese": "今天比昨天冷。",
@@ -206,9 +244,19 @@
         "spanish": "Hoy hace más frío que ayer."
       },
       {
-        "chinese": "我比他高一点儿。",
-        "pinyin": "Wǒ bǐ tā gāo yīdiǎnr.",
-        "spanish": "Soy un poco más alto que él."
+        "chinese": "我比我哥哥高一点儿。",
+        "pinyin": "Wǒ bǐ wǒ gēge gāo yìdiǎnr.",
+        "spanish": "Soy un poco más alto que mi hermano mayor."
+      },
+      {
+        "chinese": "坐飞机比坐船快。",
+        "pinyin": "Zuò fēijī bǐ zuò chuán kuài.",
+        "spanish": "Viajar en avión es más rápido que viajar en barco."
+      },
+      {
+        "chinese": "他比我走得快。",
+        "pinyin": "Tā bǐ wǒ zǒu de kuài.",
+        "spanish": "Él anda más deprisa que yo."
       }
     ]
   },
@@ -236,12 +284,17 @@
       {
         "chinese": "这件衣服很便宜。",
         "pinyin": "Zhè jiàn yīfu hěn piányi.",
-        "spanish": "Esta ropa es muy barata."
+        "spanish": "Esta prenda es muy barata."
       },
       {
-        "chinese": "妈妈说超市的水果很便宜。",
-        "pinyin": "Māma shuō chāoshì de shuǐguǒ hěn piányi.",
-        "spanish": "Mi madre dice que la fruta del supermercado es muy barata."
+        "chinese": "苹果比西瓜便宜。",
+        "pinyin": "Píngguǒ bǐ xīguā piányi.",
+        "spanish": "Las manzanas son más baratas que las sandías."
+      },
+      {
+        "chinese": "能不能便宜一点儿？",
+        "pinyin": "Néng bu néng piányi yìdiǎnr?",
+        "spanish": "¿Me lo puedes dejar un poco más barato?"
       }
     ]
   },
@@ -254,11 +307,12 @@
       {
         "pos": "adverbio",
         "text": "no",
-        "note": "imperativo"
+        "note": "Antes del verbo expresa una prohibición o un consejo, como en 别着急."
       },
       {
         "pos": "adjetivo",
-        "text": "otro"
+        "text": "otro",
+        "note": "别的 significa \"otro\" u \"otra cosa\"."
       }
     ],
     "level": 2,
@@ -271,14 +325,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "别担心，我没事。",
-        "pinyin": "Bié dānxīn, wǒ méi shì.",
-        "spanish": "No te preocupes, estoy bien."
+        "chinese": "别着急，还有时间。",
+        "pinyin": "Bié zháojí, hái yǒu shíjiān.",
+        "spanish": "No tengas prisa, todavía hay tiempo."
       },
       {
         "chinese": "我不要这个，我要别的。",
         "pinyin": "Wǒ bú yào zhège, wǒ yào bié de.",
-        "spanish": "No quiero este, quiero otro."
+        "spanish": "Este no lo quiero. Quiero otro."
+      },
+      {
+        "chinese": "孩子在睡觉，别开电视。",
+        "pinyin": "Háizi zài shuìjiào, bié kāi diànshì.",
+        "spanish": "El niño está durmiendo. No enciendas la tele."
       }
     ]
   },
@@ -290,7 +349,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "cantar"
+        "text": "cantar",
+        "note": "Para indicar cuántas canciones cantas, intercala la cantidad. 唱两首歌 significa \"cantar dos canciones\"."
       }
     ],
     "level": 2,
@@ -312,7 +372,15 @@
       {
         "chinese": "妹妹在房间里唱歌。",
         "pinyin": "Mèimei zài fángjiān lǐ chànggē.",
-        "spanish": "Mi hermana pequeña canta en su habitación."
+        "spanish": "Mi hermana pequeña está cantando en la habitación."
+      },
+      {
+        "chinese": "姐姐唱歌唱得真好！",
+        "pinyin": "Jiějie chànggē chàng de zhēn hǎo!",
+        "spanish": "¡Qué bien canta mi hermana mayor!",
+        "context": [
+          "唱"
+        ]
       }
     ]
   },
@@ -338,14 +406,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我们十点出门。",
-        "pinyin": "Wǒmen shí diǎn chūmén.",
-        "spanish": "Salimos de casa a las diez."
+        "chinese": "我每天七点出门。",
+        "pinyin": "Wǒ měi tiān qī diǎn chū mén.",
+        "spanish": "Salgo de casa todos los días a las siete.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "他从房间出来了。",
-        "pinyin": "Tā cóng fángjiān chūlai le.",
-        "spanish": "Ha salido de la habitación."
+        "chinese": "他走出了房间。",
+        "pinyin": "Tā zǒu chū le fángjiān.",
+        "spanish": "Salió de la habitación."
+      },
+      {
+        "chinese": "他一出门就下雨了。",
+        "pinyin": "Tā yì chū mén jiù xiàyǔ le.",
+        "spanish": "En cuanto salió de casa, se puso a llover."
       }
     ]
   },
@@ -357,11 +433,17 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "llevar puesto"
+        "text": "llevar puesto",
+        "note": "Con prendas, zapatos o calcetines."
       },
       {
         "pos": "verbo",
         "text": "vestir"
+      },
+      {
+        "pos": "verbo",
+        "text": "ponerse",
+        "note": "穿上衣服 significa \"ponerse la ropa\"."
       }
     ],
     "level": 2,
@@ -375,21 +457,21 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "今天很冷，你多穿一件衣服。",
-        "pinyin": "Jīntiān hěn lěng, nǐ duō chuān yí jiàn yīfu.",
-        "spanish": "Hace frío hoy, ponte una prenda más."
+        "chinese": "今天冷，穿这件衣服吧。",
+        "pinyin": "Jīntiān lěng, chuān zhè jiàn yīfu ba.",
+        "spanish": "Hoy hace frío. Ponte esto."
       },
       {
-        "chinese": "他穿黑色的衣服。",
-        "pinyin": "Tā chuān hēisè de yīfu.",
-        "spanish": "Él lleva ropa negra."
+        "chinese": "他今天穿着黑衣服。",
+        "pinyin": "Tā jīntiān chuān zhe hēi yīfu.",
+        "spanish": "Hoy va vestido de negro."
       }
     ]
   },
   {
     "id": "word-8239-chuan2",
     "simplified": "船",
-    "traditional": "舩",
+    "traditional": "船",
     "pinyin": "chuán",
     "senses": [
       {
@@ -407,14 +489,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "河上有很多船。",
-        "pinyin": "Hé shàng yǒu hěn duō chuán.",
-        "spanish": "En el río hay muchos barcos."
+        "chinese": "船上有多少人？",
+        "pinyin": "Chuán shang yǒu duōshao rén?",
+        "spanish": "¿Cuántas personas hay en el barco?"
       },
       {
-        "chinese": "我们坐船去北京。",
-        "pinyin": "Wǒmen zuò chuán qù Běijīng.",
-        "spanish": "Vamos a Pekín en barco."
+        "chinese": "我们坐船去那儿。",
+        "pinyin": "Wǒmen zuò chuán qù nàr.",
+        "spanish": "Vamos allí en barco."
+      },
+      {
+        "chinese": "你坐过船吗？",
+        "pinyin": "Nǐ zuò guo chuán ma?",
+        "spanish": "¿Has ido alguna vez en barco?"
       }
     ]
   },
@@ -426,7 +513,8 @@
     "senses": [
       {
         "pos": "clasificador",
-        "text": "vez"
+        "text": "vez",
+        "note": "Cuenta las veces que se realiza una acción. 遍 destaca que se hace de principio a fin."
       },
       {
         "pos": "sustantivo",
@@ -444,26 +532,35 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我去过一次北京。",
-        "pinyin": "Wǒ qù guo yí cì Běijīng.",
-        "spanish": "He estado en Pekín una vez."
+        "chinese": "这本书我读过三次。",
+        "pinyin": "Zhè běn shū wǒ dú guo sān cì.",
+        "spanish": "He leído este libro tres veces."
       },
       {
-        "chinese": "这次旅游很好玩。",
-        "pinyin": "Zhè cì lǚyóu hěn hǎowán.",
-        "spanish": "Este viaje ha sido muy divertido."
+        "chinese": "你一个星期看几次电影？",
+        "pinyin": "Nǐ yí ge xīngqī kàn jǐ cì diànyǐng?",
+        "spanish": "¿Cuántas veces a la semana ves películas?"
+      },
+      {
+        "chinese": "这是我第二次来中国。",
+        "pinyin": "Zhè shì wǒ dì èr cì lái Zhōngguó.",
+        "spanish": "Es la segunda vez que vengo a China.",
+        "context": [
+          "第"
+        ]
       }
     ]
   },
   {
     "id": "word-4ece-cong2",
     "simplified": "从",
-    "traditional": "从",
+    "traditional": "從",
     "pinyin": "cóng",
     "senses": [
       {
         "pos": "preposición",
-        "text": "desde"
+        "text": "desde",
+        "note": "Presenta el punto de partida en el espacio o en el tiempo."
       },
       {
         "pos": "preposición",
@@ -472,7 +569,7 @@
       {
         "pos": "adverbio",
         "text": "nunca",
-        "note": "con negación: 从不, 从来没"
+        "note": "Solo con una negación, como en 从不 o 从来没."
       }
     ],
     "level": 2,
@@ -490,9 +587,14 @@
         "spanish": "Empiezo a trabajar a las nueve."
       },
       {
-        "chinese": "从这儿到机场很远。",
-        "pinyin": "Cóng zhèr dào jīchǎng hěn yuǎn.",
-        "spanish": "Desde aquí al aeropuerto está muy lejos."
+        "chinese": "从这儿到机场远吗？",
+        "pinyin": "Cóng zhèr dào jīchǎng yuǎn ma?",
+        "spanish": "¿Queda muy lejos de aquí el aeropuerto?"
+      },
+      {
+        "chinese": "从星期一到星期五，我都很忙。",
+        "pinyin": "Cóng xīngqī yī dào xīngqī wǔ, wǒ dōu hěn máng.",
+        "spanish": "De lunes a viernes tengo mucho que hacer."
       }
     ]
   },
@@ -529,6 +631,11 @@
         "chinese": "对不起，我错了。",
         "pinyin": "Duìbuqǐ, wǒ cuò le.",
         "spanish": "Perdona, me he equivocado."
+      },
+      {
+        "chinese": "对不起，我写错了你的名字。",
+        "pinyin": "Duìbuqǐ, wǒ xiě cuò le nǐ de míngzi.",
+        "spanish": "Perdona, he escrito mal tu nombre."
       }
     ]
   },
@@ -557,7 +664,10 @@
       {
         "chinese": "我每天下午打篮球。",
         "pinyin": "Wǒ měi tiān xiàwǔ dǎ lánqiú.",
-        "spanish": "Juego al baloncesto todas las tardes."
+        "spanish": "Juego al baloncesto todas las tardes.",
+        "context": [
+          "天"
+        ]
       },
       {
         "chinese": "我弟弟不会打篮球。",
@@ -590,12 +700,15 @@
       {
         "chinese": "大家好，欢迎你们！",
         "pinyin": "Dàjiā hǎo, huānyíng nǐmen!",
-        "spanish": "¡Hola a todos, bienvenidos!"
+        "spanish": "¡Hola a todos! ¡Bienvenidos!",
+        "context": [
+          "你们"
+        ]
       },
       {
-        "chinese": "明天我们大家一起去公园。",
-        "pinyin": "Míngtiān wǒmen dàjiā yìqǐ qù gōngyuán.",
-        "spanish": "Mañana vamos todos juntos al parque."
+        "chinese": "大家都到了吗？",
+        "pinyin": "Dàjiā dōu dào le ma?",
+        "spanish": "¿Ya han llegado todos?"
       }
     ]
   },
@@ -621,14 +734,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个饭馆很好，但是有点儿贵。",
-        "pinyin": "Zhège fànguǎn hěn hǎo, dànshì yǒudiǎnr guì.",
-        "spanish": "Este restaurante es muy bueno, pero es un poco caro."
+        "chinese": "这家饭馆的菜好吃，但是有点儿贵。",
+        "pinyin": "Zhè jiā fànguǎn de cài hǎochī, dànshì yǒudiǎnr guì.",
+        "spanish": "En este restaurante se come bien, pero es un poco caro.",
+        "context": [
+          "有点儿"
+        ]
       },
       {
         "chinese": "我想去，但是没有时间。",
         "pinyin": "Wǒ xiǎng qù, dànshì méiyǒu shíjiān.",
         "spanish": "Quiero ir, pero no tengo tiempo."
+      },
+      {
+        "chinese": "我会说一点儿汉语，但是不会写。",
+        "pinyin": "Wǒ huì shuō yìdiǎnr Hànyǔ, dànshì bú huì xiě.",
+        "spanish": "Sé hablar un poco de chino, pero no sé escribirlo."
       }
     ]
   },
@@ -644,7 +765,8 @@
       },
       {
         "pos": "preposición",
-        "text": "hasta"
+        "text": "hasta",
+        "note": "Introduce el límite en 从…到…, como en 从九点到五点."
       }
     ],
     "level": 2,
@@ -663,9 +785,19 @@
         "spanish": "¿A qué hora llegas a casa?"
       },
       {
-        "chinese": "从早到晚我都在工作。",
-        "pinyin": "Cóng zǎo dào wǎn wǒ dōu zài gōngzuò.",
+        "chinese": "我从早上工作到晚上。",
+        "pinyin": "Wǒ cóng zǎoshang gōngzuò dào wǎnshang.",
         "spanish": "Trabajo desde la mañana hasta la noche."
+      },
+      {
+        "chinese": "我到家的时候，妈妈正在看电视。",
+        "pinyin": "Wǒ dào jiā de shíhou, māma zhèngzài kàn diànshì.",
+        "spanish": "Cuando llegué a casa, mamá estaba viendo la tele."
+      },
+      {
+        "chinese": "你到家就给我打电话吧。",
+        "pinyin": "Nǐ dào jiā jiù gěi wǒ dǎ diànhuà ba.",
+        "spanish": "Llámame en cuanto llegues a casa."
       }
     ]
   },
@@ -677,12 +809,13 @@
     "senses": [
       {
         "pos": "partícula",
-        "text": "partícula de complemento"
+        "text": "partícula de complemento",
+        "note": "Tras el verbo indica cómo se hace algo. 跑得快 significa \"correr rápido\"."
       },
       {
         "pos": "partícula",
         "text": "partícula de posibilidad",
-        "note": "entre verbo y complemento: 听得懂"
+        "note": "Entre el verbo y el complemento indica posibilidad. 听得懂 significa \"entender lo que se oye\" y 听不懂, \"no entenderlo\"."
       }
     ],
     "level": 2,
@@ -697,12 +830,30 @@
       {
         "chinese": "他跑得很快。",
         "pinyin": "Tā pǎo de hěn kuài.",
-        "spanish": "Corre muy rápido."
+        "spanish": "Corre muy rápido.",
+        "context": [
+          "跑"
+        ]
       },
       {
         "chinese": "我做得对吗？",
         "pinyin": "Wǒ zuò de duì ma?",
         "spanish": "¿Lo he hecho bien?"
+      },
+      {
+        "chinese": "你汉语说得怎么样？",
+        "pinyin": "Nǐ Hànyǔ shuō de zěnmeyàng?",
+        "spanish": "¿Qué tal hablas chino?"
+      },
+      {
+        "chinese": "这个字你写得很好。",
+        "pinyin": "Zhège zì nǐ xiě de hěn hǎo.",
+        "spanish": "Has escrito muy bien este carácter."
+      },
+      {
+        "chinese": "你说得太快了，我没听懂。",
+        "pinyin": "Nǐ shuō de tài kuài le, wǒ méi tīng dǒng.",
+        "spanish": "Has hablado demasiado deprisa y no te he entendido."
       }
     ]
   },
@@ -730,12 +881,15 @@
       {
         "chinese": "我弟弟今年十岁。",
         "pinyin": "Wǒ dìdi jīnnián shí suì.",
-        "spanish": "Mi hermano pequeño tiene diez años."
+        "spanish": "Este año mi hermano pequeño cumple diez años.",
+        "context": [
+          "今年"
+        ]
       },
       {
-        "chinese": "弟弟，你在哪儿？",
-        "pinyin": "Dìdi, nǐ zài nǎr?",
-        "spanish": "Hermanito, ¿dónde estás?"
+        "chinese": "我和弟弟一起去学校。",
+        "pinyin": "Wǒ hé dìdi yìqǐ qù xuéxiào.",
+        "spanish": "Mi hermano pequeño y yo vamos juntos al colegio."
       }
     ]
   },
@@ -761,14 +915,18 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "今天是第一天上课。",
-        "pinyin": "Jīntiān shì dìyī tiān shàngkè.",
-        "spanish": "Hoy es el primer día de clase."
+        "chinese": "今天是我上课的第一天。",
+        "pinyin": "Jīntiān shì wǒ shàngkè de dìyī tiān.",
+        "spanish": "Hoy es mi primer día de clase.",
+        "context": [
+          "上课",
+          "天"
+        ]
       },
       {
-        "chinese": "这次考试我得了第一。",
-        "pinyin": "Zhè cì kǎoshì wǒ dé le dìyī.",
-        "spanish": "En este examen he quedado primero."
+        "chinese": "这是我第一次坐飞机。",
+        "pinyin": "Zhè shì wǒ dìyī cì zuò fēijī.",
+        "spanish": "Es la primera vez que viajo en avión."
       }
     ]
   },
@@ -780,7 +938,12 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "entender"
+        "text": "entender",
+        "note": "Tras un verbo expresa comprensión, como en 听懂, entender lo que se oye."
+      },
+      {
+        "pos": "verbo",
+        "text": "comprender"
       }
     ],
     "level": 2,
@@ -800,8 +963,16 @@
       },
       {
         "chinese": "老师的话，我听懂了。",
-        "pinyin": "Lǎoshī de huà, wǒ tīngdǒng le.",
-        "spanish": "Entendí lo que dijo el profesor."
+        "pinyin": "Lǎoshī de huà, wǒ tīng dǒng le.",
+        "spanish": "Entendí lo que dijo el profesor.",
+        "context": [
+          "话"
+        ]
+      },
+      {
+        "chinese": "这本书我看了两次都没看懂。",
+        "pinyin": "Zhè běn shū wǒ kàn le liǎng cì dōu méi kàn dǒng.",
+        "spanish": "He leído este libro dos veces y sigo sin entenderlo."
       }
     ]
   },
@@ -832,9 +1003,9 @@
         "spanish": "Mi habitación es muy grande."
       },
       {
-        "chinese": "房间里有一张床。",
-        "pinyin": "Fángjiān lǐ yǒu yì zhāng chuáng.",
-        "spanish": "En la habitación hay una cama."
+        "chinese": "房间里有一张桌子。",
+        "pinyin": "Fángjiān lǐ yǒu yì zhāng zhuōzi.",
+        "spanish": "En la habitación hay una mesa."
       }
     ]
   },
@@ -883,7 +1054,13 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "camarero"
+        "text": "camarero",
+        "note": "en un bar o restaurante"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "personal de servicio",
+        "note": "por ejemplo, en un hotel"
       }
     ],
     "level": 2,
@@ -899,14 +1076,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "服务员，我们要水。",
-        "pinyin": "Fúwùyuán, wǒmen yào shuǐ.",
-        "spanish": "Camarero, queremos agua."
+        "chinese": "服务员，请给我们两杯水。",
+        "pinyin": "Fúwùyuán, qǐng gěi wǒmen liǎng bēi shuǐ.",
+        "spanish": "Camarero, dos vasos de agua, por favor.",
+        "context": [
+          "杯"
+        ]
       },
       {
         "chinese": "那个服务员笑了。",
         "pinyin": "Nàge fúwùyuán xiào le.",
-        "spanish": "El camarero sonrió."
+        "spanish": "Ese camarero sonrió."
       }
     ]
   },
@@ -932,14 +1112,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "他个子很高。",
-        "pinyin": "Tā gèzi hěn gāo.",
-        "spanish": "Es muy alto."
+        "chinese": "我哥哥很高。",
+        "pinyin": "Wǒ gēge hěn gāo.",
+        "spanish": "Mi hermano mayor es muy alto."
       },
       {
-        "chinese": "飞机飞得很高。",
-        "pinyin": "Fēijī fēi de hěn gāo.",
-        "spanish": "El avión vuela muy alto."
+        "chinese": "我不比他高。",
+        "pinyin": "Wǒ bù bǐ tā gāo.",
+        "spanish": "No soy más alto que él."
+      },
+      {
+        "chinese": "弟弟已经有你高了吗？",
+        "pinyin": "Dìdi yǐjīng yǒu nǐ gāo le ma?",
+        "spanish": "¿Tu hermano pequeño ya es tan alto como tú?"
       }
     ]
   },
@@ -970,14 +1155,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "请你告诉我你的名字。",
-        "pinyin": "Qǐng nǐ gàosu wǒ nǐ de míngzi.",
-        "spanish": "Dime cómo te llamas, por favor."
+        "chinese": "你能告诉我现在几点吗？",
+        "pinyin": "Nǐ néng gàosu wǒ xiànzài jǐ diǎn ma?",
+        "spanish": "¿Me puedes decir qué hora es?"
       },
       {
-        "chinese": "我告诉妈妈，我明天不回家。",
-        "pinyin": "Wǒ gàosu māma, wǒ míngtiān bù huí jiā.",
-        "spanish": "Le he dicho a mamá que mañana no vuelvo a casa."
+        "chinese": "我已经告诉妈妈了。",
+        "pinyin": "Wǒ yǐjīng gàosu māma le.",
+        "spanish": "Ya se lo he dicho a mamá."
+      },
+      {
+        "chinese": "你能告诉我怎么去机场吗？",
+        "pinyin": "Nǐ néng gàosu wǒ zěnme qù jīchǎng ma?",
+        "spanish": "¿Me puedes indicar cómo llegar al aeropuerto?"
       }
     ]
   },
@@ -1008,9 +1198,9 @@
         "spanish": "Mi hermano mayor es profesor."
       },
       {
-        "chinese": "哥哥喜欢吃苹果。",
-        "pinyin": "Gēge xǐhuan chī píngguǒ.",
-        "spanish": "A mi hermano mayor le gustan las manzanas."
+        "chinese": "我哥哥比我大三岁。",
+        "pinyin": "Wǒ gēge bǐ wǒ dà sān suì.",
+        "spanish": "Mi hermano mayor tiene tres años más que yo."
       }
     ]
   },
@@ -1022,7 +1212,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "dar"
+        "text": "dar",
+        "note": "La persona que recibe algo precede a la cosa, como en 给我一杯茶."
       },
       {
         "pos": "preposición",
@@ -1046,12 +1237,23 @@
       {
         "chinese": "请给我一杯咖啡。",
         "pinyin": "Qǐng gěi wǒ yì bēi kāfēi.",
-        "spanish": "Póngame un café, por favor."
+        "spanish": "Póngame un café, por favor.",
+        "context": [
+          "杯"
+        ]
       },
       {
-        "chinese": "妈妈给我买了一件衣服。",
-        "pinyin": "Māma gěi wǒ mǎi le yí jiàn yīfu.",
-        "spanish": "Mamá me ha comprado una prenda de ropa."
+        "chinese": "妈妈给我买了件新衣服。",
+        "pinyin": "Māma gěi wǒ mǎi le jiàn xīn yīfu.",
+        "spanish": "Mamá me ha comprado una prenda nueva."
+      },
+      {
+        "chinese": "我给你做点儿吃的吧。",
+        "pinyin": "Wǒ gěi nǐ zuò diǎnr chī de ba.",
+        "spanish": "¿Te preparo algo de comer?",
+        "context": [
+          "点儿"
+        ]
       }
     ]
   },
@@ -1080,13 +1282,16 @@
     "examples": [
       {
         "chinese": "我每天坐公共汽车上班。",
-        "pinyin": "Wǒ měi tiān zuò gōnggòngqìchē shàngbān.",
-        "spanish": "Voy al trabajo en autobús todos los días."
+        "pinyin": "Wǒ měi tiān zuò gōnggòng qìchē shàngbān.",
+        "spanish": "Voy al trabajo en autobús todos los días.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "公共汽车站在哪儿？",
-        "pinyin": "Gōnggòngqìchēzhàn zài nǎr?",
-        "spanish": "¿Dónde está la parada del autobús?"
+        "chinese": "坐公共汽车去机场要多长时间？",
+        "pinyin": "Zuò gōnggòng qìchē qù jīchǎng yào duō cháng shíjiān?",
+        "spanish": "¿Cuánto se tarda en ir al aeropuerto en autobús?"
       }
     ]
   },
@@ -1119,9 +1324,9 @@
         "spanish": "He comprado dos kilos de manzanas."
       },
       {
-        "chinese": "我的猫有五公斤。",
-        "pinyin": "Wǒ de māo yǒu wǔ gōngjīn.",
-        "spanish": "Mi gato pesa cinco kilos."
+        "chinese": "苹果多少钱一公斤？",
+        "pinyin": "Píngguǒ duōshao qián yì gōngjīn?",
+        "spanish": "¿A cuánto está el kilo de manzanas?"
       }
     ]
   },
@@ -1134,6 +1339,10 @@
       {
         "pos": "sustantivo",
         "text": "compañía"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "empresa"
       }
     ],
     "level": 2,
@@ -1148,14 +1357,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我在一家公司工作。",
-        "pinyin": "Wǒ zài yì jiā gōngsī gōngzuò.",
-        "spanish": "Trabajo en una empresa."
+        "chinese": "我在一家小公司工作。",
+        "pinyin": "Wǒ zài yì jiā xiǎo gōngsī gōngzuò.",
+        "spanish": "Trabajo en una empresa pequeña."
       },
       {
-        "chinese": "这家公司很大吗？",
-        "pinyin": "Zhè jiā gōngsī hěn dà ma?",
-        "spanish": "¿Esta empresa es muy grande?"
+        "chinese": "你的公司离这儿远吗？",
+        "pinyin": "Nǐ de gōngsī lí zhèr yuǎn ma?",
+        "spanish": "¿Está lejos de aquí tu empresa?"
       }
     ]
   },
@@ -1188,6 +1397,11 @@
         "chinese": "你的手表很贵吗？",
         "pinyin": "Nǐ de shǒubiǎo hěn guì ma?",
         "spanish": "¿Tu reloj es muy caro?"
+      },
+      {
+        "chinese": "那件比这件贵三十块。",
+        "pinyin": "Nà jiàn bǐ zhè jiàn guì sān shí kuài.",
+        "spanish": "Esa prenda cuesta treinta yuanes más que esta."
       }
     ]
   },
@@ -1199,7 +1413,8 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "todavía"
+        "text": "todavía",
+        "note": "还没 indica que algo todavía no ha sucedido."
       },
       {
         "pos": "adverbio",
@@ -1207,7 +1422,8 @@
       },
       {
         "pos": "adverbio",
-        "text": "también"
+        "text": "también",
+        "note": "Añade información, como en 他还会跳舞."
       }
     ],
     "level": 2,
@@ -1221,13 +1437,26 @@
     "examples": [
       {
         "chinese": "我还没吃饭。",
-        "pinyin": "Wǒ hái méi chīfàn.",
-        "spanish": "Todavía no he comido."
+        "pinyin": "Wǒ hái méi chī fàn.",
+        "spanish": "Todavía no he comido.",
+        "context": [
+          "饭"
+        ]
       },
       {
         "chinese": "他会唱歌，还会跳舞。",
         "pinyin": "Tā huì chànggē, hái huì tiàowǔ.",
         "spanish": "Sabe cantar y también bailar."
+      },
+      {
+        "chinese": "已经八点了，他怎么还没来？",
+        "pinyin": "Yǐjīng bā diǎn le, tā zěnme hái méi lái?",
+        "spanish": "Ya son las ocho. ¿Cómo es que todavía no ha llegado?"
+      },
+      {
+        "chinese": "你还想再来一次吗？",
+        "pinyin": "Nǐ hái xiǎng zài lái yí cì ma?",
+        "spanish": "¿Te apetece repetir?"
       }
     ]
   },
@@ -1265,7 +1494,7 @@
       {
         "chinese": "我们家有两个孩子。",
         "pinyin": "Wǒmen jiā yǒu liǎng ge háizi.",
-        "spanish": "Tenemos dos hijos en casa."
+        "spanish": "Tenemos dos hijos."
       }
     ]
   },
@@ -1277,7 +1506,12 @@
     "senses": [
       {
         "pos": "adjetivo",
-        "text": "sabroso"
+        "text": "sabroso",
+        "note": "Para comida. Para una bebida de buen sabor se usa 好喝."
+      },
+      {
+        "pos": "adjetivo",
+        "text": "rico"
       }
     ],
     "level": 2,
@@ -1291,9 +1525,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个蛋糕很好吃。",
-        "pinyin": "Zhège dàngāo hěn hǎochī.",
-        "spanish": "Esta tarta está buenísima."
+        "chinese": "这家的鱼真好吃！",
+        "pinyin": "Zhè jiā de yú zhēn hǎochī!",
+        "spanish": "¡Qué rico está el pescado de este restaurante!"
       },
       {
         "chinese": "妈妈做的菜很好吃。",
@@ -1334,7 +1568,10 @@
       {
         "chinese": "天黑了，我们回家吧。",
         "pinyin": "Tiān hēi le, wǒmen huí jiā ba.",
-        "spanish": "Se ha hecho de noche, vámonos a casa."
+        "spanish": "Ya ha oscurecido. Vámonos a casa.",
+        "context": [
+          "天"
+        ]
       }
     ]
   },
@@ -1364,9 +1601,9 @@
         "spanish": "Esta manzana está muy roja."
       },
       {
-        "chinese": "她穿了一件红衣服。",
-        "pinyin": "Tā chuān le yí jiàn hóng yīfu.",
-        "spanish": "Ella llevaba una prenda roja."
+        "chinese": "她今天穿的是红衣服。",
+        "pinyin": "Tā jīntiān chuān de shì hóng yīfu.",
+        "spanish": "Hoy va vestida de rojo."
       }
     ]
   },
@@ -1396,14 +1633,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "欢迎你来我家。",
-        "pinyin": "Huānyíng nǐ lái wǒ jiā.",
-        "spanish": "Bienvenido a mi casa."
+        "chinese": "欢迎你再来！",
+        "pinyin": "Huānyíng nǐ zài lái!",
+        "spanish": "¡Vuelve cuando quieras!"
       },
       {
-        "chinese": "欢迎大家明天来参加。",
-        "pinyin": "Huānyíng dàjiā míngtiān lái cānjiā.",
-        "spanish": "Todos sois bienvenidos a participar mañana."
+        "chinese": "欢迎大家来我们学校！",
+        "pinyin": "Huānyíng dàjiā lái wǒmen xuéxiào!",
+        "spanish": "¡Bienvenidos a nuestro colegio!"
       }
     ]
   },
@@ -1435,9 +1672,9 @@
         "spanish": "Responde a mi pregunta, por favor."
       },
       {
-        "chinese": "老师问，我不会回答。",
-        "pinyin": "Lǎoshī wèn, wǒ bú huì huídá.",
-        "spanish": "El profesor preguntó y yo no supe responder."
+        "chinese": "老师的问题我不会回答。",
+        "pinyin": "Lǎoshī de wèntí wǒ bú huì huídá.",
+        "spanish": "No sé responder a la pregunta del profesor."
       }
     ]
   },
@@ -1469,9 +1706,9 @@
         "spanish": "Vamos al aeropuerto en taxi."
       },
       {
-        "chinese": "机场的人很多。",
-        "pinyin": "Jīchǎng de rén hěn duō.",
-        "spanish": "Hay mucha gente en el aeropuerto."
+        "chinese": "我在机场等你。",
+        "pinyin": "Wǒ zài jīchǎng děng nǐ.",
+        "spanish": "Te espero en el aeropuerto."
       }
     ]
   },
@@ -1483,7 +1720,7 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "huevo"
+        "text": "huevo de gallina"
       }
     ],
     "level": 2,
@@ -1497,14 +1734,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我早上吃一个鸡蛋。",
-        "pinyin": "Wǒ zǎoshang chī yí ge jīdàn.",
-        "spanish": "Por la mañana me como un huevo."
+        "chinese": "我早上吃了一个鸡蛋。",
+        "pinyin": "Wǒ zǎoshang chī le yí ge jīdàn.",
+        "spanish": "Esta mañana me he comido un huevo."
       },
       {
-        "chinese": "超市里的鸡蛋便宜吗？",
-        "pinyin": "Chāoshì lǐ de jīdàn piányi ma?",
-        "spanish": "¿Los huevos del supermercado son baratos?"
+        "chinese": "家里还有几个鸡蛋？",
+        "pinyin": "Jiā lǐ hái yǒu jǐ ge jīdàn?",
+        "spanish": "¿Cuántos huevos quedan en casa?"
+      },
+      {
+        "chinese": "鸡蛋，您要几个？",
+        "pinyin": "Jīdàn, nín yào jǐ ge?",
+        "spanish": "¿Cuántos huevos quiere?"
       }
     ]
   },
@@ -1516,7 +1758,8 @@
     "senses": [
       {
         "pos": "clasificador",
-        "text": "clasificador para prendas, objetos y asuntos"
+        "text": "clasificador para prendas, objetos y asuntos",
+        "note": "一件衣服 es una prenda y 一件事 es un asunto."
       }
     ],
     "level": 2,
@@ -1529,14 +1772,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我买了一件衣服。",
-        "pinyin": "Wǒ mǎi le yí jiàn yīfu.",
-        "spanish": "He comprado una prenda de ropa."
+        "chinese": "这两件衣服多少钱？",
+        "pinyin": "Zhè liǎng jiàn yīfu duōshao qián?",
+        "spanish": "¿Cuánto cuestan estas dos prendas?"
       },
       {
         "chinese": "这件事我知道。",
         "pinyin": "Zhè jiàn shì wǒ zhīdào.",
-        "spanish": "Esto ya lo sé."
+        "spanish": "Eso ya lo sé.",
+        "context": [
+          "事"
+        ]
+      },
+      {
+        "chinese": "左边那件衣服是你买的吗？",
+        "pinyin": "Zuǒbian nà jiàn yīfu shì nǐ mǎi de ma?",
+        "spanish": "¿Compraste tú la prenda de la izquierda?"
       }
     ]
   },
@@ -1563,14 +1814,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "教室里很安静。",
-        "pinyin": "Jiàoshì lǐ hěn ānjìng.",
-        "spanish": "El aula está muy tranquila."
+        "chinese": "教室里一个人也没有。",
+        "pinyin": "Jiàoshì lǐ yí ge rén yě méiyǒu.",
+        "spanish": "No hay nadie en el aula."
       },
       {
-        "chinese": "教室在哪儿？",
-        "pinyin": "Jiàoshì zài nǎr?",
-        "spanish": "¿Dónde está el aula?"
+        "chinese": "老师，我们的教室在哪儿？",
+        "pinyin": "Lǎoshī, wǒmen de jiàoshì zài nǎr?",
+        "spanish": "Profe, ¿dónde está nuestra aula?"
       }
     ]
   },
@@ -1582,11 +1833,17 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "presentar"
+        "text": "presentar",
+        "note": "介绍朋友 significa \"presentar a un amigo\"."
       },
       {
         "pos": "verbo",
-        "text": "introducir"
+        "text": "dar a conocer",
+        "note": "Para explicar cómo es un lugar, producto o actividad."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "presentación"
       }
     ],
     "level": 2,
@@ -1601,14 +1858,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "老师，请你介绍一下。",
-        "pinyin": "Lǎoshī, qǐng nǐ jièshào yíxià.",
-        "spanish": "Profesor, preséntese, por favor."
+        "chinese": "我给你介绍一个朋友。",
+        "pinyin": "Wǒ gěi nǐ jièshào yí ge péngyou.",
+        "spanish": "Te presento a un amigo."
       },
       {
         "chinese": "我来介绍一下，这是我爸爸。",
         "pinyin": "Wǒ lái jièshào yíxià, zhè shì wǒ bàba.",
-        "spanish": "Te presento a mi padre."
+        "spanish": "Te presento a mi padre.",
+        "context": [
+          "一下"
+        ]
       }
     ]
   },
@@ -1634,14 +1894,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我姐姐很漂亮。",
-        "pinyin": "Wǒ jiějie hěn piàoliang.",
-        "spanish": "Mi hermana mayor es muy guapa."
+        "chinese": "我姐姐和我都喜欢游泳。",
+        "pinyin": "Wǒ jiějie hé wǒ dōu xǐhuan yóuyǒng.",
+        "spanish": "A mi hermana mayor y a mí nos gusta nadar."
       },
       {
-        "chinese": "姐姐明天去北京。",
-        "pinyin": "Jiějie míngtiān qù Běijīng.",
-        "spanish": "Mañana mi hermana mayor va a Pekín."
+        "chinese": "姐姐明天去北京，我也想去。",
+        "pinyin": "Jiějie míngtiān qù Běijīng, wǒ yě xiǎng qù.",
+        "spanish": "Mi hermana mayor va mañana a Pekín. Yo también quiero ir."
       }
     ]
   },
@@ -1666,14 +1926,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我家离车站很近。",
-        "pinyin": "Wǒ jiā lí chēzhàn hěn jìn.",
-        "spanish": "Mi casa está muy cerca de la estación."
+        "chinese": "我家离火车站很近。",
+        "pinyin": "Wǒ jiā lí huǒchēzhàn hěn jìn.",
+        "spanish": "Mi casa está muy cerca de la estación de tren."
       },
       {
-        "chinese": "他的家很近，走路五分钟。",
-        "pinyin": "Tā de jiā hěn jìn, zǒulù wǔ fēnzhōng.",
-        "spanish": "Su casa está cerca, a cinco minutos andando."
+        "chinese": "学校离这儿近吗？",
+        "pinyin": "Xuéxiào lí zhèr jìn ma?",
+        "spanish": "¿Está cerca de aquí el colegio?"
       }
     ]
   },
@@ -1703,14 +1963,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "欢迎你，请进！",
-        "pinyin": "Huānyíng nǐ, qǐng jìn!",
-        "spanish": "¡Bienvenido! Pasa, por favor."
+        "chinese": "请进，你想喝什么？",
+        "pinyin": "Qǐng jìn, nǐ xiǎng hē shénme?",
+        "spanish": "Pasa, por favor. ¿Qué te apetece tomar?"
       },
       {
-        "chinese": "我们进城吧。",
-        "pinyin": "Wǒmen jìnchéng ba.",
-        "spanish": "Vamos a la ciudad."
+        "chinese": "老师走进了教室。",
+        "pinyin": "Lǎoshī zǒu jìn le jiàoshì.",
+        "spanish": "La profesora entró en el aula."
+      },
+      {
+        "chinese": "我们可以进教室了吗？",
+        "pinyin": "Wǒmen kěyǐ jìn jiàoshì le ma?",
+        "spanish": "¿Ya podemos entrar en el aula?"
       }
     ]
   },
@@ -1722,7 +1987,8 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "entonces"
+        "text": "entonces",
+        "note": "En 如果…就… introduce la consecuencia de una condición."
       },
       {
         "pos": "adverbio",
@@ -1731,6 +1997,11 @@
       {
         "pos": "adverbio",
         "text": "enseguida"
+      },
+      {
+        "pos": "adverbio",
+        "text": "ya",
+        "note": "Destaca que algo ocurre antes de lo esperado, como en 六点就起床了."
       }
     ],
     "level": 2,
@@ -1743,14 +2014,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我一会儿就来。",
-        "pinyin": "Wǒ yíhuìr jiù lái.",
-        "spanish": "Enseguida voy."
+        "chinese": "你等我五分钟，我就来。",
+        "pinyin": "Nǐ děng wǒ wǔ fēnzhōng, wǒ jiù lái.",
+        "spanish": "Espérame cinco minutos, que enseguida voy."
       },
       {
-        "chinese": "就是这个，我买了。",
-        "pinyin": "Jiù shì zhège, wǒ mǎi le.",
-        "spanish": "Es justo este, me lo llevo."
+        "chinese": "他六点就起床了。",
+        "pinyin": "Tā liù diǎn jiù qǐchuáng le.",
+        "spanish": "A las seis ya estaba levantado."
+      },
+      {
+        "chinese": "我一喝热牛奶就想睡觉。",
+        "pinyin": "Wǒ yì hē rè niúnǎi jiù xiǎng shuìjiào.",
+        "spanish": "En cuanto tomo leche caliente, me entra sueño."
       }
     ]
   },
@@ -1789,7 +2065,7 @@
       {
         "chinese": "我觉得今天很冷。",
         "pinyin": "Wǒ juéde jīntiān hěn lěng.",
-        "spanish": "Creo que hoy hace mucho frío."
+        "spanish": "A mí me parece que hoy hace mucho frío."
       },
       {
         "chinese": "你觉得这个怎么样？",
@@ -1822,12 +2098,24 @@
       {
         "chinese": "我每天早上喝一杯咖啡。",
         "pinyin": "Wǒ měi tiān zǎoshang hē yì bēi kāfēi.",
-        "spanish": "Tomo un café cada mañana."
+        "spanish": "Tomo un café cada mañana.",
+        "context": [
+          "天",
+          "杯"
+        ]
       },
       {
-        "chinese": "这家咖啡店很大。",
-        "pinyin": "Zhè jiā kāfēidiàn hěn dà.",
-        "spanish": "Esta cafetería es muy grande."
+        "chinese": "你喜欢喝咖啡吗？",
+        "pinyin": "Nǐ xǐhuan hē kāfēi ma?",
+        "spanish": "¿Te gusta el café?"
+      },
+      {
+        "chinese": "来一杯热咖啡，谢谢！",
+        "pinyin": "Lái yì bēi rè kāfēi, xièxie!",
+        "spanish": "Un café caliente, gracias.",
+        "context": [
+          "杯"
+        ]
       }
     ]
   },
@@ -1840,6 +2128,15 @@
       {
         "pos": "verbo",
         "text": "empezar"
+      },
+      {
+        "pos": "verbo",
+        "text": "comenzar"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "comienzo",
+        "note": "一开始 significa \"al principio\"."
       }
     ],
     "level": 2,
@@ -1859,9 +2156,9 @@
         "spanish": "El examen ha empezado."
       },
       {
-        "chinese": "我们从明天开始锻炼。",
-        "pinyin": "Wǒmen cóng míngtiān kāishǐ duànliàn.",
-        "spanish": "Empezamos a hacer ejercicio desde mañana."
+        "chinese": "我们从明天开始跑步吧。",
+        "pinyin": "Wǒmen cóng míngtiān kāishǐ pǎobù ba.",
+        "spanish": "¿Qué tal si empezamos a correr mañana?"
       }
     ]
   },
@@ -1892,14 +2189,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "明天我有一个考试。",
-        "pinyin": "Míngtiān wǒ yǒu yí ge kǎoshì.",
+        "chinese": "我明天有考试。",
+        "pinyin": "Wǒ míngtiān yǒu kǎoshì.",
         "spanish": "Mañana tengo un examen."
       },
       {
         "chinese": "你考试考得怎么样？",
         "pinyin": "Nǐ kǎoshì kǎo de zěnmeyàng?",
-        "spanish": "¿Qué tal te ha salido el examen?"
+        "spanish": "¿Qué tal te ha salido el examen?",
+        "context": [
+          "考"
+        ]
       }
     ]
   },
@@ -1937,6 +2237,11 @@
         "chinese": "这不可能是真的。",
         "pinyin": "Zhè bù kěnéng shì zhēn de.",
         "spanish": "Eso no puede ser verdad."
+      },
+      {
+        "chinese": "她可能还在公司。",
+        "pinyin": "Tā kěnéng hái zài gōngsī.",
+        "spanish": "Puede que siga en la oficina."
       }
     ]
   },
@@ -1948,7 +2253,13 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "poder"
+        "text": "poder",
+        "note": "Para pedir o dar permiso, como en 可以进来吗？"
+      },
+      {
+        "pos": "adjetivo",
+        "text": "aceptable",
+        "note": "还可以 significa \"está bastante bien\"."
       }
     ],
     "level": 2,
@@ -1964,12 +2275,28 @@
       {
         "chinese": "我可以进来吗？",
         "pinyin": "Wǒ kěyǐ jìnlai ma?",
-        "spanish": "¿Puedo entrar?"
+        "spanish": "¿Puedo entrar?",
+        "context": [
+          "进来"
+        ]
       },
       {
         "chinese": "明天五点可以吗？",
         "pinyin": "Míngtiān wǔ diǎn kěyǐ ma?",
-        "spanish": "¿Mañana a las cinco te viene bien?"
+        "spanish": "¿Te viene bien mañana a las cinco?"
+      },
+      {
+        "chinese": "我可不可以和你一起去？",
+        "pinyin": "Wǒ kě bu kěyǐ hé nǐ yìqǐ qù?",
+        "spanish": "¿Puedo ir contigo?",
+        "context": [
+          "可"
+        ]
+      },
+      {
+        "chinese": "这儿可以坐吗？",
+        "pinyin": "Zhèr kěyǐ zuò ma?",
+        "spanish": "¿Me puedo sentar aquí?"
       }
     ]
   },
@@ -1998,14 +2325,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我的课很多。",
-        "pinyin": "Wǒ de kè hěn duō.",
-        "spanish": "Tengo muchas clases."
+        "chinese": "我今天下午没课。",
+        "pinyin": "Wǒ jīntiān xiàwǔ méi kè.",
+        "spanish": "Esta tarde no tengo clase."
       },
       {
-        "chinese": "下课以后，我们去吃饭。",
-        "pinyin": "Xià kè yǐhòu, wǒmen qù chīfàn.",
-        "spanish": "Después de clase, vamos a comer."
+        "chinese": "下课了，我们去喝咖啡吧。",
+        "pinyin": "Xià kè le, wǒmen qù hē kāfēi ba.",
+        "spanish": "Ya ha terminado la clase. ¿Vamos a tomar un café?"
       }
     ]
   },
@@ -2021,7 +2348,8 @@
       },
       {
         "pos": "adverbio",
-        "text": "pronto"
+        "text": "pronto",
+        "note": "快…了 indica que algo está a punto de ocurrir."
       },
       {
         "pos": "adverbio",
@@ -2038,14 +2366,29 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "你快一点儿吧，要迟到了。",
-        "pinyin": "Nǐ kuài yīdiǎnr ba, yào chídào le.",
-        "spanish": "Date prisa, que llegamos tarde."
+        "chinese": "快一点儿，电影要开始了！",
+        "pinyin": "Kuài yìdiǎnr, diànyǐng yào kāishǐ le!",
+        "spanish": "¡Date prisa, que va a empezar la película!"
       },
       {
-        "chinese": "我的电脑很快。",
-        "pinyin": "Wǒ de diànnǎo hěn kuài.",
-        "spanish": "Mi ordenador es muy rápido."
+        "chinese": "你的电脑比我的快。",
+        "pinyin": "Nǐ de diànnǎo bǐ wǒ de kuài.",
+        "spanish": "Tu ordenador es más rápido que el mío."
+      },
+      {
+        "chinese": "快六点了，我们走吧。",
+        "pinyin": "Kuài liù diǎn le, wǒmen zǒu ba.",
+        "spanish": "Son casi las seis. Vámonos."
+      },
+      {
+        "chinese": "他说得不快，我能听懂。",
+        "pinyin": "Tā shuō de bú kuài, wǒ néng tīng dǒng.",
+        "spanish": "Como no habla deprisa, entiendo lo que dice."
+      },
+      {
+        "chinese": "快要下雪了，回家吧。",
+        "pinyin": "Kuài yào xià xuě le, huí jiā ba.",
+        "spanish": "Está a punto de nevar. Volvamos a casa."
       }
     ]
   },
@@ -2075,14 +2418,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "祝你生日快乐！",
-        "pinyin": "Zhù nǐ shēngrì kuàilè!",
-        "spanish": "¡Feliz cumpleaños!"
+        "chinese": "妹妹，生日快乐！",
+        "pinyin": "Mèimei, shēngrì kuàilè!",
+        "spanish": "¡Feliz cumpleaños, hermanita!"
       },
       {
-        "chinese": "孩子们很快乐。",
-        "pinyin": "Háizimen hěn kuàilè.",
-        "spanish": "Los niños están felices."
+        "chinese": "和你在一起，我很快乐。",
+        "pinyin": "Hé nǐ zài yìqǐ, wǒ hěn kuàilè.",
+        "spanish": "Soy muy feliz contigo."
       }
     ]
   },
@@ -2113,25 +2456,30 @@
         "spanish": "Hoy estoy muy cansado."
       },
       {
-        "chinese": "工作了一天，他真累。",
-        "pinyin": "Gōngzuò le yì tiān, tā zhēn lèi.",
-        "spanish": "Ha trabajado todo el día y está agotado."
+        "chinese": "工作了一天，我真累。",
+        "pinyin": "Gōngzuò le yì tiān, wǒ zhēn lèi.",
+        "spanish": "Estoy agotado después de trabajar todo el día.",
+        "context": [
+          "天"
+        ]
       }
     ]
   },
   {
     "id": "word-79bb-li2",
     "simplified": "离",
-    "traditional": "离",
+    "traditional": "離",
     "pinyin": "lí",
     "senses": [
       {
         "pos": "preposición",
-        "text": "estar a distancia de"
+        "text": "a una distancia de",
+        "note": "En A 离 B + distancia, B es el punto de referencia. 近 o 远 indican si está cerca o lejos."
       },
       {
         "pos": "preposición",
-        "text": "lejos de"
+        "text": "a falta de",
+        "note": "离考试还有两天 significa \"faltan dos días para el examen\"."
       }
     ],
     "level": 2,
@@ -2146,12 +2494,15 @@
       {
         "chinese": "离考试还有两天。",
         "pinyin": "Lí kǎoshì hái yǒu liǎng tiān.",
-        "spanish": "Faltan dos días para el examen."
+        "spanish": "Faltan dos días para el examen.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "公园离这儿远吗？",
-        "pinyin": "Gōngyuán lí zhèr yuǎn ma?",
-        "spanish": "¿El parque está lejos de aquí?"
+        "chinese": "你家离公司远不远？",
+        "pinyin": "Nǐ jiā lí gōngsī yuǎn bu yuǎn?",
+        "spanish": "¿Vives lejos del trabajo?"
       }
     ]
   },
@@ -2163,7 +2514,8 @@
     "senses": [
       {
         "pos": "numeral",
-        "text": "dos"
+        "text": "dos",
+        "note": "Delante de un clasificador o una unidad, como en 两个人 y 两公斤. Para las dos se dice 两点."
       }
     ],
     "level": 2,
@@ -2181,9 +2533,9 @@
         "spanish": "Tengo dos hermanos mayores."
       },
       {
-        "chinese": "两个人一起去。",
-        "pinyin": "Liǎng ge rén yìqǐ qù.",
-        "spanish": "Vamos los dos juntos."
+        "chinese": "我们两个人一起去吧。",
+        "pinyin": "Wǒmen liǎng ge rén yìqǐ qù ba.",
+        "spanish": "¿Vamos los dos juntos?"
       }
     ]
   },
@@ -2212,14 +2564,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这条路很长。",
-        "pinyin": "Zhè tiáo lù hěn cháng.",
-        "spanish": "Esta calle es muy larga."
+        "chinese": "回家的路远吗？",
+        "pinyin": "Huí jiā de lù yuǎn ma?",
+        "spanish": "¿Es largo el camino de vuelta a casa?"
       },
       {
-        "chinese": "你知道路吗？",
-        "pinyin": "Nǐ zhīdào lù ma?",
-        "spanish": "¿Sabes cómo llegar?"
+        "chinese": "这是去医院的路吗？",
+        "pinyin": "Zhè shì qù yīyuàn de lù ma?",
+        "spanish": "¿Es este el camino al hospital?"
       }
     ]
   },
@@ -2249,9 +2601,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我们明年去旅游。",
-        "pinyin": "Wǒmen míngnián qù lǚyóu.",
-        "spanish": "El año que viene vamos de viaje."
+        "chinese": "你想去哪儿旅游？",
+        "pinyin": "Nǐ xiǎng qù nǎr lǚyóu?",
+        "spanish": "¿Adónde te gustaría viajar?"
       },
       {
         "chinese": "我想去北京旅游。",
@@ -2282,9 +2634,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "他在超市卖水果。",
-        "pinyin": "Tā zài chāoshì mài shuǐguǒ.",
-        "spanish": "Vende fruta en el supermercado."
+        "chinese": "这家商店卖报纸吗？",
+        "pinyin": "Zhè jiā shāngdiàn mài bàozhǐ ma?",
+        "spanish": "¿Venden periódicos en esta tienda?"
       },
       {
         "chinese": "这些书卖完了。",
@@ -2319,9 +2671,9 @@
         "spanish": "Caminas demasiado despacio."
       },
       {
-        "chinese": "火车慢，飞机快。",
-        "pinyin": "Huǒchē màn, fēijī kuài.",
-        "spanish": "El tren va despacio, el avión va rápido."
+        "chinese": "公共汽车比出租车慢。",
+        "pinyin": "Gōnggòng qìchē bǐ chūzūchē màn.",
+        "spanish": "El autobús es más lento que el taxi."
       }
     ]
   },
@@ -2347,9 +2699,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我最近很忙。",
-        "pinyin": "Wǒ zuìjìn hěn máng.",
-        "spanish": "Estos días estoy muy ocupado."
+        "chinese": "你现在忙吗？",
+        "pinyin": "Nǐ xiànzài máng ma?",
+        "spanish": "¿Estás ocupado ahora?"
       },
       {
         "chinese": "妈妈忙得没有时间休息。",
@@ -2366,7 +2718,8 @@
     "senses": [
       {
         "pos": "pronombre",
-        "text": "cada"
+        "text": "cada",
+        "note": "Suele combinarse con 都, como en 每天都去, ir todos los días."
       }
     ],
     "level": 2,
@@ -2379,14 +2732,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天跑步。",
-        "pinyin": "Wǒ měi tiān pǎobù.",
-        "spanish": "Salgo a correr todos los días."
+        "chinese": "我每天早上都喝牛奶。",
+        "pinyin": "Wǒ měi tiān zǎoshang dōu hē niúnǎi.",
+        "spanish": "Tomo leche todas las mañanas.",
+        "context": [
+          "天"
+        ]
       },
       {
         "chinese": "每个人都有一本书。",
         "pinyin": "Měi ge rén dōu yǒu yì běn shū.",
-        "spanish": "Cada persona tiene un libro."
+        "spanish": "Cada uno tiene un libro."
+      },
+      {
+        "chinese": "这儿的每件衣服我都喜欢。",
+        "pinyin": "Zhèr de měi jiàn yīfu wǒ dōu xǐhuan.",
+        "spanish": "Me gusta toda la ropa que hay aquí."
       }
     ]
   },
@@ -2412,14 +2773,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我妹妹很漂亮。",
-        "pinyin": "Wǒ mèimei hěn piàoliang.",
-        "spanish": "Mi hermana pequeña es muy guapa."
+        "chinese": "我妹妹比我高。",
+        "pinyin": "Wǒ mèimei bǐ wǒ gāo.",
+        "spanish": "Mi hermana pequeña es más alta que yo."
       },
       {
         "chinese": "妹妹喜欢喝牛奶。",
         "pinyin": "Mèimei xǐhuan hē niúnǎi.",
-        "spanish": "A mi hermana pequeña le gusta beber leche."
+        "spanish": "A mi hermana pequeña le gusta la leche."
+      },
+      {
+        "chinese": "我妹妹有两张电影票。",
+        "pinyin": "Wǒ mèimei yǒu liǎng zhāng diànyǐng piào.",
+        "spanish": "Mi hermana pequeña tiene dos entradas de cine."
       }
     ]
   },
@@ -2432,6 +2798,10 @@
       {
         "pos": "sustantivo",
         "text": "puerta"
+      },
+      {
+        "pos": "clasificador",
+        "text": "para asignaturas, lenguas y disciplinas"
       }
     ],
     "level": 2,
@@ -2444,14 +2814,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "请你把门关上。",
-        "pinyin": "Qǐng nǐ bǎ mén guānshàng.",
-        "spanish": "Por favor, cierra la puerta."
+        "chinese": "请开门。",
+        "pinyin": "Qǐng kāi mén.",
+        "spanish": "Abre la puerta, por favor."
       },
       {
-        "chinese": "门口有一个人。",
-        "pinyin": "Ménkǒu yǒu yí ge rén.",
-        "spanish": "Hay alguien en la puerta."
+        "chinese": "门外有人在说话。",
+        "pinyin": "Mén wài yǒu rén zài shuōhuà.",
+        "spanish": "Hay alguien hablando al otro lado de la puerta."
+      },
+      {
+        "chinese": "这门课你喜欢吗？",
+        "pinyin": "Zhè mén kè nǐ xǐhuan ma?",
+        "spanish": "¿Te gusta esta asignatura?"
       }
     ]
   },
@@ -2482,9 +2857,9 @@
         "spanish": "Ese hombre es mi padre."
       },
       {
-        "chinese": "男人们都在打篮球。",
-        "pinyin": "Nánrénmen dōu zài dǎ lánqiú.",
-        "spanish": "Los hombres juegan al baloncesto."
+        "chinese": "那两个男人正在打篮球。",
+        "pinyin": "Nà liǎng ge nánrén zhèngzài dǎ lánqiú.",
+        "spanish": "Esos dos hombres están jugando al baloncesto."
       }
     ]
   },
@@ -2509,9 +2884,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "您好，请您坐。",
-        "pinyin": "Nín hǎo, qǐng nín zuò.",
-        "spanish": "Buenas, siéntese, por favor."
+        "chinese": "您好，请坐。",
+        "pinyin": "Nín hǎo, qǐng zuò.",
+        "spanish": "Hola. Siéntese, por favor."
       },
       {
         "chinese": "您要喝什么？",
@@ -2528,7 +2903,8 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "leche"
+        "text": "leche",
+        "note": "de vaca"
       }
     ],
     "level": 2,
@@ -2542,14 +2918,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我们家每天买牛奶。",
-        "pinyin": "Wǒmen jiā měi tiān mǎi niúnǎi.",
-        "spanish": "En casa compramos leche todos los días."
+        "chinese": "我早上喝牛奶。",
+        "pinyin": "Wǒ zǎoshang hē niúnǎi.",
+        "spanish": "Tomo leche por la mañana."
       },
       {
-        "chinese": "牛奶在冰箱里。",
-        "pinyin": "Niúnǎi zài bīngxiāng lǐ.",
-        "spanish": "La leche está en la nevera."
+        "chinese": "这杯牛奶太热了。",
+        "pinyin": "Zhè bēi niúnǎi tài rè le.",
+        "spanish": "Este vaso de leche está demasiado caliente.",
+        "context": [
+          "杯"
+        ]
       }
     ]
   },
@@ -2580,9 +2959,9 @@
         "spanish": "Esa mujer es mi profesora."
       },
       {
-        "chinese": "公园里有一个女人在跑步。",
-        "pinyin": "Gōngyuán lǐ yǒu yí gè nǚrén zài pǎobù.",
-        "spanish": "En el parque hay una mujer corriendo."
+        "chinese": "你认识那个穿红衣服的女人吗？",
+        "pinyin": "Nǐ rènshi nàge chuān hóng yīfu de nǚrén ma?",
+        "spanish": "¿Conoces a la mujer que va de rojo?"
       }
     ]
   },
@@ -2608,14 +2987,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我的猫在床旁边。",
-        "pinyin": "Wǒ de māo zài chuáng pángbiān.",
-        "spanish": "Mi gato está al lado de la cama."
+        "chinese": "我的猫在椅子旁边。",
+        "pinyin": "Wǒ de māo zài yǐzi pángbiān.",
+        "spanish": "Mi gato está al lado de la silla."
       },
       {
         "chinese": "你坐我旁边吧。",
         "pinyin": "Nǐ zuò wǒ pángbiān ba.",
         "spanish": "Siéntate a mi lado, ¿vale?"
+      },
+      {
+        "chinese": "坐在你旁边的是谁？",
+        "pinyin": "Zuò zài nǐ pángbiān de shì shéi?",
+        "spanish": "¿Quién está sentado a tu lado?"
       }
     ]
   },
@@ -2642,14 +3026,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天早上跑步。",
-        "pinyin": "Wǒ měi tiān zǎoshang pǎobù.",
-        "spanish": "Corro todas las mañanas."
+        "chinese": "你早上也去跑步吗？",
+        "pinyin": "Nǐ zǎoshang yě qù pǎobù ma?",
+        "spanish": "¿Tú también sales a correr por las mañanas?"
       },
       {
-        "chinese": "他跑步很快。",
-        "pinyin": "Tā pǎobù hěn kuài.",
-        "spanish": "Corre muy rápido."
+        "chinese": "他跑步比我快。",
+        "pinyin": "Tā pǎobù bǐ wǒ kuài.",
+        "spanish": "Corre más rápido que yo."
       }
     ]
   },
@@ -2661,11 +3045,13 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "billete"
+        "text": "billete",
+        "note": "Para viajar, como en 火车票."
       },
       {
         "pos": "sustantivo",
-        "text": "entrada"
+        "text": "entrada",
+        "note": "Para acceder a un lugar o espectáculo, como en 电影票."
       }
     ],
     "level": 2,
@@ -2679,14 +3065,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我买了两张火车票。",
-        "pinyin": "Wǒ mǎi le liǎng zhāng huǒchē piào.",
-        "spanish": "He comprado dos billetes de tren."
+        "chinese": "我买了两张船票。",
+        "pinyin": "Wǒ mǎi le liǎng zhāng chuán piào.",
+        "spanish": "He comprado dos billetes de barco."
       },
       {
         "chinese": "电影票多少钱？",
         "pinyin": "Diànyǐng piào duōshao qián?",
-        "spanish": "¿Cuánto cuestan las entradas de cine?"
+        "spanish": "¿Cuánto cuesta una entrada de cine?"
+      },
+      {
+        "chinese": "你已经买票了，是不是？",
+        "pinyin": "Nǐ yǐjīng mǎi piào le, shì bu shì?",
+        "spanish": "Ya has comprado las entradas, ¿verdad?"
       }
     ]
   },
@@ -2717,9 +3108,9 @@
         "spanish": "Mi mujer es profesora."
       },
       {
-        "chinese": "我妻子和我一起去超市。",
-        "pinyin": "Wǒ qīzi hé wǒ yīqǐ qù chāoshì.",
-        "spanish": "Mi mujer y yo vamos juntos al supermercado."
+        "chinese": "我和妻子一起去买菜。",
+        "pinyin": "Wǒ hé qīzi yìqǐ qù mǎi cài.",
+        "spanish": "Mi mujer y yo vamos juntos a hacer la compra."
       }
     ]
   },
@@ -2731,7 +3122,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "levantarse"
+        "text": "levantarse",
+        "note": "de la cama"
       }
     ],
     "level": 2,
@@ -2748,12 +3140,24 @@
       {
         "chinese": "我每天七点起床。",
         "pinyin": "Wǒ měi tiān qī diǎn qǐchuáng.",
-        "spanish": "Me levanto todos los días a las siete."
+        "spanish": "Me levanto todos los días a las siete.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "周末你几点起床？",
-        "pinyin": "Zhōumò nǐ jǐ diǎn qǐchuáng?",
-        "spanish": "¿A qué hora te levantas los fines de semana?"
+        "chinese": "你早上几点起床？",
+        "pinyin": "Nǐ zǎoshang jǐ diǎn qǐchuáng?",
+        "spanish": "¿A qué hora te levantas por la mañana?"
+      },
+      {
+        "chinese": "你今天起床起得真早！",
+        "pinyin": "Nǐ jīntiān qǐchuáng qǐ de zhēn zǎo!",
+        "spanish": "¡Qué temprano te has levantado hoy!",
+        "context": [
+          "起",
+          "早"
+        ]
       }
     ]
   },
@@ -2778,9 +3182,9 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我家离车站一千米。",
-        "pinyin": "Wǒ jiā lí chēzhàn yì qiān mǐ.",
-        "spanish": "Mi casa está a mil metros de la estación."
+        "chinese": "这件衣服不到一千块钱。",
+        "pinyin": "Zhè jiàn yīfu bú dào yì qiān kuài qián.",
+        "spanish": "Esta prenda cuesta menos de mil yuanes."
       },
       {
         "chinese": "我有两千块钱。",
@@ -2814,14 +3218,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "今天是晴天。",
-        "pinyin": "Jīntiān shì qíngtiān.",
-        "spanish": "Hoy hace un día despejado."
+        "chinese": "今天晴，明天可能下雨。",
+        "pinyin": "Jīntiān qíng, míngtiān kěnéng xiàyǔ.",
+        "spanish": "Hoy está despejado. Mañana puede que llueva."
       },
       {
-        "chinese": "明天天气晴，我们去公园。",
-        "pinyin": "Míngtiān tiānqì qíng, wǒmen qù gōngyuán.",
-        "spanish": "Mañana va a hacer sol, así que vamos al parque."
+        "chinese": "明天会晴吗？",
+        "pinyin": "Míngtiān huì qíng ma?",
+        "spanish": "¿Se despejará mañana?"
       }
     ]
   },
@@ -2852,9 +3256,9 @@
         "spanish": "El año pasado fui a China."
       },
       {
-        "chinese": "去年冬天很冷。",
-        "pinyin": "Qùnián dōngtiān hěn lěng.",
-        "spanish": "El invierno pasado hizo mucho frío."
+        "chinese": "我们是去年认识的。",
+        "pinyin": "Wǒmen shì qùnián rènshi de.",
+        "spanish": "Nos conocimos el año pasado."
       }
     ]
   },
@@ -2866,7 +3270,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "dejar"
+        "text": "dejar",
+        "note": "让他进来 significa \"dejarle pasar\"."
       },
       {
         "pos": "verbo",
@@ -2874,15 +3279,22 @@
       },
       {
         "pos": "verbo",
+        "text": "pedir que",
+        "note": "老师让我再读一次 significa \"el profesor me pidió que lo leyera otra vez\"."
+      },
+      {
+        "pos": "verbo",
         "text": "permitir"
       },
       {
         "pos": "verbo",
-        "text": "ceder"
+        "text": "ceder",
+        "note": "让座 significa \"ceder el asiento\"."
       },
       {
         "pos": "verbo",
-        "text": "invitar"
+        "text": "invitar",
+        "note": "por cortesía, como al invitar a alguien a pasar o a sentarse"
       }
     ],
     "level": 2,
@@ -2898,12 +3310,28 @@
       {
         "chinese": "妈妈让我早点睡觉。",
         "pinyin": "Māma ràng wǒ zǎodiǎn shuìjiào.",
-        "spanish": "Mamá quiere que me acueste temprano."
+        "spanish": "Mamá me ha dicho que me acueste temprano.",
+        "context": [
+          "早点"
+        ]
       },
       {
-        "chinese": "你让我先走，好吗？",
-        "pinyin": "Nǐ ràng wǒ xiān zǒu, hǎo ma?",
-        "spanish": "¿Me dejas ir primero, vale?"
+        "chinese": "让我来回答这个问题吧。",
+        "pinyin": "Ràng wǒ lái huídá zhège wèntí ba.",
+        "spanish": "Deja que responda yo a esta pregunta."
+      },
+      {
+        "chinese": "老师让我再读一次。",
+        "pinyin": "Lǎoshī ràng wǒ zài dú yí cì.",
+        "spanish": "El profesor me pidió que lo leyera otra vez."
+      },
+      {
+        "chinese": "医生让我在家休息两天。",
+        "pinyin": "Yīshēng ràng wǒ zài jiā xiūxi liǎng tiān.",
+        "spanish": "El médico me ha dicho que descanse dos días en casa.",
+        "context": [
+          "天"
+        ]
       }
     ]
   },
@@ -2916,6 +3344,11 @@
       {
         "pos": "verbo",
         "text": "ir a trabajar"
+      },
+      {
+        "pos": "verbo",
+        "text": "estar trabajando",
+        "note": "En contraste con 下班, terminar la jornada."
       }
     ],
     "level": 2,
@@ -2930,14 +3363,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天七点半上班。",
-        "pinyin": "Wǒ měi tiān qī diǎn bàn shàngbān.",
-        "spanish": "Entro a trabajar todos los días a las siete y media."
+        "chinese": "我早上八点上班。",
+        "pinyin": "Wǒ zǎoshang bā diǎn shàngbān.",
+        "spanish": "Entro a trabajar a las ocho de la mañana."
       },
       {
-        "chinese": "他坐地铁上班。",
-        "pinyin": "Tā zuò dìtiě shàngbān.",
-        "spanish": "Va al trabajo en metro."
+        "chinese": "你星期天也要上班吗？",
+        "pinyin": "Nǐ xīngqītiān yě yào shàngbān ma?",
+        "spanish": "¿También tienes que trabajar los domingos?",
+        "context": [
+          "星期天"
+        ]
       }
     ]
   },
@@ -2967,14 +3403,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "你的身体好吗？",
-        "pinyin": "Nǐ de shēntǐ hǎo ma?",
-        "spanish": "¿Cómo está tu salud?"
+        "chinese": "您身体怎么样？",
+        "pinyin": "Nín shēntǐ zěnmeyàng?",
+        "spanish": "¿Cómo anda de salud?"
       },
       {
-        "chinese": "多喝水对身体很好。",
-        "pinyin": "Duō hē shuǐ duì shēntǐ hěn hǎo.",
-        "spanish": "Beber mucha agua es bueno para la salud."
+        "chinese": "我爸爸身体很好，还能踢足球。",
+        "pinyin": "Wǒ bàba shēntǐ hěn hǎo, hái néng tī zúqiú.",
+        "spanish": "Mi padre está muy bien de salud. Todavía puede jugar al fútbol."
       }
     ]
   },
@@ -3012,7 +3448,10 @@
       {
         "chinese": "他生病了，没来上课。",
         "pinyin": "Tā shēngbìng le, méi lái shàngkè.",
-        "spanish": "Se puso enfermo y no vino a clase."
+        "spanish": "Se puso enfermo y no vino a clase.",
+        "context": [
+          "上课"
+        ]
       }
     ]
   },
@@ -3038,14 +3477,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "今天是我的生日。",
-        "pinyin": "Jīntiān shì wǒ de shēngrì.",
-        "spanish": "Hoy es mi cumpleaños."
+        "chinese": "我的生日在五月。",
+        "pinyin": "Wǒ de shēngrì zài wǔ yuè.",
+        "spanish": "Mi cumpleaños es en mayo."
       },
       {
-        "chinese": "祝你生日快乐！",
-        "pinyin": "Zhù nǐ shēngrì kuàilè!",
-        "spanish": "¡Feliz cumpleaños!"
+        "chinese": "今天是谁的生日？",
+        "pinyin": "Jīntiān shì shéi de shēngrì?",
+        "spanish": "¿Quién cumple años hoy?"
+      },
+      {
+        "chinese": "你的生日是几月几号？",
+        "pinyin": "Nǐ de shēngrì shì jǐ yuè jǐ hào?",
+        "spanish": "¿Cuándo es tu cumpleaños?"
       }
     ]
   },
@@ -3071,14 +3515,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我没有时间。",
-        "pinyin": "Wǒ méiyǒu shíjiān.",
-        "spanish": "No tengo tiempo."
+        "chinese": "我现在没时间，晚上再说吧。",
+        "pinyin": "Wǒ xiànzài méi shíjiān, wǎnshang zài shuō ba.",
+        "spanish": "Ahora no tengo tiempo. Hablamos esta noche, ¿vale?"
       },
       {
-        "chinese": "你做这个要多长时间？",
-        "pinyin": "Nǐ zuò zhège yào duō cháng shíjiān?",
-        "spanish": "¿Cuánto tiempo te va a llevar esto?"
+        "chinese": "从你家到学校要多长时间？",
+        "pinyin": "Cóng nǐ jiā dào xuéxiào yào duō cháng shíjiān?",
+        "spanish": "¿Cuánto tardas en llegar al colegio desde tu casa?"
       }
     ]
   },
@@ -3108,14 +3552,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这件事情很重要。",
-        "pinyin": "Zhè jiàn shìqing hěn zhòngyào.",
-        "spanish": "Este asunto es muy importante."
+        "chinese": "这件事情你告诉谁了？",
+        "pinyin": "Zhè jiàn shìqing nǐ gàosu shéi le?",
+        "spanish": "¿A quién le has contado esto?"
       },
       {
         "chinese": "我有一件事情想问你。",
         "pinyin": "Wǒ yǒu yí jiàn shìqing xiǎng wèn nǐ.",
-        "spanish": "Tengo una cosa que preguntarte."
+        "spanish": "Quería preguntarte una cosa."
       }
     ]
   },
@@ -3141,14 +3585,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我的手表很贵。",
-        "pinyin": "Wǒ de shǒubiǎo hěn guì.",
-        "spanish": "Mi reloj es muy caro."
+        "chinese": "这块手表太贵了，有便宜一点儿的吗？",
+        "pinyin": "Zhè kuài shǒubiǎo tài guì le, yǒu piányi yìdiǎnr de ma?",
+        "spanish": "Este reloj es demasiado caro. ¿Tiene alguno más barato?"
       },
       {
-        "chinese": "我爸爸送我一块手表。",
-        "pinyin": "Wǒ bàba sòng wǒ yí kuài shǒubiǎo.",
-        "spanish": "Mi padre me regaló un reloj de pulsera."
+        "chinese": "爸爸送了我一块手表。",
+        "pinyin": "Bàba sòng le wǒ yí kuài shǒubiǎo.",
+        "spanish": "Papá me regaló un reloj de pulsera."
+      },
+      {
+        "chinese": "你的手表是在哪儿买的？",
+        "pinyin": "Nǐ de shǒubiǎo shì zài nǎr mǎi de?",
+        "spanish": "¿Dónde compraste el reloj?"
       }
     ]
   },
@@ -3161,10 +3610,6 @@
       {
         "pos": "sustantivo",
         "text": "teléfono móvil"
-      },
-      {
-        "pos": "sustantivo",
-        "text": "celular"
       }
     ],
     "level": 2,
@@ -3180,12 +3625,15 @@
       {
         "chinese": "我的手机没电了。",
         "pinyin": "Wǒ de shǒujī méi diàn le.",
-        "spanish": "Se me ha acabado la batería del móvil."
+        "spanish": "Me he quedado sin batería en el móvil.",
+        "context": [
+          "电"
+        ]
       },
       {
-        "chinese": "妈妈用手机打电话。",
-        "pinyin": "Māma yòng shǒujī dǎ diànhuà.",
-        "spanish": "Mamá llama por teléfono con el móvil."
+        "chinese": "你看见我的手机了吗？",
+        "pinyin": "Nǐ kànjiàn wǒ de shǒujī le ma?",
+        "spanish": "¿Has visto mi móvil?"
       }
     ]
   },
@@ -3223,14 +3671,24 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "他送我一本书。",
-        "pinyin": "Tā sòng wǒ yì běn shū.",
-        "spanish": "Él me regaló un libro."
+        "chinese": "他送了我一本书。",
+        "pinyin": "Tā sòng le wǒ yì běn shū.",
+        "spanish": "Me regaló un libro."
       },
       {
         "chinese": "我送你回家。",
         "pinyin": "Wǒ sòng nǐ huí jiā.",
         "spanish": "Te acompaño a casa."
+      },
+      {
+        "chinese": "这是我姐姐送我的。",
+        "pinyin": "Zhè shì wǒ jiějie sòng wǒ de.",
+        "spanish": "Me lo regaló mi hermana mayor."
+      },
+      {
+        "chinese": "你想送给她什么？",
+        "pinyin": "Nǐ xiǎng sòng gěi tā shénme?",
+        "spanish": "¿Qué le quieres regalar?"
       }
     ]
   },
@@ -3242,7 +3700,8 @@
     "senses": [
       {
         "pos": "conjunción",
-        "text": "por lo tanto"
+        "text": "por lo tanto",
+        "note": "Introduce la consecuencia. Puede aparecer después de una causa con 因为."
       }
     ],
     "level": 2,
@@ -3256,14 +3715,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我很累，所以我想睡觉。",
-        "pinyin": "Wǒ hěn lèi, suǒyǐ wǒ xiǎng shuìjiào.",
-        "spanish": "Estoy cansado, así que quiero dormir."
+        "chinese": "我很累，所以想回家睡觉。",
+        "pinyin": "Wǒ hěn lèi, suǒyǐ xiǎng huí jiā shuìjiào.",
+        "spanish": "Estoy muy cansado, así que quiero irme a casa a dormir."
       },
       {
-        "chinese": "下雨了，所以我们在家。",
-        "pinyin": "Xià yǔ le, suǒyǐ wǒmen zài jiā.",
-        "spanish": "Llueve, así que nos quedamos en casa."
+        "chinese": "下雨了，所以我们没出门。",
+        "pinyin": "Xiàyǔ le, suǒyǐ wǒmen méi chūmén.",
+        "spanish": "Empezó a llover, así que no salimos.",
+        "context": [
+          "出门"
+        ]
+      },
+      {
+        "chinese": "因为没买到票，所以没去看电影。",
+        "pinyin": "Yīnwèi méi mǎi dào piào, suǒyǐ méi qù kàn diànyǐng.",
+        "spanish": "No conseguí entrada, así que no fui al cine."
       }
     ]
   },
@@ -3290,14 +3757,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这只猫很胖，它很喜欢吃鱼。",
-        "pinyin": "Zhè zhī māo hěn pàng, tā hěn xǐhuan chī yú.",
-        "spanish": "Este gato está gordo, le encanta comer pescado."
+        "chinese": "我的狗呢？你看见它了吗？",
+        "pinyin": "Wǒ de gǒu ne? Nǐ kànjiàn tā le ma?",
+        "spanish": "¿Dónde está mi perro? ¿Lo has visto?"
       },
       {
-        "chinese": "这个苹果很甜，它是红的。",
-        "pinyin": "Zhège píngguǒ hěn tián, tā shì hóng de.",
-        "spanish": "Esta manzana está muy dulce, es roja."
+        "chinese": "这是我的猫，它喜欢吃鱼。",
+        "pinyin": "Zhè shì wǒ de māo, tā xǐhuan chī yú.",
+        "spanish": "Este es mi gato. Le gusta comer pescado."
       }
     ]
   },
@@ -3309,7 +3776,12 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "dar patadas"
+        "text": "dar una patada a"
+      },
+      {
+        "pos": "verbo",
+        "text": "jugar a",
+        "note": "En 踢足球, \"jugar al fútbol\"."
       }
     ],
     "level": 2,
@@ -3325,12 +3797,15 @@
       {
         "chinese": "他喜欢踢足球。",
         "pinyin": "Tā xǐhuan tī zúqiú.",
-        "spanish": "A él le encanta jugar al fútbol."
+        "spanish": "Le gusta jugar al fútbol.",
+        "context": [
+          "足球"
+        ]
       },
       {
         "chinese": "别踢我的椅子。",
         "pinyin": "Bié tī wǒ de yǐzi.",
-        "spanish": "No me des patadas a la silla."
+        "spanish": "No le des patadas a mi silla."
       }
     ]
   },
@@ -3363,14 +3838,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这道题很难。",
-        "pinyin": "Zhè dào tí hěn nán.",
-        "spanish": "Esta pregunta es muy difícil."
+        "chinese": "第一题你会做吗？",
+        "pinyin": "Dìyī tí nǐ huì zuò ma?",
+        "spanish": "¿Sabes hacer el primer ejercicio?"
       },
       {
         "chinese": "作业里有三道题。",
         "pinyin": "Zuòyè lǐ yǒu sān dào tí.",
-        "spanish": "En los deberes hay tres ejercicios."
+        "spanish": "Nos han puesto tres ejercicios de deberes.",
+        "context": [
+          "道"
+        ]
       }
     ]
   },
@@ -3402,9 +3880,9 @@
         "spanish": "A mi hermana pequeña le encanta bailar."
       },
       {
-        "chinese": "晚上我们一起跳舞，好吗？",
-        "pinyin": "Wǎnshang wǒmen yīqǐ tiàowǔ, hǎo ma?",
-        "spanish": "¿Bailamos juntos esta noche, vale?"
+        "chinese": "我们晚上一起跳舞吧。",
+        "pinyin": "Wǒmen wǎnshang yìqǐ tiàowǔ ba.",
+        "spanish": "¿Bailamos juntos esta noche?"
       }
     ]
   },
@@ -3423,8 +3901,9 @@
         "text": "exterior"
       },
       {
-        "pos": "sustantivo",
-        "text": "extranjero"
+        "pos": "adjetivo",
+        "text": "extranjero",
+        "note": "en compuestos como 外语, \"lengua extranjera\""
       }
     ],
     "level": 2,
@@ -3437,14 +3916,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "妈妈在外面工作。",
-        "pinyin": "Māma zài wàimiàn gōngzuò.",
-        "spanish": "Mi madre trabaja fuera de casa."
+        "chinese": "我在门外等你。",
+        "pinyin": "Wǒ zài mén wài děng nǐ.",
+        "spanish": "Te espero fuera, junto a la puerta."
       },
       {
-        "chinese": "他是外国人。",
-        "pinyin": "Tā shì wàiguórén.",
-        "spanish": "Él es extranjero."
+        "chinese": "教室外有两个学生在等你。",
+        "pinyin": "Jiàoshì wài yǒu liǎng ge xuésheng zài děng nǐ.",
+        "spanish": "Hay dos alumnos esperándote fuera del aula."
       }
     ]
   },
@@ -3456,7 +3935,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "terminar"
+        "text": "terminar",
+        "note": "Detrás de otro verbo indica que la acción ha terminado. 看完 significa \"terminar de ver o leer\"."
       }
     ],
     "level": 2,
@@ -3478,6 +3958,11 @@
         "chinese": "电影看完了吗？",
         "pinyin": "Diànyǐng kàn wán le ma?",
         "spanish": "¿Has terminado de ver la película?"
+      },
+      {
+        "chinese": "吃完药再睡觉吧。",
+        "pinyin": "Chī wán yào zài shuìjiào ba.",
+        "spanish": "Tómate la medicina antes de acostarte."
       }
     ]
   },
@@ -3507,14 +3992,18 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "孩子们在公园玩。",
-        "pinyin": "Háizimen zài gōngyuán wán.",
-        "spanish": "Los niños juegan en el parque."
+        "chinese": "孩子们在外面玩。",
+        "pinyin": "Háizimen zài wàimiàn wán.",
+        "spanish": "Los niños están jugando fuera.",
+        "context": [
+          "孩子们",
+          "外面"
+        ]
       },
       {
-        "chinese": "我们在家玩游戏。",
-        "pinyin": "Wǒmen zài jiā wán yóuxì.",
-        "spanish": "Jugamos a videojuegos en casa."
+        "chinese": "你想去哪儿玩？",
+        "pinyin": "Nǐ xiǎng qù nǎr wán?",
+        "spanish": "¿Adónde te apetece ir a pasar el rato?"
       }
     ]
   },
@@ -3540,14 +4029,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "晚上我想看书。",
-        "pinyin": "Wǎnshang wǒ xiǎng kàn shū.",
-        "spanish": "Por la noche quiero leer."
+        "chinese": "今天晚上我想在家看书。",
+        "pinyin": "Jīntiān wǎnshang wǒ xiǎng zài jiā kàn shū.",
+        "spanish": "Esta noche me apetece leer en casa."
       },
       {
         "chinese": "今天晚上你来我家吧。",
         "pinyin": "Jīntiān wǎnshang nǐ lái wǒ jiā ba.",
-        "spanish": "Esta noche ven a mi casa, ¿vale?"
+        "spanish": "¿Por qué no vienes a casa esta noche?"
       }
     ]
   },
@@ -3576,14 +4065,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个礼物是为你准备的。",
-        "pinyin": "Zhège lǐwù shì wèi nǐ zhǔnbèi de.",
-        "spanish": "Este regalo lo he preparado para ti."
+        "chinese": "这是我为你准备的。",
+        "pinyin": "Zhè shì wǒ wèi nǐ zhǔnbèi de.",
+        "spanish": "Esto lo he preparado para ti."
       },
       {
         "chinese": "他为大家做饭。",
         "pinyin": "Tā wèi dàjiā zuò fàn.",
-        "spanish": "Cocina para todos."
+        "spanish": "Cocina para todos.",
+        "context": [
+          "饭"
+        ]
       }
     ]
   },
@@ -3610,13 +4102,18 @@
     "examples": [
       {
         "chinese": "我想问你一个问题。",
-        "pinyin": "Wǒ xiǎng wèn nǐ yí gè wèntí.",
+        "pinyin": "Wǒ xiǎng wèn nǐ yí ge wèntí.",
         "spanish": "Quiero hacerte una pregunta."
       },
       {
-        "chinese": "老师问我的名字。",
-        "pinyin": "Lǎoshī wèn wǒ de míngzi.",
-        "spanish": "El profesor me preguntó mi nombre."
+        "chinese": "老师问我叫什么名字。",
+        "pinyin": "Lǎoshī wèn wǒ jiào shénme míngzi.",
+        "spanish": "El profesor me preguntó cómo me llamaba."
+      },
+      {
+        "chinese": "我去问一问老师。",
+        "pinyin": "Wǒ qù wèn yi wèn lǎoshī.",
+        "spanish": "Voy a preguntárselo al profesor."
       }
     ]
   },
@@ -3650,14 +4147,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个问题很简单。",
-        "pinyin": "Zhège wèntí hěn jiǎndān.",
-        "spanish": "Esta pregunta es muy sencilla."
+        "chinese": "谁能回答这个问题？",
+        "pinyin": "Shéi néng huídá zhège wèntí?",
+        "spanish": "¿Quién puede responder a esta pregunta?"
       },
       {
         "chinese": "电脑有问题了。",
         "pinyin": "Diànnǎo yǒu wèntí le.",
-        "spanish": "El ordenador tiene un problema."
+        "spanish": "Al ordenador le pasa algo."
       }
     ]
   },
@@ -3669,7 +4166,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "esperar"
+        "text": "esperar",
+        "note": "Expresa un deseo. Para esperar a que llegue alguien se usa 等."
       },
       {
         "pos": "sustantivo",
@@ -3690,12 +4188,15 @@
       {
         "chinese": "我希望明天是晴天。",
         "pinyin": "Wǒ xīwàng míngtiān shì qíngtiān.",
-        "spanish": "Espero que mañana haga buen tiempo."
+        "spanish": "Espero que mañana esté despejado.",
+        "context": [
+          "晴天"
+        ]
       },
       {
-        "chinese": "我希望明年去中国。",
-        "pinyin": "Wǒ xīwàng míngnián qù Zhōngguó.",
-        "spanish": "Espero ir a China el año que viene."
+        "chinese": "我希望你能来。",
+        "pinyin": "Wǒ xīwàng nǐ néng lái.",
+        "spanish": "Espero que puedas venir."
       }
     ]
   },
@@ -3721,14 +4222,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天洗澡。",
-        "pinyin": "Wǒ měi tiān xǐzǎo.",
-        "spanish": "Me ducho todos los días."
+        "chinese": "我在洗衣服。",
+        "pinyin": "Wǒ zài xǐ yīfu.",
+        "spanish": "Estoy lavando la ropa."
       },
       {
         "chinese": "吃饭前请你洗手。",
-        "pinyin": "Chīfàn qián qǐng nǐ xǐ shǒu.",
-        "spanish": "Antes de comer, lávate las manos."
+        "pinyin": "Chī fàn qián qǐng nǐ xǐ shǒu.",
+        "spanish": "Lávate las manos antes de comer, por favor.",
+        "context": [
+          "饭",
+          "前",
+          "手"
+        ]
       }
     ]
   },
@@ -3754,14 +4260,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "夏天我最喜欢吃西瓜。",
-        "pinyin": "Xiàtiān wǒ zuì xǐhuan chī xīguā.",
-        "spanish": "En verano me encanta comer sandía."
+        "chinese": "你想吃一点儿西瓜吗？",
+        "pinyin": "Nǐ xiǎng chī yìdiǎnr xīguā ma?",
+        "spanish": "¿Te apetece un poco de sandía?"
       },
       {
-        "chinese": "这个西瓜很甜。",
-        "pinyin": "Zhège xīguā hěn tián.",
-        "spanish": "Esta sandía está muy dulce."
+        "chinese": "这个西瓜有五公斤。",
+        "pinyin": "Zhège xīguā yǒu wǔ gōngjīn.",
+        "spanish": "Esta sandía pesa cinco kilos."
       }
     ]
   },
@@ -3774,6 +4280,11 @@
       {
         "pos": "preposición",
         "text": "hacia"
+      },
+      {
+        "pos": "preposición",
+        "text": "a",
+        "note": "Introduce el destinatario. 向老师请教 significa \"pedir consejo al profesor\"."
       },
       {
         "pos": "sustantivo",
@@ -3790,14 +4301,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "请你向左走。",
-        "pinyin": "Qǐng nǐ xiàng zuǒ zǒu.",
-        "spanish": "Ve hacia la izquierda, por favor."
+        "chinese": "我们现在向哪儿走？",
+        "pinyin": "Wǒmen xiànzài xiàng nǎr zǒu?",
+        "spanish": "¿Hacia dónde vamos ahora?"
       },
       {
         "chinese": "他向我走过来。",
         "pinyin": "Tā xiàng wǒ zǒu guòlái.",
-        "spanish": "Viene hacia mí."
+        "spanish": "Viene andando hacia mí.",
+        "context": [
+          "过来"
+        ]
       }
     ]
   },
@@ -3809,7 +4323,8 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "hora"
+        "text": "hora",
+        "note": "Mide duración. 两个小时 son dos horas y 两点 son las dos."
       }
     ],
     "level": 2,
@@ -3823,21 +4338,26 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天工作八个小时。",
-        "pinyin": "Wǒ měi tiān gōngzuò bā gè xiǎoshí.",
-        "spanish": "Trabajo ocho horas al día."
+        "chinese": "我今天工作了八个小时。",
+        "pinyin": "Wǒ jīntiān gōngzuò le bā ge xiǎoshí.",
+        "spanish": "Hoy he trabajado ocho horas."
       },
       {
-        "chinese": "从这里到车站要半个小时。",
-        "pinyin": "Cóng zhèlǐ dào chēzhàn yào bàn gè xiǎoshí.",
-        "spanish": "Desde aquí hasta la estación se tarda media hora."
+        "chinese": "我看了一个小时的书。",
+        "pinyin": "Wǒ kàn le yí ge xiǎoshí de shū.",
+        "spanish": "He leído durante una hora."
+      },
+      {
+        "chinese": "我们在机场等了三个多小时。",
+        "pinyin": "Wǒmen zài jīchǎng děng le sān ge duō xiǎoshí.",
+        "spanish": "Esperamos más de tres horas en el aeropuerto."
       }
     ]
   },
   {
     "id": "word-7b11-xiao4",
     "simplified": "笑",
-    "traditional": "咲",
+    "traditional": "笑",
     "pinyin": "xiào",
     "senses": [
       {
@@ -3861,13 +4381,18 @@
     "examples": [
       {
         "chinese": "老师笑着说：“你好！”",
-        "pinyin": "Lǎoshī xiàozhe shuō: “Nǐ hǎo!”",
-        "spanish": "El profesor sonrió y dijo: «¡Hola!»"
+        "pinyin": "Lǎoshī xiào zhe shuō: “Nǐ hǎo!”",
+        "spanish": "El profesor dijo «¡Hola!» sonriendo."
       },
       {
-        "chinese": "你别笑我，我很认真。",
-        "pinyin": "Nǐ bié xiào wǒ, wǒ hěn rènzhēn.",
-        "spanish": "No te rías de mí, que me lo tomo en serio."
+        "chinese": "你为什么笑？",
+        "pinyin": "Nǐ wèishénme xiào?",
+        "spanish": "¿Por qué te ríes?"
+      },
+      {
+        "chinese": "他一看见我就笑了。",
+        "pinyin": "Tā yí kànjiàn wǒ jiù xiào le.",
+        "spanish": "En cuanto me vio, sonrió."
       }
     ]
   },
@@ -3892,14 +4417,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这是我的新书。",
-        "pinyin": "Zhè shì wǒ de xīn shū.",
-        "spanish": "Este es mi libro nuevo."
+        "chinese": "这是你新买的书吗？",
+        "pinyin": "Zhè shì nǐ xīn mǎi de shū ma?",
+        "spanish": "¿Es este el libro que acabas de comprar?"
       },
       {
-        "chinese": "我们家有一辆新车。",
-        "pinyin": "Wǒmen jiā yǒu yí liàng xīn chē.",
-        "spanish": "En casa tenemos un coche nuevo."
+        "chinese": "你什么时候买的新手机？",
+        "pinyin": "Nǐ shénme shíhou mǎi de xīn shǒujī?",
+        "spanish": "¿Cuándo te compraste el móvil nuevo?"
       }
     ]
   },
@@ -3928,14 +4453,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "请问你姓什么？",
-        "pinyin": "Qǐngwèn nǐ xìng shénme?",
-        "spanish": "Perdona, ¿cuál es tu apellido?"
+        "chinese": "您姓什么？",
+        "pinyin": "Nín xìng shénme?",
+        "spanish": "¿Cómo se apellida usted?"
       },
       {
-        "chinese": "他的姓很特别。",
-        "pinyin": "Tā de xìng hěn tèbié.",
-        "spanish": "Su apellido es muy poco común."
+        "chinese": "我和老师都姓白。",
+        "pinyin": "Wǒ hé lǎoshī dōu xìng Bái.",
+        "spanish": "El profesor y yo nos apellidamos Bai."
       }
     ]
   },
@@ -3948,6 +4473,10 @@
       {
         "pos": "verbo",
         "text": "descansar"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "descanso"
       }
     ],
     "level": 2,
@@ -3964,12 +4493,20 @@
       {
         "chinese": "我们休息一下吧。",
         "pinyin": "Wǒmen xiūxi yíxià ba.",
-        "spanish": "Descansemos un rato, ¿vale?"
+        "spanish": "¿Descansamos un rato?",
+        "context": [
+          "一下"
+        ]
       },
       {
-        "chinese": "周末我在家休息。",
-        "pinyin": "Zhōumò wǒ zài jiā xiūxi.",
-        "spanish": "Los fines de semana descanso en casa."
+        "chinese": "我太累了，想休息十分钟。",
+        "pinyin": "Wǒ tài lèi le, xiǎng xiūxi shí fēnzhōng.",
+        "spanish": "Estoy agotado. Quiero descansar diez minutos."
+      },
+      {
+        "chinese": "走了两个小时了，休息休息吧。",
+        "pinyin": "Zǒu le liǎng ge xiǎoshí le, xiūxi xiūxi ba.",
+        "spanish": "Llevamos dos horas andando. Descansemos un rato."
       }
     ]
   },
@@ -3994,14 +4531,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "冬天下雪了。",
-        "pinyin": "Dōngtiān xià xuě le.",
-        "spanish": "En invierno ha nevado."
+        "chinese": "昨天晚上下雪了。",
+        "pinyin": "Zuótiān wǎnshang xià xuě le.",
+        "spanish": "Anoche nevó."
       },
       {
-        "chinese": "外面的雪很大。",
-        "pinyin": "Wàimiàn de xuě hěn dà.",
-        "spanish": "Fuera hay mucha nieve."
+        "chinese": "今天雪下得真大！",
+        "pinyin": "Jīntiān xuě xià de zhēn dà!",
+        "spanish": "¡Cuánto nieva hoy!"
       }
     ]
   },
@@ -4027,14 +4564,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
+        "chinese": "你的自行车是什么颜色的？",
+        "pinyin": "Nǐ de zìxíngchē shì shénme yánsè de?",
+        "spanish": "¿De qué color es tu bici?"
+      },
+      {
         "chinese": "你喜欢什么颜色？",
         "pinyin": "Nǐ xǐhuan shénme yánsè?",
         "spanish": "¿Qué color te gusta?"
       },
       {
-        "chinese": "这张画的颜色很漂亮。",
-        "pinyin": "Zhè zhāng huà de yánsè hěn piàoliang.",
-        "spanish": "Los colores de este cuadro son preciosos."
+        "chinese": "这件衣服的颜色真漂亮！",
+        "pinyin": "Zhè jiàn yīfu de yánsè zhēn piàoliang!",
+        "spanish": "¡Qué bonito es el color de esta prenda!"
       }
     ]
   },
@@ -4065,9 +4607,12 @@
         "spanish": "Tiene los ojos muy grandes."
       },
       {
-        "chinese": "我的眼睛累了。",
-        "pinyin": "Wǒ de yǎnjing lèi le.",
-        "spanish": "Tengo los ojos cansados."
+        "chinese": "书看多了，眼睛有点儿累。",
+        "pinyin": "Shū kàn duō le, yǎnjing yǒudiǎnr lèi.",
+        "spanish": "Tengo la vista algo cansada de tanto leer.",
+        "context": [
+          "有点儿"
+        ]
       }
     ]
   },
@@ -4095,24 +4640,33 @@
       {
         "chinese": "我喜欢吃羊肉。",
         "pinyin": "Wǒ xǐhuan chī yángròu.",
-        "spanish": "Me gusta comer cordero."
+        "spanish": "Me gusta el cordero."
       },
       {
         "chinese": "这家饭馆的羊肉很好吃。",
         "pinyin": "Zhè jiā fànguǎn de yángròu hěn hǎochī.",
         "spanish": "El cordero de este restaurante está buenísimo."
+      },
+      {
+        "chinese": "我没吃过羊肉。",
+        "pinyin": "Wǒ méi chī guo yángròu.",
+        "spanish": "Nunca he probado la carne de cordero."
       }
     ]
   },
   {
     "id": "word-836f-yao4",
     "simplified": "药",
-    "traditional": "葯",
+    "traditional": "藥",
     "pinyin": "yào",
     "senses": [
       {
         "pos": "sustantivo",
         "text": "medicina"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "medicamento"
       }
     ],
     "level": 2,
@@ -4125,14 +4679,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这个药一天吃两次。",
-        "pinyin": "Zhège yào yì tiān chī liǎng cì.",
-        "spanish": "Este medicamento se toma dos veces al día."
+        "chinese": "这是什么药？",
+        "pinyin": "Zhè shì shénme yào?",
+        "spanish": "¿Qué medicamento es este?"
       },
       {
-        "chinese": "我的药在哪里？",
-        "pinyin": "Wǒ de yào zài nǎlǐ?",
-        "spanish": "¿Dónde están mis medicinas?"
+        "chinese": "你吃药了吗？",
+        "pinyin": "Nǐ chī yào le ma?",
+        "spanish": "¿Te has tomado la medicina?"
+      },
+      {
+        "chinese": "这药一天吃几次？",
+        "pinyin": "Zhè yào yì tiān chī jǐ cì?",
+        "spanish": "¿Cuántas veces al día se toma este medicamento?",
+        "context": [
+          "天"
+        ]
       }
     ]
   },
@@ -4149,6 +4711,11 @@
       {
         "pos": "verbo",
         "text": "tener que"
+      },
+      {
+        "pos": "verbo",
+        "text": "ir a",
+        "note": "Con 了 puede indicar que algo está a punto de ocurrir, como en 要下雨了."
       }
     ],
     "level": 2,
@@ -4164,12 +4731,28 @@
       {
         "chinese": "我要一杯茶。",
         "pinyin": "Wǒ yào yì bēi chá.",
-        "spanish": "Quiero una taza de té."
+        "spanish": "Quiero una taza de té.",
+        "context": [
+          "杯"
+        ]
       },
       {
         "chinese": "你明天要早点起床。",
         "pinyin": "Nǐ míngtiān yào zǎodiǎn qǐchuáng.",
-        "spanish": "Mañana tienes que levantarte temprano."
+        "spanish": "Mañana tienes que levantarte temprano.",
+        "context": [
+          "早点"
+        ]
+      },
+      {
+        "chinese": "你要不要喝茶？",
+        "pinyin": "Nǐ yào bu yào hē chá?",
+        "spanish": "¿Quieres tomar té?"
+      },
+      {
+        "chinese": "飞机就要到了。",
+        "pinyin": "Fēijī jiù yào dào le.",
+        "spanish": "El avión está a punto de llegar."
       }
     ]
   },
@@ -4181,7 +4764,8 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "también"
+        "text": "también",
+        "note": "Va antes del verbo. Con una negación, 也不 y 也没 suelen equivaler a \"tampoco\"."
       }
     ],
     "level": 2,
@@ -4199,9 +4783,9 @@
         "spanish": "A mí también me gustan los perros."
       },
       {
-        "chinese": "我们也去公园吧。",
-        "pinyin": "Wǒmen yě qù gōngyuán ba.",
-        "spanish": "Vamos también al parque, ¿no?"
+        "chinese": "你也想去北京吗？",
+        "pinyin": "Nǐ yě xiǎng qù Běijīng ma?",
+        "spanish": "¿Tú también quieres ir a Pekín?"
       }
     ]
   },
@@ -4227,14 +4811,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我们一起吃午饭吧。",
-        "pinyin": "Wǒmen yīqǐ chī wǔfàn ba.",
-        "spanish": "Comamos juntos, ¿vale?"
+        "chinese": "中午一起吃饭吧。",
+        "pinyin": "Zhōngwǔ yìqǐ chī fàn ba.",
+        "spanish": "¿Comemos juntos al mediodía?",
+        "context": [
+          "饭"
+        ]
       },
       {
-        "chinese": "他们每天一起上课。",
-        "pinyin": "Tāmen měi tiān yīqǐ shàngkè.",
-        "spanish": "Van a clase juntos todos los días."
+        "chinese": "我喜欢和朋友一起去游泳。",
+        "pinyin": "Wǒ xǐhuan hé péngyou yìqǐ qù yóuyǒng.",
+        "spanish": "Me gusta ir a nadar con mis amigos."
       }
     ]
   },
@@ -4246,7 +4833,8 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "ya"
+        "text": "ya",
+        "note": "A menudo se combina con 了, como en 电影已经开始了."
       }
     ],
     "level": 2,
@@ -4261,13 +4849,21 @@
     "examples": [
       {
         "chinese": "我已经吃饭了。",
-        "pinyin": "Wǒ yǐjīng chīfàn le.",
-        "spanish": "Ya he comido."
+        "pinyin": "Wǒ yǐjīng chī fàn le.",
+        "spanish": "Ya he comido.",
+        "context": [
+          "饭"
+        ]
       },
       {
         "chinese": "电影已经开始了。",
         "pinyin": "Diànyǐng yǐjīng kāishǐ le.",
         "spanish": "La película ya ha empezado."
+      },
+      {
+        "chinese": "我已经在这儿住了五年多了。",
+        "pinyin": "Wǒ yǐjīng zài zhèr zhù le wǔ nián duō le.",
+        "spanish": "Ya llevo más de cinco años viviendo aquí."
       }
     ]
   },
@@ -4280,6 +4876,11 @@
       {
         "pos": "sustantivo",
         "text": "significado"
+      },
+      {
+        "pos": "sustantivo",
+        "text": "intención",
+        "note": "他的意思是… equivale a \"lo que quiere decir es…\"."
       },
       {
         "pos": "sustantivo",
@@ -4316,7 +4917,8 @@
     "senses": [
       {
         "pos": "conjunción",
-        "text": "porque"
+        "text": "porque",
+        "note": "Introduce la causa. 所以 puede introducir el resultado."
       }
     ],
     "level": 2,
@@ -4330,14 +4932,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我因为生病没来。",
-        "pinyin": "Wǒ yīnwèi shēngbìng méi lái.",
-        "spanish": "No vine porque estaba enfermo."
+        "chinese": "我昨天没去学校，因为我生病了。",
+        "pinyin": "Wǒ zuótiān méi qù xuéxiào, yīnwèi wǒ shēngbìng le.",
+        "spanish": "Ayer no fui al colegio porque estaba enfermo."
       },
       {
-        "chinese": "因为下雨，我们在家玩。",
-        "pinyin": "Yīnwèi xià yǔ, wǒmen zài jiā wán.",
-        "spanish": "Como llueve, nos quedamos en casa jugando."
+        "chinese": "因为下雨，所以我没去跑步。",
+        "pinyin": "Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù pǎobù.",
+        "spanish": "No salí a correr porque llovía."
       }
     ]
   },
@@ -4362,14 +4964,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "今天天气很阴。",
-        "pinyin": "Jīntiān tiānqì hěn yīn.",
-        "spanish": "Hoy está nublado."
+        "chinese": "今天阴，明天晴。",
+        "pinyin": "Jīntiān yīn, míngtiān qíng.",
+        "spanish": "Hoy está nublado y mañana hará sol."
       },
       {
-        "chinese": "阴天我们在家看电视。",
-        "pinyin": "Yīntiān wǒmen zài jiā kàn diànshì.",
-        "spanish": "Cuando está nublado nos quedamos en casa viendo la tele."
+        "chinese": "今天阴，晚上可能要下雨。",
+        "pinyin": "Jīntiān yīn, wǎnshang kěnéng yào xiàyǔ.",
+        "spanish": "Hoy está nublado. Puede que llueva esta noche."
       }
     ]
   },
@@ -4400,14 +5002,25 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我周末去游泳。",
-        "pinyin": "Wǒ zhōumò qù yóuyǒng.",
-        "spanish": "Los fines de semana voy a nadar."
+        "chinese": "你会游泳吗？",
+        "pinyin": "Nǐ huì yóuyǒng ma?",
+        "spanish": "¿Sabes nadar?"
       },
       {
-        "chinese": "夏天游泳很好玩。",
-        "pinyin": "Xiàtiān yóuyǒng hěn hǎowán.",
-        "spanish": "Nadar en verano es muy divertido."
+        "chinese": "天太热了，去游泳吧！",
+        "pinyin": "Tiān tài rè le, qù yóuyǒng ba!",
+        "spanish": "¡Qué calor hace! ¿Vamos a nadar?",
+        "context": [
+          "天"
+        ]
+      },
+      {
+        "chinese": "她游泳游得比我快。",
+        "pinyin": "Tā yóuyǒng yóu de bǐ wǒ kuài.",
+        "spanish": "Nada más deprisa que yo.",
+        "context": [
+          "游"
+        ]
       }
     ]
   },
@@ -4433,14 +5046,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "医院在右边。",
-        "pinyin": "Yīyuàn zài yòubian.",
-        "spanish": "El hospital está a la derecha."
+        "chinese": "医院在学校的右边。",
+        "pinyin": "Yīyuàn zài xuéxiào de yòubian.",
+        "spanish": "El hospital está a la derecha del colegio."
       },
       {
-        "chinese": "我的书在桌子右边。",
-        "pinyin": "Wǒ de shū zài zhuōzi yòubian.",
-        "spanish": "Mi libro está a la derecha de la mesa."
+        "chinese": "你坐左边，我坐右边。",
+        "pinyin": "Nǐ zuò zuǒbian, wǒ zuò yòubian.",
+        "spanish": "Tú siéntate a la izquierda y yo me siento a la derecha."
+      },
+      {
+        "chinese": "右边的比左边的便宜。",
+        "pinyin": "Yòubian de bǐ zuǒbian de piányi.",
+        "spanish": "El de la derecha es más barato que el de la izquierda."
       }
     ]
   },
@@ -4470,14 +5088,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我家的猫喜欢鱼。",
-        "pinyin": "Wǒ jiā de māo xǐhuan yú.",
-        "spanish": "A nuestro gato le gusta el pescado."
+        "chinese": "我家的猫最喜欢吃鱼。",
+        "pinyin": "Wǒ jiā de māo zuì xǐhuan chī yú.",
+        "spanish": "Lo que más le gusta a nuestro gato es comer pescado."
       },
       {
-        "chinese": "水里有一条大鱼。",
-        "pinyin": "Shuǐ lǐ yǒu yì tiáo dà yú.",
-        "spanish": "Hay un pez grande en el agua."
+        "chinese": "你看，水里有鱼！",
+        "pinyin": "Nǐ kàn, shuǐ lǐ yǒu yú!",
+        "spanish": "¡Mira, hay peces en el agua!"
       }
     ]
   },
@@ -4489,15 +5107,13 @@
     "senses": [
       {
         "pos": "sustantivo",
-        "text": "yuan"
+        "text": "yuan",
+        "note": "Unidad monetaria china. En el habla cotidiana también se usa 块."
       },
       {
-        "pos": "sustantivo",
-        "text": "unidad monetaria china"
-      },
-      {
-        "pos": "numeral",
-        "text": "primero"
+        "pos": "adjetivo",
+        "text": "primero",
+        "note": "en palabras como 元年, \"primer año de una era\""
       }
     ],
     "level": 2,
@@ -4515,9 +5131,9 @@
         "spanish": "Este libro cuesta quince yuanes."
       },
       {
-        "chinese": "这件衣服八十元。",
-        "pinyin": "Zhè jiàn yīfu bāshí yuán.",
-        "spanish": "Esta ropa cuesta ochenta yuanes."
+        "chinese": "这件衣服八十元，那件便宜一点儿。",
+        "pinyin": "Zhè jiàn yīfu bāshí yuán, nà jiàn piányi yìdiǎnr.",
+        "spanish": "Esta prenda cuesta ochenta yuanes y aquella es un poco más barata."
       }
     ]
   },
@@ -4542,14 +5158,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我家离这里很远。",
-        "pinyin": "Wǒ jiā lí zhèlǐ hěn yuǎn.",
-        "spanish": "Mi casa está muy lejos de aquí."
+        "chinese": "我家离这儿很远。",
+        "pinyin": "Wǒ jiā lí zhèr hěn yuǎn.",
+        "spanish": "Vivo muy lejos de aquí."
       },
       {
         "chinese": "你走得太远了。",
         "pinyin": "Nǐ zǒu de tài yuǎn le.",
-        "spanish": "Has ido demasiado lejos."
+        "spanish": "Te has alejado demasiado."
       }
     ]
   },
@@ -4579,14 +5195,17 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我每天运动半个小时。",
-        "pinyin": "Wǒ měi tiān yùndòng bàn gè xiǎoshí.",
-        "spanish": "Hago deporte media hora cada día."
+        "chinese": "我每天运动三十分钟。",
+        "pinyin": "Wǒ měi tiān yùndòng sānshí fēnzhōng.",
+        "spanish": "Hago ejercicio treinta minutos al día.",
+        "context": [
+          "天"
+        ]
       },
       {
-        "chinese": "他喜欢运动，身体很好。",
-        "pinyin": "Tā xǐhuan yùndòng, shēntǐ hěn hǎo.",
-        "spanish": "Le gusta hacer deporte y tiene buena salud."
+        "chinese": "你最喜欢什么运动？",
+        "pinyin": "Nǐ zuì xǐhuan shénme yùndòng?",
+        "spanish": "¿Cuál es tu deporte favorito?"
       }
     ]
   },
@@ -4598,11 +5217,13 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "otra vez"
+        "text": "otra vez",
+        "note": "Para una repetición pendiente, como en 请再说一次. Para algo que ya se ha repetido suele usarse 又."
       },
       {
         "pos": "adverbio",
-        "text": "luego"
+        "text": "luego",
+        "note": "En 先…再… marca el segundo paso."
       }
     ],
     "level": 2,
@@ -4622,7 +5243,12 @@
       {
         "chinese": "我们明天再去吧。",
         "pinyin": "Wǒmen míngtiān zài qù ba.",
-        "spanish": "Lo dejamos para mañana, ¿vale?"
+        "spanish": "¿Qué te parece si vamos mañana?"
+      },
+      {
+        "chinese": "等他来了，我们再走吧。",
+        "pinyin": "Děng tā lái le, wǒmen zài zǒu ba.",
+        "spanish": "Esperemos a que llegue para irnos."
       }
     ]
   },
@@ -4654,12 +5280,15 @@
       {
         "chinese": "妈妈早上做饭。",
         "pinyin": "Māma zǎoshang zuò fàn.",
-        "spanish": "Mamá cocina por las mañanas."
+        "spanish": "Mamá cocina por las mañanas.",
+        "context": [
+          "饭"
+        ]
       },
       {
         "chinese": "早上很冷，你多穿点衣服。",
         "pinyin": "Zǎoshang hěn lěng, nǐ duō chuān diǎn yīfu.",
-        "spanish": "Por la mañana hace frío, ponte más ropa."
+        "spanish": "Por la mañana hace frío. Abrígate bien."
       }
     ]
   },
@@ -4671,7 +5300,8 @@
     "senses": [
       {
         "pos": "clasificador",
-        "text": "clasificador para objetos planos"
+        "text": "clasificador para objetos planos",
+        "note": "一张纸 es una hoja de papel y 一张票 es un billete o una entrada."
       }
     ],
     "level": 2,
@@ -4684,14 +5314,22 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "请给我一张纸。",
-        "pinyin": "Qǐng gěi wǒ yì zhāng zhǐ.",
-        "spanish": "Dame un papel, por favor."
+        "chinese": "电影票多少钱一张？",
+        "pinyin": "Diànyǐng piào duōshao qián yì zhāng?",
+        "spanish": "¿Cuánto cuesta cada entrada de cine?"
       },
       {
-        "chinese": "这张照片很好看。",
-        "pinyin": "Zhè zhāng zhàopiàn hěn hǎokàn.",
-        "spanish": "Esta foto es muy bonita."
+        "chinese": "请给我一张纸。",
+        "pinyin": "Qǐng gěi wǒ yì zhāng zhǐ.",
+        "spanish": "Dame una hoja de papel, por favor.",
+        "context": [
+          "纸"
+        ]
+      },
+      {
+        "chinese": "这张桌子多少钱？",
+        "pinyin": "Zhè zhāng zhuōzi duōshao qián?",
+        "spanish": "¿Cuánto cuesta esta mesa?"
       }
     ]
   },
@@ -4716,14 +5354,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "这条路很长。",
-        "pinyin": "Zhè tiáo lù hěn cháng.",
-        "spanish": "Esta calle es muy larga."
+        "chinese": "这件衣服太长了。",
+        "pinyin": "Zhè jiàn yīfu tài cháng le.",
+        "spanish": "Esta prenda es demasiado larga."
       },
       {
-        "chinese": "她的头发很长。",
-        "pinyin": "Tā de tóufa hěn cháng.",
-        "spanish": "Tiene el pelo muy largo."
+        "chinese": "考试时间有多长？",
+        "pinyin": "Kǎoshì shíjiān yǒu duō cháng?",
+        "spanish": "¿Cuánto dura el examen?"
       }
     ]
   },
@@ -4754,9 +5392,9 @@
         "spanish": "Mi marido es médico."
       },
       {
-        "chinese": "我丈夫每天八点上班。",
-        "pinyin": "Wǒ zhàngfu měi tiān bā diǎn shàngbān.",
-        "spanish": "Mi marido entra a trabajar a las ocho todos los días."
+        "chinese": "我丈夫今天不上班，在家看书。",
+        "pinyin": "Wǒ zhàngfu jīntiān bú shàngbān, zài jiā kàn shū.",
+        "spanish": "Mi marido hoy no trabaja. Se queda en casa leyendo."
       }
     ]
   },
@@ -4769,6 +5407,11 @@
       {
         "pos": "verbo",
         "text": "buscar"
+      },
+      {
+        "pos": "verbo",
+        "text": "devolver el cambio",
+        "note": "找您五块 significa \"le devuelvo cinco yuanes\"."
       }
     ],
     "level": 2,
@@ -4784,12 +5427,17 @@
       {
         "chinese": "我在找我的手机。",
         "pinyin": "Wǒ zài zhǎo wǒ de shǒujī.",
-        "spanish": "Estoy buscando mi móvil."
+        "spanish": "Estoy buscando el móvil."
       },
       {
-        "chinese": "请问你找谁？",
-        "pinyin": "Qǐngwèn nǐ zhǎo shéi?",
-        "spanish": "Perdone, ¿a quién busca?"
+        "chinese": "您好，您找谁？",
+        "pinyin": "Nín hǎo, nín zhǎo shéi?",
+        "spanish": "Buenos días. ¿A quién busca?"
+      },
+      {
+        "chinese": "您给我一百，我找您十块。",
+        "pinyin": "Nín gěi wǒ yì bǎi, wǒ zhǎo nín shí kuài.",
+        "spanish": "Me da cien yuanes y le devuelvo diez."
       }
     ]
   },
@@ -4801,7 +5449,13 @@
     "senses": [
       {
         "pos": "partícula",
-        "text": "partícula que indica acción en curso"
+        "text": "estado que se mantiene",
+        "note": "Después del verbo, como en 门开着, la puerta está abierta."
+      },
+      {
+        "pos": "partícula",
+        "text": "acción simultánea",
+        "note": "En 坐着看书, leer sentado, indica la postura durante la lectura."
       }
     ],
     "level": 2,
@@ -4815,13 +5469,18 @@
     "examples": [
       {
         "chinese": "他坐着看书。",
-        "pinyin": "Tā zuòzhe kàn shū.",
-        "spanish": "Él lee sentado."
+        "pinyin": "Tā zuò zhe kàn shū.",
+        "spanish": "Está leyendo sentado."
       },
       {
-        "chinese": "门开着，外面下着雨。",
-        "pinyin": "Mén kāizhe, wàimiàn xiàzhe yǔ.",
-        "spanish": "La puerta está abierta y fuera está lloviendo."
+        "chinese": "门开着呢。",
+        "pinyin": "Mén kāi zhe ne.",
+        "spanish": "La puerta está abierta."
+      },
+      {
+        "chinese": "我旁边坐着一个小孩子。",
+        "pinyin": "Wǒ pángbiān zuò zhe yí ge xiǎo háizi.",
+        "spanish": "Hay un niño pequeño sentado a mi lado."
       }
     ]
   },
@@ -4873,8 +5532,8 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "estar",
-        "note": "haciendo algo"
+        "text": "estar + gerundio",
+        "note": "Delante del verbo indica una acción en curso. 我正在看书 significa \"estoy leyendo\"."
       }
     ],
     "level": 2,
@@ -4888,14 +5547,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "他正在吃饭。",
-        "pinyin": "Tā zhèngzài chīfàn.",
-        "spanish": "Está comiendo."
+        "chinese": "我正在做作业。",
+        "pinyin": "Wǒ zhèngzài zuò zuòyè.",
+        "spanish": "Estoy haciendo los deberes."
       },
       {
-        "chinese": "外面正在下雪。",
-        "pinyin": "Wàimiàn zhèngzài xià xuě.",
-        "spanish": "Está nevando fuera."
+        "chinese": "我正在看书，晚上再给你打电话。",
+        "pinyin": "Wǒ zhèngzài kàn shū, wǎnshang zài gěi nǐ dǎ diànhuà.",
+        "spanish": "Estoy leyendo. Te llamo esta noche."
       }
     ]
   },
@@ -4907,7 +5566,8 @@
     "senses": [
       {
         "pos": "verbo",
-        "text": "saber"
+        "text": "saber",
+        "note": "Para datos o hechos, como en 知道答案. Para conocer a una persona se usa 认识."
       },
       {
         "pos": "verbo",
@@ -4931,9 +5591,14 @@
         "spanish": "Sé cómo te llamas."
       },
       {
-        "chinese": "我知道这家饭馆。",
-        "pinyin": "Wǒ zhīdào zhè jiā fànguǎn.",
-        "spanish": "Conozco este restaurante."
+        "chinese": "你知道这家饭馆在哪儿吗？",
+        "pinyin": "Nǐ zhīdào zhè jiā fànguǎn zài nǎr ma?",
+        "spanish": "¿Sabes dónde está este restaurante?"
+      },
+      {
+        "chinese": "对不起，我也不知道。",
+        "pinyin": "Duìbuqǐ, wǒ yě bù zhīdào.",
+        "spanish": "Lo siento, yo tampoco lo sé."
       }
     ]
   },
@@ -4946,6 +5611,15 @@
       {
         "pos": "verbo",
         "text": "preparar"
+      },
+      {
+        "pos": "verbo",
+        "text": "tener pensado",
+        "note": "Delante de otro verbo expresa intención."
+      },
+      {
+        "pos": "sustantivo",
+        "text": "preparativos"
       }
     ],
     "level": 2,
@@ -4962,12 +5636,20 @@
       {
         "chinese": "妈妈在准备晚饭。",
         "pinyin": "Māma zài zhǔnbèi wǎnfàn.",
-        "spanish": "Mamá está preparando la cena."
+        "spanish": "Mamá está preparando la cena.",
+        "context": [
+          "晚饭"
+        ]
       },
       {
         "chinese": "我准备好了。",
         "pinyin": "Wǒ zhǔnbèi hǎo le.",
         "spanish": "Ya estoy listo."
+      },
+      {
+        "chinese": "你准备什么时候去旅游？",
+        "pinyin": "Nǐ zhǔnbèi shénme shíhou qù lǚyóu?",
+        "spanish": "¿Cuándo tienes pensado irte de viaje?"
       }
     ]
   },
@@ -4994,14 +5676,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我骑自行车去上班。",
-        "pinyin": "Wǒ qí zìxíngchē qù shàngbān.",
-        "spanish": "Voy a trabajar en bici."
+        "chinese": "我的自行车在门外。",
+        "pinyin": "Wǒ de zìxíngchē zài mén wài.",
+        "spanish": "Mi bicicleta está fuera, junto a la puerta."
       },
       {
-        "chinese": "我的自行车坏了。",
-        "pinyin": "Wǒ de zìxíngchē huài le.",
-        "spanish": "Se me ha estropeado la bici."
+        "chinese": "这是你的自行车吗？",
+        "pinyin": "Zhè shì nǐ de zìxíngchē ma?",
+        "spanish": "¿Es tu bicicleta?"
       }
     ]
   },
@@ -5035,14 +5717,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我们走路去车站。",
-        "pinyin": "Wǒmen zǒulù qù chēzhàn.",
-        "spanish": "Vamos a la estación a pie."
+        "chinese": "我们走到火车站吧。",
+        "pinyin": "Wǒmen zǒu dào huǒchēzhàn ba.",
+        "spanish": "Vamos andando hasta la estación de tren."
       },
       {
-        "chinese": "他走了，我们吃饭吧。",
-        "pinyin": "Tā zǒu le, wǒmen chīfàn ba.",
-        "spanish": "Él se ha ido, comamos, ¿vale?"
+        "chinese": "我们走了，你呢？",
+        "pinyin": "Wǒmen zǒu le, nǐ ne?",
+        "spanish": "Nos vamos, ¿y tú?"
       }
     ]
   },
@@ -5054,11 +5736,17 @@
     "senses": [
       {
         "pos": "adverbio",
-        "text": "el más"
+        "text": "el más",
+        "note": "最高 puede significar \"el más alto\"."
       },
       {
         "pos": "adverbio",
         "text": "lo más"
+      },
+      {
+        "pos": "adverbio",
+        "text": "más",
+        "note": "Con verbos de preferencia, como en 我最喜欢…, \"lo que más me gusta es…\"."
       }
     ],
     "level": 2,
@@ -5071,14 +5759,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "我最喜欢夏天。",
-        "pinyin": "Wǒ zuì xǐhuan xiàtiān.",
-        "spanish": "Me encanta el verano."
+        "chinese": "我最喜欢吃西瓜。",
+        "pinyin": "Wǒ zuì xǐhuan chī xīguā.",
+        "spanish": "Lo que más me gusta comer es la sandía."
       },
       {
-        "chinese": "这是最好的电影。",
-        "pinyin": "Zhè shì zuì hǎo de diànyǐng.",
-        "spanish": "Es la mejor película."
+        "chinese": "这是我看过的最好的电影。",
+        "pinyin": "Zhè shì wǒ kàn guo de zuì hǎo de diànyǐng.",
+        "spanish": "Es la mejor película que he visto."
       }
     ]
   },
@@ -5108,14 +5796,14 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "书店在左边。",
-        "pinyin": "Shūdiàn zài zuǒbian.",
-        "spanish": "La librería está a la izquierda."
+        "chinese": "商店在左边。",
+        "pinyin": "Shāngdiàn zài zuǒbian.",
+        "spanish": "La tienda está a la izquierda."
       },
       {
-        "chinese": "我的左边是妈妈。",
-        "pinyin": "Wǒ de zuǒbian shì māma.",
-        "spanish": "A mi izquierda está mi madre."
+        "chinese": "妈妈坐在我左边。",
+        "pinyin": "Māma zuò zài wǒ zuǒbian.",
+        "spanish": "Mi madre está sentada a mi izquierda."
       }
     ]
   },
@@ -5142,14 +5830,25 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "你为什么哭？",
-        "pinyin": "Nǐ wèishénme kū?",
-        "spanish": "¿Por qué lloras?"
+        "chinese": "你为什么不去？",
+        "pinyin": "Nǐ wèishénme bú qù?",
+        "spanish": "¿Por qué no vas?"
       },
       {
         "chinese": "为什么今天这么冷？",
         "pinyin": "Wèishénme jīntiān zhème lěng?",
-        "spanish": "¿Por qué hace tanto frío hoy?"
+        "spanish": "¿Por qué hace tanto frío hoy?",
+        "context": [
+          "这么"
+        ]
+      },
+      {
+        "chinese": "你为什么不让他进来？",
+        "pinyin": "Nǐ wèishénme bú ràng tā jìnlai?",
+        "spanish": "¿Por qué no le dejas entrar?",
+        "context": [
+          "进来"
+        ]
       }
     ]
   },
@@ -5165,7 +5864,8 @@
       },
       {
         "pos": "adjetivo",
-        "text": "estar preocupado"
+        "text": "inquieto",
+        "note": "别着急 puede significar \"no te preocupes\" o \"no tengas prisa\"."
       }
     ],
     "level": 2,
@@ -5181,12 +5881,15 @@
       {
         "chinese": "你别着急，慢慢来。",
         "pinyin": "Nǐ bié zháojí, mànmàn lái.",
-        "spanish": "No te preocupes, con calma."
+        "spanish": "No te agobies. Tómatelo con calma.",
+        "context": [
+          "慢慢"
+        ]
       },
       {
-        "chinese": "妈妈很着急，我还没回家。",
-        "pinyin": "Māma hěn zháojí, wǒ hái méi huí jiā.",
-        "spanish": "Mamá está preocupada, todavía no he llegado a casa."
+        "chinese": "我没回家，妈妈很着急。",
+        "pinyin": "Wǒ méi huí jiā, māma hěn zháojí.",
+        "spanish": "Mamá estaba muy preocupada porque yo no había vuelto a casa."
       }
     ]
   },
@@ -5196,6 +5899,11 @@
     "traditional": "作業",
     "pinyin": "zuò yè",
     "senses": [
+      {
+        "pos": "sustantivo",
+        "text": "deberes",
+        "note": "做作业 significa \"hacer los deberes\"."
+      },
       {
         "pos": "sustantivo",
         "text": "tarea escolar"
@@ -5217,9 +5925,9 @@
         "spanish": "Todavía no he hecho los deberes."
       },
       {
-        "chinese": "作业很多，我很累。",
-        "pinyin": "Zuòyè hěn duō, wǒ hěn lèi.",
-        "spanish": "Hay muchos deberes y estoy cansado."
+        "chinese": "今天的作业太多了！",
+        "pinyin": "Jīntiān de zuòyè tài duō le!",
+        "spanish": "¡Hoy tenemos demasiados deberes!"
       }
     ]
   },
@@ -5248,14 +5956,27 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "你请等一下。",
-        "pinyin": "Nǐ qǐng děng yíxià.",
-        "spanish": "Espera un momento, por favor."
+        "chinese": "请等我五分钟。",
+        "pinyin": "Qǐng děng wǒ wǔ fēnzhōng.",
+        "spanish": "Espérame cinco minutos, por favor."
       },
       {
-        "chinese": "苹果，香蕉等水果我都喜欢。",
-        "pinyin": "Píngguǒ, xiāngjiāo děng shuǐguǒ wǒ dōu xǐhuan.",
-        "spanish": "Me gustan las manzanas, los plátanos y demás frutas."
+        "chinese": "苹果、西瓜等水果我都喜欢。",
+        "pinyin": "Píngguǒ, xīguā děng shuǐguǒ wǒ dōu xǐhuan.",
+        "spanish": "Me gustan la manzana, la sandía y otras frutas."
+      },
+      {
+        "chinese": "请等一等，我去找他。",
+        "pinyin": "Qǐng děng yi děng, wǒ qù zhǎo tā.",
+        "spanish": "Espera un momento, por favor. Voy a buscarlo."
+      },
+      {
+        "chinese": "等一下，我还没吃完。",
+        "pinyin": "Děng yíxià, wǒ hái méi chī wán.",
+        "spanish": "Espera un momento, que aún no he terminado de comer.",
+        "context": [
+          "一下"
+        ]
       }
     ]
   },
@@ -5274,8 +5995,19 @@
         "text": "hacia"
       },
       {
-        "pos": "sustantivo",
-        "text": "par"
+        "pos": "preposición",
+        "text": "con",
+        "note": "他对我很好 significa \"se porta muy bien conmigo\"."
+      },
+      {
+        "pos": "preposición",
+        "text": "para",
+        "note": "对我来说 significa \"para mí\"."
+      },
+      {
+        "pos": "clasificador",
+        "text": "par, pareja",
+        "note": "一对夫妻 es un matrimonio."
       },
       {
         "pos": "sustantivo",
@@ -5299,7 +6031,7 @@
       {
         "chinese": "他对我很好。",
         "pinyin": "Tā duì wǒ hěn hǎo.",
-        "spanish": "Es muy bueno conmigo."
+        "spanish": "Me trata muy bien."
       }
     ]
   },
@@ -5319,7 +6051,8 @@
       },
       {
         "pos": "partícula",
-        "text": "partícula de experiencia"
+        "text": "partícula de experiencia",
+        "note": "Sin tono después del verbo indica experiencia previa. 去过 significa \"haber estado alguna vez\"."
       }
     ],
     "level": 2,
@@ -5332,14 +6065,19 @@
     "sourceId": "hsk-2-0",
     "examples": [
       {
-        "chinese": "过马路要小心。",
-        "pinyin": "Guò mǎlù yào xiǎoxīn.",
-        "spanish": "Al cruzar la calle, ten cuidado."
+        "chinese": "过了这家商店就是学校。",
+        "pinyin": "Guò le zhè jiā shāngdiàn jiù shì xuéxiào.",
+        "spanish": "El colegio está justo después de esta tienda."
       },
       {
-        "chinese": "我去过北京。",
-        "pinyin": "Wǒ qù guò Běijīng.",
-        "spanish": "He estado en Pekín."
+        "chinese": "你去过北京吗？",
+        "pinyin": "Nǐ qù guo Běijīng ma?",
+        "spanish": "¿Has estado alguna vez en Pekín?"
+      },
+      {
+        "chinese": "这家饭馆我去过。",
+        "pinyin": "Zhè jiā fànguǎn wǒ qù guo.",
+        "spanish": "Ya he estado en este restaurante."
       }
     ]
   },
@@ -5368,13 +6106,13 @@
     "examples": [
       {
         "chinese": "我弟弟喜欢踢足球。",
-        "pinyin": "Wǒ dìdi xǐhuan tīzúqiú.",
+        "pinyin": "Wǒ dìdi xǐhuan tī zúqiú.",
         "spanish": "A mi hermano pequeño le gusta jugar al fútbol."
       },
       {
         "chinese": "他踢足球踢得很好。",
-        "pinyin": "Tā tīzúqiú tī de hěn hǎo.",
-        "spanish": "Juega al fútbol muy bien."
+        "pinyin": "Tā tī zúqiú tī de hěn hǎo.",
+        "spanish": "Juega muy bien al fútbol."
       }
     ]
   },
@@ -5400,14 +6138,14 @@
     "sourceId": "asia-idiomas",
     "examples": [
       {
-        "chinese": "这儿有很多人。",
-        "pinyin": "Zhèr yǒu hěn duō rén.",
-        "spanish": "Aquí hay mucha gente."
+        "chinese": "我在这儿等你。",
+        "pinyin": "Wǒ zài zhèr děng nǐ.",
+        "spanish": "Te espero aquí."
       },
       {
         "chinese": "你坐这儿吧。",
         "pinyin": "Nǐ zuò zhèr ba.",
-        "spanish": "Siéntate aquí."
+        "spanish": "Siéntate aquí, si quieres."
       }
     ]
   }

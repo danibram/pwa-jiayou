@@ -5,8 +5,12 @@ import { storage } from '../src/persistence/keyValue';
 describe('storage keys', () => {
   it('keep the names already saved on devices', () => {
     expect(KEYS).toEqual({
+      profiles: 'jiayou-profiles-v1',
+      signingIn: 'jiayou-sign-in-v1',
+      editorSignIn: 'jiayou-editor-sign-in-v1',
       betaStart: 'jiayou-beta-start-v1',
       betaFinished: 'jiayou-beta-finished-v1',
+      studySync: 'jiayou-study-sync-v1',
       personalLists: 'jiayou-personal-lists-v1',
       myWords: 'jiayou-my-words',
       studyLists: 'jiayou-study-lists',

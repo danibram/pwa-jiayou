@@ -27,11 +27,11 @@ A learner's special list for adding individual words to the study plan. Each wor
 
 **Local profile**
 
-The personal lists, favourites and study progress shared by anyone using the same browser profile. A learner can study without signing in.
+A learner can study without signing in. The browser keeps their progress, personal lists and preferences. Signing out opens a new guest profile.
 
 **Learner account**
 
-An optional identity for syncing a learner's favourites and progress across devices in a future release.
+An optional Konae account syncs learning history, personal lists, favourites, level selection and study pace. Signing in adds the guest's history and lists to the account. An existing account keeps its study plan. Paused sessions stay on the device.
 
 **Hoy**
 

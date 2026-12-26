@@ -5,7 +5,7 @@ import { characterLevel } from '../data/catalog';
 import clips from '../data/syllable-clips.json';
 import cmnClips from '../data/syllable-clips-cmn.json';
 import { characterStore } from '../stores/characterStore';
-import { packHasClip, packMediaRoot } from './levelPacks';
+import { clipVoice, packHasClip, packMediaRoot } from './levelPacks';
 import { pinyinParts, syllableKey } from '@jiayou/chinese';
 import { KEYS } from '../persistence/keys';
 import { storage } from '../persistence/keyValue';
@@ -121,8 +121,7 @@ export const isSpeaking = (pinyin: string, hanzi?: string): boolean => speakingK
 export const speaking = speakingKey;
 
 /** Chen Wang's set is smaller. A missing syllable uses the woman's clip, one syllable at a time. */
-const fileVoice = (voice: Speaker, key: string): Speaker =>
-  voice === 'c' && !CMN.has(key) ? 'f' : voice;
+const fileVoice = clipVoice;
 
 let playId = 0;
 let current: HTMLAudioElement | null = null;

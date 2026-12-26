@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jiayou · Lecturas de dos turnos</title>
+<style>
+@font-face{font-family:WenKai;src:url(../../apps/web/public/fonts/wenkai-hsk.woff2)}
+:root{--ink:#14282a;--muted:#49574d;--paper:#fcf5e2;--edge:#ecDCb8;--rule:#c9b487;--jade:#165e4e;--red:#a02a20;--wash:#dae6ce;--btn:#14363a;--on:#fcf5e2;color-scheme:light}
+@media(prefers-color-scheme:dark){
+  :root{--ink:#f6ecd6;--muted:#d0dccf;--paper:#174249;--edge:#10333a;--rule:#53827d;--jade:#84e0c3;--red:#ffab97;--wash:#225b53;--btn:#fed5a8;--on:#10333a;color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--edge);font:16px/1.5 "Avenir Next","Segoe UI",sans-serif}
+main{width:min(100%,490px);background:var(--paper);margin:clamp(0px,5vw - 22px,55px) auto;padding:24px clamp(16px,5vw,36px);box-shadow:0 12px 48px #3c260f15}
+header,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.brand{font:23px Georgia,serif;letter-spacing:-.03em}
+.brand span{background:#a02a20;color:#fcf5e2;font:22px WenKai,serif;padding:3px 4px;display:inline-block;transform:rotate(-3deg);border-radius:3px;margin-right:5px}
+small,.hint,footer{font-size:14px;color:var(--muted)}
+h1,h2{font:normal 31px/1.14 Georgia,serif;letter-spacing:-.025em;margin:22px 0 8px;text-wrap:balance}
+h1:focus{outline:none}
+h2{font-size:22px;margin-bottom:16px}
+p{margin:6px 0}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;min-height:44px;min-width:44px;padding:0}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:1;cursor:default}
+.text{color:var(--jade);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#lines{margin:20px 0 6px}
+.turn{display:flex;align-items:flex-start;gap:9px;margin:12px 0}
+.who{font:italic 16px/46px Georgia,serif;color:var(--red)}
+.zh{font:clamp(27px,8vw,33px)/1.4 WenKai,"Kaiti SC",serif}
+.word{border-bottom:1px dotted var(--rule);letter-spacing:.02em}
+.word:hover,.word[aria-pressed=true],.text[aria-pressed=true]{color:var(--jade);background:var(--wash);border-color:var(--jade)}
+.tools{justify-content:flex-start;gap:22px}
+.py{color:var(--jade)}
+#gloss{border-left:3px solid var(--jade);padding:4px 12px;background:var(--wash);margin:8px 0}
+#gloss:empty,#feedback:empty{display:none}
+#task{border-top:1px solid var(--rule);margin-top:14px}
+.option,.primary{display:flex;width:100%;align-items:center;gap:12px;border:1px solid var(--rule);padding:12px 15px;min-height:54px;margin:9px 0;border-radius:9px;text-align:left}
+.option span:first-child{color:var(--muted);font:italic 17px Georgia,serif}
+.option:not(:disabled):hover,.option.good{border-color:var(--jade);background:var(--wash)}
+.option.bad{border-color:var(--red);color:var(--red)}
+.option b{margin-left:auto;font-size:13px}
+.primary{justify-content:center;color:var(--on);background:var(--btn);border-color:var(--btn);font-weight:600;margin-top:18px}
+#feedback{margin:18px 0}
+#feedback strong{color:var(--jade)}
+#feedback .miss{color:var(--red)}
+footer{margin-top:20px;border-top:1px solid var(--rule);padding-top:10px}
+a{color:var(--jade)}
+#listen{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:22px 0}
+#listen button{padding:7px 14px;border:1px solid var(--jade);border-radius:8px;color:var(--jade)}
+#listen .zh{font-size:26px}
+</style>
+<main>
+<header><div class="brand"><span lang="zh-CN">加油</span> Jiayou</div><small id="step"></small></header>
+<h1 tabindex="-1"></h1>
+<p class="hint" id="intro"></p>
+<div id="lines"></div>
+<div id="gloss" role="status"></div>
+<div class="tools"></div>
+<section id="task"><h2></h2><div id="options"></div><div id="feedback" role="status"></div><div id="next"></div></section>
+<footer><span>Demo sin guardar progreso</span><button class="text" id="restart">Reiniciar</button></footer>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const readings = [
+  {
+    title:'Antes de salir',
+    lines:[
+      ['我 的 钱 在 哪儿 ？','Wǒ de qián zài nǎr?','¿Dónde está mi dinero?'],
+      ['钱 在 桌子 上 。','Qián zài zhuōzi shang.','El dinero está en la mesa.']
+    ],
+    question:'¿Dónde buscarías el dinero?',
+    options:['Debajo de la mesa','Encima de la mesa','En un cajón'], answer:1,
+    note:'上 va detrás de 桌子. Juntas, esas palabras indican que el dinero está sobre la mesa.'
+  },
+  {
+    title:'En el descanso',
+    lines:[
+      ['你 在 哪儿 工作 ？','Nǐ zài nǎr gōngzuò?','¿Dónde trabajas?'],
+      ['我 在 医院 工作 。','Wǒ zài yīyuàn gōngzuò.','Trabajo en un hospital.']
+    ],
+    question:'¿Qué sabemos con certeza de B?',
+    options:['Trabaja en un hospital','Es médico','Ha ido a una consulta'], answer:0,
+    note:'在医院 indica el lugar y 工作 significa trabajar. B no dice qué puesto ocupa.'
+  },
+  {
+    title:'Una visita',
+    lines:[
+      ['你 喜欢 喝 茶 吗 ？','Nǐ xǐhuan hē chá ma?','¿Te gusta tomar té?'],
+      ['我 不 喝 茶 。 我 想 喝 水 。','Wǒ bù hē chá. Wǒ xiǎng hē shuǐ.','No tomo té. Quiero beber agua.']
+    ],
+    question:'¿Qué le servirías a B?',
+    options:['Una taza de té','Un café','Un vaso de agua'], answer:2,
+    note:'不 niega 喝茶. La petición viene después, en 想喝水. Aquí 想 expresa lo que le apetece tomar.'
+  }
+];
+const words = {
+  我:'wǒ · yo',的:'de · indica posesión. 我的 significa "mi"',钱:'qián · dinero',在:'zài · en, estar en',
+  哪儿:'nǎr · dónde',桌子:'zhuōzi · mesa',上:'shang · encima de',你:'nǐ · tú',工作:'gōngzuò · trabajar',
+  医院:'yīyuàn · hospital',喜欢:'xǐhuan · gustar',喝:'hē · beber',茶:'chá · té',吗:'ma · marca una pregunta de sí o no',
+  不:'bù · no',想:'xiǎng · querer, apetecer',水:'shuǐ · agua'
+};
+let index = 0, answers = [], helped = false, audio;
+function button(parent,label,action,style='text'){
+  const b=document.createElement('button');
+  b.className=style;
+  b.textContent=label;
+  b.onclick=action;
+  parent.append(b);
+  return b;
+}
+function resetScreen(step,title,intro){
+  audio?.pause();
+  audio=undefined;
+  $('#step').textContent=step;
+  $('h1').textContent=title;
+  $('#intro').textContent=intro;
+  for(const s of ['#lines','#gloss','.tools','h2','#options','#feedback','#next']) $(s).replaceChildren();
+  $('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function help(label,selector){
+  const b=button($('.tools'),label,()=>{
+    const visible=b.getAttribute('aria-pressed')!=='true';
+    b.setAttribute('aria-pressed',String(visible));
+    document.querySelectorAll(selector).forEach(el=>el.hidden=!visible);
+    helped=true;
+  });
+  b.setAttribute('aria-pressed','false');
+}
+function exercise(){
+  const item=readings[index];
+  helped=false;
+  resetScreen('HSK 1 · '+(index+1)+' de 3',item.title,'Toca una palabra para consultar su significado.');
+  for(const [i,[tokens,py,es]] of item.lines.entries()){
+    const line=document.createElement('div');
+    line.className='turn';
+    line.innerHTML='<span class="who">'+(i?'B':'A')+'</span><div><div class="zh" lang="zh-CN"></div><p class="py" hidden>'+py+'</p><p class="es" hidden>'+es+'</p></div>';
+    const row=line.querySelector('.zh');
+    const tokensInLine=tokens.split(' ');
+    for(const [at,text] of tokensInLine.entries()){
+      if(!words[text]){
+        const end=document.createElement('span');
+        end.style.whiteSpace='nowrap';
+        end.append(row.lastElementChild,text);
+        row.append(end);
+        if(text==='。'&&at+1<tokensInLine.length)row.append(document.createElement('br'));
+        continue;
+      }
+      const b=button(row,text,()=>{
+        const open=b.getAttribute('aria-pressed')!=='true';
+        document.querySelectorAll('.word').forEach(el=>el.setAttribute('aria-pressed','false'));
+        $('#gloss').textContent=open?text+' · '+words[text]:'';
+        b.setAttribute('aria-pressed',String(open));
+        helped=true;
+      },'word');
+      b.setAttribute('aria-pressed','false');
+    }
+    $('#lines').append(line);
+  }
+  help('Pinyin','.py');
+  help('Traducción','.es');
+  ask(item,chosen=>{
+    answers.push({correct:chosen===item.answer,helped});
+    next(index===2?'Ver resultado':'Siguiente diálogo',()=>++index<3?exercise():summary());
+  });
+}
+function ask(item,after){
+  $('h2').textContent=item.question;
+  item.options.forEach((option,i)=>{
+    const b=button($('#options'),'',()=>{
+      const buttons=[...$('#options').children];
+      buttons.forEach(el=>el.disabled=true);
+      const right=buttons[item.answer];
+      right.classList.add('good');
+      right.insertAdjacentHTML('beforeend','<b>Correcta</b>');
+      const correct=i===item.answer;
+      if(!correct){
+        b.classList.add('bad');
+        b.insertAdjacentHTML('beforeend','<b>Tu elección</b>');
+      }
+      $('#feedback').innerHTML='<strong class="'+(correct?'':'miss')+'">'+(correct?'Has acertado.':'Fíjate en la diferencia.')+'</strong><p>'+item.note+'</p>';
+      after(i);
+      $('#next button').focus({preventScroll:true});
+      $('#next').scrollIntoView({block:'nearest'});
+    },'option');
+    b.innerHTML='<span>'+(i+1)+'</span>'+option;
+  });
+}
+function next(label,action){button($('#next'),label,action,'primary')}
+function summary(){
+  const hits=answers.filter(a=>a.correct);
+  const own=hits.filter(a=>!a.helped).length;
+  resetScreen('HSK 1 · Lectura','Has leído tres diálogos','Has acertado '+hits.length+' de 3. Aciertos sin ayuda: '+own+'.');
+  $('#lines').innerHTML=answers.map((a,i)=>'<p>'+readings[i].title+' · '+(a.correct?(a.helped?'Con ayuda':'Sin ayuda'):'Para repasar')+'</p>').join('');
+  $('h2').textContent='¿Distingues estos dos tonos?';
+  $('#options').innerHTML='<p>Escucha primero cómo cambia el significado de una sílaba. Luego prueba a reconocerla de oído.</p>';
+  next('Practicar 买 y 卖',toneRound);
+}
+function toneRound(){
+  resetScreen('HSK 1 y 2 · Escucha','Comprar o vender','Compara el tercer tono de mǎi con el cuarto de mài.');
+  const answer=Math.floor(Math.random()*2);
+  const play=async i=>{
+    audio?.pause();
+    audio=new Audio('../../apps/web/public/audio/c/mai'+(i+3)+'.mp3');
+    const clip=audio;
+    try{
+      await clip.play();
+      return clip===audio;
+    } catch {
+      if(clip===audio)$('#gloss').textContent='No se pudo reproducir el archivo. Abre la demo desde el repositorio.';
+      return false;
+    }
+  };
+  $('#lines').innerHTML='<div id="listen"></div><small>Audio de Chen Wang · <a href="../../apps/web/public/audio/NOTICE.txt">Créditos y licencia</a></small>';
+  for(const [i,label] of ['买 mǎi · comprar','卖 mài · vender'].entries()){
+    button($('#listen'),label,()=>play(i),'sample');
+  }
+  const listen=button($('.tools'),'Escuchar la prueba',async()=>{
+    if(!await play(answer)||!listen.isConnected)return;
+    listen.textContent='Volver a escuchar';
+    if($('h2').textContent)return;
+    ask({question:'¿Qué has oído?',options:['Comprar','Vender'],answer,
+      note:answer===0?'买 mǎi tiene el tercer tono. En esta grabación baja y luego sube.':'卖 mài tiene el cuarto tono. La voz cae desde arriba.'},
+      ()=>next('Probar otra vez',toneRound));
+  });
+}
+$('#restart').onclick=()=>{index=0;answers=[];exercise()};
+exercise();
+</script>
+</html>

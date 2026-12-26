@@ -1,4 +1,6 @@
-import { createSignal, Match, onCleanup, onMount, Switch } from 'solid-js';
+import Account, { AccountLinks, type AccountMode } from '../account/AccountPanel';
+import { accountsEnabled, restoredPlan, signedIn } from '../account/account';
+import { createEffect, createSignal, Match, onCleanup, onMount, Show, Switch } from 'solid-js';
 import { captureListDownloadFailed, captureListsSelected, captureWelcome } from '../analytics';
 import { useLearningStore } from '../components/LearningStoreContext';
 import ProgressBackup from '../components/ProgressBackup';
@@ -15,7 +17,8 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
   const store = useLearningStore();
   const safariTab = import.meta.env.VITE_PRIVATE_BETA === '1' &&
     'standalone' in navigator && navigator.standalone === false;
-  const [step, setStep] = createSignal<'checking' | 'start' | 'levels' | 'import' | 'error'>('checking');
+  const [accountMode, setAccountMode] = createSignal<AccountMode>('login');
+  const [step, setStep] = createSignal<'checking' | 'start' | 'account' | 'levels' | 'import' | 'error'>('checking');
   let closed = false;
   onCleanup(() => { closed = true; });
 
@@ -32,6 +35,10 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
     }
   };
   onMount(() => void checkProfile());
+
+  createEffect(() => {
+    if (signedIn && step() === 'start' && (store.events().length || restoredPlan())) props.onFinish(false);
+  });
 
   const begin = (lists: ListId[], checkKnown: boolean) => {
     learningSettings.update({ growPace: true, checkKnown });
@@ -50,6 +57,13 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
           <button type="button" class="btn-ink mt-4 h-12" onClick={checkProfile}>Reintentar</button>
         </div>
       </Match>
+      <Match when={step() === 'account'}>
+        <div class="screen overflow-y-auto">
+          <TopBar title="Cuenta" onBack={() => setStep('start')} />
+          <div class="sheet mx-auto mt-2 w-full max-w-sm p-5"><Account initialMode={accountMode()} /></div>
+          <button type="button" class="btn-ghost mt-3 h-12" onClick={() => setStep('start')}>Seguir sin cuenta</button>
+        </div>
+      </Match>
       <Match when={step() === 'levels'}>
         <Listas firstSession={{ limit: FIRST_WORDS, begin }} onCancel={() => setStep('start')} />
       </Match>
@@ -66,7 +80,7 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
           </header>
           <main class="mx-auto my-auto w-full max-w-sm py-6 text-center animate-rise">
             <div class="[container-type:inline-size]">
-              <div class="word-row flex items-center justify-center" style={{ '--n': 2, '--tallest': 'max(6rem, 30dvh)' }} lang="zh-CN">
+              <div class="word-row flex items-center justify-center" style={{ '--n': 2, '--tallest': accountsEnabled ? 'max(6rem, 19dvh)' : 'max(6rem, 30dvh)' }} lang="zh-CN">
                 {['你', '好'].map(char => (
                   <span class="word-cell relative flex items-center justify-center" style={{ width: 'var(--side)', height: 'var(--side)' }}>
                     <RiceGrid class="word-grid absolute inset-0 h-full w-full" frame={false} />
@@ -87,7 +101,12 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
             <button type="button" class="btn-quiet mt-3 h-12 w-full" onClick={() => setStep('levels')}>Ya estudio chino</button>
           </main>
           <footer class="mx-auto max-w-xs text-center text-sm text-ink-soft">
-            <p>Tu progreso se guarda en este navegador. Puedes guardar una copia en Opciones.</p>
+            <Show when={accountsEnabled} fallback={<p>Tu progreso se guarda en este navegador. Puedes guardar una copia en Opciones.</p>}>
+              <Show when={!signedIn} fallback={<Account />}>
+                <p>Puedes empezar sin cuenta. Tus listas y tu progreso se guardarán en este navegador y pasarán a tu cuenta cuando entres.</p>
+                <AccountLinks open={mode => { setAccountMode(mode); setStep('account'); }} />
+              </Show>
+            </Show>
             <button type="button" class="btn-ghost h-12 underline underline-offset-4" onClick={() => setStep('import')}>Importar progreso</button>
           </footer>
         </div>
