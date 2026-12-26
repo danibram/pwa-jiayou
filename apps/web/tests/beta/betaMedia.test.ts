@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { readBetaMedia, batchSize } from '../../src/utils/betaMedia';
+import { readKonaeMedia, batchSize } from '../../src/utils/konaeMedia';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -40,18 +40,26 @@ it('bounds each query and lets the user retry a failed or missing resource', asy
   const call = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([])
     .mockResolvedValue([{ path: 'audio/m/ni3.mp3', payload: btoa('ni') }]);
   vi.stubGlobal('miniapp', { actions: { call } });
-  const result = await Promise.allSettled(Array.from({ length: batchSize + 1 }, () => readBetaMedia('/audio/m/ni3.mp3', 'low')));
+  const result = await Promise.allSettled(Array.from({ length: batchSize + 1 }, () => readKonaeMedia('/audio/m/ni3.mp3', 'low')));
   expect(result.every(row => row.status === 'rejected')).toBe(true);
   expect(call).toHaveBeenCalledTimes(2);
-  expect(await (await readBetaMedia('/audio/m/ni3.mp3', 'high')).text()).toBe('ni');
+  expect(await (await readKonaeMedia('/audio/m/ni3.mp3', 'high')).text()).toBe('ni');
 });
 
-it('keeps the normal Konae build on its pinned media URL', async () => {
+it('reads all four voices from the public Konae app, including HSK pack clips', async () => {
   vi.stubEnv('VITE_PRIVATE_BETA', '0');
   vi.stubEnv('VITE_KONAE_MEDIA_ROOT', 'https://example.test/revision/');
-  const fetch = vi.fn().mockResolvedValue(new Response('audio'));
+  const paths = ['c', 'h', 'f', 'm'].map(voice => `audio/${voice}/ni3.mp3`);
+  const call = vi.fn(async () => paths.map(path => ({ path, payload: btoa(path) })));
+  const fetch = vi.fn();
+  vi.stubGlobal('miniapp', { actions: { call } });
   vi.stubGlobal('fetch', fetch);
   const { fetchStudyMedia } = await import('../../src/utils/studyMedia');
-  await fetchStudyMedia('/audio/c/ni3.mp3');
-  expect(fetch).toHaveBeenCalledWith('https://example.test/revision/audio/c/ni3.mp3', { priority: 'auto' });
+  const files = await Promise.all(paths.map((path, i) => fetchStudyMedia((i ? '/' : '/packs/hsk2/') + path, 'low')));
+  expect(await Promise.all(files.map(file => file.text()))).toEqual(paths);
+  expect(call).toHaveBeenCalledOnce();
+  expect(call).toHaveBeenCalledWith('media.read', { paths: JSON.stringify(paths) });
+  expect(fetch).not.toHaveBeenCalled();
+  await fetchStudyMedia('/packs/hsk2/strokes/1.json');
+  expect(fetch).toHaveBeenCalledWith('https://example.test/revision/packs/hsk2/strokes/1.json', { priority: 'auto' });
 });

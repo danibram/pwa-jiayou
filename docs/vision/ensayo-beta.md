@@ -19,7 +19,7 @@ Los nombres de archivo de la columna web se ejecutan con `npm run test -w @jiayo
 | JY-07 Cierre | Prueba una recuperación, una repetición y un día con trabajo pendiente. El cierre cuenta el primer intento y da prioridad a Hoy. | `studyRecap.test.tsx` |
 | JY-08 Informe voluntario | Simula dos semanas con respuestas anuladas. Fuera de la beta no se registran fechas. Dentro, el alumno ve el texto y puede copiarlo a mano. | `betaReport.test.tsx` |
 | JY-09 Acceso privado | Cambia identidad, visibilidad, acceso y permisos por separado. El validador debe rechazar cada configuración incorrecta. | `node --test scripts/test-beta-access.test.mjs scripts/test-beta-media.test.mjs` |
-| JY-09 Descargas | Usa el entorno de la beta. Dos niveles que usan el mismo MP3 comparten la lectura. Una consulta fallida admite reintento. El build público mantiene su URL. | `betaMedia.test.ts` |
+| JY-09 Descargas | Usa el entorno de la beta. Dos niveles que usan el mismo MP3 comparten la lectura. Una consulta fallida admite reintento. La app pública lee las cuatro voces desde Konae. | `betaMedia.test.ts` |
 | JY-09 Copia en iOS | Simula el selector nativo. Comprueba el archivo JSON y que cancelar deja el historial intacto y evita otra descarga. | `npm run test -w @jiayou/web -- --run tests/learning/ui/learningBackup.test.tsx` |
 | JY-10 Recorrido | Empieza, interrumpe, reanuda y vuelve los días 2 y 14. Los dos repasos dan 5 de 5. El informe cuenta dos días de respuesta la primera semana y uno la segunda. | `betaJourney.test.tsx` |
 

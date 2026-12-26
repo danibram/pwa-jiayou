@@ -42,7 +42,7 @@ await walk(web);
 await cp(join(web, 'index.html'), join(capsule, 'index.html'));
 
 if (beta) {
-  const { mediaSchema, seedMedia } = await import('./beta-media.mjs');
+  const { seedMedia } = await import('./beta-media.mjs');
   const { seedDictionary } = await import('./seed-konae-dictionary.mjs');
   const read = async path => JSON.parse(await readFile(join(root, 'konae', path), 'utf8'));
   const production = await read('konae.json');
@@ -51,7 +51,7 @@ if (beta) {
   await writeFile(join(project, 'konae.json'), JSON.stringify(bundle.config, null, 2));
   await writeFile(join(capsule, 'actions.json'), JSON.stringify(bundle.actions, null, 2));
   const schema = await readFile(join(root, 'konae/app/schema.sql'), 'utf8');
-  await writeFile(join(capsule, 'schema.sql'), schema + '\n' + mediaSchema + '\n');
+  await writeFile(join(capsule, 'schema.sql'), schema);
   seedDictionary(project);
   seedMedia(join(project, 'data/database.sqlite'), web);
   await rm(web, { recursive: true });

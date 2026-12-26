@@ -1,6 +1,6 @@
 # Actualizar las voces
 
-La versión pública incluye dos fuentes. Sus scripts actualizan `apps/web/public/audio/NOTICE.txt`. La versión local admite también las grabaciones de Hàndiǎn.
+Jiayou en Konae guarda las cuatro voces en la tabla `study_media` de la app. Los scripts de CNS11643 y Chen Wang actualizan `apps/web/public/audio/NOTICE.txt`. Los MP3 de Hàndiǎn se guardan fuera del repositorio.
 
 ## Mujer y hombre, CNS11643
 
@@ -53,13 +53,13 @@ En Opciones → Voz, activa «Alternar voces» y toca varias veces el altavoz de
 
 Sin conexión, Jiayou usa la opción que elegiste en la lista. Cuando vuelve la conexión, retoma la rotación. Puedes escuchar las muestras de la lista sin avanzar el turno.
 
-## Hàndiǎn en local
+## Hàndiǎn en Konae y en local
 
 En Opciones → Voz, Hàndiǎn reproduce la sílaba exacta cuando existe. Si falta o falla el archivo, la app usa el modo China continental para esa sílaba. La voz predeterminada sigue siendo China continental.
 
 La [colección de SReading](https://github.com/zispace/hanyu-pinyin-audio/tree/2b4e7e6ba31d6cc79ebca6c910729767d9168a7e/sreading.org/audio) contiene 1.655 MP3. De ellos, 1.247 llevan la marca `zdic.net`. Cotejamos seis archivos con Hàndiǎn. Las grabaciones de `wǒ`, `nǐ`, `hǎo`, `mā`, `shì` y `zhōng` coinciden byte a byte.
 
-La [declaración CC0 de Hàndiǎn](https://zdic.net/terms/) excluye los derechos de terceros. La etiqueta identifica la fuente, pero queda por confirmar si la declaración cubre las grabaciones. Por eso las versiones públicas y la beta omiten estos archivos.
+La [declaración CC0 de Hàndiǎn](https://zdic.net/terms/) excluye los derechos de terceros. La etiqueta identifica la fuente, pero queda por confirmar si la declaración cubre las grabaciones. La beta privada omite esta voz.
 
 Para preparar la colección por primera vez, ejecuta desde la raíz del proyecto:
 
@@ -77,7 +77,9 @@ npm run build -w @jiayou/web -- --mode handian
 npm run preview -w @jiayou/web -- --mode handian
 ```
 
-La PWA local guarda la colección completa. Si Hàndiǎn pasa a los paquetes por nivel, conviene que `speech.ts` y `levelPacks.ts` compartan la función que elige el archivo de cada sílaba. Así la descarga sin conexión guardará los mismos audios que pide el reproductor.
+La PWA local guarda la colección completa. En Konae, la descarga por nivel y el reproductor usan `handianClip` para elegir las mismas sílabas.
+
+Al actualizar la colección, guarda los MP3 de `apps/web/.cache/handian-dist/handian` en la tabla `study_media` de la app. Cada fila lleva la ruta `audio/h/<sílaba>.mp3` en `path` y el MP3 en base64 en `payload`. Actualiza solo las filas que cambien y compara el contenido con los originales. Antes de publicar el código, comprueba que las claves de `apps/web/src/data/syllable-clips-handian.json` coinciden con los nombres de los archivos sin la extensión.
 
 ## Lectura oficial y audio
 

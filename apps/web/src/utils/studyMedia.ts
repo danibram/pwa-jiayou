@@ -1,20 +1,20 @@
-import { readBetaMedia } from './betaMedia';
+import { readKonaeMedia } from './konaeMedia';
 import type { CharacterJson } from 'hanzi-writer';
 import { isFiniteNumber, isNonEmpty, isRecord, isString } from './parse';
 
 const mediaRoot = import.meta.env.VITE_KONAE_MEDIA_ROOT;
 
-export function remoteStudyMedia(path: string) {
-  if (!mediaRoot || !/^\/(?:audio\/(?:[fmc]\/[^/]+\.mp3)|packs\/hsk[2-6]\/(?:audio|strokes)\/)/.test(path)) {
-    return undefined;
-  }
-  return new URL(path.slice(1), mediaRoot).href;
-}
+export const isKonaeAudio = (path: string) =>
+  !!mediaRoot && /^\/(?:packs\/hsk[2-6]\/)?audio\/[fmch]\/[^/]+\.mp3$/.test(path);
 
-export const fetchStudyMedia = (path: string, priority: RequestPriority = 'auto') =>
-  import.meta.env.VITE_PRIVATE_BETA === '1' && mediaRoot
-    ? readBetaMedia(path, priority)
-    : fetch(remoteStudyMedia(path) ?? path, { priority });
+export function fetchStudyMedia(path: string, priority: RequestPriority = 'auto') {
+  if (mediaRoot && (import.meta.env.VITE_PRIVATE_BETA === '1' || isKonaeAudio(path))) {
+    return readKonaeMedia(path, priority);
+  }
+  const url = mediaRoot && /^\/packs\/hsk[2-6]\/strokes\//.test(path)
+    ? new URL(path.slice(1), mediaRoot).href : path;
+  return fetch(url, { priority });
+}
 
 const isPoint = (value: unknown): value is number[] =>
   Array.isArray(value) && value.length >= 2 && value.every(isFiniteNumber);

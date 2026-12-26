@@ -79,4 +79,4 @@ konae dev --dir konae
 
 `seed:konae` se ejecuta una vez sobre una base local vacía. Usa la cuenta de prueba de `konae dev` y añade su ID a `dictionary_editors` con `konae sql --dir konae`. El Kernel de desarrollo limita las conexiones al mismo origen, por lo que audio y trazos remotos se comprueban en un Kernel con la configuración de publicación.
 
-El build fija una revisión del repositorio público para los audios y trazos que superan el límite del paquete. Los diccionarios, las cuentas editoriales y las reglas de acceso viajan al exportar la app desde Konae.
+La app guarda los MP3 en `study_media`. La consulta pública `media.read` devuelve hasta 24 audios por petición. Publicar el código conserva los MP3. Para actualizar las grabaciones, consulta [las instrucciones de audio](../docs/audio.md). Solo los trazos de los paquetes opcionales usan la revisión fijada del repositorio. Los diccionarios, las cuentas editoriales y las reglas de acceso viajan al exportar la app desde Konae.

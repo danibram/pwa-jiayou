@@ -40,3 +40,5 @@ CREATE TABLE IF NOT EXISTS study_entries (
 );
 
 CREATE INDEX IF NOT EXISTS study_entries_by_user ON study_entries (user_id, position);
+
+CREATE TABLE IF NOT EXISTS study_media (path TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL);

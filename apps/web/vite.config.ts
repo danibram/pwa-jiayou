@@ -7,6 +7,7 @@ import type { Plugin } from 'vite';
 import { contentManifest, LEVELS, strokeMetadata, wordListPath } from '../../scripts/content-manifest.ts';
 import { packCacheName } from '@jiayou/content';
 import { handian } from './handian';
+import handianClips from './src/data/syllable-clips-handian.json';
 
 // Hashed from the files themselves, so a pack changed without rebuilding content.json still gets a
 // new cache. Only that pack's cache changes; the others keep what the learner already downloaded.
@@ -63,7 +64,12 @@ const audioRoutes = content.packs.map((pack) => ({
 }));
 
 export default defineConfig({
-  define: { ...strokeMetadata(process.cwd()), __CONTENT__: JSON.stringify(content), __WORD_COUNTS__: JSON.stringify(wordCounts) },
+  define: {
+    ...strokeMetadata(process.cwd()),
+    __CONTENT__: JSON.stringify(content),
+    __WORD_COUNTS__: JSON.stringify(wordCounts),
+    ...(konae && process.env.VITE_PRIVATE_BETA !== '1' ? { __HANDIAN__: JSON.stringify(handianClips) } : {}),
+  },
   build: {
     rollupOptions: {
       output: {

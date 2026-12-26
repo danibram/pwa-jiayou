@@ -235,6 +235,19 @@
         }
       ],
       "guard": "No se pudieron guardar tus listas en esta cuenta."
+    },
+    "media.read": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT path, payload FROM study_media WHERE path GLOB 'audio/*' AND path IN (SELECT value FROM json_each(?1)) LIMIT 24",
+      "bindings": [
+        {
+          "source": "input",
+          "key": "paths",
+          "type": "string",
+          "maxLength": 2048
+        }
+      ]
     }
   }
 }

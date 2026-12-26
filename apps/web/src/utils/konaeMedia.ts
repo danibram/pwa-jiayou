@@ -43,7 +43,7 @@ async function flush() {
   }
 }
 
-export function readBetaMedia(url: string, priority: RequestPriority) {
+export function readKonaeMedia(url: string, priority: RequestPriority) {
   const relative = url.replace(/^\/(?:packs\/hsk[2-6]\/)?/, '');
   const path = relative.startsWith('audio/') ? relative : 'strokes/' + decodeURIComponent(url.slice(url.lastIndexOf('/') + 1));
   return new Promise<Response>((resolve, reject) => {

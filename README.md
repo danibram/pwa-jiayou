@@ -37,7 +37,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ### Audio
 
-Opciones offers three voice modes. "China" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "Voz del dispositivo" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
+On Konae, Opciones → Voz offers four modes. "Hàndiǎn" plays recordings tagged zdic.net. Turn on "Alternar voces" to cycle through the four recorded voices with each tap while online. "China" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "Voz del dispositivo" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
 
 ### Offline and updates
 
@@ -124,7 +124,7 @@ npm run media-packs           # strokes, clips and manifest per level into apps/
 
 ### Audio
 
-Two Python scripts refresh the two voice sources, and [docs/audio.md](docs/audio.md) has the steps. Run `npm run media-packs` afterwards.
+Two Python scripts refresh the CNS11643 and Chen Wang recordings, and [docs/audio.md](docs/audio.md) has the steps. Run `npm run media-packs` afterwards.
 
 ### Font
 
@@ -177,7 +177,7 @@ The Konae study dashboard filters events to `jiayou.konae.app`. A session starts
 - Chen Wang voice from [audio-cmn](https://github.com/hugolpz/audio-cmn), CC BY-SA 3.0, copied unchanged.
 - Font LXGW WenKai, SIL Open Font License (`docs/licenses/LXGW-WenKai-OFL.txt`).
 
-The full attribution text for the audio is in `apps/web/public/audio/NOTICE.txt` and in the app under Acerca de.
+See Acerca de in the app for all voice sources, [docs/audio.md](docs/audio.md) for Hàndiǎn and its terms, and `apps/web/public/audio/NOTICE.txt` for CNS11643 and Chen Wang.
 
 ## License
 

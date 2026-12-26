@@ -104,6 +104,27 @@ describe('listen button voice modes', () => {
     expect(currentVoiceMode()).toBe('mainland');
   });
 
+  it('tries Chen Wang when Konae cannot return the requested Hàndiǎn clip', async () => {
+    vi.stubEnv('VITE_KONAE_MEDIA_ROOT', 'https://example.test/');
+    vi.stubGlobal('__HANDIAN__', ['wo3']);
+    const call = vi.fn().mockRejectedValueOnce(new Error('missing'))
+      .mockResolvedValue([{ path: 'audio/c/wo3.mp3', payload: btoa('wo') }]);
+    vi.stubGlobal('miniapp', { actions: { call } });
+    vi.stubGlobal('URL', class extends URL { static createObjectURL() { return 'blob:wo'; } });
+    try {
+      const { setVoiceMode, speak } = await import('../src/utils/speech');
+      setVoiceMode('handian');
+      speak('wǒ', '我');
+      await vi.waitFor(() => expect(FakeAudio.srcs).toEqual(['blob:wo']));
+      expect(call.mock.calls.map(([, input]) => JSON.parse(input.paths))).toEqual([
+        ['audio/h/wo3.mp3'], ['audio/c/wo3.mp3'],
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   describe('with the local Hàndiǎn recordings', () => {
     beforeEach(() => {
       vi.stubGlobal('__HANDIAN__', ['ni3', 'hao3', 'wo3', 'chong4']);

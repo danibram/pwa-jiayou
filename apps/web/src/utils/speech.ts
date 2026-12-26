@@ -1,18 +1,16 @@
-import { remoteStudyMedia, fetchStudyMedia } from './studyMedia';
-import { openCacheFor } from './levelPacks';
+import { isKonaeAudio, fetchStudyMedia } from './studyMedia';
 import { createSignal } from 'solid-js';
 import { characterLevel } from '../data/catalog';
 import clips from '../data/syllable-clips.json';
 import cmnClips from '../data/syllable-clips-cmn.json';
 import { characterStore } from '../stores/characterStore';
-import { clipVoice, packHasClip, packMediaRoot } from './levelPacks';
+import { clipVoice, handianClip, hasHandian, openCacheFor, packHasClip, packMediaRoot } from './levelPacks';
 import { pinyinParts, syllableKey } from '@jiayou/chinese';
 import { KEYS } from '../persistence/keys';
 import { storage } from '../persistence/keyValue';
 
 const CLIP = new Set(clips);
 const CMN = new Set(cmnClips);
-const HANDIAN = new Set(typeof __HANDIAN__ === 'undefined' ? [] : __HANDIAN__);
 
 type Speaker = 'f' | 'm' | 'c';
 type Recording = Speaker | 'handian';
@@ -46,7 +44,7 @@ export interface VoiceOption {
 
 export const voices: VoiceOption[] = [
   { id: 'mainland', name: 'Una persona, con acento del continente', region: 'China' },
-  ...(HANDIAN.size ? [{
+  ...(hasHandian ? [{
     id: 'handian' as const, name: 'Grabaciones del diccionario 汉典', region: 'Hàndiǎn',
   }] : []),
   { id: 'taiwan', name: 'Una mujer y un hombre, se turnan', region: 'Taiwán' },
@@ -249,7 +247,7 @@ const tts = (
   try { synth.speak(utterance); } catch { unavailable?.(); finish(); }
 };
 
-const recordings: Recording[] = HANDIAN.size ? ['c', 'handian', 'f', 'm'] : ['c', 'f', 'm'];
+const recordings: Recording[] = hasHandian ? ['c', 'handian', 'f', 'm'] : ['c', 'f', 'm'];
 let rotationIndex = 0;
 
 function nextRecording(syllables: { key: string | null; local: string | null }[]): Recording {
@@ -262,7 +260,7 @@ function nextRecording(syllables: { key: string | null; local: string | null }[]
     rotationIndex = (index + 1) % recordings.length;
     return speaker;
   }
-  return HANDIAN.size ? 'handian' : 'c';
+  return hasHandian ? 'handian' : 'c';
 }
 
 /**
@@ -289,13 +287,13 @@ const playClips = (
     const char = align ? chars[index] : undefined;
     const requested = syllableKey(part.syllable);
     const key = resolveKey(requested, char, exact);
-    const local = requested && HANDIAN.has(requested) ? requested : null;
+    const local = handianClip(requested);
     return { char, key, local };
   });
   const speaker = choice === 'rotate' ? nextRecording(syllables) : choice;
   const urls = syllables.map(({ char, key, local }) => {
     const standard = key ? clipUrl(speaker === 'handian' ? 'c' : speaker, key, char) : null;
-    if (speaker === 'handian' && local) return [`/handian/${local}.mp3`, standard];
+    if (speaker === 'handian' && local) return [local, standard];
     return [standard];
   });
 
@@ -321,16 +319,18 @@ const playClips = (
     const url = urls[index][attempt];
     if (!url) return giveUp();
     let source = url;
-    if (remoteStudyMedia(url)) {
+    if (isKonaeAudio(url)) {
       try {
         const cache = await openCacheFor(url);
-        const response = await cache?.match(url) ?? await fetchStudyMedia(url);
+        const cached = await cache?.match(url);
+        const response = cached ?? await fetchStudyMedia(url);
         if (!response.ok) throw new Error('Audio no disponible.');
+        if (!cached) void cache?.put(url, response.clone()).catch(() => {});
         const bytes = await response.blob();
         if (id !== playId) return;
         source = currentBlob = URL.createObjectURL(bytes);
       } catch {
-        giveUp();
+        void playSyllables(index, attempt + 1);
         return;
       }
     }

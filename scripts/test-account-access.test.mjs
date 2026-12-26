@@ -97,3 +97,17 @@ test('dictionary edits require a current grant, independently of learner access'
   assert.equal(stage.run({ 1: 'editor', 2: 'next', 3: 'third', 4: 'topics', 5: 0, 6: '[]' }).changes, 0);
   db.close();
 });
+
+test('public media reads only return requested audio, up to 24 clips', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(source('schema.sql'));
+  const action = actions['media.read'];
+  assert.equal(action.access, 'anonymous');
+  const paths = Array.from({ length: 25 }, (_, i) => 'audio/h/' + i + '.mp3');
+  const insert = db.prepare('INSERT INTO study_media VALUES (?, ?)');
+  for (const path of [...paths, 'other']) insert.run(path, 'data');
+  const read = db.prepare(action.statement);
+  assert.deepEqual(read.all({ 1: JSON.stringify(['other', paths[0]]) }).map(row => row.path), [paths[0]]);
+  assert.equal(read.all({ 1: JSON.stringify(paths) }).length, 24);
+  db.close();
+});

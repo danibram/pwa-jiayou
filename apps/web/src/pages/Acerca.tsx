@@ -53,7 +53,7 @@ const GROUPS: { title: string; credits: Credit[] }[] = [
       ...(typeof __HANDIAN__ !== 'undefined' && __HANDIAN__.length ? [{
         kind: 'source' as const,
         title: 'Hàndiǎn 汉典',
-        body: 'Esta versión local usa grabaciones con la etiqueta zdic.net. Si falta una sílaba, Jiayou usa el modo China continental.',
+        body: 'Grabaciones de la colección de SReading con la etiqueta zdic.net. Si falta una sílaba, Jiayou usa el modo China continental.',
         href: 'https://zdic.net/terms/',
         source: 'Condiciones de Hàndiǎn',
       }] : []),

@@ -17,7 +17,7 @@ import clips from '../data/syllable-clips.json';
 import cmnClips from '../data/syllable-clips-cmn.json';
 import { hostedCharacters, hostedWords, openHostedDictionary, waitForHostedDictionary } from './hostedDictionary';
 import characterLevels from '../data/characterLevels.json';
-import { batchSize } from './betaMedia';
+import { batchSize } from './konaeMedia';
 import { fetchStroke, fetchStudyMedia } from './studyMedia';
 
 /** Built from the files by vite.config.ts. A run without it (none today) has no downloadable packs. */
@@ -37,7 +37,7 @@ export const clipVoice = (voice: (typeof VOICES)[number], key: string) => {
 };
 
 /** Parallel media requests. Thousands at once stall a phone on a slow connection. */
-const PARALLEL = import.meta.env.VITE_PRIVATE_BETA === '1' && import.meta.env.VITE_KONAE_MEDIA_ROOT ? batchSize : 6;
+const PARALLEL = import.meta.env.VITE_KONAE_MEDIA_ROOT ? batchSize : 6;
 
 /** Files saved so far and files to save, for a progress bar. */
 export type PackProgress = (done: number, total: number) => void;
@@ -47,6 +47,12 @@ const packSyllables = new Map<HskLevel, Set<string>>();
 export const packHasClip = (level: HskLevel, key: string) => packSyllables.get(level)?.has(key) ?? false;
 
 const base = () => import.meta.env.BASE_URL;
+const handian = new Set(typeof __HANDIAN__ === 'undefined' ? [] : __HANDIAN__);
+export const hasHandian = handian.size > 0;
+export const handianClip = (key: string | null) => {
+  if (!key || !handian.has(key)) return null;
+  return import.meta.env.VITE_KONAE_MEDIA_ROOT ? `${base()}audio/h/${key}.mp3` : `/handian/${key}.mp3`;
+};
 
 const downloadable = (level: HskLevel) =>
   level !== BUNDLED_LEVEL && !!packEntry(level) && catalogLevels.some((row) => row.level === level && row.available);
@@ -312,6 +318,8 @@ const wordMediaUrls = (words: readonly VocabularyEntry[]): string[] => {
       const level = characterLevel(char);
       const keys = [aligned ? syllableKey(parts[index].syllable) : null, citationKey(char)];
       for (const key of new Set(keys)) {
+        const recording = handianClip(key);
+        if (recording) urls.add(recording);
         if (!key || !bundledClips.has(key)) continue;
         for (const voice of VOICES) {
           const actualVoice = clipVoice(voice, key);
