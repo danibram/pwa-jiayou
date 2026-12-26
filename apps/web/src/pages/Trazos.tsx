@@ -1,4 +1,6 @@
 import { Component, createMemo, createSignal, onCleanup, Show } from 'solid-js';
+import { writingMilestone } from '../utils/garden';
+import type { HskLevel } from '../types';
 import TopBar from '../components/TopBar';
 import RiceGrid from '../components/RiceGrid';
 import { LearningSessionShell } from '../components/learning';
@@ -24,6 +26,7 @@ interface TrazosProps {
   onBack: (char?: string) => void;
   backLabel?: string;
   focus: StrokeFocus;
+  onProgress?: (level: HskLevel) => void;
 }
 
 const isOneCharacter = (text: string) => [...text].length === 1;
@@ -113,6 +116,17 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
     return ['Has escrito todos los caracteres.', outsideNames()].filter(Boolean).join(' ');
   };
 
+  const milestone = createMemo(() => {
+    const id = session.sessionId();
+    if (session.view.state !== 'finished' || !id || !props.onProgress) return;
+    const tree = writingMilestone(props.store, id);
+    if (tree) return {
+      label: tree.stage === 1 ? 'Tu semilla ha brotado' : tree.label,
+      level: tree.water.level,
+      open: () => props.onProgress?.(tree.water.level),
+    };
+  });
+
   const summaryItems = (): WritingSummaryItem[] =>
     summary().items.map((item) => ({
       itemId: item.itemId,
@@ -160,6 +174,7 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
           finished={
             <WritingSummary
               items={summaryItems()}
+              milestone={milestone()}
               bestStreak={summary().bestStreak}
               pendingLeft={group === undefined ? props.store.pendingToday('character-writing') : 0}
               note={roundNote()}

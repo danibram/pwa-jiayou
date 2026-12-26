@@ -17,7 +17,8 @@ export const writingState = (char: string, store: LearningStore): WritingState =
 };
 
 /** The characters written right from memory in a review, the only card without a guide that rates them. */
-export const writtenFromMemory = (store: LearningStore): Set<ItemId> =>
+export const writtenFromMemory = (store: LearningStore, exceptSession?: string): Set<ItemId> =>
   new Set(liveEvents(store.events())
-    .filter(event => event.type === 'scheduled-review' && itemKind(event.itemId) === 'character-writing' && event.evaluation.outcome === 'correct')
+    .filter(event => event.type === 'scheduled-review' && event.sessionId !== exceptSession && itemKind(event.itemId) === 'character-writing' && event.evaluation.outcome === 'correct'
+      && !event.actions.some(action => action.type === 'hint'))
     .map(event => event.itemId));

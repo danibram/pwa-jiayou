@@ -132,7 +132,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
                     <Show when={text}>
                       <li><button type="button" lang="zh-CN" class="min-h-[3.25rem] rounded-tile border border-line bg-surface px-3.5 font-hanzi text-[1.625rem] leading-none"
                         aria-label={word ? `Ver ${text}, ${leadSense(word.senses)}` : `Escribir ${text}`}
-                        onClick={() => props.onNavigate(char ? { page: 'trazos', focus: { kind: 'character', char }, from: { page: 'progreso' } } : { page: 'vocabulario', wordId: wordIdOf(itemId)! })}>{text}</button></li>
+                        onClick={() => props.onNavigate(char ? { page: 'trazos', focus: { kind: 'character', char }, from: { page: 'progreso', figures: true } } : { page: 'vocabulario', wordId: wordIdOf(itemId)! })}>{text}</button></li>
                     </Show>
                   );
                 }}</For>

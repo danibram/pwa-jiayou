@@ -13,6 +13,8 @@
  *   /trazos?tema=<key>         writing the characters of a topic, level or list, with its level filter
  *   /caracteres                the characters of the plan, the front page of Trazos
  *   /opciones/<part>           settings, or one part of them: cuenta, voz, sin-internet, copia
+ *   /progreso                  garden progress
+ *   /progreso/cifras           learning report
  *   /mis-palabras, /acerca
  *
  * Only what a shared link or a fresh tab can honour goes in the URL. These fields stay out:
@@ -45,6 +47,7 @@ export const screenToUrl = (screen: Screen): string => {
       return path('trazos', focus.char);
     }
     case 'opciones': return screen.section ? path('opciones', screen.section) : path('opciones');
+    case 'progreso': return screen.figures ? path('progreso', 'cifras') : path('progreso');
     default: return path(screen.page);
   }
 };
@@ -84,7 +87,7 @@ export const urlToScreen = (url: URL | string): Screen | undefined => {
     case 'opciones':
       if (!id) return { page: 'opciones' };
       return isOptionsSection(id) ? { page: 'opciones', section: id } : undefined;
-    case 'progreso':
+    case 'progreso': return id === 'cifras' ? { page, figures: true } : id ? undefined : { page };
     case 'caracteres':
     case 'acerca':
       return id ? undefined : { page };

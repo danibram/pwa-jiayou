@@ -54,6 +54,7 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Niebla que se abre' })).toHaveTextContent(/HSK 1: 5 palabras recordadas más, 5 de \d+/);
     await click('Ver mi progreso');
+    await click('Ver cifras');
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
     second.unmount();
 
@@ -71,6 +72,7 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
     expect(report.value).toContain('2 días la primera semana y 1 día la segunda');
     expect(report.value).toContain(result.textContent);
     await click('Ver mi progreso');
+    await click('Ver cifras');
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
   } finally {
     cleanup();

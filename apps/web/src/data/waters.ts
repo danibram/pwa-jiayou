@@ -8,6 +8,9 @@ export interface Water {
   level: HskLevel;
   /** The water's name: 泉 spring, 溪 stream, 江 river, 湖 lake, 海 sea, 云 clouds. */
   glyph: string;
+  grade: string;
+  name: string;
+  width: number;
   /** Centre of its label. */
   label: Spot;
   /** Where the camera looks when the level opens. */
@@ -19,10 +22,16 @@ export interface Water {
 const cloud = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 
 export const waters: readonly Water[] = [
-  { level: 1, glyph: '泉', label: { x: 45, y: 16 }, view: { x: 18, y: 13 }, clouds: [cloud(17, 9, 56, 11), cloud(24, 19, 54, 9)] },
-  { level: 2, glyph: '溪', label: { x: 25, y: 46.5 }, view: { x: 24, y: 37 }, clouds: [cloud(24, 32, 62, 11), cloud(12, 41, 54, 10)] },
-  { level: 3, glyph: '江', label: { x: 30, y: 65 }, view: { x: 48, y: 53 }, clouds: [cloud(58, 48, 60, 10), cloud(20, 57, 58, 10)] },
-  { level: 4, glyph: '湖', label: { x: 74, y: 68.5 }, view: { x: 84, y: 62 }, clouds: [cloud(86, 59, 50, 10), cloud(74, 66, 52, 8)] },
-  { level: 5, glyph: '海', label: { x: 42, y: 80 }, view: { x: 38, y: 88 }, clouds: [cloud(24, 90, 66, 10), cloud(78, 85, 60, 10)] },
-  { level: 6, glyph: '云', label: { x: 74, y: 35 }, view: { x: 76, y: 17 }, clouds: [cloud(72, 11, 60, 11), cloud(86, 24, 54, 10)] },
+  { level: 1, glyph: '泉', grade: '一级', name: 'Manantial', width: 22,
+    label: { x: 15.5, y: 28.0 }, view: { x: 15.5, y: 24.7 }, clouds: [cloud(12, 13, 51, 9), cloud(17, 20, 47, 5.5)] },
+  { level: 2, glyph: '溪', grade: '二级', name: 'Arroyo', width: 24,
+    label: { x: 30, y: 40.5 }, view: { x: 30, y: 37.2 }, clouds: [cloud(17, 30, 51, 8), cloud(32, 33.5, 45, 5)] },
+  { level: 3, glyph: '江', grade: '三级', name: 'Río', width: 26,
+    label: { x: 58.5, y: 48.3 }, view: { x: 58.5, y: 45 }, clouds: [cloud(60, 38, 53, 7), cloud(59, 42, 37, 4)] },
+  { level: 4, glyph: '湖', grade: '四级', name: 'Lago', width: 28,
+    label: { x: 83.5, y: 59.1 }, view: { x: 83.5, y: 55.8 }, clouds: [cloud(88, 48, 42, 8), cloud(85, 51, 46, 5)] },
+  { level: 5, glyph: '海', grade: '五级', name: 'Mar', width: 30,
+    label: { x: 27, y: 60.2 }, view: { x: 27, y: 56.9 }, clouds: [cloud(23, 50, 53, 7), cloud(9, 53, 47, 5)] },
+  { level: 6, glyph: '云', grade: '六级', name: 'Nubes', width: 25,
+    label: { x: 77.5, y: 33.1 }, view: { x: 77.5, y: 29.8 }, clouds: [cloud(83, 17, 60, 10), cloud(79, 24, 52, 6.5)] },
 ];

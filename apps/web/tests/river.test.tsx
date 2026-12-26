@@ -75,6 +75,7 @@ describe('the river', () => {
     await waitFor(() => expect(store.events()).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     expect(await button('Seguir donde lo dejaste, Hoy · quedan 10 palabras')).toBeTruthy();
+    expect(await button(/^HSK 1, 1 de 158 palabras vistas/)).toHaveAttribute('aria-description', 'Semilla');
     await click(/^HSK 1, 1 de 158 palabras vistas/);
     await click(/^Seguir donde lo dejaste/);
     expect(await screen.findByRole('progressbar', { name: 'Progreso de palabras' })).toHaveAttribute('aria-valuenow', '0.5');

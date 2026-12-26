@@ -212,16 +212,16 @@
   }
 
   /*
-   * The labels sit between 16% and 80% of the picture, half a label past each end. That part has to fit.
+   * The labels sit between 28% and 61% of the picture, half a label past each end. That part has to fit.
    * A short page squeezes the picture down to 1.24 times its width before it gets narrower than the page.
    */
   .river-map {
     position: absolute;
     --free: calc(100cqh - var(--top) - var(--foot) - 2 * var(--half));
-    --h: min(179.2cqw, var(--free) / 0.64);
+    --h: min(179.2cqw, 100cqh - 8.5rem, var(--free) / 0.42);
     --w: min(100cqw, var(--h) / 1.24);
     --left: calc(50cqw - var(--w) / 2);
-    --up: calc(var(--top) + var(--half) + (var(--free) - var(--h) * 0.64) / 2 - var(--h) * 0.16);
+    --up: calc((100cqh - 8.5rem - var(--h)) / 2 + var(--top) - 2rem);
     --s: 1;
     width: var(--w);
     height: var(--h);
@@ -379,12 +379,13 @@
 
   .cloud {
     --way: -1;
-    opacity: calc(0.97 * (1 - 0.45 * var(--thin)) * (1 - var(--clear)));
+    opacity: calc(var(--density, 0.73) * (1 - 0.45 * var(--thin)) * (1 - var(--clear)));
     translate: calc(-50% + var(--way) * (10% * var(--thin) + 55% * var(--clear))) -50%;
     animation: cloud-drift 16s ease-in-out infinite alternate;
   }
 
   .cloud[data-side='right'] {
+    --density: 0.54;
     --way: 1;
   }
 
@@ -401,7 +402,7 @@
   }
 
   .water-label {
-    @apply absolute z-10 flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-ink/30 bg-surface/90 py-1 pl-3 pr-4 text-ink shadow-lift;
+    @apply absolute left-1/2 top-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-line/50 bg-surface/90 px-2.5 py-1 font-hanzi text-lg font-semibold leading-none text-ink shadow-lift;
   }
 
   .water-label-planned {
@@ -414,11 +415,7 @@
     }
 
     .water-label {
-      @apply min-h-9 gap-1.5 py-0 pl-2 pr-3;
-    }
-
-    .water-label small {
-      display: none;
+      @apply text-base px-2;
     }
   }
 

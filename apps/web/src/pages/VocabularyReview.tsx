@@ -44,7 +44,7 @@ import type { ItemId } from '@jiayou/learning/types';
 import { wordIdOf } from '@jiayou/learning/items';
 
 interface Props {
-  onProgress?: () => void;
+  onProgress?: (level?: Water['level']) => void;
   onBack: () => void;
   onStrokes: (char: string) => void;
   /** Continue the stored session when it matches. False builds a new one; answers already given stay. */
@@ -341,7 +341,7 @@ const VocabularyReview: Component<Props> = (props) => {
               todaySession={target.mode === 'today'}
               onContinueToday={target.mode === 'today' && session.view.state === 'finished' && store.previewPlan('today')?.cards.length
                 ? props.onPractice : undefined}
-              onProgress={props.onProgress}
+              onProgress={props.onProgress && (() => props.onProgress?.(mist()[0]?.water.level ?? water()?.level))}
               recorded={summary().recorded}
               items={summaryItems()}
               alreadyKnown={summary().alreadyKnown}

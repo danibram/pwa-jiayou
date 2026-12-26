@@ -20,6 +20,10 @@ it('opens an empty report from home, preserves its URL and links to the characte
   const { store, unmount } = renderWithStore(() => <App />);
   fireEvent.click(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 }));
   expect(location.pathname).toBe('/progreso');
+  expect(screen.getByText('Por descubrir')).toBeVisible();
+  expect(screen.getByRole('group', { name: 'Árboles por nivel' }).querySelectorAll('button')).toHaveLength(6);
+  fireEvent.click(screen.getByRole('button', { name: 'Ver cifras' }));
+  expect(location.pathname).toBe('/progreso/cifras');
   expect(screen.getByText(/Todavía no has escrito ningún carácter/)).toBeVisible();
   expect(screen.queryByText('Repasos que vienen')).toBeNull();
   unmount();
@@ -45,6 +49,7 @@ it('keeps past recall when a level changes and counts a favourite only once', as
   vi.spyOn(store, 'recalledItems').mockReturnValue(new Set([itemId]));
   vi.spyOn(store, 'status').mockImplementation(id => id === itemId ? 'review' : 'new');
   renderWithStore(() => <App />, store);
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver cifras' }));
   expect(await screen.findByText(/1 de 2/)).toBeVisible();
   expect(screen.getByRole('button', { name: '1 palabra recordada', pressed: true })).toBeVisible();
   const steps = within(screen.getByRole('region', { name: 'Cómo recuerdas las palabras' }));

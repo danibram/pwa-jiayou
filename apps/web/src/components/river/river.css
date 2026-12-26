@@ -1,0 +1,334 @@
+#luciernagas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.9s;
+}
+
+.river-near #luciernagas {
+  opacity: 0.36;
+}
+#luciernagas i {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  opacity: 0.74;
+  animation:
+    vuelo 17s ease-in-out -4s infinite,
+    destello 6.8s ease-in-out -2.6s infinite;
+}
+.dark #luciernagas i {
+  background: #fffbd1;
+  box-shadow:
+    0 0 3px 1px #ffdf71,
+    0 0 9px 3px #ffd65b85,
+    0 0 17px 6px #ffdb652b;
+}
+#luciernagas svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--wing);
+  height: auto;
+  translate: -50% -50%;
+  rotate: -19deg;
+}
+.dark #luciernagas svg {
+  display: none;
+}
+#luciernagas svg use:first-child {
+  transform-origin: center;
+  animation: aleteo var(--ritmo, 3.6s) ease-in-out infinite;
+}
+#luciernagas i:nth-child(2) svg {
+  --ritmo: 4.1s;
+  rotate: 24deg;
+}
+#luciernagas i:nth-child(3) svg {
+  --ritmo: 3.1s;
+  rotate: 11deg;
+}
+@keyframes aleteo {
+  0%,
+  48%,
+  100% {
+    transform: scaleX(1);
+  }
+  22% {
+    transform: scaleX(0.55);
+  }
+  70% {
+    transform: scaleX(0.72);
+  }
+}
+#luciernagas i:nth-child(2) {
+  left: 71%;
+  top: 37%;
+  scale: 0.85;
+  animation-duration: 22s, 8.5s;
+  animation-delay:
+    -12s,
+    -5.3s;
+  animation-direction: reverse, normal;
+}
+#luciernagas i:nth-child(3) {
+  left: 37%;
+  top: 51%;
+  animation-duration: 19s, 7.7s;
+  animation-delay:
+    -11s,
+    -1.6s;
+}
+@keyframes vuelo {
+  0%,
+  100% {
+    transform: translate(-10px, 2px);
+  }
+  26% {
+    transform: translate(1px, -7px);
+  }
+  53% {
+    transform: translate(12px, -3px);
+  }
+  78% {
+    transform: translate(3px, 6px);
+  }
+}
+@keyframes destello {
+  0%,
+  82%,
+  100% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.98;
+  }
+  60% {
+    opacity: 0.36;
+  }
+}
+#agua-viva {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #fffef1;
+}
+.dark #agua-viva {
+  color: #b7e5df;
+}
+
+#agua-viva svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#barca {
+  position: absolute;
+  left: calc(100% * 305 / 937);
+  top: calc(100% * 1114 / 1679);
+  width: calc(100% * 216 / 937);
+  height: calc(100% * 196 / 1679);
+  mask-image: radial-gradient(ellipse closest-side, black 54%, transparent 97%);
+}
+.corriente,
+.cascada {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  opacity: 0.4;
+}
+.dark .corriente,
+.dark .cascada {
+  opacity: 0.24;
+}
+.corriente path {
+  stroke-dasharray: 32 73 4 9 10 92 25 118;
+  animation:
+    fluir 22s linear infinite,
+    brillo 7s ease-in-out infinite alternate;
+}
+.corriente path:nth-child(even) {
+  animation-duration: 26s, 8s;
+  animation-delay:
+    -12s,
+    -5s;
+  stroke-width: 2.2;
+}
+.corriente path:nth-child(3n) {
+  animation-delay: -6s;
+}
+.corriente path:nth-child(5) {
+  animation-duration: 27s, 6s;
+  animation-delay:
+    -3s,
+    -4s;
+}
+.cascada path {
+  stroke-width: 2;
+  stroke-dasharray: 38 124 23 178;
+  animation: fluir 6.2s linear infinite;
+}
+.cascada path:nth-child(2) {
+  animation-delay: -3.2s;
+  animation-duration: 5.3s;
+}
+.cascada path:last-child {
+  animation-delay: -1.6s;
+  animation-duration: 5.7s;
+}
+@keyframes brillo {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fluir {
+  to {
+    stroke-dashoffset: -363;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #agua-viva {
+    display: none;
+  }
+}
+.river-map .mist-map {
+  isolation: isolate;
+}
+.river-sun {
+  position: absolute;
+  width: 8%;
+  aspect-ratio: 1;
+  top: 10%;
+  left: 44%;
+  border-radius: 50%;
+  background: #c04530da;
+  z-index: -1;
+}
+.dark .river-sun {
+  background: #ffdfa8;
+}
+.tree-marker {
+  position: absolute;
+  width: var(--width);
+  height: 48px;
+  margin: -24px 0 0 calc(-0.5 * var(--width));
+}
+.tree-marker canvas {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-83.871%);
+  transition: opacity 240ms;
+}
+.tree-marker:focus-visible .water-label {
+  outline: 2px solid rgb(var(--seal));
+}
+.river-near .tree-marker:not(.in-view) canvas,
+.river-through .tree-marker canvas {
+  opacity: 0;
+}
+.river-map .cloud,
+.low-mist,
+.ridge-mist,
+.tree-marker::after,
+.tree-haze {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(var(--cloud));
+  mask: url('../../assets/nubes.webp') 0 0 / 100% 200% no-repeat;
+  animation: garden-drift 19s ease-in-out infinite alternate;
+  transition:
+    opacity 1.5s,
+    scale 1.5s,
+    translate 1.5s;
+}
+.river-map .cloud,
+.ridge-mist {
+  z-index: 1;
+}
+.river-map .cloud[data-side='right'],
+.ridge-end,
+.tree-marker::after,
+.tree-haze,
+.low-mist:nth-of-type(even) {
+  mask-position: 0 100%;
+  animation-direction: alternate-reverse;
+  animation-duration: 23s;
+}
+.ridge-mist {
+  left: -9%;
+  top: 16%;
+  width: 65%;
+  height: 6%;
+  opacity: 0.35;
+  animation-delay: -7s;
+}
+.ridge-end {
+  left: 44%;
+  top: 21%;
+  width: 64%;
+  height: 7%;
+  opacity: 0.4;
+}
+.low-mist {
+  height: 9%;
+  translate: -50% -72%;
+  rotate: -4deg;
+  background: radial-gradient(ellipse, rgb(var(--cloud)) 8%, transparent 76%);
+}
+.low-mist:nth-of-type(even) {
+  rotate: 3deg;
+  height: 8%;
+}
+.low-mist.dense {
+  scale: 1.08 1.55;
+  translate: -50% -53%;
+}
+.tree-marker::after {
+  content: '';
+  inset: -35% -50% 30%;
+  opacity: 0;
+  animation-delay: -6s;
+}
+.tree-marker.unexplored::after {
+  opacity: 0.83;
+}
+.river-near .mist-map :is(.cloud, .low-mist, .ridge-mist),
+.river-near .tree-marker::after {
+  filter: opacity(0.46);
+}
+@keyframes garden-drift {
+  from {
+    transform: translate(-16%, 3%);
+  }
+  to {
+    transform: translate(16%, -4%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .river-map *,
+  .river-map *::after,
+  .tree-haze {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.tree-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/aguas-dia.webp') center 3% / cover;
+  opacity: 0.63;
+  z-index: -1;
+  mask-image: linear-gradient(transparent, black 21%, black 82%, transparent);
+}
+.dark .tree-scene::before {
+  background-image: url('../../assets/aguas-noche.webp');
+}
+.tree-haze {
+  inset: 36% -25% 12%;
+  opacity: 0.83;
+}

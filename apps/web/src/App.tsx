@@ -3,6 +3,7 @@ import { captureScreen } from './analytics';
 import Acerca from './pages/Acerca';
 import Caracteres from './pages/Caracteres';
 import Opciones from './pages/Opciones';
+import GardenProgress from './components/garden/GardenProgress';
 import Progreso from './pages/Progreso';
 import Home from './pages/Home';
 import { recordBetaDay } from './utils/betaReport';
@@ -143,6 +144,10 @@ const App: Component = () => {
     push(target.page === 'vocabulario' && target.wordId ? { ...target, returnTo: 'home' } : target);
   };
 
+  const progressPage = () => {
+    const current = screen();
+    return current.page === 'progreso' ? current : undefined;
+  };
   const openWater = () => {
     const current = screen();
     return current.page === 'home' ? current.water : undefined;
@@ -206,6 +211,7 @@ const App: Component = () => {
           {(s) => (
             <Trazos
               focus={s.focus}
+              onProgress={level => replace({ page: 'progreso', level })}
               // A word session returns to its card; anything else goes back where it came from.
               onBack={() => {
                 const from = s.from;
@@ -227,7 +233,14 @@ const App: Component = () => {
         <LearningGate>
         <Switch>
         <Match when={screen().page === 'progreso'}>
-          <Progreso onBack={goHome} onNavigate={navigate} />
+          <Show when={progressPage()?.figures} fallback={
+            <GardenProgress level={progressPage()?.level ?? 1}
+              onSelect={level => replace({ page: 'progreso', level })}
+              onFigures={() => push({ page: 'progreso', figures: true, level: progressPage()?.level })}
+              onBack={() => cameFrom('home') ? back(homeScreen) : goHome()} />
+          }>
+            <Progreso onBack={() => back({ page: 'progreso', level: progressPage()?.level })} onNavigate={navigate} />
+          </Show>
         </Match>
         <Match when={charactersPage()} keyed>
           {page => <Caracteres weak={page.weak} onWriteOne={openStrokes}
@@ -257,7 +270,7 @@ const App: Component = () => {
           {/* Keyed so "Aprender 10 palabras" from an ended session starts a fresh one. */}
           <Show when={(() => { const s = screen(); return s.page === 'vocabulary-review' ? s : undefined; })()} keyed>
           {review => <VocabularyReview
-            onProgress={() => replace({ page: 'progreso' })}
+            onProgress={level => replace({ page: 'progreso', level })}
             onPractice={practiceId => {
               const open = practiceId === review.practiceId ? replace : push;
               open({ page: 'vocabulary-review', resume: false, ...(practiceId ? { practiceId } : {}) });

@@ -8,13 +8,14 @@ import RiverMap from '../components/river/RiverMap';
 import StepPanel from '../components/river/StepPanel';
 import { hskListId, listLabel } from '../data/lists';
 import { levelWords } from '../data/vocabulary';
-import { waters, type Water } from '../data/waters';
+import type { Water } from '../data/waters';
 import { groupScreen, type HomeTarget } from '../screen';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
 import { addLevelToPlan, downloadState, loadLevelWords, saveStudyMedia } from '../utils/levelPacks';
 import { throughMist } from '../utils/mistCurtain';
-import { levelMist, loadRecalledLevels, waterView, type WaterView } from '../utils/mistMap';
+import { levelMist, waterView, type WaterView } from '../utils/mistMap';
+import { createGarden } from '../utils/garden';
 import { createReveal, stillMotion } from '../utils/motion';
 import { dueIn, riverStart, waterOf, waterStart, type RiverStart } from '../utils/riverStart';
 import { ALL_ID } from '../utils/wordSessions';
@@ -26,14 +27,15 @@ let lastAim: Water | undefined;
 /** The river: every HSK level as a water, and one button for what comes next. */
 export default function Home(props: { water?: HskLevel; onNavigate: (target: HomeTarget) => void; onLeaveWater: () => void }) {
   const store = useLearningStore();
-  loadRecalledLevels(store);
+  const garden = createGarden(store);
   const [sessions] = createResource(() => store.ready(), async () => (await store.activeSessions()).filter((session) => session.mode !== 'strokes'));
   const paused = () => sessions.state === 'ready' ? sessions() : [];
 
-  const levels = createMemo(() => waters.map((water) => {
+  const levels = createMemo(() => garden().map((tree) => {
+    const { water, mist } = tree;
     const planned = vocabularyStore.isSelected(hskListId(water.level));
     return {
-      water, planned, mist: levelMist(water.level, store),
+      tree, water, planned, mist,
       due: planned ? dueIn(levelWords(water.level), store) : 0,
     };
   }));
@@ -129,7 +131,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
       const saved = streak().saved.at(-1) === addLocalDays(store.today(), -1);
       return `${saved ? 'Ayer un comodín guardó tu racha. ' : ''}Practica hoy y llegas a ${streak().days + 1} días.`;
     }
-    if (next().kind !== 'halfway' && !store.events().length) return 'Toca un agua del río o empieza por el manantial.';
+    if (next().kind !== 'halfway' && garden().every(tree => tree.stage === null)) return 'Elige un nivel para descubrir tu primera semilla.';
     return undefined;
   };
   const started = () => {
@@ -151,10 +153,11 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
         <Show when={props.water} fallback={<>
           <img src="/icon.svg" alt="" class="h-9 w-9 shrink-0 rounded-[0.65rem] shadow-lift" />
           <h1 class="min-w-0 flex-1 font-sans text-[1.25rem] font-semibold tracking-tight">Jiāyóu</h1>
-          <button type="button" class="btn-quiet h-11 px-3.5 text-[0.9375rem] tabular-nums" onClick={() => props.onNavigate({ page: 'progreso' })}
+          <button type="button" class="btn-quiet h-11 shrink-0 gap-1 px-2.5 text-sm tabular-nums sm:px-3.5" onClick={() => props.onNavigate({ page: 'progreso' })}
             aria-label={streak().days ? `Mi progreso, racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}` : 'Mi progreso'}>
-            <Show when={streak().days} fallback="Mi progreso">
-              <Icon name="flame" size={18} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />{streak().days} {streak().days === 1 ? 'día' : 'días'}
+            Mi progreso
+            <Show when={streak().days}>
+              <Icon name="flame" size={16} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />{streak().days}
             </Show>
           </button>
           <button type="button" class="btn-quiet h-11 w-11 shrink-0 p-0" aria-label="Opciones" onClick={() => props.onNavigate({ page: 'opciones' })}>
@@ -162,6 +165,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
           </button>
         </>}>
           <button type="button" class="btn-quiet h-11 pl-2.5 pr-4 text-[0.9375rem]" onClick={() => props.onLeaveWater()}><Icon name="back" size={20} />El río</button>
+          <button type="button" class="btn-quiet ml-auto h-11 px-3 text-sm" onClick={() => props.onNavigate({ page: 'progreso', level: props.water })}>Mi progreso</button>
         </Show>
       </header>
       <div class="river-foot">

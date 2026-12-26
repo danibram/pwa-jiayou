@@ -15,6 +15,7 @@ interface WritingSummaryProps {
   /** Characters still pending today after this session. */
   pendingLeft: number;
   bestStreak?: number;
+  milestone?: { label: string; level: number; open: () => void };
   /** What the round leaves, and the round that follows it. */
   note?: string;
   next?: { label: string; onStart: () => void };
@@ -48,6 +49,12 @@ const WritingSummary: Component<WritingSummaryProps> = (props) => {
     <div class="m-auto w-full max-w-[22rem] text-center animate-rise">
       <p class="font-display text-2xl font-semibold">Trazos hechos</p>
       <p class="mt-2 text-sm text-ink-soft">{line()}</p>
+      <Show when={props.milestone}>{reward => (
+        <button type="button" class="btn-quiet mt-3 min-h-12 w-full flex-col py-2" onClick={() => reward().open()}>
+          <span>{reward().label} · HSK {reward().level}</span>
+          <span class="text-sm text-jade">Ver mi árbol</span>
+        </button>
+      )}</Show>
       <Show when={props.bestStreak && props.bestStreak > 1}>
         <p class="study-reward mt-2 text-sm font-semibold text-jade">{props.bestStreak} aciertos seguidos</p>
       </Show>

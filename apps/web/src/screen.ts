@@ -50,7 +50,7 @@ export type Screen =
   | { page: 'home'; water?: HskLevel }
   | VocabularyScreen
   | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
-  | { page: 'progreso' }
+  | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
   | { page: 'opciones'; section?: OptionsSection }
   /** The front page of Trazos. With `weak`, on the characters the learner gets wrong. */
@@ -62,7 +62,7 @@ export type HomeTarget =
   | Extract<Screen, { page: 'trazos' }>
   | VocabularyScreen
   | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
-  | { page: 'progreso' }
+  | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
   | { page: 'caracteres'; weak?: boolean }
   | { page: 'opciones'; section?: OptionsSection };
@@ -108,7 +108,12 @@ const parseFocus = (value: Record<string, unknown>): StrokeFocus | undefined => 
 export const parseScreen = (value: unknown): Screen | undefined => {
   if (!isRecord(value)) return undefined;
   if (value.page === 'home') return isHskLevel(value.water) ? { page: 'home', water: value.water } : homeScreen;
-  if (value.page === 'progreso' || value.page === 'acerca') return { page: value.page };
+  if (value.page === 'progreso') return {
+    page: 'progreso',
+    ...(value.figures === true ? { figures: true } : {}),
+    ...(isHskLevel(value.level) ? { level: value.level } : {}),
+  };
+  if (value.page === 'acerca') return { page: value.page };
   if (value.page === 'opciones') return { page: 'opciones', ...(isOptionsSection(value.section) ? { section: value.section } : {}) };
   if (value.page === 'caracteres') return { page: 'caracteres', ...(value.weak === true ? { weak: true } : {}) };
   if (value.page === 'vocabulario') {

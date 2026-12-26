@@ -1,9 +1,12 @@
-import { For, Show, type JSX } from 'solid-js';
+import { createMemo, For, Show, type JSX } from 'solid-js';
 import { waters, type Water } from '../../data/waters';
 import type { LevelMist, WaterView } from '../../utils/mistMap';
+import TreeCanvas, { gardenTheme } from '../garden/TreeCanvas';
+import { firstBranches, type Tree } from '../../utils/garden';
+import RiverScene from './RiverScene';
 import MistMap from '../MistMap';
 
-export interface RiverLevel { water: Water; mist: LevelMist; planned: boolean; due: number }
+export interface RiverLevel { tree: Tree; water: Water; mist: LevelMist; planned: boolean; due: number }
 
 /** What a level is called for someone who does not see the map. */
 const describe = ({ water, mist, planned, due }: RiverLevel) => [
@@ -24,6 +27,8 @@ export default function RiverMap(props: {
   near: 'far' | 'near' | 'through';
   onOpen: (water: Water) => void;
 }) {
+  const night = gardenTheme();
+  const trees = createMemo(() => props.levels.map(level => level.tree));
   const camera = (): JSX.CSSProperties => {
     const spot = props.aim?.view ?? { x: 50, y: 50 };
     return { '--fx': spot.x / 100, '--fy': spot.y / 100 };
@@ -31,27 +36,38 @@ export default function RiverMap(props: {
   return (
     <div class="river-map" classList={{ 'river-near': props.near === 'near', 'river-through': props.near === 'through' }} style={camera()}>
       <MistMap waters={props.views}>
+        <RiverScene trees={trees()} night={night()} />
+        <span class="river-sun" aria-hidden="true" />
+        <span class="ridge-mist" aria-hidden="true" />
+        <span class="ridge-mist ridge-end" aria-hidden="true" />
         <For each={waters}>{(water, index) => {
           const level = () => props.levels[index()];
-          const mist = () => level().mist;
+          const tree = () => level().tree;
+          const undiscovered = () => tree().stage === null;
+          const lowMist = () => Math.max(0, 1 - Math.sqrt(tree().written / firstBranches)) * (1 - props.views[index()].clear);
           return (
+            <>
+            <span aria-hidden="true" class="low-mist" classList={{ dense: undiscovered() }}
+              style={{ left: water.view.x+'%', top: water.view.y+'%', width: water.width*2.4+'%', opacity: lowMist(), 'animation-delay': -(index()*13+5)+'s' }} />
             <button
               type="button"
-              class="water-label"
-              classList={{ 'water-label-planned': level().planned }}
-              style={{ left: `${water.label.x}%`, top: `${water.label.y}%` }}
+              class="tree-marker"
+              classList={{ 'unexplored': undiscovered(), 'in-view': props.aim === water }}
+              style={{ left: water.view.x+'%', top: water.view.y+'%', '--width': water.width+'%' }}
+              aria-description={tree().label}
               disabled={props.near !== 'far'}
               onClick={() => props.onOpen(water)}
               data-level={water.level}
               aria-label={describe(level())}
             >
-              <span class="font-hanzi text-2xl leading-none" lang="zh-CN" aria-hidden="true">{water.glyph}</span>
-              <span class="text-left leading-tight">
-                <span class="block text-sm font-semibold">HSK {water.level}</span>
-                <small class="block text-xs tabular-nums opacity-85">{mist().met ? `${mist().met} de ${mist().total}` : `${mist().total} palabras`}</small>
+              <TreeCanvas tree={tree()} mode="map" night={night()}
+                hidden={props.near === 'near' && props.aim !== water} />
+              <span class="water-label" classList={{ 'water-label-planned': level().planned }} lang="zh-CN" aria-hidden="true">
+                {water.grade}
+                <Show when={level().due}>{(due) => <span class="water-due">{due() > 99 ? '99+' : due()}</span>}</Show>
               </span>
-              <Show when={level().due}>{(due) => <span class="water-due">{due() > 99 ? '99+' : due()}</span>}</Show>
             </button>
+            </>
           );
         }}</For>
       </MistMap>
