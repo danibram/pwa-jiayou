@@ -15,6 +15,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 - Home shows what is due today, a goal ring, the streak and an activity calendar. The daily budget is 20 new words and 8 new characters.
 - A session holds up to 20 words. New words are taught in groups of three, then recalled, and reviews are woven between the groups so a session never opens with twenty introductions.
+- By default, new words offer "Ya la sé" for a quick meaning check or "Enséñamela" to open the lesson. You can turn off the question in Opciones → Estudio.
 - Prompts vary. Some cards ask for the meaning, some show the Spanish and ask for the word, some play audio only, and some are a pick-one-of-four.
 - Grade yourself with Otra vez, Difícil or Bien (keys 1, 2, 3). Intervals start at 1 and 3 days and then multiply by an ease factor. A card counts as mastered at a 21-day interval. A miss resets it and lowers the ease.
 - Missed cards come back four cards later. Words missed at some point and not yet stable form the "weak" set, reachable from Home.
@@ -37,7 +38,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ### Audio
 
-On Konae, Opciones → Voz offers four modes. "Hàndiǎn" plays recordings tagged zdic.net. Turn on "Alternar voces" to cycle through the four recorded voices with each tap while online. "China" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "Voz del dispositivo" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
+On Konae, Opciones → Voz offers four modes. "Hàndiǎn" plays recordings tagged zdic.net. By default, each tap cycles through the four recorded voices while online. Turn off "Alternar voces" to use the selected mode. "China" plays recordings by Chen Wang. "Taiwán" alternates a woman and a man from the CNS11643 open data set. "Voz del dispositivo" uses the device's Chinese voice. Clips are per syllable, and a syllable with no clip falls back to the character's citation tone and then to TTS. The policy and the refresh scripts are in [docs/audio.md](docs/audio.md).
 
 ### Offline and updates
 

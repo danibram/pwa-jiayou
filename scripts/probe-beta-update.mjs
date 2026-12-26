@@ -162,7 +162,7 @@ async function checkGuest(origin) {
 
 async function exercise(page, project, link, origin) {
   const button = name => page.getByRole('button', { name, exact: true });
-  const card = name => page.getByRole('group', { name, exact: true }).waitFor();
+  const card = name => button(`Ver significado de ${name}`).waitFor();
   const pace = page.getByRole('group', { name: 'Palabras nuevas al día' }).getByRole('status');
   await page.goto(link).catch(() => { throw Error('Konae no abrió el alta de prueba.'); });
   await page.locator('input[type=password]').fill(randomUUID() + 'aA1!');
@@ -180,6 +180,7 @@ async function exercise(page, project, link, origin) {
     'La cuenta de prueba recibió una respuesta inesperada al abrir el editor.');
   console.log(`Konae asignó el rol ${student.role}. La cuenta no recibió el editor.`);
   await card('你');
+  await button('Enséñamela').click();
   await button('Continuar').click();
   await card('今天');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -223,6 +224,7 @@ async function exercise(page, project, link, origin) {
   const response = await page.reload();
   assert.ok(response.fromServiceWorker());
   await card('今天');
+  await button('Enséñamela').click();
   await page.getByRole('button', { name: 'Escuchar', exact: true, pressed: false }).first().click();
   await page.waitForFunction(() => window.finishedClip > 0);
   await button('Ver el carácter 今: trazos y palabras').click();
@@ -233,6 +235,7 @@ async function exercise(page, project, link, origin) {
   console.log('Sin red, Chrome reprodujo el audio de 今天 hasta el final y mostró los cuatro trazos de 今.');
   await button('Continuar').click();
   await page.getByRole('group', { name: '今天', exact: true }).waitFor({ state: 'hidden' });
+  await button('Enséñamela').click();
   await button(/^(Continuar|Practicar)$/).click();
   await button('No lo sé').click();
   await button('Continuar').click();

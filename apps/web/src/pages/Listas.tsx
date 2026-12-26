@@ -4,6 +4,7 @@ import Icon from '../components/Icon';
 import TopBar from '../components/TopBar';
 import { BUNDLED_LEVEL, catalogLevel } from '../data/catalog';
 import { DEFAULT_LIST, hskLevelsOf, listLabel, type ListId } from '../data/lists';
+import { learningSettings } from '../persistence/learningSettings';
 import { studyList, studyLists } from '../stores/studyLists';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { applyListChoice, loadLevelWords, hasUsedApp, readInstalledLevels } from '../utils/levelPacks';
@@ -23,7 +24,7 @@ const startingChoice = (): ListId[] => {
 
 const Listas: Component<ListasProps> = (props) => {
   const [chosen, setChosen] = createSignal<ListId[]>(startingChoice());
-  const [checkKnown, setCheckKnown] = createSignal(true);
+  const [checkKnown, setCheckKnown] = createSignal(learningSettings.settings().checkKnown);
   const [loading, setLoading] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
   let cancelled = false;

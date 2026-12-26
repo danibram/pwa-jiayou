@@ -40,7 +40,7 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
     if (signedIn && step() === 'start' && (store.events().length || restoredPlan())) props.onFinish(false);
   });
 
-  const begin = (lists: ListId[], checkKnown: boolean) => {
+  const begin = (lists: ListId[], checkKnown = learningSettings.settings().checkKnown) => {
     learningSettings.update({ growPace: true, checkKnown });
     captureListsSelected(lists, true);
     void applyListChoice(lists).catch(() => captureListDownloadFailed(lists));
@@ -97,7 +97,7 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
                 Si vas a usar el icono de inicio, pulsa Compartir y elige "Añadir a pantalla de inicio" antes de empezar. Abre Jiāyóu desde el icono y vuelve a entrar. Safari guarda el progreso por separado.
               </p>
             )}
-            <button type="button" class="btn-ink mt-6 h-14 w-full" onClick={() => begin([DEFAULT_LIST], false)}>Empezar con 5 palabras</button>
+            <button type="button" class="btn-ink mt-6 h-14 w-full" onClick={() => begin([DEFAULT_LIST])}>Empezar con 5 palabras</button>
             <button type="button" class="btn-quiet mt-3 h-12 w-full" onClick={() => setStep('levels')}>Ya estudio chino</button>
           </main>
           <footer class="mx-auto max-w-xs text-center text-sm text-ink-soft">

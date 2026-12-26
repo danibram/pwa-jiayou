@@ -34,12 +34,13 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
   try {
     const first = open();
     await click('Empezar con 5 palabras');
+    await click('Enséñamela');
     await click('Continuar');
-    await screen.findByRole('group', { name: '今天' }, { timeout: 5000 });
+    await screen.findByRole('img', { name: '今天' }, { timeout: 5000 });
     first.unmount();
     const resumed = open();
     await click(/^Seguir donde lo dejaste/);
-    await screen.findByRole('group', { name: '今天' }, { timeout: 5000 });
+    await screen.findByRole('img', { name: '今天' }, { timeout: 5000 });
     await finish();
     expect(screen.getByTestId('summary-tomorrow')).toHaveTextContent('5 repasos');
     expect(screen.queryByRole('region', { name: 'Recuerdo a la primera' })).toBeNull();

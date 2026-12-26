@@ -20,7 +20,10 @@ it('starts Hoy at the first word of the first sentence and resumes even if local
   const track = vi.spyOn(analytics, 'captureWelcome');
   const { store, unmount } = mount();
   fireEvent.click(await screen.findByRole('button', { name: 'Empezar con 5 palabras' }, { timeout: 5000 }));
-  expect(await screen.findByRole('group', { name: '你' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Ya la sé' })).toBeVisible();
+  expect(screen.getByRole('img', { name: '你' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Enséñamela' }));
+  expect(screen.getByRole('group', { name: '你' })).toBeVisible();
   expect((await store.activeSession('today'))?.queue).toHaveLength(10);
   expect(track.mock.calls).toEqual([['started'], ['completed']]);
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -30,7 +33,7 @@ it('starts Hoy at the first word of the first sentence and resumes even if local
   history.replaceState(null, '', '/');
   renderWithStore(() => <App />, store);
   fireEvent.click(await screen.findByRole('button', { name: /^Seguir donde lo dejaste/ }, { timeout: 5000 }));
-  expect(await screen.findByRole('group', { name: '今天' })).toBeVisible();
+  expect(await screen.findByRole('img', { name: '今天' })).toBeVisible();
   store.close();
 });
 

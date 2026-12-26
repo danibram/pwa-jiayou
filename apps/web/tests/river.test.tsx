@@ -57,7 +57,7 @@ describe('the river', () => {
     expect(screen.getByRole('heading', { name: /HSK 1/ })).toHaveFocus();
     expect(location.pathname).toBe('/');
     await click('Empezar, 10 palabras nuevas');
-    expect(await screen.findByRole('group', { name: '你' })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: '你' })).toBeTruthy();
     expect(location.pathname).toBe('/repaso');
     history.back();
     expect(await screen.findByRole('heading', { name: /HSK 1/ })).toBeTruthy();
@@ -70,6 +70,7 @@ describe('the river', () => {
   it('offers the session left halfway, on the river and on its water', async () => {
     const { store } = renderWithStore(() => <App />);
     await click(/^Empezar HSK 1/);
+    await click('Enséñamela');
     await click('Continuar');
     await waitFor(() => expect(store.events()).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
@@ -91,7 +92,7 @@ describe('the river', () => {
     fireEvent.click(start);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2']);
     expect(characterStore.state.selectedLevels).toEqual([1, 2]);
-    expect(await screen.findByRole('group', { name: shown }, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: shown }, { timeout: 5000 })).toBeTruthy();
     expect(location.pathname).toBe('/repaso/topic%3Alevel-2');
   });
 

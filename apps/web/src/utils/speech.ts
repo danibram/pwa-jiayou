@@ -75,7 +75,7 @@ const readMode = (): VoiceMode => {
 
 const [mode, setModeSignal] = createSignal<VoiceMode>(readMode());
 const readRotation = () => {
-  try { return storage.read(KEYS.rotateVoices) === '1'; } catch { return false; }
+  try { return storage.read(KEYS.rotateVoices) !== '0'; } catch { return true; }
 };
 const [rotateVoices, setRotation] = createSignal(readRotation());
 export { rotateVoices };

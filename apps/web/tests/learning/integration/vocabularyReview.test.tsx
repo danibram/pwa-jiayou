@@ -77,7 +77,10 @@ describe('the word review page over the learning store', () => {
     const first = env.store({ speechAvailable: () => false });
     const { onStrokes } = open(first);
 
-    expect(await screen.findByRole('group', { name: POOL_WORDS[0].simplified })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Ya la sé' })).toBeVisible();
+    expect(screen.queryByTestId('word-details')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Enséñamela' }));
+    expect(screen.getByRole('group', { name: POOL_WORDS[0].simplified })).toBeTruthy();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
     expect(screen.queryByRole('button', { name: 'Enséñamela' })).toBeNull();
     expect(screen.getByTestId('word-details')).toBeTruthy();

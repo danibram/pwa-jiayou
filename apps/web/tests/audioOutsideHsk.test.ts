@@ -28,7 +28,8 @@ describe('clips for characters outside HSK', () => {
 
   it('plays the bundled clip of the syllable, whatever the character\'s level', async () => {
     expect(characterLevel('喱')).toBeUndefined();
-    const { setVoiceMode, speak } = await import('../src/utils/speech');
+    const { setVoiceMode, setRotateVoices, speak } = await import('../src/utils/speech');
+    setRotateVoices(false);
     speak('lí', '喱');
     expect(FakeAudio.srcs).toEqual(['/audio/c/li2.mp3']);
     // Taiwan alternates woman then man; a first tone's key has no digit: kā is `ka`.

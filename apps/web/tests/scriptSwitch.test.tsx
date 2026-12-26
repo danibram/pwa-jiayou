@@ -77,7 +77,9 @@ it('carries the choice from a quick look to a review without revealing or gradin
   const { store } = renderWithStore(() => (
     <VocabularyReview practiceId={word('书').id} resume={false} onBack={() => {}} onStrokes={() => {}} />
   ));
-  expect(await screen.findByRole('group', { name: '書' })).toHaveTextContent('書');
+  expect(await screen.findByRole('img', { name: '書' })).toHaveTextContent('書');
+  fireEvent.click(screen.getByRole('button', { name: 'Enséñamela' }));
+  expect(screen.getByRole('group', { name: '書' })).toHaveTextContent('書');
   fireEvent.click(screen.getByRole('button', { name: /Mostrar 书 en grande/ }));
   expect(screen.getByRole('group', { name: '书' })).toHaveTextContent('书');
   expect(store.events()).toEqual([]);

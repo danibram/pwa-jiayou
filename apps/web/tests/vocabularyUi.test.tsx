@@ -109,6 +109,7 @@ describe('vocabulary screens', () => {
 
   it('teaches a new word before asking and saves the lesson', async () => {
     const { store } = renderWithStore(() => <VocabularyReview onBack={() => {}} onStrokes={() => {}} resume={false} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Enséñamela' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events().map((event) => event.type)).toEqual(['exposure']));
     const session = await store.activeSession('today');

@@ -15,7 +15,7 @@ it('says each setting on one page and opens the rest on its own', () => {
   const study = within(screen.getByRole('region', { name: 'Estudio' }));
   fireEvent.click(study.getByRole('button', { name: /^Niveles.*tu favorita.*HSK 1/ }));
   expect(levels).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole('button', { name: /^Voz.*China/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Voz.*Alternar voces/ }));
   fireEvent.click(screen.getByRole('button', { name: /^Usar sin internet/ }));
   fireEvent.click(screen.getByRole('button', { name: /^Copia de seguridad/ }));
   expect(open.mock.calls).toEqual([['voz'], ['sin-internet'], ['copia']]);

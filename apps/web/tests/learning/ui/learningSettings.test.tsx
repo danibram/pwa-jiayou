@@ -19,14 +19,14 @@ describe('learning settings persistence', () => {
     expect(settings.sessionSettings()).toEqual(DEFAULT_SESSION_SETTINGS);
   });
 
-  it('can opt into checking a word before its lesson', () => {
+  it('checks new words by default and remembers an opt-out', () => {
     const kv = createMemoryKeyValue();
     const store = createLearningSettings(kv);
     render(() => <StudySettings store={store} />);
     const check = screen.getByRole('switch', { name: /si ya sé/ });
-    expect(check).not.toBeChecked();
+    expect(check).toBeChecked();
     fireEvent.click(check);
-    expect(createLearningSettings(kv).settings().checkKnown).toBe(true);
+    expect(createLearningSettings(kv).settings().checkKnown).toBe(false);
   });
 
   it('saves a change and reads it back in a new instance', () => {

@@ -1,3 +1,4 @@
+import { KEYS } from '../src/persistence/keys';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 class FakeAudio {
@@ -29,6 +30,12 @@ type Spoken = {
   onerror?: () => void;
 };
 
+async function fixedVoice() {
+  const speech = await import('../src/utils/speech');
+  speech.setRotateVoices(false);
+  return speech;
+}
+
 describe('listen button voice modes', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -40,7 +47,7 @@ describe('listen button voice modes', () => {
   });
 
   it('keeps China continental on a single clip voice', async () => {
-    const { currentVoiceLabel, speak } = await import('../src/utils/speech');
+    const { currentVoiceLabel, speak } = await fixedVoice();
 
     expect(currentVoiceLabel()).toBe('China continental');
     speak('wǒ', '我');
@@ -49,12 +56,12 @@ describe('listen button voice modes', () => {
     expect(FakeAudio.srcs).toEqual(['/audio/c/wo3.mp3', '/audio/c/wo3.mp3']);
   });
 
-  it('rotates recordings online and keeps the selected mode for previews and offline use', async () => {
-    const { setVoiceMode, setRotateVoices, speak } = await import('../src/utils/speech');
+  it('rotates recordings online by default and keeps the selected mode for previews and offline use', async () => {
+    const { setVoiceMode, rotateVoices, speak } = await import('../src/utils/speech');
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     try {
+      expect(rotateVoices()).toBe(true);
       setVoiceMode('taiwan');
-      setRotateVoices(true);
       speak('wǒ', '我');
       speak('wǒ', '我');
       speak('wǒ', '我', false);
@@ -72,7 +79,10 @@ describe('listen button voice modes', () => {
       expect(restored.rotateVoices()).toBe(true);
       expect(restored.currentVoiceMode()).toBe('taiwan');
       restored.setRotateVoices(false);
-      restored.speak('wǒ', '我');
+      vi.resetModules();
+      const reopened = await import('../src/utils/speech');
+      expect(reopened.rotateVoices()).toBe(false);
+      reopened.speak('wǒ', '我');
       expect(FakeAudio.srcs.at(-1)).toBe('/audio/f/wo3.mp3');
     } finally {
       online.mockRestore();
@@ -112,7 +122,7 @@ describe('listen button voice modes', () => {
     vi.stubGlobal('miniapp', { actions: { call } });
     vi.stubGlobal('URL', class extends URL { static createObjectURL() { return 'blob:wo'; } });
     try {
-      const { setVoiceMode, speak } = await import('../src/utils/speech');
+      const { setVoiceMode, speak } = await fixedVoice();
       setVoiceMode('handian');
       speak('wǒ', '我');
       await vi.waitFor(() => expect(FakeAudio.srcs).toEqual(['blob:wo']));
@@ -137,8 +147,7 @@ describe('listen button voice modes', () => {
     });
 
     it('uses each complete recording once per word, even if a tap interrupts playback', async () => {
-      const { setRotateVoices, speak, speakWord } = await import('../src/utils/speech');
-      setRotateVoices(true);
+      const { speak, speakWord } = await import('../src/utils/speech');
       speak('wǒ', '我');
       speakWord('nǐ hǎo', '你好');
       FakeAudio.instances[0].end();
@@ -166,7 +175,7 @@ describe('listen button voice modes', () => {
     });
 
     it('plays extra syllables and falls back only for the missing part', async () => {
-      const { setVoiceMode, speak, speakWord } = await import('../src/utils/speech');
+      const { setVoiceMode, speak, speakWord } = await fixedVoice();
       setVoiceMode('handian');
       speak('chòng', '冲');
       speakWord('wǒ men', '我们');
@@ -176,7 +185,7 @@ describe('listen button voice modes', () => {
     });
 
     it('retries a broken clip once and ignores errors after stopping', async () => {
-      const { setVoiceMode, speak, stopSpeech } = await import('../src/utils/speech');
+      const { setVoiceMode, speak, stopSpeech } = await fixedVoice();
       setVoiceMode('handian');
       speak('wǒ', '我');
       FakeAudio.instances[0].onerror?.();
@@ -189,7 +198,7 @@ describe('listen button voice modes', () => {
   });
 
   it('uses the available shéi recording for 谁 in either recorded mode', async () => {
-    const { setVoiceMode, speak } = await import('../src/utils/speech');
+    const { setVoiceMode, speak } = await fixedVoice();
     for (const mode of ['mainland', 'taiwan'] as const) {
       setVoiceMode(mode);
       speak('shéi', '谁');
@@ -199,7 +208,7 @@ describe('listen button voice modes', () => {
   });
 
   it('alternates Taiwan woman then man on each tap', async () => {
-    const { setVoiceMode, speak, speakWord } = await import('../src/utils/speech');
+    const { setVoiceMode, speak, speakWord } = await fixedVoice();
     setVoiceMode('taiwan');
 
     speak('wǒ', '我');
@@ -213,7 +222,7 @@ describe('listen button voice modes', () => {
 
   it('maps a legacy speaker choice onto a mode', async () => {
     sessionStorage.setItem('hsk-voice-index', '1');
-    const { currentVoiceMode, speak } = await import('../src/utils/speech');
+    const { currentVoiceMode, speak } = await fixedVoice();
 
     expect(currentVoiceMode()).toBe('taiwan');
     speak('wǒ', '我');
@@ -221,7 +230,7 @@ describe('listen button voice modes', () => {
   });
 
   it('stores a chosen mode across visits', async () => {
-    const { setVoiceMode, speak } = await import('../src/utils/speech');
+    const { setVoiceMode, speak } = await fixedVoice();
     setVoiceMode('taiwan');
     expect(localStorage.getItem('hsk-voice-mode')).toBe('taiwan');
     speak('wǒ', '我');
@@ -256,6 +265,7 @@ describe('TTS mode', () => {
     vi.resetModules();
     sessionStorage.clear();
     localStorage.clear();
+    localStorage.setItem(KEYS.rotateVoices, '0');
     FakeAudio.srcs = [];
     FakeAudio.instances = [];
     spoken.length = 0;
@@ -323,6 +333,7 @@ describe('word playback', () => {
     spoken.length = 0;
     cancel.mockClear();
     localStorage.setItem('hsk-voice-mode', 'taiwan');
+    localStorage.setItem(KEYS.rotateVoices, '0');
     vi.stubGlobal('Audio', FakeAudio);
     vi.stubGlobal('SpeechSynthesisUtterance', class {
       lang = '';

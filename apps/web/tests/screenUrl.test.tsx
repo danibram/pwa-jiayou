@@ -33,6 +33,7 @@ describe('screen from the url', () => {
     expect(history.state.screen).toEqual({ page: 'vocabulary-review', resume: true, practiceId: word.id });
     expect(location.pathname).toBe(`/repaso/${word.id}`);
     // A new word starts with its lesson.
+    (await screen.findByRole('button', { name: 'Enséñamela' })).click();
     expect(await screen.findByRole('button', { name: 'Practicar' })).toBeInTheDocument();
   });
 

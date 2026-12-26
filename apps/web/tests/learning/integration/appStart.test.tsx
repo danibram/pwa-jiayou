@@ -63,6 +63,7 @@ describe('app start over the learning store', () => {
     stores.push(store);
     renderWithStore(() => <App />, store);
     fireEvent.click(await screen.findByRole('button', { name: /^Empezar HSK 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Enséñamela' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events()).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));

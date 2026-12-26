@@ -16,6 +16,7 @@ describe('vocabulary browser history', () => {
     const home = history.state;
     fireEvent.click(await screen.findByRole('button', { name: /^Empezar HSK 1/ }));
     const review = history.state;
+    fireEvent.click(await screen.findByRole('button', { name: 'Enséñamela' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(store.events()).toHaveLength(1));
     const second = (await store.activeSessions())[0]!;
@@ -24,7 +25,7 @@ describe('vocabulary browser history', () => {
     window.dispatchEvent(new PopStateEvent('popstate', { state: home }));
     expect(await screen.findByRole('button', { name: /^Seguir donde lo dejaste, Hoy/ }, { timeout: 8000 })).toBeInTheDocument();
     window.dispatchEvent(new PopStateEvent('popstate', { state: review }));
-    expect(await screen.findByRole('group', { name: shown })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: shown })).toBeInTheDocument();
     expect(store.events()).toHaveLength(1);
   });
 
@@ -34,7 +35,8 @@ describe('vocabulary browser history', () => {
     window.dispatchEvent(new PopStateEvent('popstate', {
       state: { jiayou: true, screen: { page: 'vocabulary-review', resume: true, practiceId: vocabulary[0].id } },
     }));
-    expect(await screen.findByRole('group', { name: vocabulary[0].simplified })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Enséñamela' }));
+    expect(screen.getByRole('group', { name: vocabulary[0].simplified })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Practicar' })).toBeInTheDocument();
   });
 });

@@ -34,7 +34,7 @@ export const DEFAULT_STUDY_SETTINGS: StudySettings = {
   newPerSession: DEFAULT_SESSION_SETTINGS.newPerSession,
   workLimit: DEFAULT_SESSION_SETTINGS.workLimit,
   practiceLimit: DEFAULT_SESSION_SETTINGS.practiceLimit,
-  checkKnown: false,
+  checkKnown: true,
   growPace: DEFAULT_SESSION_SETTINGS.growPace,
 };
 
@@ -81,7 +81,8 @@ export const parseStudySettings = (value: unknown): StudySettings => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return DEFAULT_STUDY_SETTINGS;
   const record = value as Record<string, unknown>;
   if (record.version !== 1) return DEFAULT_STUDY_SETTINGS;
-  const settings = { ...DEFAULT_STUDY_SETTINGS, checkKnown: record.checkKnown === true, growPace: record.growPace === true };
+  const settings = { ...DEFAULT_STUDY_SETTINGS, growPace: record.growPace === true };
+  if (typeof record.checkKnown === 'boolean') settings.checkKnown = record.checkKnown;
   for (const field of FIELDS) {
     if (inRange(field, record[field])) settings[field] = record[field];
   }

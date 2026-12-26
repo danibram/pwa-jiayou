@@ -49,13 +49,13 @@ El script avisa de las sílabas que Chen Wang no grabó. Esas, al reproducir, us
 
 ## Alternar voces
 
-En Opciones → Voz, activa «Alternar voces» y toca varias veces el altavoz de 你好. Con conexión, cada pulsación pasa a la siguiente voz grabada, incluso si la anterior sigue sonando. Jiayou prueba en orden a Chen Wang, Hàndiǎn cuando está disponible y las dos voces de Taiwán. Da prioridad a las voces que pueden reproducir la palabra entera. Si ninguna puede, usa las sustituciones habituales por sílaba.
+«Alternar voces» viene activado por defecto. Puedes desactivarlo en Opciones → Voz. Jiayou recuerda tu elección. Con conexión, cada pulsación pasa a la siguiente voz grabada, incluso si la anterior sigue sonando. Jiayou prueba en orden a Chen Wang, Hàndiǎn cuando está disponible y las dos voces de Taiwán. Da prioridad a las voces que pueden reproducir la palabra entera. Si ninguna puede, usa las sustituciones habituales por sílaba.
 
 Sin conexión, Jiayou usa la opción que elegiste en la lista. Cuando vuelve la conexión, retoma la rotación. Puedes escuchar las muestras de la lista sin avanzar el turno.
 
 ## Hàndiǎn en Konae y en local
 
-En Opciones → Voz, Hàndiǎn reproduce la sílaba exacta cuando existe. Si falta o falla el archivo, la app usa el modo China continental para esa sílaba. La voz predeterminada sigue siendo China continental.
+En Opciones → Voz, Hàndiǎn reproduce la sílaba exacta cuando existe. Si falta o falla el archivo, la app usa el modo China continental para esa sílaba. Sin conexión, la voz predeterminada es China continental.
 
 La [colección de SReading](https://github.com/zispace/hanyu-pinyin-audio/tree/2b4e7e6ba31d6cc79ebca6c910729767d9168a7e/sreading.org/audio) contiene 1.655 MP3. De ellos, 1.247 llevan la marca `zdic.net`. Cotejamos seis archivos con Hàndiǎn. Las grabaciones de `wǒ`, `nǐ`, `hǎo`, `mā`, `shì` y `zhōng` coinciden byte a byte.
 
