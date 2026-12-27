@@ -281,6 +281,10 @@
     pointer-events: none;
   }
 
+  .wordmark {
+    @apply font-hanzi text-[1.75rem] leading-none tracking-wide text-seal;
+  }
+
   .river-header {
     @apply absolute inset-x-0 top-0 z-[1] flex items-center gap-2 px-4;
     padding-top: max(env(safe-area-inset-top), 0.75rem);
@@ -417,10 +421,6 @@
     .water-label {
       @apply text-base px-2;
     }
-  }
-
-  .water-due {
-    @apply absolute -right-1.5 -top-2 min-w-[1.375rem] rounded-full bg-seal px-1.5 text-center text-xs font-semibold leading-[1.375rem] tabular-nums text-raised dark:text-paper;
   }
 
   /* A right answer. Both start invisible, so without motion nothing is left on the screen. */
@@ -807,4 +807,49 @@
     35% { opacity: 1; }
     100% { opacity: 0; transform: scale(1.32) rotate(12deg); }
   }
+}
+
+.practice-month {
+  grid-auto-rows: minmax(44px, auto);
+  grid-template-rows: auto;
+  margin-inline: min(0px, calc((100% - 308px) / 2));
+}
+
+.practice-date {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 50%;
+}
+
+.practice-ink {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 52% 48% 54% 46% / 46% 52% 48% 54%;
+  background: radial-gradient(ellipse at 42% 60%, rgb(var(--jade) / 0.33), rgb(var(--jade) / 0.23) 66%, rgb(var(--jade) / 0.16));
+  box-shadow: inset 1px -1px 2px rgb(var(--jade) / 0.18), 0 0 2px rgb(var(--jade) / 0.14);
+}
+
+.practice-ink::before {
+  content: '';
+  position: absolute;
+  inset: 1px -1px -1px 1px;
+  border: 1px solid rgb(var(--jade) / 0.23);
+  border-radius: 47% 53% 45% 55% / 53% 43% 57% 47%;
+}
+
+.practice-date[aria-current]::after,
+.practice-date[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--seal));
+}
+
+.practice-date[aria-pressed="true"]::after {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: -5px;
 }

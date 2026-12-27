@@ -33,6 +33,8 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
   const [chosen, setChosen] = createSignal<Kind>();
   const [step, setStep] = createSignal(1);
 
+  const activity = createMemo(() => store.activityByDay());
+  const streak = createMemo(() => activityStreak(activity(), store.today()));
   const recalled = createMemo(() => new Set([...store.recalledItems(), ...writtenFromMemory(store)]));
   /** Everything ever studied, whatever the plan says now, so changing levels never lowers the figure. */
   const met = createMemo(() => {
@@ -70,7 +72,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
 
   return (
     <div class="screen">
-      <TopBar title="Mi progreso" onBack={props.onBack} />
+      <TopBar title="Cifras" onBack={props.onBack} />
       <main class="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 pb-6 no-scrollbar">
         <div class="mt-2 grid grid-cols-2 gap-2.5" role="group" aria-label="Qué ver">
           {tile('characters', 'carácter escrito de memoria', 'caracteres escritos de memoria')}
@@ -148,7 +150,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
           </Show>
         </Show>
         <Show when={kind() === 'words'}><RecallResult rows={firstRecalls(store.events())} today={store.today()} weekly /></Show>
-        <ActivityCalendar activity={store.activityByDay()} streak={activityStreak(store.activityByDay(), store.today())} today={new Date(store.now())} />
+        <ActivityCalendar activity={activity()} streak={streak()} today={store.today()} events={store.events()} />
       </main>
     </div>
   );

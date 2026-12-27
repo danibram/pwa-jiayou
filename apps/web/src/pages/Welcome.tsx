@@ -75,9 +75,7 @@ export default function Welcome(props: { onFinish: (study: boolean) => void }) {
       </Match>
       <Match when={step() === 'start'}>
         <div class="screen overflow-y-auto">
-          <header class="flex items-center gap-2 pt-3 font-semibold">
-            <img src="/icon.svg" alt="" class="h-9 w-9 rotate-[-3deg] rounded-tile" /> Jiāyóu
-          </header>
+          <header class="wordmark flex h-11 items-center" lang="zh-CN">加油</header>
           <main class="mx-auto my-auto w-full max-w-sm py-6 text-center animate-rise">
             <div class="[container-type:inline-size]">
               <div class="word-row flex items-center justify-center" style={{ '--n': 2, '--tallest': accountsEnabled ? 'max(6rem, 19dvh)' : 'max(6rem, 30dvh)' }} lang="zh-CN">

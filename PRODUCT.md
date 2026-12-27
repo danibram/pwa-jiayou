@@ -22,6 +22,9 @@ Avoid dictionary dumps as the primary meaning, ambiguous grading gestures, compe
 
 ## Design principles
 
+- Encourage steady practice at the learner's pace. Offer a shorter round on busy days and an easier return after a break.
+- Show the current streak in the garden and lifetime practice days in Cifras. Trees keep their growth through pauses. Avoid warnings about losing a streak.
+- Point out what to try next after a mistake. Keep the correct answer and the effect on future reviews clear.
 - Teach a new entry before asking the learner to recall it.
 - Reveal the answer before offering grades.
 - Keep vocabulary progress separate from character progress.

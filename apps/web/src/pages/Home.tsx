@@ -1,6 +1,4 @@
 import { batch, createEffect, createMemo, createResource, createSignal, on, onCleanup, onMount, Show } from 'solid-js';
-import { activityStreak } from '@jiayou/learning/progress';
-import { addLocalDays } from '@jiayou/learning/scheduler';
 import Icon from '../components/Icon';
 import { useLearningStore } from '../components/LearningStoreContext';
 import LevelPanel, { type LevelLoad } from '../components/river/LevelPanel';
@@ -17,7 +15,7 @@ import { throughMist } from '../utils/mistCurtain';
 import { levelMist, waterView, type WaterView } from '../utils/mistMap';
 import { createGarden } from '../utils/garden';
 import { createReveal, stillMotion } from '../utils/motion';
-import { dueIn, riverStart, waterOf, waterStart, type RiverStart } from '../utils/riverStart';
+import { dueIn, riverStart, waterOf, waterStart, writingStart, type RiverStart } from '../utils/riverStart';
 import { ALL_ID } from '../utils/wordSessions';
 
 /** What the map last showed, so coming back from a session shows the mist moving, and the water it went to. */
@@ -28,8 +26,9 @@ let lastAim: Water | undefined;
 export default function Home(props: { water?: HskLevel; onNavigate: (target: HomeTarget) => void; onLeaveWater: () => void }) {
   const store = useLearningStore();
   const garden = createGarden(store);
-  const [sessions] = createResource(() => store.ready(), async () => (await store.activeSessions()).filter((session) => session.mode !== 'strokes'));
+  const [sessions] = createResource(() => store.ready(), () => store.activeSessions());
   const paused = () => sessions.state === 'ready' ? sessions() : [];
+  const wordSessions = createMemo(() => paused().filter(session => session.mode !== 'strokes'));
 
   const levels = createMemo(() => garden().map((tree) => {
     const { water, mist } = tree;
@@ -84,7 +83,18 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
     });
   };
 
-  const next = createMemo(() => riverStart(paused(), store));
+  const next = createMemo(() => riverStart(wordSessions(), store));
+  const briefRound = () => {
+    const start = next();
+    if (start.kind === 'today' && start.canShorten && !alert()) {
+      return () => cross({ page: 'vocabulary-review', resume: true, brief: true }, start.water);
+    }
+  };
+  const wordsDone = () => next().kind === 'round' || next().kind === 'review-all';
+  const writing = createMemo(() => {
+    const drafts = paused().filter(session => session.mode === 'strokes');
+    return writingStart(wordsDone(), drafts.find(session => session.scope.kind === 'all') ?? drafts[0], store);
+  });
 
   const [load, setLoad] = createSignal<LevelLoad>('here');
   const fetchLevel = (wanted: HskLevel) => {
@@ -96,7 +106,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
 
   const levelStart = createMemo(() => {
     const open = level();
-    return open && waterStart(open.water, paused(), store);
+    return open && waterStart(open.water, wordSessions(), store);
   });
   const levelNote = () => {
     const [open, start] = [level(), levelStart()];
@@ -117,20 +127,16 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
       : 'Hoy ya no caben más nuevas en tus repasos, así que esto es práctica libre.';
   };
 
-  const activity = createMemo(() => store.activityByDay());
-  const streak = createMemo(() => activityStreak(activity(), store.today()));
-  const practisedToday = () => (activity()[store.today()] ?? 0) > 0;
-  const resting = () => practisedToday() && (next().kind === 'round' || next().kind === 'review-all');
+  const resting = createMemo(() => wordsDone() && !writing() && (store.activityByDay()[store.today()] ?? 0) > 0);
   const line = () => {
+    if (writing()?.primary) return 'Palabras al día';
     if (resting()) {
       const tomorrow = store.pendingTomorrow('word-meaning');
       return `Hecho por hoy.${tomorrow ? ` Mañana te ${tomorrow === 1 ? 'espera 1 repaso' : `esperan ${tomorrow} repasos`}.` : ''}`;
     }
-    if (next().kind === 'today' && store.previewPlan('today')?.comeback) return 'Vuelve con calma. Empiezas por las palabras que mejor recuerdas.';
-    if (!practisedToday() && streak().days > 0) {
-      const saved = streak().saved.at(-1) === addLocalDays(store.today(), -1);
-      return `${saved ? 'Ayer un comodín guardó tu racha. ' : ''}Practica hoy y llegas a ${streak().days + 1} días.`;
-    }
+    const start = next();
+    if (start.kind === 'today' && start.comeback) return 'Vuelve con calma. Hoy las rondas son más cortas.';
+    if (writing() || briefRound()) return;
     if (next().kind !== 'halfway' && garden().every(tree => tree.stage === null)) return 'Elige un nivel para descubrir tu primera semilla.';
     return undefined;
   };
@@ -151,15 +157,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
       <div class="river-clouds" classList={{ 'river-clouds-passing': !!props.water }} aria-hidden="true"><span /><span /><span /></div>
       <header class="river-header">
         <Show when={props.water} fallback={<>
-          <img src="/icon.svg" alt="" class="h-9 w-9 shrink-0 rounded-[0.65rem] shadow-lift" />
-          <h1 class="min-w-0 flex-1 font-sans text-[1.25rem] font-semibold tracking-tight">Jiāyóu</h1>
-          <button type="button" class="btn-quiet h-11 shrink-0 gap-1 px-2.5 text-sm tabular-nums sm:px-3.5" onClick={() => props.onNavigate({ page: 'progreso', level: vocabularyStore.studiedLevels()[0] })}
-            aria-label={streak().days ? `Mi progreso, racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}` : 'Mi progreso'}>
-            Mi progreso
-            <Show when={streak().days}>
-              <Icon name="flame" size={16} class={practisedToday() ? 'text-seal' : 'text-ink-faint'} />{streak().days}
-            </Show>
-          </button>
+          <h1 lang="zh-CN" class="wordmark mr-auto">加油</h1>
           <button type="button" class="btn-quiet h-11 w-11 shrink-0 p-0" aria-label="Opciones" onClick={() => props.onNavigate({ page: 'opciones' })}>
             <Icon name="sliders" size={20} />
           </button>
@@ -170,7 +168,10 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
       </header>
       <div class="river-foot">
         <Show when={level()} fallback={
-          <Show when={sessions.state !== 'pending'}><StepPanel start={next()} started={started()} line={line()} resting={resting()} alert={alert()} onGo={() => go(next())} /></Show>
+          <Show when={sessions.state !== 'pending'}>
+            <StepPanel start={next()} started={started()} line={line()} resting={resting()} alert={alert()}
+              writing={writing()} onBrief={briefRound()} onWrite={props.onNavigate} onGo={() => go(next())} />
+          </Show>
         }>{(open) => (
           <LevelPanel level={open()} start={levelStart()!} note={levelNote()} load={load()}
             onStart={() => go(levelStart()!, open().water)}

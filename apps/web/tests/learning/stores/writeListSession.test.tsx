@@ -105,17 +105,35 @@ describe('an unfinished round', () => {
   });
 });
 
-describe('an unfinished session of the chosen levels', () => {
+describe('an unfinished writing session', () => {
   const all = { scope: { kind: 'all' as const } };
   const level2 = parseCharacterList(hsk2Data, 2);
 
-  it('stops teaching a level once the learner drops it', async () => {
+  it('resumes the general round after opening a single character and a list, even after reload', async () => {
+    listOf('八', '爱');
+    const store = await open();
+    await draw(await write(store, all), 1);
+    const before = (await store.activeSession('strokes'))!;
+    const single = await write(store, { scope: { kind: 'item', itemId: characterItemId('爱') } });
+    await single.idle();
+    await (await write(store)).idle();
+    expect((await store.activeSessions()).filter(s => s.mode === 'strokes')).toHaveLength(3);
+    store.close();
+    const reloaded = await open();
+    const resumed = await write(reloaded, all);
+    expect(resumed.view.selection?.itemId).toBe(before.queue[1].itemId);
+    expect(await reloaded.activeSession('strokes')).toMatchObject({ id: before.id, position: 1 });
+  });
+
+  it('starts with HSK 1 and keeps the session when the level selection changes', async () => {
     characterStore.installCharacters(level2);
     characterStore.selectLevels([2]);
     const store = await open();
     await draw(await write(store, all), 1);
+    const before = (await store.activeSession('strokes'))!;
     characterStore.selectLevels([1]);
     const again = await write(store, all);
+    expect(await store.activeSession('strokes')).toMatchObject({ id: before.id, position: 1 });
     const queue = (await store.activeSession('strokes'))!.queue;
     expect(queue.length).toBeGreaterThan(0);
     expect(queue.every((entry) => characterLevel(characterOf(entry.itemId)!) === 1)).toBe(true);
@@ -132,14 +150,15 @@ describe('an unfinished session of the chosen levels', () => {
     expect((await store.activeSession('strokes'))!).toMatchObject({ id: before.id, position: 1 });
   });
 
-  it('waits for a chosen level that is still loading before judging the session', async () => {
+  it('loads the level needed for a writing review before resuming the session', async () => {
     characterStore.installCharacters(level2);
-    characterStore.selectLevels([2]);
     const store = await open();
+    await draw(await write(store, { scope: { kind: 'topics', topicIds: ['level-2'] } }), 3);
+    clock.advance(DAY);
+    expect(store.previewPlan('strokes')!.counts.scheduled).toBe(1);
     await draw(await write(store, all), 1);
     const before = (await store.activeSession('strokes'))!;
     characterStore.removeLevel(2);
-    characterStore.selectLevels([2]);
     expect(characterStore.hasLevel(2)).toBe(false);
     const load = vi.spyOn(levelPacks, 'loadInstalledPacks').mockImplementation(async () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
@@ -147,7 +166,7 @@ describe('an unfinished session of the chosen levels', () => {
     });
     renderWithStore(() => <Trazos focus={{ kind: 'level' }} onBack={() => {}} />, store);
     await waitFor(() => expect(screen.getByTestId('canvas')).toBeTruthy());
-    expect(load).toHaveBeenCalledWith([2]);
+    expect(load).toHaveBeenCalledWith([1, 2]);
     expect((await store.activeSession('strokes'))!).toMatchObject({ id: before.id, position: 1 });
     load.mockRestore();
   });
@@ -166,9 +185,8 @@ it('teaches nothing new from a list when the rest of the plan already fills tomo
 }, 30_000);
 
 it('keeps free writing free through a backup and a restore', async () => {
-  characterStore.selectLevels([]);
   listOf('八', '爱');
-  const store = await open();
+  const store = await open({ settings: { ...DEFAULT_SESSION_SETTINGS, newPerDay: { ...DEFAULT_SESSION_SETTINGS.newPerDay, 'character-writing': 0 } } });
   await draw(await write(store));
   expect(store.events()).toHaveLength(6);
   const parsed = parseUserBackup(serializeBackup(await store.exportBackup()));

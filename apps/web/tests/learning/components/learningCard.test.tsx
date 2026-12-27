@@ -287,7 +287,7 @@ describe('multiple choice', () => {
     expect(actions.answer).toHaveBeenNthCalledWith(1, { optionId: wrong.id });
     setView({ ...current(), actions: [optionAnswer(wrong.id, 'incorrect')] });
     expect(within(group).getByRole('button', { name: `${wrong.text}, incorrecta` })).toBeDisabled();
-    expect(screen.getByText('Esa no. Prueba otra vez.')).toBeTruthy();
+    expect(screen.getByText('Prueba con otra opción.')).toBeTruthy();
 
     fireEvent.click(within(group).getByRole('button', { name: right.text }));
     expect(actions.answer).toHaveBeenNthCalledWith(2, { optionId: right.id });
@@ -403,7 +403,7 @@ describe('typed answers', () => {
     const selection = pinyinCard();
     const { unmount } = mount(answeredView(selection, 'ni2 hao4', 'incorrect'));
     const diagnosis = screen.getByLabelText('Qué ha fallado');
-    expect(diagnosis.textContent).toContain('Las sílabas están bien. Fallan los tonos.');
+    expect(diagnosis.textContent).toContain('Las sílabas están bien. Revisa los tonos.');
     expect(diagnosis.textContent).toContain('En hǎo escribiste tono 4 y lleva tono 3.');
     // 你 before a third tone may be said with the second: that tone is right.
     expect(diagnosis.textContent).not.toContain('En nǐ');

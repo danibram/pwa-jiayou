@@ -114,7 +114,7 @@ describe('the word review page over the learning store', () => {
     expect(summary).toHaveTextContent('Mañana10 repasos');
     expect(screen.getByTestId('summary-new')).toHaveTextContent('10 de 10');
     expect(summary).toHaveTextContent('10 aciertos seguidos');
-    expect(summary).toHaveTextContent('1 día de práctica');
+    expect(summary).not.toHaveTextContent(/días? de racha|día de práctica/);
     expect(second.newBudget().left).toBe(0);
     const events = second.events();
     expect(events.filter((event) => event.type === 'exposure')).toHaveLength(10);

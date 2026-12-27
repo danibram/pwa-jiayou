@@ -63,8 +63,8 @@ export type Tree = ReturnType<typeof treeProgress>;
 
 export function nextChange(tree: Tree) {
   if (tree.stage === null)
-    return 'Mira la primera palabra de este nivel para descubrir la semilla.';
-  if (!tree.stage) return 'Escribe un carácter de memoria para que brote la semilla.';
+    return 'La semilla aparece con la primera palabra de este nivel.';
+  if (!tree.stage) return 'La semilla brota cuando escribes un carácter de memoria.';
   if (!tree.next) return 'Has escrito de memoria todos los caracteres de este nivel.';
   const n = Math.min(tree.next, tree.nextNeedles);
   const change = n === tree.next ? changes[tree.stage] : 'brotarán agujas doradas';

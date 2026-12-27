@@ -14,6 +14,7 @@ import type {
   LearningEvent,
   SchedulerState,
   SessionMode,
+  SessionScope,
   SessionState,
   StoredSchedulerConfig,
 } from '@jiayou/learning/types';
@@ -28,6 +29,7 @@ import type {
   LearningChangedMessage,
   LearningRepository,
   LearningRepositoryOptions,
+  SessionSlot,
   SyncCheckpoint,
   LocksLike,
   VoidEvent,
@@ -85,9 +87,14 @@ const assertState = (state: SchedulerState, itemId: ItemId): void => {
   }
 };
 
+function sessionSlot(mode: SessionMode, scope?: SessionScope): SessionSlot {
+  if (mode === 'strokes' && scope?.kind === 'item') return 'strokes:item';
+  if (mode === 'strokes' && scope?.kind === 'topics') return 'strokes:topics';
+  return mode;
+}
+
 /**
- * Keeps one session per mode: writing one drops every other session of its mode, so pausing Hoy and
- * opening Trazos leaves both. The store holds a handful of rows, so a scan beats an index.
+ * Each slot keeps one draft. Deriving it from existing fields also works for older databases.
  *
  * A write never moves a stored session back unless `rewind` says so (undo does): a tab that has not
  * yet heard of another tab's answer must not put the session back on the card already answered.
@@ -97,14 +104,17 @@ const putSession = async (tx: IDBTransaction, session: SessionState, rewind = fa
   const stored = (await request(store.getAll())) as SessionState[];
   const same = stored.find((other) => other.id === session.id);
   if (same && !rewind && same.position > session.position) return;
-  for (const other of stored) if (other.mode === session.mode && other.id !== session.id) store.delete(other.id);
+  const slot = sessionSlot(session.mode, session.scope);
+  for (const other of stored) {
+    if (other.id !== session.id && sessionSlot(other.mode, other.scope) === slot) store.delete(other.id);
+  }
   store.put(session);
 };
 
-/** The active session of each mode. */
-const activeByMode = (sessions: readonly SessionState[]): Map<SessionMode, SessionState> => {
-  const out = new Map<SessionMode, SessionState>();
-  for (const session of sessions) if (session.status === 'active') out.set(session.mode, session);
+/** The active session in each slot. */
+const activeBySlot = (sessions: readonly SessionState[]): Map<SessionSlot, SessionState> => {
+  const out = new Map<SessionSlot, SessionState>();
+  for (const session of sessions) if (session.status === 'active') out.set(sessionSlot(session.mode, session.scope), session);
   return out;
 };
 
@@ -291,7 +301,7 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
           return {
             deviceId,
             states: new Map(states.map((state) => [state.itemId, state])),
-            sessions: activeByMode(sessions),
+            sessions: activeBySlot(sessions),
             configs,
           };
         }),
@@ -300,11 +310,14 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
 
     rebuild,
 
-    loadSession(mode) {
+    loadSession(mode, scope) {
       return read(() =>
         transaction(database(), [STORES.sessions], 'readonly', async (tx) => {
           const sessions = (await request(tx.objectStore(STORES.sessions).getAll())) as SessionState[];
-          return activeByMode(sessions).get(mode) ?? null;
+          const active = activeBySlot(sessions);
+          const exact = active.get(sessionSlot(mode, scope));
+          if (exact || scope || mode !== 'strokes') return exact ?? null;
+          return active.get('strokes:topics') ?? active.get('strokes:item') ?? null;
         }),
       );
     },

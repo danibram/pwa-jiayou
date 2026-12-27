@@ -7,6 +7,7 @@ import type {
   LocalDay,
   SchedulerState,
   SessionMode,
+  SessionScope,
   SessionState,
   StoredSchedulerConfig,
   Timestamp,
@@ -30,7 +31,7 @@ export type NextState = SchedulerState | null | ((current: SchedulerState | null
 export interface CommitAnswerInput {
   event: PendingEvent;
   nextState: NextState;
-  /** The session with its position moved past this answer. Replaces the stored session of its mode. Omit when no session is open. */
+  /** The session with its position moved past this answer. Replaces the draft in its slot. Omit when no session is open. */
   session?: SessionState | null;
   /**
    * The item's state the event was decided on (null for an item without one). When given, the write
@@ -63,11 +64,13 @@ export interface VoidOptions {
   sessionMode?: SessionMode;
 }
 
+export type SessionSlot = SessionMode | 'strokes:item' | 'strokes:topics';
+
 export interface LoadedLearningData {
   deviceId: string;
   states: ReadonlyMap<ItemId, SchedulerState>;
-  /** The `status: 'active'` session of each mode. A mode keeps at most one stored session. */
-  sessions: ReadonlyMap<SessionMode, SessionState>;
+  /** Writing keeps separate drafts for the general round, a group and an individual character. */
+  sessions: ReadonlyMap<SessionSlot, SessionState>;
   configs: readonly StoredSchedulerConfig[];
 }
 
@@ -149,8 +152,8 @@ export interface LearningRepository {
   loadAll(): Promise<LoadedLearningData>;
   /** An item's state from these events alone, with the configs they cite. Writes nothing. */
   rebuild(events: readonly LearningEvent[], itemId: ItemId): SchedulerState;
-  /** The active session of `mode`, or null. */
-  loadSession(mode: SessionMode): Promise<SessionState | null>;
+  /** The active draft for this scope. Without a scope, prefer the general round. */
+  loadSession(mode: SessionMode, scope?: SessionScope): Promise<SessionState | null>;
   /** Events matching one index, in replay order. All events without a query. */
   listEvents(query?: EventQuery): Promise<LearningEvent[]>;
   /**

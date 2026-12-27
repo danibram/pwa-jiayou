@@ -10,9 +10,10 @@ export type StrokeFocus =
 /** A writing session for characters the learner recently missed. */
 export const WEAK_CHARACTERS = 'te-cuestan';
 
-/** The two parts of the Temas index. The HSK levels are on the river. */
-export type ExplorerPane = 'temas' | 'listas';
-const isPane = (value: unknown): value is ExplorerPane => value === 'temas' || value === 'listas';
+/** The Temas index keeps the selected tab in browser history. */
+const explorerPanes = ['temas', 'listas', 'hsk'] as const;
+export type ExplorerPane = typeof explorerPanes[number];
+const isPane = (value: unknown): value is ExplorerPane => explorerPanes.some(pane => pane === value);
 
 /** The parts of Opciones with a page of their own. */
 export type OptionsSection = 'cuenta' | 'voz' | 'sin-internet' | 'copia';
@@ -47,13 +48,14 @@ export type VocabularyScreen = {
 
 export const characterFilters = ['all', 'ear', 'memory', 'mastered', 'weak'] as const;
 export type CharacterFilter = typeof characterFilters[number];
-export type CharacterScreen = { page: 'caracteres'; filter?: CharacterFilter; level?: HskLevel };
+export type CharacterPosition = { char: string; scroll: number };
+export type CharacterScreen = { position?: CharacterPosition; page: 'caracteres'; filter?: CharacterFilter; level?: HskLevel };
 
 export type Screen =
   /** With a water, the map looks closely at that HSK level. */
   | { page: 'home'; water?: HskLevel }
   | VocabularyScreen
-  | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
+  | { page: 'vocabulary-review'; resume: boolean; practiceId?: string; brief?: true }
   | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
   | { page: 'opciones'; section?: OptionsSection }
@@ -64,7 +66,7 @@ export type HomeTarget =
   | { page: 'home'; water: HskLevel }
   | Extract<Screen, { page: 'trazos' }>
   | VocabularyScreen
-  | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
+  | Extract<Screen, { page: 'vocabulary-review' }>
   | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
   | CharacterScreen
@@ -75,11 +77,12 @@ export const homeScreen = { page: 'home' } satisfies Screen;
 export const isFrontPage = (screen: Screen) => screen.page === 'home' && !screen.water;
 
 /** The bottom menu. */
-export type Section = 'hoy' | 'temas' | 'caracteres' | 'buscar';
+export type Section = 'hoy' | 'temas' | 'caracteres' | 'buscar' | 'progreso';
 
 /** The section a screen is the front page of. Words, topics, sessions and settings have none and hide the menu. */
 export const sectionOf = (screen: Screen): Section | undefined => {
   if (isFrontPage(screen)) return 'hoy';
+  if (screen.page === 'progreso' && !screen.figures) return 'progreso';
   if (screen.page === 'caracteres') return 'caracteres';
   if (screen.page !== 'vocabulario' || screen.wordId) return undefined;
   const browse = screen.browse ?? initialBrowse(screen.topic);
@@ -120,7 +123,11 @@ export const parseScreen = (value: unknown): Screen | undefined => {
   if (value.page === 'opciones') return { page: 'opciones', ...(isOptionsSection(value.section) ? { section: value.section } : {}) };
   if (value.page === 'caracteres') {
     const filter = value.weak === true ? 'weak' : characterFilters.find(key => key === value.filter);
-    return { page: 'caracteres', ...(filter && { filter }), ...(isHskLevel(value.level) && { level: value.level }) };
+    const pos = value.position;
+    const position = isRecord(pos) && typeof pos.char === 'string' && [...pos.char].length === 1 &&
+      typeof pos.scroll === 'number' && Number.isFinite(pos.scroll) && pos.scroll >= 0
+      ? { char: pos.char, scroll: pos.scroll } : undefined;
+    return { page: 'caracteres', ...(position && { position }), ...(filter && { filter }), ...(isHskLevel(value.level) && { level: value.level }) };
   }
   if (value.page === 'vocabulario') {
     const screen: VocabularyScreen = { page: 'vocabulario', topic: value.topic === true };
@@ -145,7 +152,10 @@ export const parseScreen = (value: unknown): Screen | undefined => {
     }
     return screen;
   }
-  if (value.page === 'vocabulary-review') return { page: 'vocabulary-review', resume: true, ...(typeof value.practiceId === 'string' ? { practiceId: value.practiceId } : {}) };
+  if (value.page === 'vocabulary-review') return {
+    page: 'vocabulary-review', resume: true,
+    ...(typeof value.practiceId === 'string' ? { practiceId: value.practiceId } : value.brief === true ? { brief: true } : {}),
+  };
   if (value.page === 'trazos') {
     if (!isRecord(value.from) || value.from.page === 'trazos') return undefined;
     const from = parseScreen(value.from);

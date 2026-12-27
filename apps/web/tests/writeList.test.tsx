@@ -126,8 +126,9 @@ describe('writing a list', { timeout: 30_000 }, () => {
     }
   });
 
-  it('writes characters of levels nobody studies, without allowance or reviews', async () => {
-    characterStore.selectLevels([]);
+  it('keeps writing a list as free practice when the daily writing allowance is zero', async () => {
+    store.close();
+    store = testLearningStore({ settings: { ...DEFAULT_SESSION_SETTINGS, newPerDay: { ...DEFAULT_SESSION_SETTINGS.newPerDay, 'character-writing': 0 } } });
     const { study } = groupCharacters(LESSON);
     await store.init();
     const left = store.newBudget('strokes', 'character-writing').left;
@@ -151,7 +152,8 @@ describe('writing a list', { timeout: 30_000 }, () => {
     expect(screen.getByRole('button', { name: 'Escribir otra ronda' })).toBeTruthy();
   });
 
-  it('teaches the characters of the plan and goes on once the allowance is spent', async () => {
+  it('schedules writing reviews without selecting levels and goes on once the allowance is spent', async () => {
+    characterStore.selectLevels([]);
     store.close();
     store = testLearningStore({ settings: { ...DEFAULT_SESSION_SETTINGS, newPerDay: { ...DEFAULT_SESSION_SETTINGS.newPerDay, 'character-writing': 2 } } });
     await store.init();
@@ -180,9 +182,11 @@ it('opens the book as a folder: lessons first, each with its two exercises, and 
   fireEvent.click(await screen.findByRole('button', { name: /^Lección 1\. Hola, 10 palabras/ }));
   expect(browse().topic).toBe(LESSON);
   expect(screen.queryByRole('button', { name: /^Lección/ })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: /^Practicar palabras/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Practicar 10 palabras/ }));
   expect(practice).toHaveBeenCalledWith(`topic:${LESSON}`);
-  fireEvent.click(screen.getByRole('button', { name: /^Escribir caracteres/ }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Caracteres' }));
+  expect(screen.queryByRole('button', { name: /^Practicar 10 palabras/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Practicar trazos' }));
   expect(write).toHaveBeenCalledWith(LESSON);
   expect(readRecentGroups()).toEqual([LESSON]);
   fireEvent.click(screen.getByRole('button', { name: 'Volver' }));

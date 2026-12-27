@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, type JSX } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show, type JSX } from 'solid-js';
 import { glossHead, mainMeaning } from '@jiayou/chinese';
 import { characterStore } from '../stores/characterStore';
 import { type characterSkills, writingState, type WritingState } from '../utils/characterProgress';
@@ -7,6 +7,7 @@ import { useLearningStore } from './LearningStoreContext';
 import Pinyin from './Pinyin';
 import SpeakButton from './SpeakButton';
 import Icon from './Icon';
+import type { CharacterPosition } from '../screen';
 
 export interface CharacterGroup {
   title?: string;
@@ -15,6 +16,8 @@ export interface CharacterGroup {
 
 interface Props {
   groups: readonly CharacterGroup[];
+  position?: CharacterPosition;
+  onRemember?: (position: CharacterPosition) => void;
   skills?: ReturnType<typeof characterSkills>;
   /** Writes one character on its own. */
   onWrite: (char: string) => void;
@@ -36,17 +39,45 @@ const lookOf = (state: WritingState) => STATES.find(look => look.state === state
 /** Characters as tiles coloured by how the learner writes them. Tapping one says what it means and offers to write it. */
 export default function CharacterGrid(props: Props) {
   const store = useLearningStore();
-  const [picked, setPicked] = createSignal<string>();
+  const saved = props.position;
+  const [picked, setPicked] = createSignal(saved?.char);
   const all = createMemo(() => props.groups.flatMap(group => group.characters));
   createEffect(on(all, chars => { if (!chars.includes(picked() ?? '')) setPicked(undefined); }, { defer: true }));
-  const [limit, setLimit] = createSignal(1);
+  let frame!: HTMLDivElement;
   let scroll!: HTMLDivElement;
+  const pages = createMemo(() => props.groups.flatMap(group => {
+    const size = props.skills ? 200 : Math.max(1, group.characters.length);
+    return Array.from({ length: Math.ceil(group.characters.length / size) }, (_, index) => ({
+      title: index === 0 ? group.title : undefined,
+      total: group.characters.length,
+      characters: group.characters.slice(index * size, (index + 1) * size),
+    }));
+  }));
+  const savedIndex = saved ? pages().findIndex(page => page.characters.includes(saved.char)) : -1;
+  const [limit, setLimit] = createSignal(Math.max(1, savedIndex + 1));
+  const viewport = () => getComputedStyle(scroll).overflowY === 'visible' ? frame : scroll;
   createEffect(on(() => props.groups, () => {
     setLimit(1);
-    scroll.scrollTop = 0;
+    viewport().scrollTop = 0;
   }, { defer: true }));
-  const shown = createMemo(() => props.skills && all().length > 350 ? props.groups.slice(0, limit()) : props.groups);
-  const next = () => props.groups[shown().length];
+  const remember = (char: string) => props.onRemember?.({ char, scroll: viewport().scrollTop });
+  onMount(() => {
+    if (!saved) return;
+    if (savedIndex < 0) return setPicked(undefined);
+    const id = requestAnimationFrame(() => {
+      const area = viewport();
+      area.scrollTop = saved.scroll;
+      const button = scroll.querySelector<HTMLButtonElement>('button[aria-pressed=true]');
+      if (!button) return;
+      button.focus({ preventScroll: true });
+      const tile = button.getBoundingClientRect();
+      const bounds = area.getBoundingClientRect();
+      if (tile.top < bounds.top || tile.bottom > bounds.bottom) button.scrollIntoView?.({ block: 'nearest' });
+    });
+    onCleanup(() => cancelAnimationFrame(id));
+  });
+  const shown = createMemo(() => props.skills && all().length > 350 ? pages().slice(0, limit()) : pages());
+  const next = () => pages()[shown().length];
   const loadMore = () => setLimit(n => n + 1);
   const revealOnScroll = (button: HTMLButtonElement) => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -69,7 +100,7 @@ export default function CharacterGrid(props: Props) {
   const meaning = (char: string) => { const row = known(char); return row ? glossHead(mainMeaning(row)) : ''; };
 
   return (
-    <div class="flex min-h-0 flex-1 flex-col [@media(max-height:480px)]:-mx-4 [@media(max-height:480px)]:block [@media(max-height:480px)]:overflow-y-auto [@media(max-height:480px)]:px-4">
+    <div ref={frame} class="flex min-h-0 flex-1 flex-col [@media(max-height:480px)]:-mx-4 [@media(max-height:480px)]:block [@media(max-height:480px)]:overflow-y-auto [@media(max-height:480px)]:px-4">
       <Show when={!props.skills}>
         <ul class="flex shrink-0 flex-wrap gap-x-4 gap-y-1 py-2 text-xs text-ink-soft [@media(max-height:480px)]:sr-only" aria-label="Cómo los escribes">
           <For each={STATES.filter(look => count(look.state) > 0)}>{look => (
@@ -87,7 +118,7 @@ export default function CharacterGrid(props: Props) {
               <Show when={group.title && (!props.skills || props.groups.length > 1)}>
                 <h2 class="mb-2 mt-3 flex items-baseline justify-between text-sm font-semibold">
                   {group.title}
-                  <span class="text-xs font-normal tabular-nums text-ink-soft">{props.skills ? group.characters.length : `${started(group)} de ${group.characters.length} empezados`}</span>
+                  <span class="text-xs font-normal tabular-nums text-ink-soft">{props.skills ? group.total : `${started(group)} de ${group.characters.length} empezados`}</span>
                 </h2>
               </Show>
               <ul class="grid grid-cols-[repeat(auto-fill,minmax(3.1rem,1fr))] gap-1.5 p-1">
@@ -118,7 +149,7 @@ export default function CharacterGrid(props: Props) {
             </section>
           )}</For>
           <Show when={next()} keyed>{group => (
-            <button type="button" ref={revealOnScroll} class="btn-quiet min-h-11 w-full" onClick={loadMore}>Ver {group.title}</button>
+            <button type="button" ref={revealOnScroll} class="btn-quiet min-h-11 w-full" onClick={loadMore}>{group.title ? 'Ver ' + group.title : 'Ver más caracteres'}</button>
           )}</Show>
           <Show when={props.note}><p class="mt-3 text-sm text-ink-soft">{props.note}</p></Show>
         </Show>
@@ -137,9 +168,9 @@ export default function CharacterGrid(props: Props) {
               <p class="mt-0.5 text-xs leading-tight text-ink-soft">{writingDetail(char())}</p>
             </div>
             <div class="flex shrink-0 flex-col gap-1.5">
-              <button type="button" class="btn-quiet h-11 px-3 text-sm" onClick={() => props.onWrite(char())}>Escribir este</button>
+              <button type="button" class="btn-quiet h-11 px-3 text-sm" onClick={() => { remember(char()); props.onWrite(char()); }}>Escribir este</button>
               <Show when={props.onOpen && known(char())}>
-                <button type="button" class="btn-ghost h-11 px-3 text-sm" onClick={() => props.onOpen!(char())}>Ver ficha</button>
+                <button type="button" class="btn-ghost h-11 px-3 text-sm" onClick={() => { remember(char()); props.onOpen!(char()); }}>Ver ficha</button>
               </Show>
             </div>
           </div>

@@ -1,6 +1,7 @@
-import { render, screen } from '@solidjs/testing-library';
+import { screen } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Trazos from '../src/pages/Trazos';
+import { renderWithStore } from './fixtures/learningStore';
 
 vi.mock('../src/data/vocabulary/extra.json', async () => ({ default: (await import('./fixtures/extraWords')).extraWords }));
 vi.mock('../src/components/StrokeCanvas', () => ({ default: (props: { char: string }) => <div data-testid="canvas">{props.char}</div> }));
@@ -10,15 +11,17 @@ afterEach(() => {
 });
 
 describe('strokes outside the studied deck', () => {
-  it('opens a character outside HSK with its own dictionary example', () => {
-    render(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />);
-    expect(screen.getByTestId('canvas')).toHaveTextContent('喱');
-    expect(screen.getByText('Curry')).toBeTruthy();
+  it('opens a character outside HSK with its own dictionary example', async () => {
+    const { store } = renderWithStore(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />);
+    expect(await screen.findByTestId('canvas')).toHaveTextContent('喱');
+    expect(screen.getByText(/curry/i)).toBeTruthy();
+    store.close();
     expect(screen.queryByText('No hay caracteres en este nivel.')).toBeNull();
   });
 
-  it('opens an HSK character from a level that is not being studied', () => {
-    render(() => <Trazos focus={{ kind: 'character', char: '咖' }} onBack={() => {}} />);
-    expect(screen.getByTestId('canvas')).toHaveTextContent('咖');
+  it('opens an HSK character from a level that is not being studied', async () => {
+    const { store } = renderWithStore(() => <Trazos focus={{ kind: 'character', char: '咖' }} onBack={() => {}} />);
+    expect(await screen.findByTestId('canvas')).toHaveTextContent('咖');
+    store.close();
   });
 });

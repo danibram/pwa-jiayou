@@ -49,7 +49,7 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
     learningSettings.update({ todayNewPerDay: 0 });
     day = 2;
     const second = open();
-    await click('Repasar, 5 repasos');
+    await click('Repasar palabras, 5 repasos');
     await finish();
     expect(score().getByText('5 de 5 repasos')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Niebla que se abre' })).toHaveTextContent(/HSK 1: 5 palabras recordadas más, 5 de \d+/);
@@ -60,7 +60,7 @@ it('resumes Hoy, reviews on day two and reports both weeks from the same history
 
     day = 14;
     open();
-    await click('Repasar, 5 repasos');
+    await click('Repasar palabras, 5 repasos');
     await finish();
     expect(screen.queryByRole('region', { name: 'Niebla que se abre' })).toBeNull();
     const result = score().getByText('5 de 5 repasos');

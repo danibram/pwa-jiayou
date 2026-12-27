@@ -1,6 +1,6 @@
 import { For, onMount, Show } from 'solid-js';
 import type { RiverStart } from '../../utils/riverStart';
-import { roundLine } from '../../utils/studyRound';
+import { remainingWords, roundLine } from '../../utils/studyRound';
 import Icon from '../Icon';
 import { TopicBar } from '../TopicProgress';
 import type { RiverLevel } from './RiverMap';
@@ -32,7 +32,15 @@ export default function LevelPanel(props: {
   };
   const started = () => mist().met > 0;
   const action = () => props.start.kind === 'halfway' ? 'Seguir donde lo dejaste' : started() ? 'Seguir' : 'Empezar';
-  const detail = () => 'round' in props.start ? roundLine(props.start.round, props.start.kind === 'today' ? props.start.due : undefined) : '';
+  const detail = () => {
+    const start = props.start;
+    if (start.kind === 'halfway') {
+      const fresh = start.round.fresh;
+      const count = remainingWords(start.left);
+      return count[0].toUpperCase() + count.slice(1) + (fresh ? ` · ${fresh} ${fresh === 1 ? 'nueva' : 'nuevas'}` : '');
+    }
+    return 'round' in start ? roundLine(start.round, start.kind === 'today' ? start.due : undefined) : '';
+  };
   return (
     <section class="animate-rise text-center [animation-delay:180ms]" aria-labelledby="level-title">
       <h2 id="level-title" ref={title} tabindex="-1" class="flex outline-none items-center justify-center gap-2.5 font-display text-[1.75rem] leading-none">

@@ -1,133 +1,158 @@
-import { Component, For, Show, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import { itemKind } from '@jiayou/learning/items';
 import type { Streak } from '@jiayou/learning/progress';
+import { addLocalDays, liveEvents } from '@jiayou/learning/scheduler';
+import type { ItemId, LearningEvent, LocalDay } from '@jiayou/learning/types';
+import Icon from './Icon';
 
 interface ActivityCalendarProps {
-  /** Answers and first looks per local day, "2026-11-01" → 34. Only whether a day has any is shown. */
   activity: Record<string, number>;
-  /** Marks the days a freeze covered and says how many are left. */
+  events: readonly LearningEvent[];
   streak?: Streak;
-  /** Today's date, injectable for tests. */
-  today?: Date;
+  today: LocalDay;
+  headingId?: string;
 }
 
-/** The most weeks shown once there is that much history. */
-const MAX_WEEKS = 7;
-const DAY_MS = 86_400_000;
 const LETTERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const monthLabel = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayLabel = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dateOf = (day: LocalDay) => new Date(day + 'T12:00:00Z');
+const mondayOffset = (day: LocalDay) => (dateOf(day).getUTCDay() + 6) % 7;
+const days = (n: number) => n === 1 ? '1 día' : `${n} días`;
+const monthStart = (day: LocalDay) => addLocalDays(day, 1 - dateOf(day).getUTCDate());
 
-const key = (date: Date) => date.toLocaleDateString('sv-SE');
-
-/** Monday-based weekday, 0 for Monday. */
-const weekday = (date: Date) => (date.getDay() + 6) % 7;
-
-/** Four jade steps: none, a little, a session, a big day. */
-const level = (count: number) => (count === 0 ? 0 : count < 10 ? 1 : count < 30 ? 2 : 3);
-const TINT = ['bg-line/40', 'bg-jade/30', 'bg-jade/60', 'bg-jade'];
-
-interface Day {
-  day: string;
-  count: number;
-  future: boolean;
-  today: boolean;
-  /** Missed, but a freeze kept the streak. */
-  saved: boolean;
-  date: Date;
+/** One mark per practice day. Repeating an item never makes its mark larger. */
+function monthPractice(events: readonly LearningEvent[], first: LocalDay, end: LocalDay) {
+  const items = new Map<LocalDay, Set<ItemId>>();
+  for (const event of liveEvents(events)) {
+    if (event.localDay < first || event.localDay >= end) continue;
+    const set = items.get(event.localDay) ?? new Set<ItemId>();
+    set.add(event.itemId);
+    items.set(event.localDay, set);
+  }
+  return items;
 }
 
-/**
- * Up to seven weeks of practice, one row per week, so a streak is something you can see.
- * It starts at the week of the first practised day, so day one shows a single row and not six empty ones.
- */
-const ActivityCalendar: Component<ActivityCalendarProps> = (props) => {
-  const now = () => props.today ?? new Date();
-  const weeks = createMemo(() => {
-    const today = now();
-    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - weekday(today));
-    const first = Object.keys(props.activity).filter((day) => props.activity[day] > 0).sort()[0];
-    const firstDate = first ? new Date(`${first}T12:00:00`) : today;
-    const back = Math.max(0, Math.ceil((monday.getTime() - firstDate.getTime()) / (7 * DAY_MS)));
-    const count = Math.min(MAX_WEEKS, back + 1);
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - (count - 1) * 7);
-    const days: Day[] = Array.from({ length: count * 7 }, (_, i) => {
-      const date = new Date(start.getTime() + i * DAY_MS + 12 * 3_600_000);
-      const day = key(date);
-      return { day, date, count: props.activity[day] ?? 0, future: date.getTime() > today.getTime() + DAY_MS / 2, today: day === key(today), saved: !!props.streak?.saved.some((other) => other === day) };
-    });
-    return Array.from({ length: count }, (_, w) => days.slice(w * 7, w * 7 + 7));
+export default function ActivityCalendar(props: ActivityCalendarProps) {
+  const [view, setView] = createSignal<LocalDay>();
+  const [picked, setPicked] = createSignal<LocalDay>();
+  const current = () => monthStart(props.today);
+  const first = createMemo(() => view() ?? current());
+  const end = createMemo(() => monthStart(addLocalDays(first(), 31)));
+  const active = createMemo(() => Object.keys(props.activity).filter(day => day <= props.today && props.activity[day] > 0).sort());
+  const month = createMemo(() => {
+    const n = dateOf(addLocalDays(end(), -1)).getUTCDate();
+    return Array.from({ length: n }, (_, i) => addLocalDays(first(), i));
   });
-  const current = () => weeks()[weeks().length - 1];
-  /** The month label sits on the first row and on any week where a month starts. */
-  const monthOf = (week: Day[], index: number) => {
-    const first = week.find((d) => d.date.getDate() === 1);
-    if (first) return MONTHS[first.date.getMonth()];
-    return index === 0 ? MONTHS[week[0].date.getMonth()] : '';
+  const marked = (day: LocalDay) => (props.activity[day] ?? 0) > 0 && day <= props.today;
+  const count = () => month().filter(marked).length;
+  const monthSummary = () => {
+    if (!count()) return first() === current() ? 'Tu próxima sesión aparecerá aquí' : 'Mes de descanso';
+    if (active().length === 1) return '1 día de práctica en total';
+    return days(count()) + ' de práctica';
   };
-  // Days, not answers: the log counts every answer and first look, retries included, while a
-  // session summary counts each word once, so a number here would not match the summary.
-  const activeDays = () => current().filter((d) => !d.future && d.count > 0).length;
-  const [picked, setPicked] = createSignal<Day | null>(null);
-  /** "domingo 2 nov: practicaste", read aloud for each day and shown under the grid when tapped. */
-  const describe = (d: Day) =>
-    `${d.today ? 'Hoy, ' : ''}${WEEKDAYS[d.date.getDay()]} ${d.date.getDate()} ${MONTHS[d.date.getMonth()]}: ${d.count > 0 ? 'practicaste' : d.saved ? 'un comodín guardó tu racha' : 'sin práctica'}`;
-  const freezesLeft = () => {
-    const left = props.streak?.freezes ?? 0;
-    return left === 0 ? 'No te quedan comodines.' : `Tienes ${left} ${left === 1 ? 'comodín' : 'comodines'}.`;
+  const week = createMemo(() => {
+    const monday = addLocalDays(props.today, -mondayOffset(props.today));
+    return active().filter(day => day >= monday).length;
+  });
+  const weekSummary = () => {
+    if (!week()) return 'Una ronda breve también cuenta.';
+    if (active().length === 1) return 'Tu primera marca en el calendario';
+    return 'Esta semana has practicado ' + days(week());
   };
-  const summary = () =>
-    activeDays() === 0 ? 'Esta semana aún no has practicado' : `Esta semana has practicado ${activeDays()} ${activeDays() === 1 ? 'día' : 'días'}`;
+  const practiceNote = () => {
+    if (marked(props.today) && active().length > 1 && !marked(addLocalDays(props.today, -1))) {
+      return 'Hoy has retomado la práctica después de un descanso.';
+    }
+    return active().length ? 'Toca un día para ver qué practicaste.' : 'Cada día que practiques dejará un círculo de tinta.';
+  };
+  const items = createMemo(() => monthPractice(props.events, first(), end()));
+  const saved = (day: LocalDay) => !marked(day) && props.streak?.saved.includes(day);
+  const detail = (day: LocalDay) => {
+    if (saved(day)) return 'Un comodín mantuvo tu racha.';
+    if (!marked(day)) return day === props.today ? 'Una ronda breve también cuenta.' : 'Día de descanso';
+    const ids = items().get(day);
+    if (!ids?.size) return 'Practicaste chino';
+    const chars = [...ids].filter(id => itemKind(id) === 'character-writing').length;
+    const words = ids.size - chars;
+    return [
+      words && (words === 1 ? '1 palabra' : words + ' palabras'),
+      chars && (chars === 1 ? '1 carácter' : chars + ' caracteres'),
+    ].filter(Boolean).join(' · ');
+  };
+  const dateLabel = (day: LocalDay) => (day === props.today ? 'Hoy, ' : '') + dayLabel.format(dateOf(day));
+  const move = (start?: LocalDay) => {
+    setPicked(undefined);
+    setView(start === current() ? undefined : start);
+  };
 
   return (
-    <section class="mt-4" aria-label={summary()}>
-      <h2 class="text-sm font-semibold text-ink">Tu práctica</h2>
-      <p class="mt-0.5 text-xs tabular-nums text-ink-soft">{summary()}</p>
-      <div class="mt-2.5 grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-x-1 text-[0.6875rem] leading-none text-ink-faint">
-        <span aria-hidden="true" />
-        <For each={LETTERS}>{(letter) => <span class="pb-0.5 text-center" aria-hidden="true">{letter}</span>}</For>
-        <For each={weeks()}>
-          {(week, index) => (
-            <>
-              <span class="flex h-6 items-center" aria-hidden="true">{monthOf(week, index())}</span>
-              <For each={week}>
-                {(d) => (
-                  <Show when={!d.future} fallback={<span class="flex h-6 items-center" aria-hidden="true"><span class="h-3 w-full rounded-[3px] border border-dashed border-line/60" /></span>}>
-                    {/* The visible cell stays small; the button around it is the tap target. */}
-                    <button
-                      type="button"
-                      class="flex h-6 items-center"
-                      aria-label={describe(d)}
-                      aria-pressed={picked()?.day === d.day}
-                      onClick={() => setPicked((p) => (p?.day === d.day ? null : d))}
-                    >
-                      <span
-                        class={`h-3 w-full rounded-[3px] ${d.saved ? 'border border-gold bg-gold/25' : TINT[level(d.count)]}`}
-                        classList={{ 'ring-2 ring-ink ring-offset-1 ring-offset-paper': d.today, 'outline outline-1 outline-ink/50': picked()?.day === d.day && !d.today }}
-                      />
-                    </button>
-                  </Show>
-                )}
-              </For>
-            </>
-          )}
-        </For>
-      </div>
-      <Show when={picked()}>
-        {(d) => <p class="mt-1.5 text-xs text-ink-soft first-letter:uppercase" role="status">{describe(d())}</p>}
-      </Show>
-      <Show when={!picked() && current().some((d) => d.today)}>
-        <div class="mt-1 grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-1 text-[0.6875rem] text-ink-soft" aria-hidden="true">
-          <span />
-          <For each={current()}>{(d) => <span class="text-center font-medium">{d.today ? 'hoy' : ''}</span>}</For>
+    <section class="mx-auto mt-4 max-w-md text-center" aria-label="Calendario de práctica">
+      <h2 id={props.headingId} class="eyebrow text-jade">Tu práctica</h2>
+      <div class="my-1 flex items-center justify-between">
+        <button class="btn-ghost h-11 w-11 shrink-0 rounded-full" aria-label="Mes anterior" type="button"
+          disabled={!active().length || active()[0] >= first()} onClick={() => move(monthStart(addLocalDays(first(), -1)))}>
+          <Icon name="prev" size={20} />
+        </button>
+        <div aria-live="polite">
+          <h3 class="font-display text-xl min-[360px]:text-2xl font-semibold first-letter:uppercase">{monthLabel.format(dateOf(first()))}</h3>
+          <p class="text-sm text-jade">{monthSummary()}</p>
         </div>
+        <button class="btn-ghost h-11 w-11 shrink-0 rounded-full" aria-label="Mes siguiente" type="button"
+          disabled={first() >= current()} onClick={() => move(end())}>
+          <Icon name="next" size={20} />
+        </button>
+      </div>
+      <div class="practice-month mt-4 grid grid-cols-7 items-center text-sm tabular-nums">
+        <For each={LETTERS}>{letter => <span class="mb-1 text-xs text-ink-soft" aria-hidden="true">{letter}</span>}</For>
+        <For each={month()}>{(day, i) => {
+          const start = () => i() === 0 ? mondayOffset(day) + 1 : undefined;
+          const size = () => 22 + Math.min(20, Math.sqrt(items().get(day)?.size ?? 1) * 4);
+          return (
+            <Show when={day <= props.today} fallback={
+              <span class="text-ink-faint opacity-55" style={{ 'grid-column-start': start() }}>{i() + 1}</span>
+            }>
+              <button type="button" class="practice-date" style={{ 'grid-column-start': start() }}
+                aria-label={dateLabel(day) + '. ' + detail(day)} aria-pressed={picked() === day}
+                aria-current={day === props.today ? 'date' : undefined}
+                onClick={() => setPicked(old => old === day ? undefined : day)}>
+                <Show when={marked(day)}>
+                  <span class="practice-ink" style={{ width: size() + 'px', transform: 'rotate(' + i() * 47 + 'deg)' }} />
+                </Show>
+                <span class="relative" classList={{ 'font-semibold': marked(day), 'text-gold-deep': saved(day) }}>{i() + 1}</span>
+                <Show when={saved(day)}><span class="absolute bottom-1 h-1 w-1 rounded-full bg-gold" /></Show>
+              </button>
+            </Show>
+          );
+        }}</For>
+      </div>
+      <div class="mt-3 flex min-h-16 flex-col justify-center border-y border-line/70 py-2 text-sm" role="status">
+        <Show when={picked()} fallback={
+          <Show when={first() === current()} fallback={
+            <button type="button" class="btn-ghost min-h-11 text-jade" onClick={() => move()}>Volver al mes actual</button>
+          }>
+            <p class="font-semibold">{weekSummary()}</p>
+            <p class="text-ink-soft">{practiceNote()}</p>
+          </Show>
+        }>{day => (
+          <>
+            <p class="font-semibold first-letter:uppercase">{dateLabel(day())}</p>
+            <p class="text-ink-soft">{detail(day())}</p>
+          </>
+        )}</Show>
+      </div>
+      <Show when={active().length}>
+        <Show when={active().length > 1 || !count()}>
+          <p class="mt-3 text-sm text-jade">{days(active().length)} de práctica en total</p>
+        </Show>
+        <p class="mt-2 text-balance text-xs leading-relaxed text-ink-soft">El círculo crece con cada palabra o carácter distinto que practicas ese día.</p>
       </Show>
       <Show when={props.streak && props.streak.days > 0}>
-        <p class="mt-2 text-xs leading-relaxed text-ink-soft">
-          {freezesLeft()} Un comodín guarda tu racha un día sin practicar. Ganas otro cada 7 días de práctica, hasta tener 2.
-        </p>
+        <details class="text-sm text-ink-soft">
+          <summary class="min-h-11 cursor-pointer py-3">{props.streak?.freezes === 1 ? '1 comodín disponible' : props.streak?.freezes + ' comodines disponibles'}</summary>
+          <p class="text-balance">El punto dorado señala un descanso en el que un comodín mantuvo tu racha. Recibes uno cada 7 días de práctica y puedes guardar hasta 2.</p>
+        </details>
       </Show>
     </section>
   );
-};
-
-export default ActivityCalendar;
+}

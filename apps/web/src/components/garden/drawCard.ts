@@ -76,10 +76,16 @@ function especie(
   ctx.restore();
 }
 
+export interface GardenTotals {
+  written: number;
+  words: number;
+}
+
 export function drawCard(
   tarjeta: HTMLCanvasElement,
   hojas: HTMLImageElement[],
   trees: readonly Tree[],
+  totals: GardenTotals,
   elegido: number,
   formato: number,
   name: string
@@ -97,8 +103,7 @@ export function drawCard(
   const alias = name.trim().replace(/\s+/gu, ' ');
   const titulo = alias ? 'El jardín de ' + alias : 'Mi jardín';
   const cuentas = trees.map((t) => t.written);
-  const palabras = trees.map((t) => t.mist.recalled);
-  const total = cuentas.reduce((a, b) => a + b, 0);
+  const total = totals.written;
   const items = cuentas.map((n, i) => {
     const paso = trees[i].stage;
     return {
@@ -122,7 +127,7 @@ export function drawCard(
       : semillas
         ? semillas + (semillas === 1 ? ' semilla' : ' semillas')
         : 'Por descubrir';
-  const palabrasTotal = palabras.reduce((a, b) => a + b, 0);
+  const palabrasTotal = totals.words;
   const floresTotal = items.reduce((s, item) => s + item.flores, 0);
   const vocab =
     palabrasTotal + (palabrasTotal === 1 ? ' palabra recordada' : ' palabras recordadas');

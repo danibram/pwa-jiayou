@@ -60,7 +60,6 @@ export interface SessionSummaryProps {
   /** "Ya la sé" claims in the session, shown apart from the lessons. */
   alreadyKnown?: number;
   bestStreak?: number;
-  days?: number;
   /** What Hoy will hold tomorrow if nothing more is studied today. */
   dueTomorrow: number;
   /** The soonest due time among the session's items, or null when none has a rating yet. */
@@ -257,19 +256,10 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
             <p class="mx-auto mt-2 max-w-[18rem] text-[0.9375rem] leading-snug text-ink-soft">{subtitle()}</p>
           </div>
 
-          <Show when={answered() > 0 || lessons() > 0}>
-            <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm font-medium">
-              <Show when={props.bestStreak && props.bestStreak > 1}>
-                <span class="study-reward inline-flex items-center gap-1 rounded-full bg-jade-soft px-3 py-1 text-jade">
-                  <Icon name="check" size={16} />{props.bestStreak} aciertos seguidos
-                </span>
-              </Show>
-              <Show when={props.days}>{(days) => (
-                <span class="study-reward inline-flex items-center gap-1 rounded-full bg-gold/15 px-3 py-1 text-gold-deep">
-                  <Icon name="flame" size={16} />{days() === 1 ? '1 día de práctica' : `${days()} días de racha`}
-                </span>
-              )}</Show>
-            </div>
+          <Show when={props.bestStreak && props.bestStreak > 1}>
+            <p class="mt-3 flex items-center justify-center gap-1 text-sm font-medium text-jade">
+              <Icon name="check" size={16} />{props.bestStreak} aciertos seguidos
+            </p>
           </Show>
           <Show when={props.mist?.length}><MistOpening lifts={props.mist!} /></Show>
           <Show when={props.group}>{(group) => (

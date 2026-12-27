@@ -66,7 +66,7 @@ describe('typing pinyin in a word session', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled());
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('«bá ba»')).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('No has acertado');
+    expect(screen.getByRole('status').textContent).toContain('Para repasar');
 
     const event = store.events().filter((candidate) => candidate.itemId === item).at(-1)!;
     expect(event.type).toBe('practice');

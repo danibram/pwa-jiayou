@@ -25,8 +25,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** The level filter changes only this view and the group the practice button opens. */
 export default function Caracteres(props: Props) {
   const store = useLearningStore();
-  const filter = () => props.browse.filter ?? 'all';
-  const level = () => props.browse.level;
+  const filter = createMemo(() => props.browse.filter ?? 'all');
+  const level = createMemo(() => props.browse.level);
   const levels = createMemo(() => {
     const current = level();
     return current ? [current] : catalogLevels.map(row => row.level);
@@ -71,6 +71,11 @@ export default function Caracteres(props: Props) {
     if (level()) return { kind: 'group', key: `level-${level()}` };
     return { kind: 'level' };
   };
+  const action = () => {
+    if (level() || filter() === 'weak') return 'Practicar trazos';
+    if (paused()) return 'Continuar trazos';
+    return plan()?.scheduled ? 'Repasar trazos' : 'Practicar trazos';
+  };
   const detail = () => {
     if (filter() === 'weak') {
       if (level() || !counts().weak) return '';
@@ -86,7 +91,7 @@ export default function Caracteres(props: Props) {
   return (
     <div class="screen">
       <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <h1 class="font-display text-2xl font-semibold leading-tight">Caracteres</h1>
+        <h1 class="font-display text-2xl font-semibold leading-tight">Trazos</h1>
         <select class="h-11 max-w-full rounded-tile border border-line bg-surface px-2 text-sm" aria-label="Nivel de caracteres"
           value={level() ?? ''}
           onChange={event => {
@@ -97,12 +102,13 @@ export default function Caracteres(props: Props) {
           <For each={catalogLevels}>{row => <option value={row.level}>HSK {row.level}</option>}</For>
         </select>
       </div>
-      <CharacterProgress counts={counts()} filter={filter()} onChange={filter => props.onBrowse({ ...props.browse, filter })} />
+      <CharacterProgress counts={counts()} filter={filter()} onChange={filter => props.onBrowse({ page: 'caracteres', level: level(), filter })} />
       <Show when={characters.loading}><p role="status">Cargando caracteres…</p></Show>
       <Show when={!characters.loading && characters.latest === false}>
         <button type="button" class="btn-quiet h-11" onClick={() => void refetch()}>Faltan caracteres. Reintentar</button>
       </Show>
-      <CharacterGrid groups={shown()} skills={skills()} onWrite={props.onWriteOne} onOpen={open} empty={
+      <CharacterGrid groups={shown()} skills={skills()} position={props.browse.position}
+        onRemember={position => props.onBrowse({ ...props.browse, position })} onWrite={props.onWriteOne} onOpen={open} empty={
         <p class="mt-8 text-center text-sm leading-relaxed text-ink-soft">
           Todavía no hay caracteres en este grupo.
         </p>
@@ -114,7 +120,7 @@ export default function Caracteres(props: Props) {
           </Show>
         }>
           <button type="button" class="btn-ink mt-2 h-16 shrink-0 flex-col gap-0.5 [@media(max-height:480px)]:h-12" onClick={() => props.onWrite(sessionFocus())}>
-            <span class="leading-tight">Practicar trazos</span>
+            <span class="leading-tight">{action()}</span>
             <span class="font-sans text-xs leading-tight tabular-nums opacity-85">{detail()}</span>
           </button>
         </Show>

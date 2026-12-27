@@ -1,10 +1,10 @@
 import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import type { Tree } from '../../utils/garden';
 import Drawer from '../Drawer';
-import { animales, backgrounds, dibujarRio, drawCard } from './drawCard';
+import { type GardenTotals, animales, backgrounds, dibujarRio, drawCard } from './drawCard';
 import { fichaBotanica, loadSheet } from './drawTree';
 
-export default function GardenCard(props: { trees: readonly Tree[]; onClose: () => void }) {
+export default function GardenCard(props: { trees: readonly Tree[]; totals: GardenTotals; onClose: () => void }) {
   const [animal, setAnimal] = createSignal(4);
   const [layout, setLayout] = createSignal(0);
   const [alias, setAlias] = createSignal('');
@@ -21,7 +21,7 @@ export default function GardenCard(props: { trees: readonly Tree[]; onClose: () 
     })
     .catch(() => false);
   createEffect(() => {
-    const [sign, format, name, trees] = [animal(), layout(), alias(), props.trees] as const;
+    const [sign, format, name, trees, totals] = [animal(), layout(), alias(), props.trees, props.totals] as const;
     setError('');
     setFile(undefined);
     let stale = false;
@@ -37,7 +37,7 @@ export default function GardenCard(props: { trees: readonly Tree[]; onClose: () 
           )
         );
         if (stale) return;
-        drawCard(canvas, sheets, trees, sign, format, name);
+        drawCard(canvas, sheets, trees, totals, sign, format, name);
         canvas.toBlob((blob) => {
           if (stale) return;
           if (!blob) return failed();

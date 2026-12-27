@@ -34,6 +34,7 @@ import { hasUsedApp, loadInstalledPacks, readInstalledLevels, saveStudyMedia, wr
 import RiceGrid from './components/RiceGrid';
 import MistCurtain from './components/MistCurtain';
 import SectionMenu from './components/SectionMenu';
+import { vocabularyStore } from './stores/vocabularyStore';
 import { useLearningStore } from './components/LearningStoreContext';
 
 /**
@@ -164,6 +165,7 @@ const App: Component = () => {
     if (next === 'hoy') return isFrontPage(screen()) ? undefined : goHome();
     if (next === section()) return;
     if (next === 'caracteres') return openSection({ page: 'caracteres' });
+    if (next === 'progreso') return openSection({ page: 'progreso', level: vocabularyStore.studiedLevels()[0] });
     openSection({ page: 'vocabulario', topic: next === 'temas' });
   };
 
@@ -235,8 +237,7 @@ const App: Component = () => {
           <Show when={progressPage()?.figures} fallback={
             <GardenProgress level={progressPage()?.level ?? 1}
               onSelect={level => replace({ page: 'progreso', level })}
-              onFigures={() => push({ page: 'progreso', figures: true, level: progressPage()?.level })}
-              onBack={() => cameFrom('home') ? back(homeScreen) : goHome()} />
+              onFigures={() => push({ page: 'progreso', figures: true, level: progressPage()?.level })} />
           }>
             <Progreso onBack={() => back({ page: 'progreso', level: progressPage()?.level })} onNavigate={navigate} />
           </Show>
@@ -273,6 +274,7 @@ const App: Component = () => {
             }}
             practiceId={review.practiceId}
             resume={review.resume}
+            brief={review.brief}
             fromRiver={cameFrom('home')}
             onBack={() => {
               // From the river everything returns to it. Any other topic session returns to its saved list.

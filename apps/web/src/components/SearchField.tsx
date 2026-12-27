@@ -1,4 +1,4 @@
-import { Show, type Component } from 'solid-js';
+import { createUniqueId, Show, type Component } from 'solid-js';
 import Icon from './Icon';
 
 /** A round search box with a button to clear it. */
@@ -13,13 +13,14 @@ const SearchField: Component<{
   ref?: (input: HTMLInputElement) => void;
   class?: string;
 }> = (props) => {
+  const id = createUniqueId();
   let input!: HTMLInputElement;
   return (
-    <label class={`block ${props.class ?? ''}`}>
-      <span class="sr-only">{props.label}</span>
+    <div class={`block ${props.class ?? ''}`}>
+      <label class="sr-only" for={id}>{props.label}</label>
       <span class="relative flex items-center">
         <Icon name="search" size={18} class="pointer-events-none absolute left-3 text-ink-faint" />
-        <input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck={false} value={props.value}
+        <input id={id} type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck={false} value={props.value}
           onInput={(e) => { if (!e.isComposing) props.onInput(e.currentTarget.value); }}
           onCompositionEnd={(e) => props.onInput(e.currentTarget.value)}
           onKeyDown={(e) => { if (e.key === 'Escape' && props.onClose) { e.preventDefault(); props.onClose(); } }}
@@ -40,7 +41,7 @@ const SearchField: Component<{
           </button>
         </Show>
       </span>
-    </label>
+    </div>
   );
 };
 

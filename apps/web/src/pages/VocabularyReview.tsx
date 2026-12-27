@@ -16,7 +16,7 @@ import type { StudyStatus } from '../components/TopicProgress';
 import { characterStore } from '../stores/characterStore';
 import { characterOrWordStub } from '../utils/wordCharacter';
 import { characterItemId } from '@jiayou/learning/items';
-import { activityStreak, firstRecalls, studyStatusOf } from '@jiayou/learning/progress';
+import { firstRecalls, studyStatusOf } from '@jiayou/learning/progress';
 import { LearningCard, LearningSessionShell } from '../components/learning';
 import SessionSummary, { wordChip, type SummaryItemResult } from '../components/learning/summary/SessionSummary';
 import { useLearningStore } from '../components/LearningStoreContext';
@@ -31,7 +31,7 @@ import { characterExample, characterGloss } from '../utils/wordParts';
 import { levelRank } from '../utils/wordOrder';
 import { stopSpeech } from '../utils/speech';
 import { ALL_ID, MORE_ID, sessionTarget } from '../utils/wordSessions';
-import { waterOf } from '../utils/riverStart';
+import { BRIEF_WORK_LIMIT, waterOf } from '../utils/riverStart';
 import type { Water } from '../data/waters';
 import WaterStrip from '../components/WaterStrip';
 import { missingWords, phrasesRead, planPhrases } from '../utils/phraseFocus';
@@ -49,6 +49,7 @@ interface Props {
   onStrokes: (char: string) => void;
   /** Continue the stored session when it matches. False builds a new one; answers already given stay. */
   resume: boolean;
+  brief?: boolean;
   practiceId?: string;
   /** The session was opened from the river, so leaving it goes back there. */
   fromRiver?: boolean;
@@ -155,6 +156,7 @@ const VocabularyReview: Component<Props> = (props) => {
     ? loadLevelWords(vocabularyLevels).catch(() => { setWordsMissing(true); }) : undefined;
   const session = createLearningSession({
     mode: target.mode, scope: target.scope, store, resume: props.resume, prepareWords,
+    initialWorkLimit: props.brief && target.mode === 'today' ? BRIEF_WORK_LIMIT : undefined,
     checkKnown: learningSettings.settings().checkKnown,
   });
   const summary = createSessionSummary(session);
@@ -214,7 +216,7 @@ const VocabularyReview: Component<Props> = (props) => {
     if (list) return 'Nada que practicar en esta lista';
     if (target.mode === 'topic') return `Nada que estudiar en ${many ? 'estos temas' : 'este tema'}`;
     if (target.mode === 'review-all') return 'Aún no hay palabras que repasar';
-    if (target.mode === 'weak') return 'No tienes palabras flojas';
+    if (target.mode === 'weak') return 'Todo al día';
     if (target.mode === 'more-words') return 'No quedan palabras nuevas';
     return 'Todo al día';
   };
@@ -223,7 +225,7 @@ const VocabularyReview: Component<Props> = (props) => {
     if (leftOut('new-budget-day')) {
       return target.topicIds
         ? (list ? 'Esta lista te espera mañana.' : many ? 'Estos temas te esperan mañana.' : 'Este tema te espera mañana.')
-        : 'Más palabras nuevas hoy se olvidan antes de mañana. Repasa las que ya conoces.';
+        : 'Mañana podrás ver palabras nuevas. Si te apetece seguir, puedes repasar las que ya conoces.';
     }
     if (leftOut('pending-elsewhere')) return 'Tienes palabras pendientes en Hoy. Repásalas y después sigue aquí con las nuevas.';
     if (leftOut('tomorrow-load')) return 'Las palabras nuevas vuelven cuando bajen los repasos.';
@@ -233,7 +235,7 @@ const VocabularyReview: Component<Props> = (props) => {
     if (missing && target.mode !== 'weak') return `Las palabras de ${missing} no están descargadas en este dispositivo. Se descargarán cuando haya conexión.`;
     if (target.mode === 'topic') return 'Prueba a cambiar los filtros o comprueba la conexión para cargar las palabras.';
     if (target.mode === 'review-all') return 'El repaso solo pregunta las palabras que ya has visto. Empieza aprendiendo unas pocas.';
-    if (target.mode === 'weak') return 'Ninguna palabra que hayas fallado sigue floja.';
+    if (target.mode === 'weak') return 'Tus próximas palabras para practicar aparecerán aquí.';
     if (target.mode === 'more-words') return 'Has visto todas las palabras de los niveles marcados. Empieza otro nivel en el río.';
     return 'No te quedan palabras para repasar ahora.';
   };
@@ -349,7 +351,6 @@ const VocabularyReview: Component<Props> = (props) => {
               onPractice={session.practiceAgain}
               practiceCount={session.view.practiceCount}
               nextRound={nextRound()}
-              days={activityStreak(store.activityByDay(), store.today()).days}
               dueTomorrow={store.pendingTomorrow('word-meaning')}
               nextDueAt={summary().nextReviews[0]?.dueAt ?? null}
               newWords={newWords()}

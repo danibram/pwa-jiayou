@@ -1,9 +1,11 @@
-import { wordIdOf, wordItemId } from '@jiayou/learning/items';
+import { characterItemId, wordIdOf, wordItemId } from '@jiayou/learning/items';
 import { wordProgress } from '@jiayou/learning/sessions';
 import type { SessionState } from '@jiayou/learning/types';
+import { catalogLevels, charactersOfLevel } from '../data/catalog';
 import { hskListId } from '../data/lists';
 import { findWord } from '../data/vocabulary';
 import { waters, type Water } from '../data/waters';
+import { homeScreen, type HomeTarget } from '../screen';
 import type { LearningStore } from '../stores/learningStore';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
@@ -12,6 +14,8 @@ import { studyRound, type StudyRound } from './studyRound';
 import { practiceIdOf, TOPIC_PREFIX } from './wordSessions';
 
 export const waterOf = (level: number | undefined): Water | undefined => waters.find((water) => water.level === level);
+
+export const BRIEF_WORK_LIMIT = 10;
 
 const levelPracticeId = (level: HskLevel) => `${TOPIC_PREFIX}level-${level}`;
 
@@ -23,7 +27,7 @@ export type RiverStart =
   /** Hoy or a round of a level, left earlier today. */
   | { kind: 'halfway'; practiceId?: string; title: string; left: number; round: StudyRound; water?: Water }
   /** `due` counts every review of Hoy, also the ones that do not fit in this session. */
-  | { kind: 'today'; round: StudyRound; due: number; water?: Water }
+  | { kind: 'today'; round: StudyRound; due: number; comeback: boolean; canShorten: boolean; water?: Water }
   /** `free` counts the cards that schedule no review, and `joins` says the level is not in the plan yet. */
   | { kind: 'round'; practiceId: string; round: StudyRound; free: number; joins: boolean; water: Water }
   | { kind: 'review-all' }
@@ -41,7 +45,11 @@ const today = (store: LearningStore): Extract<RiverStart, { kind: 'today' }> | u
   const plan = store.previewPlan('today');
   if (!plan?.cards.length) return undefined;
   const round = studyRound(plan.cards, store);
-  return { kind: 'today', round, due: Math.max(round.due, store.pendingToday()), water: waterOf(round.words.find((word) => word.level)?.level) };
+  const canShorten = !plan.comeback && plan.cards.filter(card => card.reason !== 'closing').length > BRIEF_WORK_LIMIT;
+  return {
+    kind: 'today', round, due: Math.max(round.due, store.pendingToday()), comeback: plan.comeback, canShorten,
+    water: waterOf(round.words.find((word) => word.level)?.level),
+  };
 };
 
 const roundOf = (water: Water, store: LearningStore): RiverStart => {
@@ -100,3 +108,25 @@ export const waterStart = (water: Water, paused: readonly SessionState[], store:
 /** The words of a level waiting for their review today. */
 export const dueIn = (words: readonly { id: string }[], store: LearningStore): number =>
   words.filter((word) => store.isPendingToday(wordItemId(word.id))).length;
+
+export interface WritingStart {
+  primary: boolean;
+  resume: boolean;
+  due: number;
+  target: Extract<HomeTarget, { page: 'caracteres' | 'trazos' }>;
+}
+
+export function writingStart(wordsDone: boolean, paused: SessionState | undefined, store: LearningStore): WritingStart | undefined {
+  const resume = paused?.scope.kind === 'all';
+  // The catalogue includes reviews whose level pack has yet to load after a restart.
+  const due = catalogLevels.reduce((sum, { level }) => sum +
+    charactersOfLevel(level).filter(char => store.isPendingToday(characterItemId(char))).length, 0);
+  if (!due && !resume) return;
+  return {
+    primary: wordsDone,
+    resume,
+    due,
+    // Keep the list chooser available when a group round is already in progress.
+    target: paused?.scope.kind === 'topics' ? { page: 'caracteres' } : { page: 'trazos', focus: { kind: 'level' }, from: homeScreen },
+  };
+}

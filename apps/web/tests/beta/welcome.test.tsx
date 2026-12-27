@@ -73,12 +73,12 @@ it('imports an actual backup before choosing a plan and skips welcome on reload'
   Object.defineProperty(file, 'text', { value: async () => backup });
   fireEvent.change(screen.getByLabelText('Abrir una copia'), { target: { files: [file] } });
   fireEvent.click(await screen.findByText('Combinar con mi progreso'));
-  expect(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Progreso' }, { timeout: 5000 })).toBeVisible();
   expect(store.events()).toHaveLength(1);
   expect(await store.activeSessions()).toHaveLength(0);
   unmount();
   renderWithStore(() => <App />, store);
-  expect(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Progreso' }, { timeout: 5000 })).toBeVisible();
   store.close();
 }, 15000);
 

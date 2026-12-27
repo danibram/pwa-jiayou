@@ -211,6 +211,7 @@
 .dark .river-sun {
   background: #ffdfa8;
 }
+.tree-fog,
 .tree-marker {
   position: absolute;
   width: var(--width);
@@ -233,7 +234,7 @@
 .river-map .cloud,
 .low-mist,
 .ridge-mist,
-.tree-marker::after,
+.tree-fog::after,
 .tree-haze {
   position: absolute;
   pointer-events: none;
@@ -245,15 +246,24 @@
     scale 1.5s,
     translate 1.5s;
 }
-.river-map .cloud,
-.ridge-mist {
+.river-map .mist-layer,
+.river-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-composite: intersect;
+}
+.river-map .mist-layer {
   z-index: 1;
+}
+.ridge-mist.cleared {
+  opacity: 0;
 }
 .river-map .cloud[data-side='right'],
 .ridge-end,
-.tree-marker::after,
+.tree-fog::after,
 .tree-haze,
-.low-mist:nth-of-type(even) {
+.low-mist.reverse {
   mask-position: 0 100%;
   animation-direction: alternate-reverse;
   animation-duration: 23s;
@@ -279,7 +289,7 @@
   rotate: -4deg;
   background: radial-gradient(ellipse, rgb(var(--cloud)) 8%, transparent 76%);
 }
-.low-mist:nth-of-type(even) {
+.low-mist.reverse {
   rotate: 3deg;
   height: 8%;
 }
@@ -287,17 +297,17 @@
   scale: 1.08 1.55;
   translate: -50% -53%;
 }
-.tree-marker::after {
+.tree-fog::after {
   content: '';
   inset: -35% -50% 30%;
   opacity: 0;
   animation-delay: -6s;
 }
-.tree-marker.unexplored::after {
+.tree-fog.unexplored::after {
   opacity: 0.83;
 }
 .river-near .mist-map :is(.cloud, .low-mist, .ridge-mist),
-.river-near .tree-marker::after {
+.river-near .tree-fog::after {
   filter: opacity(0.46);
 }
 @keyframes garden-drift {

@@ -99,7 +99,7 @@ const ChoiceCard: Component<ChoiceCardProps> = (props) => {
           {/* The hint sits beside the question, so the options keep the room on a short screen. */}
           <div class="mt-2 flex min-h-11 items-center justify-center gap-1">
             <Show when={open() && wrong().length > 0} fallback={<p class="text-sm text-ink-soft">{cue() === 'gloss' ? 'Elige la palabra' : props.exercise.prompt}</p>}>
-              <p role="status" class="text-sm text-seal">{meaningTiles() ? 'Ese no.' : 'Esa no.'} Prueba otra vez.</p>
+              <p role="status" class="text-sm text-seal">Prueba con otra opción.</p>
             </Show>
             <Show when={hint() && !taken().some((taken) => taken.kind === 'pinyin')}>
               <HintButton hint={hint()!} disabled={!open()} onHint={(value) => props.actions.hint(value)} class="-my-1 px-2.5 text-ink-soft" />

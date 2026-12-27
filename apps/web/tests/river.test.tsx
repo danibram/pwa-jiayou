@@ -1,3 +1,8 @@
+import { createSignal } from 'solid-js';
+import RiverMap from '../src/components/river/RiverMap';
+import { catalogLevel } from '../src/data/catalog';
+import { treeProgress } from '../src/utils/garden';
+import { waterView } from '../src/utils/mistMap';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -9,11 +14,12 @@ import type { LearningStore } from '../src/stores/learningStore';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
 import { characterStore } from '../src/stores/characterStore';
 import { waters } from '../src/data/waters';
-import { wordItemId } from '@jiayou/learning/items';
+import { characterItemId, wordItemId } from '@jiayou/learning/items';
 import { riverStart, waterOf, waterStart } from '../src/utils/riverStart';
 import { addLevelToToday, loadInstalledPacks, loadLevelWords } from '../src/utils/levelPacks';
 import { roundLine, studyRound } from '../src/utils/studyRound';
 import { renderWithStore, testLearningStore } from './fixtures/learningStore';
+import { answerOnScreen } from './learning/integration/harness';
 import { DAY, finish } from './learning/stores/fixtures';
 
 vi.mock('../src/components/StrokeCanvas', () => ({ default: () => null }));
@@ -42,12 +48,69 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vocabularyStore.reset(); characterStore.selectLevels([1]); localStorage.clear(); });
 
 describe('the river', () => {
-  it('shows the six levels, none locked, and one button to start', async () => {
+  it('clears only finished trees, even before every word has been recalled', () => {
+    const [finished, setFinished] = createSignal<number[]>([]);
+    const mist = { met: 20, recalled: 7, total: 158, downloaded: true };
+    const levels = () => waters.map(water => {
+      const total = catalogLevel(water.level).count;
+      const tree = treeProgress(water, finished().includes(water.level) ? total : total - 1, mist);
+      return { water, tree, mist, planned: true, due: 0 };
+    });
+    const { container } = renderWithStore(() =>
+      <RiverMap levels={levels()} views={waters.map(water => waterView(water, mist))} near="far" onOpen={() => {}} />);
+    const layer = container.querySelector<HTMLElement>('.mist-layer')!;
+    const haze = container.querySelector<HTMLElement>('.river-haze')!;
+    const clouds = () => layer.querySelectorAll('.cloud');
+    const clearings = () => layer.style.maskImage?.match(/radial-gradient/g)?.length ?? 0;
+    expect(clouds()).toHaveLength(12);
+    expect(clearings()).toBe(0);
+    setFinished([1]);
+    expect(clouds()).toHaveLength(10);
+    expect(clearings()).toBe(1);
+    expect(haze.querySelector('.ridge-mist')).toHaveClass('cleared');
+    expect(haze.querySelector('.ridge-end')).not.toHaveClass('cleared');
+    expect(screen.getByRole('button', { name: /^HSK 2,/ })).toHaveAttribute('aria-description', 'Árbol maduro');
+    setFinished([1, 3, 6]);
+    expect(clouds()).toHaveLength(6);
+    expect(clearings()).toBe(3);
+    expect(haze.style.maskImage).toBe(layer.style.maskImage);
+    expect(haze.querySelector('.ridge-end')).toHaveClass('cleared');
+    setFinished(waters.map(water => water.level));
+    expect(clouds()).toHaveLength(0);
+    expect(clearings()).toBe(6);
+    expect(screen.getAllByRole('button')).toHaveLength(6);
+  });
+
+  it('shows all six levels and the usual daily round', async () => {
     renderWithStore(() => <App />);
     expect(await button('Empezar HSK 1, 10 palabras nuevas')).toBeEnabled();
+    expect(screen.getByRole('heading', { name: '加油' })).toHaveAttribute('lang', 'zh-CN');
+    expect(screen.queryByText('Jiāyóu')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Mi progreso/ })).toBeNull();
     for (const level of [1, 2, 3, 4, 5, 6]) expect(await button(new RegExp(`^HSK ${level}, `))).toBeEnabled();
     expect(await button(/^HSK 1, 0 de 158 palabras vistas, 0 recordadas$/)).toBeTruthy();
   });
+
+  it('lets a short round resume and leaves the rest of Hoy for later', async () => {
+    const { store } = renderWithStore(() => <App />);
+    await click('Ronda breve');
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+    await answerOnScreen(store);
+    await click('Pausar la sesión');
+    expect(screen.getByText('Tus respuestas ya están guardadas.')).toBeVisible();
+    await click('Salir y continuar luego');
+    await button(/^Seguir donde lo dejaste/);
+    expect(screen.queryByRole('button', { name: 'Ronda breve' })).toBeNull();
+    await click(/^Seguir donde lo dejaste/);
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuemax', '5');
+    for (let i = 0; i < 16 && !screen.queryByTestId('session-summary'); i++) await answerOnScreen(store);
+    expect(await button('Continuar con Hoy')).toBeVisible();
+    expect(store.newBudget().left).toBe(5);
+    expect(store.settings().workLimit).toBe(DEFAULT_SESSION_SETTINGS.workLimit);
+    await click('Volver al río');
+    expect(await button('Seguir en HSK 1, 5 palabras nuevas')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Ronda breve' })).toBeNull();
+  }, 20_000);
 
   it('opens a level, starts its session and comes back to the same water, one step at a time', async () => {
     renderWithStore(() => <App />);
@@ -77,7 +140,7 @@ describe('the river', () => {
     expect(await button('Seguir donde lo dejaste, Hoy · quedan 10 palabras')).toBeTruthy();
     expect(await button(/^HSK 1, 1 de 158 palabras vistas/)).toHaveAttribute('aria-description', 'Semilla');
     await click(/^HSK 1, 1 de 158 palabras vistas/);
-    await click(/^Seguir donde lo dejaste/);
+    await click('Seguir donde lo dejaste, Quedan 10 palabras · 9 nuevas');
     expect(await screen.findByRole('progressbar', { name: 'Progreso de palabras' })).toHaveAttribute('aria-valuenow', '0.5');
     expect(document.querySelector('.splash')).toBeNull();
   });
@@ -143,15 +206,69 @@ describe('the river', () => {
     expect(screen.queryByText(/Has visto todas/)).toBeNull();
   });
 
-  it('puts the reviews first the next day, and says how many wait on each water', async () => {
+  it('shows the count on the review action and keeps each level count accessible without a badge', async () => {
     const store = newStore();
     await store.init();
     await practise(store);
     now += DAY;
     renderWithStore(() => <Home onNavigate={() => {}} onLeaveWater={() => {}} />, store);
-    expect(await button(/^Repasar, 10 repasos/)).toBeTruthy();
-    expect(await button(/^HSK 1, 10 de 158 palabras vistas, 0 recordadas, 10 por repasar/)).toBeTruthy();
-    expect(screen.getByText('Practica hoy y llegas a 2 días.')).toBeTruthy();
+    expect(await button(/^Repasar palabras, 10 repasos/)).toBeTruthy();
+    const level = await button(/^HSK 1, 10 de 158 palabras vistas, 0 recordadas, 10 por repasar/);
+    expect(level).toHaveTextContent(/^一级$/);
+    expect(screen.queryByText(/Practica hoy y llegas/)).toBeNull();
+  });
+
+  it('uses the brief round for scheduled reviews before introducing any new words', async () => {
+    const store = newStore();
+    await store.init();
+    await practise(store);
+    now += DAY;
+    renderWithStore(() => <App />, store);
+    await click('Ronda breve');
+    await screen.findByRole('progressbar', { name: 'Progreso de palabras' });
+    await waitFor(async () => {
+      const session = await store.activeSession('today');
+      expect(session?.queue.filter(card => card.intent === 'scheduled')).toHaveLength(10);
+      expect(session?.queue.some(card => card.intent === 'teach')).toBe(false);
+    });
+  });
+
+  it('promotes writing after the daily words, including reviews from other levels', async () => {
+    const store = newStore();
+    await store.init();
+    await practise(store);
+    vi.spyOn(store, 'isPendingToday').mockImplementation(id => id === characterItemId('吧'));
+    const navigate = vi.fn();
+    renderWithStore(() => <Home onNavigate={navigate} onLeaveWater={() => {}} />, store);
+    const start = await button('Repasar trazos, 1 carácter');
+    expect(start).toHaveClass('btn-ink');
+    expect(screen.getByText('Palabras al día')).toBeTruthy();
+    expect(screen.queryByText(/Hecho por hoy/)).toBeNull();
+    fireEvent.click(start);
+    expect(navigate).toHaveBeenCalledWith({ page: 'trazos', focus: { kind: 'level' }, from: { page: 'home' } });
+  });
+
+  it('keeps an unfinished writing list when Hoy offers another review', async () => {
+    const store = newStore();
+    await store.init();
+    const scope = { kind: 'topics' as const, topicIds: ['level-1'] };
+    const session = createLearningSession({ store, mode: 'strokes', scope });
+    await session.ready;
+    vi.spyOn(store, 'isPendingToday').mockImplementation(id => id === characterItemId('吧'));
+    renderWithStore(() => <App />, store);
+    await click('Repasar 1 carácter');
+    expect(await screen.findByRole('heading', { name: 'Trazos' })).toBeVisible();
+    expect(await store.activeSessions()).toContainEqual(expect.objectContaining({ mode: 'strokes', scope }));
+  });
+
+  it('offers optional practice once the daily words and writing reviews are done', async () => {
+    const store = newStore();
+    await store.init();
+    await practise(store);
+    renderWithStore(() => <Home onNavigate={() => {}} onLeaveWater={() => {}} />, store);
+    expect(await screen.findByText(/^Hecho por hoy/)).toBeVisible();
+    expect(await button(/^Seguir en HSK 1/)).toHaveClass('btn-quiet');
+    expect(screen.queryByRole('button', { name: /trazos|caracteres/i })).toBeNull();
   });
 
   it('welcomes back after a long rest', async () => {
@@ -161,6 +278,7 @@ describe('the river', () => {
     now += 20 * DAY;
     renderWithStore(() => <Home onNavigate={() => {}} onLeaveWater={() => {}} />, store);
     expect(await screen.findByText(/^Vuelve con calma/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ronda breve' })).toBeNull();
   });
 });
 

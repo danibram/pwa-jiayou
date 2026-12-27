@@ -4,12 +4,16 @@ import { personalLists } from '../stores/personalLists';
 import { WEAK_CHARACTERS, type ExplorerPane } from '../screen';
 import { foldSpanish } from '../utils/searchRank';
 import { characterLevel, charactersOfLevel } from './catalog';
-import { allWords, vocabularyLevels, type VocabularyEntry } from './vocabulary';
+import { waters } from './waters';
+import { allWords, type VocabularyEntry } from './vocabulary';
 
 /** A list, topic or level the learner can open. */
 export interface Group { id: string; title: string; glyph?: string }
 
-export const levelGroups: Group[] = [...vocabularyLevels.map(n => ({ id: 'level-' + n, title: 'HSK ' + n, glyph: '一二三四五六'[n - 1] })), { id: 'level-0', title: 'Extra', glyph: '外' }];
+export const levelGroups: Group[] = [
+  ...waters.map(({ level, glyph }) => ({ id: 'level-' + level, title: 'HSK ' + level, glyph })),
+  { id: 'level-0', title: 'Extra', glyph: '外' },
+];
 
 /** The HSK level a practice key stands for, whole. Undefined for Extra, topics and lists. */
 export const levelOfGroup = (key: string): HskLevel | undefined => {
@@ -91,6 +95,7 @@ export const isList = (id: string): boolean => !id.startsWith('level-') && (topi
 
 /** The part of the Temas index that lists a group. */
 export const paneOf = (id: string): ExplorerPane => {
+  if (levelOfGroup(id)) return 'hsk';
   return id === 'level-0' || isList(id) ? 'listas' : 'temas';
 };
 

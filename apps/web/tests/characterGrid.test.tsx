@@ -53,7 +53,7 @@ it('shows how each character of a lesson goes, and writes one or all of them', a
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${chars[1]},.*lo has fallado hace poco`) }));
   fireEvent.click(within(screen.getByRole('group', { name: `Carácter ${chars[1]}` })).getByRole('button', { name: 'Escribir este' }));
   expect(strokes).toHaveBeenCalledWith(chars[1]);
-  fireEvent.click(screen.getByRole('button', { name: /^Escribir caracteres/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Practicar trazos/ }));
   expect(write).toHaveBeenCalledWith(LESSON);
 });
 
@@ -92,4 +92,14 @@ it('opens the entire catalog regardless of legacy downloads and lets the learner
   fireEvent.click(screen.getByRole('button', { name: 'Ver HSK 2' }));
   expect(screen.getByRole('region', { name: 'HSK 2' })).toBeTruthy();
   expect(characterStore.state.selectedLevels).toEqual([1, 2]);
+});
+
+it('restores a character beyond the first page and clears its position when changing levels', () => {
+  const [browse, setBrowse] = createSignal<CharacterScreen>({ page: 'caracteres', position: { char: '左', scroll: 1729 } });
+  renderWithStore(() => <Caracteres browse={browse()} onBrowse={setBrowse} onWrite={vi.fn()} onWriteOne={vi.fn()} />, store);
+  expect(screen.getByRole('group', { name: 'Carácter 左' })).toBeVisible();
+  expect(screen.getByText('左', { selector: 'button span' }).closest('button')).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.change(screen.getByLabelText('Nivel de caracteres'), { target: { value: '1' } });
+  expect(browse().position).toBeUndefined();
+  expect(screen.queryByRole('group', { name: 'Carácter 左' })).toBeNull();
 });

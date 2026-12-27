@@ -3,6 +3,7 @@ import Icon from './Icon';
 
 interface TopBarProps {
   title: string;
+  glyph?: string;
   subtitle?: string;
   onBack: () => void;
   backLabel?: string;
@@ -20,7 +21,10 @@ const TopBar: Component<TopBarProps> = (props) => (
       <span class="text-sm font-medium">{props.backLabel ?? 'Volver'}</span>
     </button>
     <div class="text-center leading-tight min-w-0">
-      <div class="font-display text-[1.0625rem] font-semibold truncate">{props.title}</div>
+      <div class="font-display text-[1.0625rem] font-semibold truncate">
+        {props.glyph && <span aria-hidden="true" lang="zh-CN" class="mr-1.5 font-hanzi text-2xl">{props.glyph}</span>}
+        {props.title}
+      </div>
       {props.subtitle && <div class="text-xs text-ink-soft mt-0.5 truncate">{props.subtitle}</div>}
     </div>
     <div class="justify-self-end flex items-center justify-end min-h-11">{props.right}</div>

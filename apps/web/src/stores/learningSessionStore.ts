@@ -205,6 +205,8 @@ export interface LearningSessionOptions {
   resume?: boolean;
   /** A direct link to a list can open before its word packs are in memory. */
   prepareWords?: Promise<void>;
+  /** A smaller first round leaves the daily allowance and future sessions unchanged. */
+  initialWorkLimit?: number;
   checkKnown?: boolean;
   /** How long a right answer stays before the next card. Defaults to `FLASH_MS`, 0 under test. */
   flashMs?: number;
@@ -633,7 +635,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
    */
   const adoptStored = async (): Promise<boolean> => {
     if (!session) return false;
-    const stored = await rt.loadSession(mode);
+    const stored = await rt.loadSession(mode, scope);
     if (!stored || stored.id !== session.id) return false;
     if (stored.position === session.position && stored.queue.length === session.queue.length) return false;
     session = stored;
@@ -1075,7 +1077,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     if (owner) runWithOwner(owner, () => onCleanup(unsubscribe));
     const seed = options.seed ?? rt.clock();
     random = seededRandom(seed);
-    const stored = options.resume === false ? null : await rt.loadSession(mode);
+    const stored = options.resume === false ? null : await rt.loadSession(mode, scope);
     const pool = rt.pool(scope, mode);
     const members = new Map(pool.map(item => [item.itemId, item]));
     const validMembership = (entry: QueueEntry) => {
@@ -1098,7 +1100,10 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       present();
       return;
     }
-    const plan = buildSession({ ...sessionInput(pool), shuffle: seededShuffle(seed) });
+    const input = sessionInput(pool);
+    const settings = input.settings;
+    const workLimit = Math.min(settings.workLimit, options.initialWorkLimit ?? settings.workLimit);
+    const plan = buildSession({ ...input, settings: { ...settings, workLimit }, shuffle: seededShuffle(seed) });
     begin(plan.cards);
   };
 

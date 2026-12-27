@@ -21,20 +21,46 @@ afterEach(() => {
 it('opens an empty report from home, preserves its URL and links to the characters', async () => {
   localStorage.setItem('hsk-installed-levels', '[1]');
   const { store, unmount } = renderWithStore(() => <App />);
-  fireEvent.click(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Progreso' }, { timeout: 5000 }));
   expect(location.pathname).toBe('/progreso');
+  expect(screen.getByRole('button', { name: 'Progreso', current: 'page' })).toBeVisible();
+  const totals = screen.getByRole('region', { name: 'Mi progreso' });
+  expect(totals).toHaveTextContent('Palabras0 de 5049Recordadas');
+  expect(totals).toHaveTextContent('Caracteres0 de 2650Escritos de memoria');
+  expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
+  expect(screen.queryByText(/días? de práctica/)).toBeNull();
+  expect(screen.queryByText(/Racha de/)).toBeNull();
   expect(screen.getByText('Por descubrir')).toBeVisible();
-  expect(screen.getByText(/0 de 174 caracteres escritos de memoria/)).toBeVisible();
+  expect(screen.getByText('174 caracteres en este nivel')).toBeVisible();
+  expect(screen.getByText(/La semilla aparece/)).toBeVisible();
+  expect(screen.queryByText(/0 palabras recordadas/)).toBeNull();
   expect(screen.queryByRole('group', { name: 'Filtrar caracteres' })).toBeNull();
   expect(screen.getByRole('group', { name: 'Árboles por nivel' }).querySelectorAll('button')).toHaveLength(6);
   fireEvent.click(screen.getByRole('button', { name: 'Ver cifras' }));
   expect(location.pathname).toBe('/progreso/cifras');
+  expect(screen.queryByRole('navigation', { name: 'Secciones' })).toBeNull();
   expect(screen.getByText(/Todavía no has escrito ningún carácter/)).toBeVisible();
   expect(screen.queryByText('Repasos que vienen')).toBeNull();
   unmount();
   renderWithStore(() => <App />, store);
   fireEvent.click(await screen.findByRole('button', { name: 'Ver tus caracteres' }, { timeout: 5000 }));
-  expect(await screen.findByRole('heading', { name: 'Caracteres' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Trazos' })).toBeVisible();
+  store.close();
+});
+
+it('shows the current streak in the garden and keeps earlier practice days in the calendar', async () => {
+  history.replaceState(null, '', '/progreso');
+  localStorage.setItem('hsk-installed-levels', '[1]');
+  const store = testLearningStore({ clock: () => new Date(2026, 10, 12, 12).getTime() });
+  await store.init();
+  vi.spyOn(store, 'activityByDay').mockReturnValue({ '2026-11-01': 5, '2026-11-11': 2, '2026-11-12': 7 });
+  renderWithStore(() => <App />, store);
+  expect(await screen.findByText('Racha de 2 días')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Ver cifras' }));
+  expect(await screen.findByText('3 días de práctica en total')).toBeVisible();
+  expect(screen.queryByText(/Racha de/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+  expect(await screen.findByText('Racha de 2 días')).toBeVisible();
   store.close();
 });
 
@@ -54,6 +80,7 @@ it('keeps past recall when a level changes and counts a favourite only once', as
   vi.spyOn(store, 'recalledItems').mockReturnValue(new Set([itemId]));
   vi.spyOn(store, 'status').mockImplementation(id => id === itemId ? 'review' : 'new');
   renderWithStore(() => <App />, store);
+  expect(await screen.findByRole('region', { name: 'Mi progreso' })).toHaveTextContent('Palabras1 de 5049');
   fireEvent.click(await screen.findByRole('button', { name: 'Ver cifras' }));
   expect(await screen.findByText(/1 de 2/)).toBeVisible();
   expect(screen.getByRole('button', { name: '1 palabra recordada', pressed: true })).toBeVisible();
@@ -157,5 +184,20 @@ it('browses whole levels without adding them to the plan', async () => {
   expect(filters.getByRole('button', { name: '173 Todos', pressed: true })).toBeVisible();
   expect(within(screen.getByRole('region', { name: 'HSK 2' })).getAllByRole('listitem')).toHaveLength(173);
   expect(characterStore.state.selectedLevels).toEqual([1]);
+  store.close();
+});
+
+it('counts writing once across reviews', async () => {
+  history.replaceState(null, '', '/progreso');
+  localStorage.setItem('hsk-installed-levels', '[1]');
+  const store = testLearningStore();
+  await store.init();
+  const itemId = characterItemId('一');
+  vi.spyOn(store, 'events').mockReturnValue([1, 2].map(day =>
+    review({ id: String(day), itemId, rating: 'good', occurredAt: at(day), configId: 'scheduler-config:sha256:test' })));
+  renderWithStore(() => <App />, store);
+  const totals = await screen.findByRole('region', { name: 'Mi progreso' });
+  expect(totals).toHaveTextContent('Caracteres1 de 2650');
+  expect(screen.getByText('1 de 174 caracteres escritos de memoria')).toBeVisible();
   store.close();
 });

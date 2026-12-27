@@ -54,6 +54,7 @@ it('filters by HSK and commits several memberships together without activating a
   const { store } = renderWithStore(() => <Vocabulario onSelect={setWordId} wordId={wordId()} onBack={() => {}} onStrokes={() => {}}
     browse={browse()} onBrowse={setBrowse} onWrite={() => {}} onPractice={practice} />);
   await store.init();
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
   const filters = within(screen.getByRole('group', { name: 'Filtrar por nivel' }));
   fireEvent.click(filters.getByText('HSK 1'));
   expect(screen.queryByText('菜单')).toBeNull();
@@ -159,5 +160,35 @@ it('lifts the mist of its level when a word of a list is recalled on another day
   renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={() => {}} onStrokes={() => {}} wordId={menu.id}
     browse={{ topic: 'restaurante', query: '', scroll: 0, choosingTopic: false }} onBrowse={() => {}} onWrite={() => {}} onPractice={() => {}} />, store);
   expect(screen.getByRole('button', { name: /^Recordada\./ })).toBeTruthy();
+  store.close();
+});
+
+it('offers the HSK filter even when entering a small mixed subtopic directly', async () => {
+  const [browse, setBrowse] = createSignal<VocabularyBrowseState>({ topic: 'restaurante', query: '', scroll: 0, choosingTopic: false });
+  const { store } = renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={() => {}} onStrokes={() => {}}
+    browse={browse()} onBrowse={setBrowse} onWrite={() => {}} onPractice={() => {}} />);
+  await store.init();
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  fireEvent.click(within(screen.getByRole('group', { name: 'Filtrar por nivel' })).getByText('HSK 3'));
+  expect(browse().filter).toEqual([3]);
+  expect(screen.getByRole('button', { name: /^菜单,/ })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^饭店,/ })).toBeNull();
+  store.close();
+});
+
+it('helps fill an empty personal list and keeps the search label stable when clearing text', async () => {
+  personalLists.save(menu.id, new Set(), [list]);
+  const [browse, setBrowse] = createSignal<VocabularyBrowseState>({ topic: list.id, query: '', scroll: 0, choosingTopic: false });
+  const { store } = renderWithStore(() => <Vocabulario onSelect={() => {}} onBack={() => {}} onStrokes={() => {}}
+    browse={browse()} onBrowse={setBrowse} onWrite={() => {}} onPractice={() => {}} />);
+  await store.init();
+  expect(screen.getByText(/marca Viaje/)).toBeVisible();
+  expect(screen.queryByText(/otros filtros/)).toBeNull();
+  fireEvent.click(screen.getByText('Buscar en palabras y caracteres'));
+  const search = screen.getByRole('searchbox', { name: 'Buscar palabra, pinyin o significado' });
+  fireEvent.input(search, { target: { value: 'baozhi' } });
+  expect(search).toHaveAccessibleName('Buscar palabra, pinyin o significado');
+  fireEvent.click(screen.getByRole('button', { name: 'Borrar búsqueda' }));
+  expect(search).toHaveValue('');
   store.close();
 });

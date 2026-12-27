@@ -71,7 +71,10 @@ const LearningSessionShell: Component<LearningSessionShellProps> = (props) => {
         <Match when={props.view.state === 'paused'}>
           <div class="m-auto max-w-[18rem] text-center">
             <p class="font-display text-2xl font-semibold">Sesión en pausa</p>
-            <p class="mt-2 text-sm text-ink-soft">Hemos guardado tus respuestas. {left() === 0 ? 'Ya puedes ver el resumen.' : left() === 1 ? `Te queda 1 ${unit()}.` : `Te quedan ${left()} ${unit()}s.`}</p>
+            <p class="mt-2 text-sm text-ink-soft">{left() === 0 ? 'Ya puedes ver el resumen.' : left() === 1 ? `Te queda 1 ${unit()}.` : `Te quedan ${left()} ${unit()}s.`}</p>
+            <Show when={done() > 0}>
+              <p class="mt-2 text-sm text-jade">Tus respuestas ya están guardadas.</p>
+            </Show>
             <button type="button" class="btn-ink mt-6 h-12 w-full px-8" onClick={() => props.actions.resume()}>Seguir</button>
             <Show when={props.onBack}>
               <button type="button" class="btn-ghost mt-2 h-11 w-full" onClick={() => props.onBack?.()}>Salir y continuar luego</button>

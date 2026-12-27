@@ -21,6 +21,10 @@ export const studyRound = (cards: readonly Pick<PlannedCard, 'itemId' | 'intent'
   return { due: due.size, fresh: fresh.length, words: [...fresh, ...words.filter((word) => !word.isNew)] };
 };
 
+export function remainingWords(left: number) {
+  return left === 1 ? 'queda 1 palabra' : `quedan ${left} palabras`;
+}
+
 /**
  * "4 repasos y 5 nuevas", "5 palabras nuevas", or the size of a round that only practises. "12 de 40
  * repasos" when more wait than fit.

@@ -133,7 +133,7 @@ export interface LearningRuntime {
   commit(input: CommitAnswerInput): Promise<CommitResult>;
   voidAttempt(targetEventId: string, reason: VoidReason, now: Timestamp, options?: VoidOptions): Promise<CommitResult<VoidEvent>>;
   /** The stored active session of `mode`, or null. */
-  loadSession(mode: SessionMode): Promise<SessionState | null>;
+  loadSession(mode: SessionMode, scope?: SessionScope): Promise<SessionState | null>;
 }
 
 export const contentReferenceOf = (content: ItemContent): ContentReference =>
@@ -423,8 +423,8 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
       bump();
       return result;
     },
-    loadSession(mode) {
-      return runtime!.repo.loadSession(mode);
+    loadSession(mode, scope) {
+      return runtime!.repo.loadSession(mode, scope);
     },
   });
 
@@ -580,7 +580,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
       return active.loadSession(mode);
     },
 
-    /** Every stored session that can go on, one per mode at most, the most recently started first. */
+    /** Every stored session that can go on, the most recently started first. */
     async activeSessions(): Promise<SessionState[]> {
       const { repo: active } = await init();
       const { sessions } = await active.loadAll();

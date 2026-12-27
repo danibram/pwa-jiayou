@@ -71,7 +71,7 @@ export const askedGloss = (prompt: string): string => /«([^»]+)»/.exec(prompt
 const OUTCOME_LABEL = {
   correct: 'Bien',
   partial: 'Casi',
-  incorrect: 'No has acertado',
+  incorrect: 'Para repasar',
   invalid: 'No cuenta',
 } as const;
 
@@ -155,9 +155,9 @@ const pinyinLines = (grade: Extract<TypedGrade, { kind: 'pinyin' }>, tonesCount:
     }),
   ];
   let summary: string | null = null;
-  if (syllableErrors.length > 0 && toneErrors.length > 0) summary = 'Fallan sílabas y tonos.';
+  if (syllableErrors.length > 0 && toneErrors.length > 0) summary = 'Revisa las sílabas y los tonos.';
   else if (syllableErrors.length > 0) summary = 'Hay sílabas que no coinciden.';
-  else if (toneErrors.length > 0) summary = tonesCount ? 'Las sílabas están bien. Fallan los tonos.' : 'Las sílabas están bien. Aquí los tonos no cuentan, pero revísalos.';
+  else if (toneErrors.length > 0) summary = tonesCount ? 'Las sílabas están bien. Revisa los tonos.' : 'Las sílabas están bien. Aquí los tonos no cuentan, pero revísalos.';
   return { summary, lines };
 };
 
