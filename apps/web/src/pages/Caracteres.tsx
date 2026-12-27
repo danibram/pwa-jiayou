@@ -3,9 +3,9 @@ import CharacterGrid from '../components/CharacterGrid';
 import { useLearningStore } from '../components/LearningStoreContext';
 import CharacterProgress from '../components/CharacterProgress';
 import CharacterDetailSheet from '../components/CharacterDetailSheet';
-import { catalogLevels, charactersOfLevel } from '../data/catalog';
-import { WEAK_CHARACTERS, type CharacterScreen, type StrokeFocus } from '../screen';
-import { characterRecord } from '../utils/characterSearch';
+import { catalogLevels, charactersOfLevel, otherCharacters } from '../data/catalog';
+import { HSK_CHARACTERS, OTHER_CHARACTERS, WEAK_CHARACTERS, type CharacterScreen, type StrokeFocus } from '../screen';
+import { characterRecord, prepareGlobalSearch } from '../utils/characterSearch';
 import { characterItemId } from '@jiayou/learning/items';
 import { studyStatusOf } from '@jiayou/learning/progress';
 import { characterStore } from '../stores/characterStore';
@@ -27,16 +27,19 @@ export default function Caracteres(props: Props) {
   const store = useLearningStore();
   const filter = createMemo(() => props.browse.filter ?? 'all');
   const level = createMemo(() => props.browse.level);
-  const levels = createMemo(() => {
+  const [characters, { refetch }] = createResource(() => level() ?? 'all', selected =>
+    Promise.all([
+      typeof selected === 'number' ? loadInstalledPacks([selected])
+        : selected !== OTHER_CHARACTERS && loadInstalledPacks(writingLevels(store)),
+      (selected === 'all' || selected === OTHER_CHARACTERS) && prepareGlobalSearch(),
+    ]).then(() => true, () => false), { initialValue: true });
+  const groups = createMemo(() => {
     const current = level();
-    return current ? [current] : catalogLevels.map(row => row.level);
+    const rows = catalogLevels.filter(row => !current || current === HSK_CHARACTERS || row.level === current)
+      .map(row => ({ title: 'HSK ' + row.level, characters: charactersOfLevel(row.level) }));
+    if (!current || current === OTHER_CHARACTERS) rows.push({ title: 'Fuera de HSK', characters: [...otherCharacters()] });
+    return rows;
   });
-  const [characters, { refetch }] = createResource(levels, selected =>
-    loadInstalledPacks(level() ? selected : writingLevels(store)).then(() => true, () => false), { initialValue: true });
-  const groups = createMemo(() => levels().map(level => ({
-    title: `HSK ${level}`,
-    characters: charactersOfLevel(level),
-  })));
   const skills = createMemo(() => characterSkills(store, groups().flatMap(group => group.characters)));
   const counts = createMemo(() => {
     const totals = { all: skills().size, ear: 0, memory: 0, mastered: 0, weak: 0 };
@@ -68,7 +71,8 @@ export default function Caracteres(props: Props) {
   const plan = createMemo(() => store.previewPlan('strokes')?.counts);
   const sessionFocus = (): StrokeFocus => {
     if (filter() === 'weak') return { kind: 'group', key: WEAK_CHARACTERS };
-    if (level()) return { kind: 'group', key: `level-${level()}` };
+    const current = level();
+    if (current) return { kind: 'group', key: typeof current === 'number' ? 'level-' + current : current };
     return { kind: 'level' };
   };
   const action = () => {
@@ -81,6 +85,8 @@ export default function Caracteres(props: Props) {
       if (level() || !counts().weak) return '';
       return counts().weak === 1 ? 'El que te cuesta' : `${Math.min(counts().weak, STUDY_RULES.writingRound)} que te cuestan`;
     }
+    if (level() === OTHER_CHARACTERS) return 'Fuera de HSK';
+    if (level() === HSK_CHARACTERS) return 'Todos los HSK';
     if (level()) return `HSK ${level()}`;
     if (paused()) return 'Sigue donde lo dejaste';
     const due = plan()?.scheduled ?? 0;
@@ -95,11 +101,14 @@ export default function Caracteres(props: Props) {
         <select class="h-11 max-w-full rounded-tile border border-line bg-surface px-2 text-sm" aria-label="Nivel de caracteres"
           value={level() ?? ''}
           onChange={event => {
-            const level = catalogLevels.find(row => row.level === Number(event.currentTarget.value))?.level;
+            const value = event.currentTarget.value;
+            const level = value === OTHER_CHARACTERS || value === HSK_CHARACTERS ? value : catalogLevels.find(row => row.level === Number(value))?.level;
             props.onBrowse({ page: 'caracteres', level });
           }}>
-          <option value="">Todos los niveles</option>
+          <option value="">Todos</option>
+          <option value={HSK_CHARACTERS}>Todos los HSK</option>
           <For each={catalogLevels}>{row => <option value={row.level}>HSK {row.level}</option>}</For>
+          <option value={OTHER_CHARACTERS}>Fuera de HSK</option>
         </select>
       </div>
       <CharacterProgress counts={counts()} filter={filter()} onChange={filter => props.onBrowse({ page: 'caracteres', level: level(), filter })} />

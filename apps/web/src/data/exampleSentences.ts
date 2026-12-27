@@ -1,3 +1,4 @@
+import { referenceData } from '../utils/resourceFiles';
 import { pinyinParts } from '@jiayou/chinese';
 import { readsWord, wordExamples, type CatalogEntry, type HskLevel, type Phrase, type VocabularyEntry, type VocabularyExample } from '@jiayou/content';
 import type { KnownCharacter } from '../utils/characterSearch';
@@ -6,7 +7,10 @@ import characterSentences from './characterSentences.json';
 
 export type CharacterExample = { level: HskLevel; phrase: Phrase; wordId?: string };
 
-const byCharacter = new Map(characterSentences.flatMap(row => [...row.targets].map(char => [char, row] as const)));
+let source = characterSentences;
+const build = (rows: typeof characterSentences) => new Map(rows.flatMap(row => [...row.targets].map(char => [char, row] as const)));
+
+let byCharacter = build(source);
 
 export function higherExample(word: VocabularyEntry, selected: readonly VocabularyEntry[], omit?: string) {
   if (!word.level || word.examples?.length === 0) return;
@@ -23,6 +27,8 @@ export function higherExample(word: VocabularyEntry, selected: readonly Vocabula
 }
 
 function standalone(character: string, level: HskLevel): CharacterExample | undefined {
+  const current = referenceData('characterSentences', characterSentences);
+  if (current !== source) byCharacter = build(source = current);
   const row = byCharacter.get(character);
   if (!row) return;
   const parts = [...row.chinese].map(text => /\p{Script=Han}/u.test(text) ? { text, context: true as const } : { text });

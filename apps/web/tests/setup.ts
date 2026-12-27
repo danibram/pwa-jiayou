@@ -16,13 +16,16 @@ Object.defineProperty(globalThis, '__CONTENT__', {
 });
 
 // Vite also counts each level's words at build time, so pickers know a list's size before it downloads.
-Object.defineProperty(globalThis, '__WORD_COUNTS__', {
-  configurable: true,
-  value: Object.fromEntries([1, 2, 3, 4, 5, 6].map((level) => [
-    level,
-    JSON.parse(readFileSync(`${process.cwd()}/src/data/vocabulary/hsk${level}.json`, 'utf8')).length,
-  ])),
+const wordLevels: Record<string, number> = {};
+const counts = [1, 2, 3, 4, 5, 6].map(level => {
+  const words = JSON.parse(readFileSync(`${process.cwd()}/src/data/vocabulary/hsk${level}.json`, 'utf8'));
+  for (const word of words) wordLevels[word.id] = level;
+  return [level, words.length];
 });
+Object.defineProperty(globalThis, '__WORD_COUNTS__', { configurable: true, value: Object.fromEntries(counts) });
+Object.defineProperty(globalThis, '__STROKE_PACKS__', { configurable: true, value: {} });
+Object.defineProperty(globalThis, '__COMMON_ASSET__', { configurable: true, value: '' });
+Object.defineProperty(globalThis, '__WORD_LEVELS__', { configurable: true, value: wordLevels });
 
 class MemoryStorage implements Storage {
   private items = new Map<string, string>();

@@ -39,7 +39,19 @@ konae publish --dir konae
 konae push --dir konae
 ```
 
-Comprueba que la publicación apunta a `jiayou.konae.app` y que la base publicada está vacía antes de ejecutar `konae push --dir konae --yes`. El comando instala la versión inicial de `content/snapshot.json`.
+Comprueba que la publicación apunta a `jiayou.konae.app` y que la base publicada está vacía antes de ejecutar `konae push --dir konae --yes`. La base inicial combina `content/snapshot.json` con las fichas sin nivel de `apps/web/src/data/commonCharacters.json`.
+
+## Actualizar el formato de caracteres
+
+En una base local anterior a la división por nivel, para el servidor de desarrollo y ejecuta `npm run migrate:konae-characters`. El comando crea una copia en `konae/.konae/backups/` y migra las publicaciones en una transacción. Comprueba que cada ficha conserve sus campos y su posición. Puedes repetirlo sin volver a convertir las publicaciones. Las bases nuevas ya usan este formato.
+
+La migración local no toca la instalación pública. Para una instalación existente, publica juntos el esquema, las acciones, el editor y la PWA. El nuevo lector admite publicaciones antiguas. La siguiente publicación desde el editor genera las seis listas y el índice a partir de los datos de esa instalación. Evita sustituir la base pública con una copia local que pueda tener otra versión o carecer de progresos recientes.
+
+## Caracteres fuera de HSK
+
+En una base local que ya separa los niveles, ejecuta `npm run migrate:konae-common` para incorporar las 3.850 fichas sin nivel. El comando guarda una copia en `konae/.konae/backups/` y crea una versión del diccionario. Si esa versión ya incluye las fichas, repetir el comando conserva las correcciones del editor. Las bases nuevas las incluyen desde el principio.
+
+La app y el editor leen las fichas sin nivel de la lista `characters` de SQLite. El manifiesto de cada versión guarda su recuento en `charIndex.common.count`. El índice `charIndex` conserva los 2.650 caracteres HSK para que los lectores anteriores puedan seguir usándolo.
 
 ## Dar o quitar acceso al editor
 

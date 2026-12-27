@@ -1,19 +1,38 @@
+import { hasBundledStrokes, hasResources, readMedia } from './resourceFiles';
 import { readKonaeMedia } from './konaeMedia';
 import type { CharacterJson } from 'hanzi-writer';
 import { isFiniteNumber, isNonEmpty, isRecord, isString } from './parse';
 
+const legacyPacks = new Map<string, Promise<Record<string, unknown>>>();
 const mediaRoot = import.meta.env.VITE_KONAE_MEDIA_ROOT;
 
 export const isKonaeAudio = (path: string) =>
   !!mediaRoot && /^\/(?:packs\/hsk[2-6]\/)?audio\/[fmch]\/[^/]+\.mp3$/.test(path);
 
 export function fetchStudyMedia(path: string, priority: RequestPriority = 'auto') {
+  if (hasResources() || (hasBundledStrokes && path.includes('/strokes/'))) return readMedia(path);
   if (mediaRoot && (import.meta.env.VITE_PRIVATE_BETA === '1' || isKonaeAudio(path))) {
     return readKonaeMedia(path, priority);
   }
-  const url = mediaRoot && /^\/packs\/hsk[2-6]\/strokes\//.test(path)
-    ? new URL(path.slice(1), mediaRoot).href : path;
-  return fetch(url, { priority });
+  if (mediaRoot && /^\/(?:packs\/hsk[2-6]\/)?strokes\//.test(path)) {
+    const level = Number(/^\/packs\/hsk(\d)/.exec(path)?.[1] ?? 1);
+    const name = path.slice(path.lastIndexOf('/') + 1);
+    const group = level < 4 ? '/base/strokes.json' : '/packs/hsk' + level + '/strokes.json.gz';
+    let pack = legacyPacks.get(group);
+    if (!pack) {
+      pack = fetch(group, { priority }).then(async response => {
+        if (!response.ok || !response.body) throw new Error('Faltan trazos.');
+        const decoded = level < 4 ? response : new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
+        return decoded.json() as Promise<Record<string, unknown>>;
+      }).catch(error => {
+        legacyPacks.delete(group);
+        throw error;
+      });
+      legacyPacks.set(group, pack);
+    }
+    return pack.then(data => Response.json(parseCharacterJson(data[name])));
+  }
+  return fetch(path, { priority });
 }
 
 const isPoint = (value: unknown): value is number[] =>

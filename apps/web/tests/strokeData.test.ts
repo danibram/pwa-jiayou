@@ -20,12 +20,12 @@ describe('stroke data', () => {
     vi.stubGlobal('fetch', async (input: RequestInfo) => {
       const url = String(input);
       fetched.push(url);
-      if (url.startsWith('https://cdn.jsdelivr.net/')) return new Response(strokeJson, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (url.startsWith('/strokes/extra/')) return new Response(strokeJson, { status: 200, headers: { 'Content-Type': 'application/json' } });
       return new Response('', { status: 404 });
     });
   });
 
-  it('falls back to the CDN and keeps the copy for offline use', async () => {
+  it('uses the same origin and keeps the copy for offline use', async () => {
     const data = await loadStrokeData('鑫');
     expect(data.strokes).toEqual(['M0 0']);
     expect(fetched.at(-1)).toBe(remoteStrokeUrl('鑫'));

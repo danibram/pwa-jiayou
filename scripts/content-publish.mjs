@@ -106,7 +106,11 @@ export async function writeBase(snapshot, root = defaultRoot) {
   const version = await readOptional(join(root, 'content/version.json'), { version: 0, date: '', notes: '' });
   await writeFile(join(baseDir, 'version.json'), json(version));
   const font = join(root, 'apps/web/public/fonts/wenkai-hsk.woff2');
-  if (existsSync(font)) await copyFile(font, join(baseDir, 'wenkai-hsk.woff2'));
+  if (existsSync(font)) {
+    const fonts = join(root, 'apps/editor/public/fonts');
+    await mkdir(fonts, { recursive: true });
+    await copyFile(font, join(fonts, 'wenkai-hsk.woff2'));
+  }
 }
 
 const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`;

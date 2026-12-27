@@ -10,6 +10,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('ui-fonts').media = 'all';
+      });
       (() => {
         try {
           const stored = localStorage.getItem('jiayou-theme');
@@ -23,11 +26,12 @@
       })();
     </script>
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="preload" href="/fonts/wenkai-hsk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
+      media="print"
+      id="ui-fonts"
       href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap"
     />
     <title>加油 · Hanzi HSK</title>

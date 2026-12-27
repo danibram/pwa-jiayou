@@ -5,7 +5,6 @@ import { waitForActivation } from '../utils/serviceWorker';
 
 export default function UpdateNotice() {
   const [ready, setReady] = createSignal(false);
-  const [dictionaryReady, setDictionaryReady] = createSignal(false);
   const [status, setStatus] = createSignal<'idle' | 'updating' | 'failed'>('idle');
   let deadline: ReturnType<typeof setTimeout> | undefined;
   const [dismissed, setDismissed] = createSignal(false);
@@ -19,16 +18,12 @@ export default function UpdateNotice() {
   const check = () => {
     if (document.visibilityState !== 'visible') return;
     registration?.update().catch(() => {});
-    void newerHostedDictionary().then(setDictionaryReady);
+    void newerHostedDictionary();
   };
   const applyUpdate = async () => {
     if (status() === 'updating') return;
     setStatus('updating');
     deadline = setTimeout(() => setStatus('failed'), 10000);
-    if (!ready() && dictionaryReady()) {
-      window.location.reload();
-      return;
-    }
     const hadController = !!navigator.serviceWorker.controller;
     const waiting = registration?.waiting;
     try {
@@ -44,7 +39,7 @@ export default function UpdateNotice() {
   };
   let timer: ReturnType<typeof setInterval> | undefined;
   onMount(() => {
-    void newerHostedDictionary().then(setDictionaryReady);
+    void newerHostedDictionary();
     document.addEventListener('visibilitychange', check);
     window.addEventListener('online', check);
     timer = setInterval(check, 60 * 60 * 1000);
@@ -57,10 +52,10 @@ export default function UpdateNotice() {
   });
 
   return (<>
-    <Show when={(ready() || dictionaryReady()) && !dismissed()}>
+    <Show when={ready() && !dismissed()}>
       <aside role="status" class="sheet fixed inset-x-4 bottom-[calc(var(--menu)+1rem)] z-50 mx-auto flex max-w-md flex-wrap items-center gap-3 p-4 text-ink">
         <div class="min-w-0 flex-1 basis-48">
-          <p class="font-semibold">{ready() ? 'Hay una nueva versión' : 'Hay correcciones del diccionario'}</p>
+          <p class="font-semibold">Hay una nueva versión</p>
           <p class="mt-1 text-sm text-ink-soft">La app se reiniciará. Termina tu sesión antes de actualizar.</p>
           <Show when={status() === 'failed'}><p class="mt-1 text-sm text-seal">La actualización tarda más de lo previsto. Puedes volver a intentarlo sin borrar tus datos.</p></Show>
         </div>
@@ -72,7 +67,7 @@ export default function UpdateNotice() {
         </button>
       </aside>
     </Show>
-    <Show when={(ready() || dictionaryReady()) && dismissed()}>
+    <Show when={ready() && dismissed()}>
       <button type="button" class="btn-quiet fixed bottom-[calc(var(--menu)+1rem)] right-4 z-50 h-11 px-4 text-sm" onClick={() => setDismissed(false)}>
         Actualización disponible
       </button>

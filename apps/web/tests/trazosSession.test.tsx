@@ -167,16 +167,20 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
     expect(mine.events().some(event => event.itemId === characterItemId('爱') && event.type === 'practice')).toBe(true);
   });
 
-  it('watches and traces a character outside HSK without saving anything', async () => {
-    characterStore.selectLevels([]);
+  it('saves characters outside HSK and schedules their next review', async () => {
     const mine = store();
+    const id = characterItemId('喱');
+    const first = renderWithStore(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />, mine);
+    expect(await screen.findByTestId('canvas')).toHaveTextContent('喱');
+    await runSession();
+    expect(mine.met(id)).toBe(true);
+    first.unmount();
+    now += DAY;
+    expect(mine.previewPlan('strokes')?.cards.some(card => card.itemId === id)).toBe(true);
     renderWithStore(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />, mine);
-    expect(screen.getByText(/no está en las listas HSK/)).toBeTruthy();
-    expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'watch');
-    fireEvent.click(screen.getByRole('button', { name: 'Calcar' }));
-    expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'write');
+    expect(await screen.findByText('De memoria')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'draw-0' }));
-    expect(mine.events()).toHaveLength(0);
+    await waitFor(() => expect(mine.events().some(event => event.itemId === id && event.type === 'scheduled-review')).toBe(true));
   });
 });
 

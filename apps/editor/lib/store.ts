@@ -3,8 +3,8 @@ import { WORD_POS_LABELS, sensesText, type WordPos, type WordSense } from '@jiay
 import { createStore, produce, unwrap } from 'solid-js/store';
 import type { VocabularyEntry } from '../../web/src/data/vocabulary';
 import type { Topic } from '../../web/src/data/topics';
-import type { HSKCharacter } from '../../web/src/types';
-import type { ContentDraft, ContentSnapshot } from '@jiayou/content';
+import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
+import type { ContentDraft, ContentSnapshot, DictionaryCharacter } from '@jiayou/content';
 import {
   currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot, topicMembers,
   upgradeDictionaryTopics, validateDraft, validateSnapshot, type DictionaryRelease,
@@ -22,6 +22,23 @@ export const examplesFor = (word: VocabularyEntry): VocabularyExample[] =>
 const examplesText = (list: VocabularyExample[]) => list.map((example) => [example.chinese, example.pinyin, example.spanish].filter(Boolean).join(' · ')).join('\n');
 
 export const STORAGE_KEY = 'jiayou-content-draft-v1';
+const compressedPrefix = 'lz16:';
+
+function readLocalDraft() {
+  const value = localStorage.getItem(STORAGE_KEY);
+  if (!value?.startsWith(compressedPrefix)) return value;
+  return decompressFromUTF16(value.slice(compressedPrefix.length)) || value;
+}
+
+function writeLocalDraft(value: string) {
+  try {
+    localStorage.setItem(STORAGE_KEY, value);
+  } catch (error) {
+    if (!(error instanceof DOMException) || error.name !== 'QuotaExceededError') throw error;
+    localStorage.setItem(STORAGE_KEY, compressedPrefix + compressToUTF16(value));
+  }
+}
+
 export type Section = 'words' | 'characters' | 'topics' | 'collections' | 'review';
 export interface ContentVersion { version: number; date: string; notes: string }
 export interface FieldChange { name: string; before: string; after: string }
@@ -56,11 +73,12 @@ export function validateEditableDraft(value: unknown, base: ContentSnapshot, rev
       if (!example.pinyin) delete example.pinyin;
     }
   }
+  const originals = new Map(base.characters.map(row => [row.character, row]));
   for (const c of candidate.snapshot.characters) {
     if (!c || typeof c.definition !== 'string') throw new Error('Carácter inválido.');
     c.definition ||= 'pendiente';
     if (c.gloss === '') delete c.gloss;
-    if (c.example && JSON.stringify(c.example) !== JSON.stringify(base.characters.find((row) => row.character === c.character)?.example)) {
+    if (c.example && JSON.stringify(c.example) !== JSON.stringify(originals.get(c.character)?.example)) {
       c.example.word ||= '字'; c.example.pinyin ||= 'zi'; c.example.es ||= 'pendiente';
     }
   }
@@ -87,7 +105,7 @@ const formatSenses = (senses: WordSense[] | undefined) =>
   (senses ?? []).map((sense) => `${sense.pos ? `${WORD_POS_LABELS[sense.pos]}: ` : ''}${sense.text}${sense.note ? ` (${sense.note})` : ''}`).join(' · ');
 
 const WORD_FIELDS: [keyof VocabularyEntry, string][] = [['simplified', 'Simplificado'], ['traditional', 'Tradicional'], ['pinyin', 'Pinyin'], ['senses', 'Significados'], ['level', 'Nivel'], ['topicIds', 'Temas'], ['relations', 'Relaciones']];
-const CHARACTER_FIELDS: [keyof HSKCharacter, string][] = [['gloss', 'Significado breve'], ['definition', 'Definición'], ['pinyin', 'Pinyin'], ['traditional', 'Tradicional'], ['radical', 'Radical'], ['stroke_count', 'Trazos']];
+const CHARACTER_FIELDS: [keyof DictionaryCharacter, string][] = [['gloss', 'Significado breve'], ['definition', 'Definición'], ['pinyin', 'Pinyin'], ['traditional', 'Tradicional'], ['radical', 'Radical'], ['stroke_count', 'Trazos']];
 const TOPIC_FIELDS: [keyof Topic, string][] = [['title', 'Nombre'], ['glyph', 'Carácter representativo'], ['kind', 'Tipo'], ['parentId', 'Dentro de'], ['listed', 'Visible en Temas'], ['characters', 'Caracteres'], ['wordIds', 'Palabras']];
 
 /** Field by field differences between the draft and the published snapshot. */
@@ -125,7 +143,7 @@ export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapsho
       fields.push({ name, before: before ? show(before[key]) : '', after: show(char[key]) });
     }
     if (!before || !same(before.example, char.example)) {
-      const example = (value: HSKCharacter['example']) => (value ? `${value.word} · ${value.pinyin} · ${value.es}` : '');
+      const example = (value: DictionaryCharacter['example']) => (value ? `${value.word} · ${value.pinyin} · ${value.es}` : '');
       fields.push({ name: 'Ejemplo', before: before ? example(before.example) : '', after: example(char.example) });
     }
     if (fields.length) result.push({ kind: 'character', id: char.character, title: char.character, subtitle: `${char.pinyin} · ${char.gloss || char.definition}`, level: char.hsk_level, isNew: !before, fields });
@@ -224,7 +242,7 @@ export function createEditorStore() {
       setState('snapshot', copy(data));
       setLoaded(true);
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        const stored = readLocalDraft();
         setRawStored(stored);
         if (stored) {
           const draft: unknown = JSON.parse(stored);
@@ -274,7 +292,7 @@ export function createEditorStore() {
     try {
       if (storageBlocked()) throw new Error('El borrador guardado no se puede leer. Importa una copia válida para reemplazarlo.');
       const serialized = JSON.stringify(draft());
-      localStorage.setItem(STORAGE_KEY, serialized);
+      writeLocalDraft(serialized);
       setRawStored(serialized);
       setDirty(false);
       setStatus('Borrador guardado en este dispositivo');
@@ -531,7 +549,7 @@ export function createEditorStore() {
     });
   };
 
-  const updateCharacter = (field: keyof HSKCharacter, value: string) => edit((s) => {
+  const updateCharacter = (field: keyof DictionaryCharacter, value: string) => edit((s) => {
     const item = s.characters.find((c) => c.character === selected());
     if (!item) return;
     if (field === 'gloss' && !value) delete item.gloss;

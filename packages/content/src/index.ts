@@ -13,3 +13,4 @@ export * from './caches.ts';
 export * from './snapshot.ts';
 export * from './dictionary.ts';
 export * from './konae.ts';
+export * from './resources.ts';

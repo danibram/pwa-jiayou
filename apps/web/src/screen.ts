@@ -48,8 +48,10 @@ export type VocabularyScreen = {
 
 export const characterFilters = ['all', 'ear', 'memory', 'mastered', 'weak'] as const;
 export type CharacterFilter = typeof characterFilters[number];
+export const OTHER_CHARACTERS = 'fuera-hsk';
+export const HSK_CHARACTERS = 'hsk';
 export type CharacterPosition = { char: string; scroll: number };
-export type CharacterScreen = { position?: CharacterPosition; page: 'caracteres'; filter?: CharacterFilter; level?: HskLevel };
+export type CharacterScreen = { position?: CharacterPosition; page: 'caracteres'; filter?: CharacterFilter; level?: HskLevel | typeof OTHER_CHARACTERS | typeof HSK_CHARACTERS };
 
 export type Screen =
   /** With a water, the map looks closely at that HSK level. */
@@ -127,7 +129,7 @@ export const parseScreen = (value: unknown): Screen | undefined => {
     const position = isRecord(pos) && typeof pos.char === 'string' && [...pos.char].length === 1 &&
       typeof pos.scroll === 'number' && Number.isFinite(pos.scroll) && pos.scroll >= 0
       ? { char: pos.char, scroll: pos.scroll } : undefined;
-    return { page: 'caracteres', ...(position && { position }), ...(filter && { filter }), ...(isHskLevel(value.level) && { level: value.level }) };
+    return { page: 'caracteres', ...(position && { position }), ...(filter && { filter }), ...((isHskLevel(value.level) || value.level === OTHER_CHARACTERS || value.level === HSK_CHARACTERS) && { level: value.level }) };
   }
   if (value.page === 'vocabulario') {
     const screen: VocabularyScreen = { page: 'vocabulario', topic: value.topic === true };

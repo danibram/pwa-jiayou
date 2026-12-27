@@ -54,7 +54,7 @@
 
 @font-face {
   font-family: 'WenKai HSK';
-  src: url('/base/wenkai-hsk.woff2') format('woff2');
+  src: url('/fonts/wenkai-hsk.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }

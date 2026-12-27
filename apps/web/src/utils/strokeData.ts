@@ -1,3 +1,4 @@
+import { hasBundledStrokes, hasResources } from './resourceFiles';
 import type { CharacterJson } from 'hanzi-writer';
 import { fetchStroke, parseCharacterJson } from './studyMedia';
 import { bundledStrokeCopy, openCacheFor, remoteStrokeUrl, strokeUrl } from './levelPacks';
@@ -6,6 +7,7 @@ const cache = new Map<string, Promise<CharacterJson>>();
 
 async function readStroke(char: string) {
   const url = strokeUrl(char);
+  if (hasBundledStrokes || hasResources()) return fetchStroke(url, 'high');
   const remote = remoteStrokeUrl(char);
   const store = await openCacheFor(url);
   for (const path of new Set([url, remote])) {
@@ -22,13 +24,13 @@ async function readStroke(char: string) {
     if (url === remote) throw error;
     return fetchStroke(remote, 'high');
   });
-  if (!url.startsWith(`${import.meta.env.BASE_URL}strokes/`)) {
+  if (url === remote || !url.startsWith(`${import.meta.env.BASE_URL}strokes/`)) {
     await store?.put(url, Response.json(data)).catch(() => {});
   }
   return data;
 }
 
-/** Stroke data: HSK 1 in public/strokes, other levels in their downloadable pack, anything else from the CDN. */
+
 export const loadStrokeData = (char: string): Promise<CharacterJson> => {
   let pending = cache.get(char);
   if (!pending) {

@@ -4,8 +4,8 @@ import { at, exposure, practice, review, voided } from '@jiayou/learning/testing
 import type { LearningEvent } from '@jiayou/learning/types';
 import { characterItemId, wordItemId } from '@jiayou/learning/items';
 import App from '../../src/App';
-import { installLevelWords, levelWords, removeLevelWords } from '../../src/data/vocabulary';
-import * as levelPacks from '../../src/utils/levelPacks';
+import { levelWords, removeLevelWords } from '../../src/data/vocabulary';
+import hsk3 from '../../src/data/vocabulary/hsk3.json';
 import { characterStore } from '../../src/stores/characterStore';
 import { vocabularyStore } from '../../src/stores/vocabularyStore';
 import { FAVORITES, personalLists } from '../../src/stores/personalLists';
@@ -26,7 +26,7 @@ it('opens an empty report from home, preserves its URL and links to the characte
   expect(screen.getByRole('button', { name: 'Progreso', current: 'page' })).toBeVisible();
   const totals = screen.getByRole('region', { name: 'Mi progreso' });
   expect(totals).toHaveTextContent('Palabras0 de 5049Recordadas');
-  expect(totals).toHaveTextContent('Caracteres0 de 2650Escritos de memoria');
+  expect(totals).toHaveTextContent('Caracteres0 de 6500Escritos de memoria');
   expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
   expect(screen.queryByText(/días? de práctica/)).toBeNull();
   expect(screen.queryByText(/Racha de/)).toBeNull();
@@ -98,17 +98,17 @@ it('keeps past recall when a level changes and counts a favourite only once', as
 it('counts words recalled in a list from a level that is not on the device, and loads the level for the map', async () => {
   history.replaceState(null, '', '/');
   localStorage.setItem('hsk-installed-levels', '[1]');
-  const words = [{ ...levelWords(1)[0]!, id: 'word-of-hsk-3', level: 3 as const }];
+  const words = [hsk3[0]!];
   const store = testLearningStore();
   await store.init();
   const itemId = wordItemId(words[0]!.id);
   vi.spyOn(store, 'events').mockReturnValue([exposure({ id: 'a', itemId, occurredAt: at(0) })]);
   vi.spyOn(store, 'recalledItems').mockReturnValue(new Set([itemId]));
-  const load = vi.spyOn(levelPacks, 'loadLevelWords').mockImplementation(async () => installLevelWords(3, words));
+  const load = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(words));
   try {
     renderWithStore(() => <App />, store);
     expect(await screen.findByRole('button', { name: 'HSK 3, 1 de 300 palabras vistas, 1 recordada' }, { timeout: 5000 })).toBeVisible();
-    expect(load).toHaveBeenCalled();
+    expect(load.mock.calls.map(([url]) => url)).toEqual([expect.stringContaining('/hsk3/words.json')]);
   } finally {
     removeLevelWords(3);
     store.close();
@@ -177,7 +177,7 @@ it('browses whole levels without adding them to the plan', async () => {
   localStorage.setItem('hsk-installed-levels', '[1]');
   const { store } = renderWithStore(() => <App />);
   const filters = within(await screen.findByRole('group', { name: 'Filtrar caracteres' }));
-  expect(filters.getByRole('button', { name: '2650 Todos' })).toBeVisible();
+  expect(filters.getByRole('button', { name: '6500 Todos' })).toBeVisible();
   fireEvent.click(filters.getByRole('button', { name: '0 Solo de oído' }));
   expect(screen.queryByRole('region', { name: 'HSK 1' })).toBeNull();
   fireEvent.change(screen.getByRole('combobox', { name: 'Nivel de caracteres' }), { target: { value: '2' } });
@@ -187,17 +187,17 @@ it('browses whole levels without adding them to the plan', async () => {
   store.close();
 });
 
-it('counts writing once across reviews', async () => {
+it('counts non-HSK writing once across reviews and keeps it separate from the HSK tree', async () => {
   history.replaceState(null, '', '/progreso');
   localStorage.setItem('hsk-installed-levels', '[1]');
   const store = testLearningStore();
   await store.init();
-  const itemId = characterItemId('一');
+  const itemId = characterItemId('群');
   vi.spyOn(store, 'events').mockReturnValue([1, 2].map(day =>
     review({ id: String(day), itemId, rating: 'good', occurredAt: at(day), configId: 'scheduler-config:sha256:test' })));
   renderWithStore(() => <App />, store);
   const totals = await screen.findByRole('region', { name: 'Mi progreso' });
-  expect(totals).toHaveTextContent('Caracteres1 de 2650');
-  expect(screen.getByText('1 de 174 caracteres escritos de memoria')).toBeVisible();
+  expect(totals).toHaveTextContent('Caracteres1 de 6500');
+  expect(screen.getByText('174 caracteres en este nivel')).toBeVisible();
   store.close();
 });

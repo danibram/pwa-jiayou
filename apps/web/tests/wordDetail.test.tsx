@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from '@solidjs/testing-library';
 import { describe, expect, it, vi, afterEach } from 'vitest';
+import { createSignal } from 'solid-js';
+import { WordOrigins } from '../src/components/origin/CharacterOrigin';
 import WordRelations from '../src/components/WordRelations';
 import CharacterDetailSheet from '../src/components/CharacterDetailSheet';
 import StrokeCanvas from '../src/components/StrokeCanvas';
@@ -57,6 +59,39 @@ describe('palabras cercanas', () => {
   it('leaves confusions out: they belong to Suena parecido', () => {
     render(() => <WordRelations word={withRelations('买', [{ kind: 'confused', id: word('卖').id }])} onOpenWord={() => {}} />);
     expect(screen.queryByRole('region', { name: 'Palabras cercanas' })).toBeNull();
+  });
+});
+
+describe('historical forms in the dictionary', () => {
+  it('shows the published character note instead of the bundled one', () => {
+    const character = { ...characterRecord('水', [])!, origin: { type: 'forma' as const, text: 'Nota publicada de 水' } };
+    render(() => <CharacterDetailSheet character={character} onClose={vi.fn()} />);
+    expect(screen.getByRole('region', { name: 'Forma del carácter' })).toHaveTextContent('Nota publicada de 水');
+    expect(screen.queryByText('Ver cómo evolucionó')).toBeNull();
+  });
+
+  it('opens one comparison at a time without leaving the word', async () => {
+    render(() => <Vocabulario onBack={vi.fn()} onStrokes={vi.fn()} wordId={word('水果').id} onSelect={vi.fn()} onWrite={vi.fn()} onPractice={vi.fn()} browse={{ query: '', topic: '', scroll: 0, choosingTopic: false }} onBrowse={vi.fn()} />);
+    const section = within(screen.getByRole('region', { name: 'Evolución de la escritura' }));
+    const [water, fruit] = section.getAllByRole('button', { name: /Ver cómo evolucionó/ });
+    fireEvent.click(water);
+    await section.findByRole('group', { name: 'Etapas de la escritura' });
+    expect(section.getByText('Bronce')).toBeTruthy();
+    fireEvent.click(fruit);
+    expect(water).toHaveAttribute('aria-expanded', 'false');
+    expect(fruit).toHaveAttribute('aria-expanded', 'true');
+    expect(section.queryByText('Bronce')).toBeNull();
+    expect(section.getByRole('link', { name: /Historia de 果/ })).toBeTruthy();
+  });
+
+  it('deduplicates, closes on word changes and skips characters without comparisons', () => {
+    const [text, setText] = createSignal('人人');
+    render(() => <WordOrigins characters={[...text()]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Ver cómo evolucionó/ }));
+    setText('人口');
+    expect(screen.getAllByRole('button', { name: /Ver cómo evolucionó/ })).toHaveLength(2);
+    setText('𥻗');
+    expect(screen.queryByRole('region')).toBeNull();
   });
 });
 

@@ -1,7 +1,7 @@
-import { Component, createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from 'solid-js';
+import { dictionaryPrepared } from './utils/hostedDictionary';
+import { Component, createEffect, createMemo, createSignal, ErrorBoundary, lazy, Match, Suspense, onCleanup, onMount, Show, Switch, type JSX } from 'solid-js';
 import { captureScreen } from './analytics';
 import Acerca from './pages/Acerca';
-import Caracteres from './pages/Caracteres';
 import Opciones from './pages/Opciones';
 import GardenProgress from './components/garden/GardenProgress';
 import Progreso from './pages/Progreso';
@@ -12,10 +12,7 @@ import { KEYS } from './persistence/keys';
 import { storage } from './persistence/keyValue';
 import { LEARNING_SETTINGS_KEY } from './persistence/learningSettings';
 import Listas from './pages/Listas';
-import Trazos from './pages/Trazos';
-import Vocabulario from './pages/Vocabulario';
 import { parentOf } from './data/explorer';
-import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
   isFrontPage,
@@ -29,13 +26,17 @@ import {
   type VocabularyScreen,
 } from './screen';
 import { createScreenHistory, practiceOrigin } from './createScreenHistory';
-import { BUNDLED_LEVEL } from './data/catalog';
-import { hasUsedApp, loadInstalledPacks, readInstalledLevels, saveStudyMedia, writeInstalledLevels } from './utils/levelPacks';
+import { hasUsedApp, loadSelectedWords, readInstalledLevels } from './utils/levelPacks';
 import RiceGrid from './components/RiceGrid';
 import MistCurtain from './components/MistCurtain';
 import SectionMenu from './components/SectionMenu';
 import { vocabularyStore } from './stores/vocabularyStore';
 import { useLearningStore } from './components/LearningStoreContext';
+
+const Caracteres = lazy(() => import('./pages/Caracteres'));
+const Trazos = lazy(() => import('./pages/Trazos'));
+const Vocabulario = lazy(() => import('./pages/Vocabulario'));
+const VocabularyReview = lazy(() => import('./pages/VocabularyReview'));
 
 /**
  * Word screens read the learning log from IndexedDB. Until it is open they show a quiet loading
@@ -74,7 +75,7 @@ const LearningGate: Component<{ children: JSX.Element }> = (props) => {
 
 const installedChoice = () => readInstalledLevels();
 
-const initialGate = (): 'welcome' | 'choose' | 'app' => {
+export const initialGate = (): 'welcome' | 'choose' | 'app' => {
   if (installedChoice() || hasUsedApp()) return 'app';
   try {
     if ([KEYS.studyLists, KEYS.personalLists, LEARNING_SETTINGS_KEY].some(key => storage.read(key) !== null)) return 'app';
@@ -88,6 +89,12 @@ const App: Component = () => {
   const store = useLearningStore();
   onMount(() => recordBetaDay(store.today()));
   const { screen, push, replace, back, isBelow, cameFrom, goHome, openSection } = createScreenHistory();
+  let priorPage = screen().page;
+  createEffect(() => {
+    const page = screen().page;
+    if (page === 'home' && priorPage === 'vocabulary-review' && dictionaryPrepared()) location.reload();
+    priorPage = page;
+  });
   const vocabulary = createMemo(() => {
     const current = screen();
     return current.page === 'vocabulario' ? current : undefined;
@@ -174,19 +181,9 @@ const App: Component = () => {
   };
 
   onMount(() => {
-    const retry = () => { if (gate() === 'app') void saveStudyMedia(); };
+    const retry = () => { if (gate() === 'app') void loadSelectedWords().catch(() => {}); };
     window.addEventListener('online', retry);
     onCleanup(() => window.removeEventListener('online', retry));
-    if (gate() !== 'app') return;
-    const saved = installedChoice();
-    // Without a saved choice only HSK 1 is here; saveStudyMedia then fetches the packs the lists need.
-    const levels = saved ?? [BUNDLED_LEVEL];
-    void loadInstalledPacks(levels)
-      .then(() => {
-        if (saved === null) writeInstalledLevels(levels);
-      })
-      .catch(() => {})
-      .finally(retry);
   });
 
   return (
@@ -199,7 +196,7 @@ const App: Component = () => {
               <Welcome onFinish={(study) => {
                 if (study && screen().page === 'home') push({ page: 'vocabulary-review', resume: false });
                 setGate('app');
-                if (!study) void saveStudyMedia();
+                if (!study) void loadSelectedWords().catch(() => {});
               }} />
             </LearningGate>
           }>
@@ -207,6 +204,13 @@ const App: Component = () => {
           </Show>
         }
       >
+      <ErrorBoundary fallback={
+        <div class="screen items-center justify-center gap-4" role="alert">
+          <p>No se pudo abrir esta pantalla.</p>
+          <button type="button" class="btn-ink h-12 px-8" onClick={() => location.reload()}>Volver a cargar</button>
+        </div>
+      }>
+      <Suspense fallback={<div class="screen items-center justify-center" role="status">Cargando…</div>}>
       <Switch>
         <Match when={trazosScreen(screen())} keyed>
           {(s) => (
@@ -291,6 +295,8 @@ const App: Component = () => {
         </LearningGate>
         </Match>
       </Switch>
+      </Suspense>
+      </ErrorBoundary>
       {/* A session opened before the log is ready would show the error of an answer nobody gave. */}
       <Show when={store.ready() && section()}><SectionMenu active={section()} onOpen={chooseSection} /></Show>
       <MistCurtain />

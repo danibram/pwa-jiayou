@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import strokes from 'hanzi-writer-data/请.json';
 import field from 'hanzi-writer-data/场.json';
 import trees from 'hanzi-writer-data/森.json';
+import { originFor } from '../src/components/origin/forms';
 import origins from '../src/data/characterOrigins.json';
 import shapes from '../src/data/characterShapes.json';
 import catalog from '../src/data/searchIndex.json';
@@ -210,7 +211,7 @@ it('matches the reviewed breakdown and family links on every HSK card', () => {
     const section = container.querySelector('[aria-label="Origen del carácter"], [aria-label="Forma del carácter"]');
     expect(section?.querySelector('p')?.textContent, current).toBe(note?.text);
     if (note) {
-      expect(analysis, current).toBeNull();
+      if (analysis) expect(originFor(current), current).toBeDefined();
       expect(section?.getAttribute('aria-label'), current).toBe(note.type === 'origen' ? 'Origen del carácter' : 'Forma del carácter');
     }
     const bases = clues.get(current) ?? [];

@@ -1,8 +1,7 @@
-import { Component, createMemo, For, onMount, Show } from 'solid-js';
+import { Component, createMemo, For, lazy, onMount, Show, Suspense } from 'solid-js';
 import type { FirstRecall } from '@jiayou/learning/progress';
 import { deviceLocalDayRule } from '@jiayou/learning/scheduler';
 import MistOpening from './MistOpening';
-import PhraseReward from './PhraseReward';
 import type { Phrase } from '@jiayou/content';
 import { TopicBar } from '../../TopicProgress';
 import type { MistLift } from '../../../utils/mistMap';
@@ -14,6 +13,8 @@ import { RATING_LABEL } from '../present';
 import { pronoun } from '../../../utils/countNoun';
 import { STEP_LABEL } from '../../../utils/progressSummary';
 import type { Rating } from '@jiayou/learning/types';
+
+const PhraseReward = lazy(() => import('./PhraseReward'));
 
 // Prop types mirror `LearningSessionSummary` in the session store without importing it, so the
 // coordinator can pass `summary().recorded` and each item's `results` as they are.
@@ -281,7 +282,7 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
               )}</For>
             </section>
           )}</Show>
-          <Show when={props.phrases?.length}><PhraseReward read={props.phrases!} /></Show>
+          <Show when={props.phrases?.length}><Suspense><PhraseReward read={props.phrases!} /></Suspense></Show>
           <Show when={props.recalls}>{rows => (
             <RecallResult rows={rows()} today={deviceLocalDayRule.localDay(props.now ?? Date.now())} />
           )}</Show>

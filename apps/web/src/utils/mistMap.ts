@@ -1,11 +1,11 @@
 import { createEffect } from 'solid-js';
 import { wordIdOf, wordItemId } from '@jiayou/learning/items';
 import type { ItemId } from '@jiayou/learning/types';
-import { findWord, hasLevelWords, levelWords, vocabularyLevels, wordCount } from '../data/vocabulary';
+import { findWord, hasLevelWords, levelWords, wordCount } from '../data/vocabulary';
 import type { LearningStore } from '../stores/learningStore';
 import type { HskLevel } from '../types';
 import { waters, type Water } from '../data/waters';
-import { loadLevelWords } from './levelPacks';
+import { loadWordsById } from './levelPacks';
 import { isWordRecalled, recalledWords } from './progressSummary';
 
 export interface LevelMist {
@@ -34,7 +34,8 @@ export const levelMist = (level: HskLevel, store: LearningStore): LevelMist => {
  * can hold words of any level, and only the level's pack says which water a word opens.
  */
 export const loadRecalledLevels = (store: LearningStore): void => createEffect(() => {
-  if (recalledWords(store).some((itemId) => !findWord(wordIdOf(itemId) ?? ''))) void loadLevelWords(vocabularyLevels).catch(() => {});
+  const ids = recalledWords(store).flatMap(itemId => wordIdOf(itemId) ?? []);
+  void loadWordsById(ids).catch(() => {});
 });
 
 /** What a session did to one water: words seen for the first time and words recalled for the first time. */

@@ -17,6 +17,8 @@ describe('storage keys', () => {
       recentGroups: 'jiayou-recent-groups',
       characterDeck: 'hsk-flashcards-progress',
       installedLevels: 'hsk-installed-levels',
+      offlineLists: 'jiayou-offline-lists',
+      offlineVoices: 'jiayou-offline-voices',
       deviceId: 'jiayou-device-id',
       hanziScript: 'jiayou-hanzi-script',
       theme: 'jiayou-theme',

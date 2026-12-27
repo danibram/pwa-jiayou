@@ -16,7 +16,7 @@ const parse = (value: unknown): ContentVersion => {
   return { version, date, notes };
 };
 
-export const contentVersion = parse(raw);
+export const contentVersion = parse(import.meta.env.VITE_KONAE_MEDIA_ROOT ? {} : raw);
 const [publishedVersion, setContentVersion] = createSignal(contentVersion);
 export { setContentVersion };
 

@@ -1,9 +1,10 @@
 import { topicMembers, type HskLevel, type Topic } from '@jiayou/content';
 import { currentTopics, listedThemes, subtopicsOf, topicById } from './topics';
 import { personalLists } from '../stores/personalLists';
-import { WEAK_CHARACTERS, type ExplorerPane } from '../screen';
+import { HSK_CHARACTERS, OTHER_CHARACTERS, WEAK_CHARACTERS, type ExplorerPane } from '../screen';
 import { foldSpanish } from '../utils/searchRank';
-import { characterLevel, charactersOfLevel } from './catalog';
+import { catalogLevels, inCharacterCatalog, otherCharacters, charactersOfLevel } from './catalog';
+import { hasStrokeData } from '../utils/resourceFiles';
 import { waters } from './waters';
 import { allWords, type VocabularyEntry } from './vocabulary';
 
@@ -23,6 +24,8 @@ export const levelOfGroup = (key: string): HskLevel | undefined => {
 
 export function groupTitle(key: string) {
   const id = key.split('~')[0];
+  if (id === HSK_CHARACTERS) return 'Todos los HSK';
+  if (id === OTHER_CHARACTERS) return 'Fuera de HSK';
   if (id === WEAK_CHARACTERS) return 'Te cuestan';
   return topicById(id)?.title ?? levelGroups.find(l => l.id === id)?.title ??
     personalLists.lists().find(l => l.id === id)?.title;
@@ -120,12 +123,15 @@ export function groupWords(key: string): VocabularyEntry[] {
 
 /**
  * The characters of a group, each once, as its words first use them. An HSK level gives its own
- * characters instead, because its words also use the ones of the levels before. Characters outside
- * HSK, most of them in names, have no study item and stay apart.
+ * characters instead, because its words also use the ones of the levels before.
  */
-export function groupCharacters(key: string): { study: string[]; outsideHsk: string[] } {
+export function groupCharacters(key: string): { study: string[]; unavailable: string[] } {
   const level = levelOfGroup(key);
-  if (level) return { study: charactersOfLevel(level), outsideHsk: [] };
-  const all = [...new Set(groupWords(key).flatMap(word => word.characters))];
-  return { study: all.filter(char => characterLevel(char)), outsideHsk: all.filter(char => !characterLevel(char)) };
+  if (key === HSK_CHARACTERS) return { study: catalogLevels.flatMap(row => charactersOfLevel(row.level)), unavailable: [] };
+  const all = level ? charactersOfLevel(level) : key === OTHER_CHARACTERS
+    ? [...otherCharacters()] : [...new Set(groupWords(key).flatMap(word => word.characters))];
+  const study: string[] = [];
+  const unavailable: string[] = [];
+  for (const char of all) (inCharacterCatalog(char) && hasStrokeData(char) ? study : unavailable).push(char);
+  return { study, unavailable };
 }

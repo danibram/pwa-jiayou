@@ -8,6 +8,7 @@ import {
   hash64,
   wordRevision,
 } from '@jiayou/content';
+import commonCharacters from '../../../src/data/commonCharacters.json';
 import { extraVocabulary } from '../../../src/data/vocabulary';
 import { parseCharacterList } from '../../../src/stores/characterStore';
 import type { HskLevel } from '../../../src/types';
@@ -160,7 +161,9 @@ describe('bundled catalog', () => {
   it('gives every word and character a revision, and no two distinct forms share one', () => {
     const start = performance.now();
     const words = rawWords.map((word) => ({ reference: contentReferenceForWord(word), canonical: canonicalWord(word) }));
-    const chars = characters.map((character) => ({
+    const dictionary = [...characters, ...commonCharacters];
+    expect(new Set(dictionary.map(row => row.character)).size).toBe(6500);
+    const chars = dictionary.map((character) => ({
       reference: contentReferenceForCharacter(character),
       canonical: canonicalCharacter(character),
     }));
@@ -180,7 +183,7 @@ describe('bundled catalog', () => {
     }
   });
 
-  it('keeps every revision of the catalog', () => {
+  it('keeps the existing vocabulary and HSK revisions', () => {
     // Fails on any change to the data, the canonical forms, tone sandhi or the gloss sidecars.
     // When the content changed on purpose, update the value; otherwise the change orphans saved attempts.
     const lines = [

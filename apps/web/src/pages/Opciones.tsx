@@ -85,7 +85,7 @@ const Opciones: Component<OpcionesProps> = (props) => {
                   <OptionRow title="Voz" value={rotateVoices() ? 'Alternar voces' : voices.find(voice => voice.id === currentVoiceMode())?.region} help="Quién habla al tocar el altavoz." onOpen={() => props.onOpen('voz')} />
                 </OptionGroup>
                 <OptionGroup title="Este dispositivo">
-                  <OptionRow title="Usar sin internet" value={OFFLINE[downloadState().state]} help="Lo que estudias se guarda solo." onOpen={() => props.onOpen('sin-internet')} />
+                  <OptionRow title="Usar sin internet" value={OFFLINE[downloadState().state]} help="Elige qué niveles descargar en este dispositivo." onOpen={() => props.onOpen('sin-internet')} />
                   <OptionRow title="Copia de seguridad" help={signedIn ? "Guarda un archivo o combina una copia con tu cuenta." : "Para no perder tu progreso al cambiar de móvil."} onOpen={() => props.onOpen('copia')} />
                   <OptionRow title="Acerca de Jiāyóu" help="De dónde salen las palabras, las voces y los trazos." onOpen={props.onAbout} />
                 </OptionGroup>

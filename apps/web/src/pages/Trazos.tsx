@@ -1,3 +1,5 @@
+import { loadCommon } from '../data/common';
+import { hasStrokeData } from '../utils/resourceFiles';
 import { Component, createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { writingMilestone } from '../utils/garden';
 import type { HskLevel } from '../types';
@@ -14,12 +16,12 @@ import { characterStore } from '../stores/characterStore';
 import { createLearningSession, createSessionSummary } from '../stores/learningSessionStore';
 import { type LearningStore } from '../stores/learningStore';
 import { characterItemId, characterOf } from '@jiayou/learning/items';
-import { WEAK_CHARACTERS, type StrokeFocus } from '../screen';
+import { HSK_CHARACTERS, OTHER_CHARACTERS, WEAK_CHARACTERS, type StrokeFocus } from '../screen';
 import { glossHead } from '@jiayou/chinese';
 import { spokenMeaning } from '@jiayou/chinese';
 import { stopSpeech } from '../utils/speech';
 import { loadCharactersOf, loadInstalledPacks, loadLevelWords } from '../utils/levelPacks';
-import { characterLevel } from '../data/catalog';
+import { characterLevel, inCharacterCatalog } from '../data/catalog';
 import { writingLevels } from '../utils/characterProgress';
 import { characterOrWordStub } from '../utils/wordCharacter';
 
@@ -63,12 +65,20 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
   const singleLevel = props.focus.kind === 'character' && characterLevel(props.focus.char);
   const groupLevel = group && levelOfGroup(group);
   const level = singleLevel || groupLevel;
-  const prepareWords = level
-    ? loadInstalledPacks([level]).catch(() => undefined)
-    : group === undefined || group === WEAK_CHARACTERS
-      ? props.store.init().then(() => loadInstalledPacks(writingLevels(props.store))).catch(() => undefined)
-      : loadLevelWords(vocabularyLevels).catch(() => undefined).then(() => loadCharactersOf(groupWords(group)));
-  const session = createLearningSession({ mode: 'strokes', scope, store: props.store, prepareWords });
+  async function prepareWriting() {
+    if (level) return loadInstalledPacks([level]).catch(() => undefined);
+    const common = loadCommon().catch(() => undefined);
+    if (group === OTHER_CHARACTERS || props.focus.kind === 'character') return common;
+    if (group === undefined || group === WEAK_CHARACTERS || group === HSK_CHARACTERS) {
+      await props.store.init();
+      await loadInstalledPacks(writingLevels(props.store)).catch(() => undefined);
+    } else {
+      await loadLevelWords(vocabularyLevels).catch(() => undefined);
+      await loadCharactersOf(groupWords(group));
+    }
+    await common;
+  }
+  const session = createLearningSession({ mode: 'strokes', scope, store: props.store, prepareWords: prepareWriting() });
   const summary = createSessionSummary(session);
   onCleanup(stopSpeech);
 
@@ -94,7 +104,7 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
   const emptyBody = () => {
     if (props.focus.kind === 'character' && leftOut('content-unavailable')) return 'Comprueba la conexión y vuelve a intentarlo.';
     if (group !== undefined) {
-      return leftOut('content-unavailable') ? 'Comprueba la conexión y vuelve a intentarlo.' : outsideNames() || 'Prueba con otra lista o cambia los filtros.';
+      return leftOut('content-unavailable') ? 'Comprueba la conexión y vuelve a intentarlo.' : missingStrokes() || 'Prueba con otra lista o cambia los filtros.';
     }
     if (leftOut('new-budget-day')) return 'Los caracteres nuevos vuelven mañana. Lo que ya has empezado se repasa cuando toca.';
     if (leftOut('tomorrow-load')) return 'Los caracteres nuevos vuelven cuando bajen los repasos.';
@@ -102,11 +112,11 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
     return 'No te quedan caracteres por escribir ahora.';
   };
 
-  /** 娜 or 杨 come in names and have no HSK entry, so a list cannot plan them. */
-  const outsideNames = () => {
-    const chars = group === undefined ? [] : groupCharacters(group).outsideHsk;
+  const missingStrokes = () => {
+    const chars = group === undefined ? [] : groupCharacters(group).unavailable;
     if (!chars.length) return '';
-    return `${chars.join(', ')} no ${chars.length === 1 ? 'está' : 'están'} en HSK. Puedes ver sus trazos desde la palabra.`;
+    if (chars.length > 5) return `Faltan trazos para ${chars.length} caracteres.`;
+    return `${chars.join(', ')} todavía no ${chars.length === 1 ? 'tiene' : 'tienen'} trazos disponibles.`;
   };
   const upcoming = createMemo(() => (group !== undefined && session.view.state === 'finished' ? props.store.previewPlan('strokes', scope) : null));
   const missing = () => upcoming()?.writing?.unavailable ?? 0;
@@ -116,7 +126,7 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
     if (group === undefined) return undefined;
     if (left() > 0) return left() === 1 ? 'Queda 1 carácter por escribir.' : `Quedan ${left()} caracteres por escribir.`;
     if (missing() > 0) return missing() === 1 ? 'Falta 1 carácter por descargar.' : `Faltan ${missing()} caracteres por descargar.`;
-    return ['Has escrito todos los caracteres.', outsideNames()].filter(Boolean).join(' ');
+    return ['Has escrito todos los caracteres.', missingStrokes()].filter(Boolean).join(' ');
   };
 
   const milestone = createMemo(() => {
@@ -203,7 +213,7 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
 
 /**
  * A catalog character can start a session before its level finishes loading.
- * Only characters outside HSK use the unsaved canvas.
+ * Only characters outside the dictionary use the unsaved canvas.
  */
 const Trazos: Component<TrazosProps> = (props) => {
   const store = useLearningStore();
@@ -211,8 +221,12 @@ const Trazos: Component<TrazosProps> = (props) => {
   const title = () => (focus.kind === 'group' ? groupTitle(focus.key) : undefined) ?? 'Trazos';
   const [round, setRound] = createSignal(1);
   const single = focus.kind === 'character' && isOneCharacter(focus.char) ? focus.char : null;
-  const freePractice = focus.kind === 'character' && (single === null || !characterLevel(single));
+  const freePractice = focus.kind === 'character' && (single === null || !inCharacterCatalog(single));
 
+  if (single && !hasStrokeData(single)) {
+    return <div class="screen"><TopBar title={title()} onBack={() => props.onBack(single)} />
+      <p class="mt-4 text-center">Todavía no hay trazos disponibles para {single}.</p></div>;
+  }
   if (freePractice) {
     const char = focus.char;
     return (
@@ -220,7 +234,7 @@ const Trazos: Component<TrazosProps> = (props) => {
         <div class="animate-rise">
           <TopBar title={title()} onBack={() => props.onBack(char)} backLabel={props.backLabel ?? 'Volver'} />
         </div>
-        <FreeStrokes character={char} {...meaningOf(char)} note={single ? 'Este carácter no está en las listas HSK. Puedes calcarlo sin guardar la práctica.' : 'Solo se pueden practicar caracteres sueltos.'} />
+        <FreeStrokes character={char} {...meaningOf(char)} note={single ? 'Este carácter no está en el diccionario. Puedes calcarlo sin guardar la práctica.' : 'Solo se pueden practicar caracteres sueltos.'} />
       </div>
     );
   }

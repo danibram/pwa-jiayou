@@ -1,4 +1,4 @@
-import { catalogLevels, characterLevel } from '../../data/catalog';
+import { characterCount, inCharacterCatalog } from '../../data/catalog';
 import { studyLists } from '../../data/lists';
 import { characterOf } from '@jiayou/learning/items';
 import { writtenFromMemory } from '../../utils/characterProgress';
@@ -25,7 +25,7 @@ export default function GardenProgress(props: {
   const trees = createGarden(store);
   const words = createMemo(() => recalledWords(store).length);
   const wordTotal = createMemo(() => studyLists().reduce((sum, list) => sum + list.total, 0));
-  const written = createMemo(() => [...writtenFromMemory(store)].filter(id => characterLevel(characterOf(id) ?? '')).length);
+  const written = createMemo(() => [...writtenFromMemory(store)].filter(id => inCharacterCatalog(characterOf(id) ?? '')).length);
   const activity = createMemo(() => store.activityByDay());
   const streak = createMemo(() => activityStreak(activity(), store.today()));
   const [calendar, setCalendar] = createSignal(false);
@@ -43,7 +43,7 @@ export default function GardenProgress(props: {
           </div>
           <div>
             <h2 class="font-semibold">Caracteres</h2>
-            <p class="tabular-nums text-ink-soft"><strong class="font-display text-3xl text-ink">{written()}</strong> de {catalogLevels.reduce((sum, level) => sum + level.count, 0)}</p>
+            <p class="tabular-nums text-ink-soft"><strong class="font-display text-3xl text-ink">{written()}</strong> de {characterCount()}</p>
             <p class="text-xs text-ink-soft">Escritos de memoria</p>
           </div>
         </section>

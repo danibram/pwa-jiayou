@@ -26,7 +26,7 @@
  * So `urlToScreen(screenToUrl(s))` gives back `s` without those fields. History state still keeps them
  * for back and reload within the same tab.
  */
-import { groupScreen, homeScreen, initialBrowse, isOptionsSection, WEAK_CHARACTERS, type Screen, type StrokeFocus } from './screen';
+import { groupScreen, homeScreen, initialBrowse, isOptionsSection, HSK_CHARACTERS, OTHER_CHARACTERS, WEAK_CHARACTERS, type Screen, type StrokeFocus } from './screen';
 
 const base = () => import.meta.env.BASE_URL;
 
@@ -78,7 +78,8 @@ export const urlToScreen = (url: URL | string): Screen | undefined => {
     case 'trazos': {
       const key = parsed.searchParams.get('tema');
       if (!id && key) {
-        const from: Screen | undefined = key === WEAK_CHARACTERS ? { page: 'caracteres', filter: 'weak' } : groupScreen(key);
+        const from: Screen | undefined = key === WEAK_CHARACTERS ? { page: 'caracteres', filter: 'weak' }
+          : key === OTHER_CHARACTERS || key === HSK_CHARACTERS ? { page: 'caracteres', level: key } : groupScreen(key);
         return from && { page: 'trazos', focus: { kind: 'group', key }, from };
       }
       const focus: StrokeFocus = id ? { kind: 'character', char: id } : { kind: 'level' };

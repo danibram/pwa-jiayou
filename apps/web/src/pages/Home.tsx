@@ -10,7 +10,7 @@ import type { Water } from '../data/waters';
 import { groupScreen, type HomeTarget } from '../screen';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
-import { addLevelToToday, downloadState, loadLevelWords, saveStudyMedia } from '../utils/levelPacks';
+import { addLevelToToday, loadLevelWords, loadSelectedWords } from '../utils/levelPacks';
 import { throughMist } from '../utils/mistCurtain';
 import { levelMist, waterView, type WaterView } from '../utils/mistMap';
 import { createGarden } from '../utils/garden';
@@ -40,10 +40,11 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
   }));
 
   const before = lastViews;
-  const moving = createReveal(1500, 700);
+  const moving = before ? createReveal(1500, 700) : () => 1;
   const views = createMemo(() => levels().map(({ water, mist }, index) => {
     const now = waterView(water, mist);
-    const from = before?.[index] ?? now;
+    const from = before?.[index];
+    if (!from || (from.thin === now.thin && from.clear === now.clear)) return now;
     const between = (part: 'thin' | 'clear') => from[part] + (now[part] - from[part]) * moving();
     return { water, thin: between('thin'), clear: between('clear') };
   }));
@@ -74,7 +75,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
   };
   /** Always asks to resume, so a tap never throws away a session left halfway. With none stored it is planned anew. */
   const go = (start: RiverStart, over?: Water) => {
-    if (start.kind === 'missing') return void saveStudyMedia();
+    if (start.kind === 'missing') return void loadSelectedWords().catch(() => {});
     if (start.kind === 'review-all') return cross({ page: 'vocabulary-review', resume: true, practiceId: ALL_ID }, over);
     const practiceId = start.kind === 'today' ? undefined : start.practiceId;
     const joining = start.kind === 'round' && start.joins ? start.water.level : undefined;
@@ -146,8 +147,8 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
   };
   const alert = () => {
     const missing = vocabularyStore.missingLabel();
-    return missing && downloadState().state !== 'downloading'
-      ? { text: `Faltan por bajar las palabras de ${missing}.`, onRetry: () => void saveStudyMedia() }
+    return missing
+      ? { text: `Faltan por bajar las palabras de ${missing}.`, onRetry: () => void loadSelectedWords().catch(() => {}) }
       : undefined;
   };
 

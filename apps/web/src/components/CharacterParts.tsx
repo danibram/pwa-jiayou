@@ -1,7 +1,8 @@
+import { referenceData } from '../utils/resourceFiles';
 import { type Component, createMemo, createResource, For, Show } from 'solid-js';
 import { foldPinyin, glossHead, toneOf } from '@jiayou/chinese';
 import data from '../data/characterParts.json';
-import originData from '../data/characterOrigins.json';
+import type { HSKCharacter } from '../types';
 import shapeData from '../data/characterShapes.json';
 import type { CharacterJson } from 'hanzi-writer';
 import { indexRowFor } from '../utils/characterSearch';
@@ -11,19 +12,32 @@ import { loadStrokeData } from '../utils/strokeData';
 import Icon from './Icon';
 import Pinyin from './Pinyin';
 import RiceGrid from './RiceGrid';
+import { CharacterOrigin } from './origin/CharacterOrigin';
 
 interface Props {
   character: string;
   pinyin: string;
   traditional: boolean;
+  origin?: HSKCharacter['origin'];
   onOpenCharacter?: (character: string) => void;
 }
 
 type Parts = typeof data[keyof typeof data];
 const parts = new Map<string, Parts>(Object.entries(data));
-const origins = new Map(Object.entries(originData));
 const shapes = new Map<string, { chars: string; hints: string[]; roles: string; strokes: string }>(Object.entries(shapeData));
-const { members, bases, abbreviations } = phoneticFamilies(data, shapeData);
+let { members, bases, abbreviations } = phoneticFamilies(data, shapeData);
+let installed = data;
+function usePublishedParts() {
+  const pairs = referenceData('characterParts', data);
+  if (installed === pairs) return;
+  const drawings = referenceData('characterShapes', shapeData);
+  installed = pairs;
+  parts.clear();
+  shapes.clear();
+  for (const [char, row] of Object.entries(pairs)) parts.set(char, row);
+  for (const [char, row] of Object.entries(drawings)) shapes.set(char, row);
+  ({ members, bases, abbreviations } = phoneticFamilies(pairs, drawings));
+}
 
 const fullForms: Record<string, string> = {
   亻: '人', 讠: '言', 纟: '丝', 扌: '手', 忄: '心', '⺗': '心', 氵: '水',
@@ -49,6 +63,7 @@ interface PieceInfo {
 }
 
 function analysisFor(character: string) {
+  usePublishedParts();
   const pair = parts.get(character);
   if (pair) {
     return {
@@ -218,19 +233,7 @@ const CharacterParts: Component<Props> = (props) => {
   });
   return (
     <>
-      <Show when={origins.get(props.character)} keyed>{(note) => {
-        const title = note.type === 'origen' ? 'Origen del carácter' : 'Forma del carácter';
-        return (
-          <section class="tile mt-5 px-3 py-3" aria-label={title}>
-            <h3 class="eyebrow">{title}</h3>
-            <p class="mt-1 text-sm leading-relaxed">
-              <For each={note.text.split(/(\p{Script=Han}+)/u)}>{(part) => (
-                /\p{Script=Han}/u.test(part) ? <span lang="zh" class="font-hanzi text-lg leading-none">{part}</span> : part
-              )}</For>
-            </p>
-          </section>
-        );
-      }}</Show>
+      <CharacterOrigin char={props.character} note={props.origin} />
       <Show when={analysis()} keyed>{(item) => (
         <section class="mt-5" aria-label="Cómo se forma">
           <h3 class="eyebrow">Cómo se forma</h3>

@@ -59,8 +59,10 @@ export function strokeMetadata(root: string) {
   const data = createRequire(join(root, 'package.json')).resolve('hanzi-writer-data/package.json');
   const available = new Set(readdirSync(dirname(data)));
   const forms = new Set<string>();
+  const common: string[] = [];
   for (const name of ['searchIndex', 'commonCharacters']) {
     for (const row of JSON.parse(readFileSync(join(root, `src/data/${name}.json`), 'utf8'))) {
+      if (name === 'commonCharacters') common.push(row.character);
       forms.add(row.character);
       if (row.traditional) forms.add(row.traditional);
     }
@@ -69,6 +71,7 @@ export function strokeMetadata(root: string) {
   return {
     __STROKE_COUNTS__: JSON.stringify(counts),
     __STROKE_BYTES__: JSON.stringify(bytes),
+    __COMMON_CHARACTERS__: JSON.stringify(common.join('')),
     __MISSING_STROKES__: JSON.stringify(missing.join('')),
   };
 }

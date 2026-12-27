@@ -97,18 +97,27 @@ describe('groups', () => {
   });
 
   it('writes the characters of an HSK level, not the earlier ones its words reuse', () => {
-    const { study, outsideHsk } = groupCharacters('level-6');
-    expect(outsideHsk).toEqual([]);
+    const { study, unavailable } = groupCharacters('level-6');
+    expect(unavailable).toEqual([]);
     expect(study).toEqual(Object.keys(characterLevels).filter((char) => (characterLevels as Record<string, number>)[char] === 6));
     expect(groupWords('level-6').some((word) => word.characters.some((char) => !study.includes(char)))).toBe(true);
   });
 
-  it('reads the characters in the order of the list, once each, and sets aside the ones outside HSK', () => {
+  it('includes dictionary characters in writing sessions when strokes are available', () => {
+    const { study, unavailable } = groupCharacters('fuera-hsk');
+    expect(study.length + unavailable.length).toBe(3850);
+    expect(study).toContain('群');
+    expect(unavailable).toContain('匜');
+    expect(study).not.toContain('匜');
+    expect(groupCharacters('level-0').study).toContain('娜');
+  });
+
+  it('reads the characters in the order of the list, once each, and sets aside only those without stroke data', () => {
     const words = groupWords(LESSON);
     const order = topicById(LESSON)!.wordIds!.filter((id) => words.some((word) => word.id === id));
     expect(words.map((word) => word.id)).toEqual(order);
-    const { study, outsideHsk } = groupCharacters(LESSON);
-    expect(new Set([...study, ...outsideHsk])).toEqual(new Set(words.flatMap((word) => word.characters)));
+    const { study, unavailable } = groupCharacters(LESSON);
+    expect(new Set([...study, ...unavailable])).toEqual(new Set(words.flatMap((word) => word.characters)));
     expect(new Set(study).size).toBe(study.length);
   });
 });

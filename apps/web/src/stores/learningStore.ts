@@ -1,6 +1,9 @@
+import { commonCharacter } from '../data/common';
+import { hasStrokeData } from '../utils/resourceFiles';
 import { createSignal } from 'solid-js';
 import { groupCharacters, groupWords, isList, levelOfGroup } from '../data/explorer';
-import { BUNDLED_LEVEL, characterLevel, charactersOfLevel, catalogLevels } from '../data/catalog';
+import { publishedCharacters } from '../utils/publishedCharacters';
+import { BUNDLED_LEVEL, charactersOfLevel, catalogLevels, otherCharacters } from '../data/catalog';
 import { WEAK_CHARACTERS } from '../screen';
 import { topicById } from '../data/topics';
 import { allWords, findWord } from '../data/vocabulary';
@@ -156,11 +159,7 @@ const characterRows = (() => {
   };
 })();
 
-/**
- * A character resolves only to its catalog row, which `characterStore` already merged with its gloss
- * sidecar, so the content and its c1 revision are the ones Trazos shows and the published registry
- * holds. Dictionary entries without an HSK level have no study item or c1 revision.
- */
+// The revision uses the original definition, before search adds a display gloss.
 const defaultResolve = (itemId: ItemId): ItemContent | null => {
   const wordId = wordIdOf(itemId);
   if (wordId !== null) {
@@ -169,7 +168,7 @@ const defaultResolve = (itemId: ItemId): ItemContent | null => {
   }
   const char = characterOf(itemId);
   if (char === null) return null;
-  const row = characterRows().get(char);
+  const row = characterRows().get(char) ?? (otherCharacters().has(char) && hasStrokeData(char) ? commonCharacter(char) : undefined);
   return row ? { kind: 'character', character: row } : null;
 };
 
@@ -191,11 +190,14 @@ const writingItems = (resolve: (itemId: ItemId) => ItemContent | null): PoolItem
     if (characterStore.hasLevel(level)) continue;
     items.push(...charactersOfLevel(level).map(characterItemId));
   }
+  for (const char of otherCharacters()) {
+    if (!installed.has(char) && hasStrokeData(char)) items.push(characterItemId(char));
+  }
   return items.map(itemId => ({ itemId, available: resolve(itemId) !== null }));
 };
 
 // Opening a stroke pack must not reorder the next word session.
-const frequencyOrder = () => characterStore.state.characters.filter(row => row.hsk_level === BUNDLED_LEVEL)
+const frequencyOrder = () => (publishedCharacters() ?? characterStore.state.characters.filter(row => row.hsk_level === BUNDLED_LEVEL))
   .map(row => row.character);
 
 const dailyWords = (resolve: (itemId: ItemId) => ItemContent | null, lists?: readonly ListId[]): PoolItem[] => {
@@ -630,7 +632,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     inPool(itemId: ItemId): boolean {
       const id = wordIdOf(itemId);
       if (!options.pool && id !== null) return !!vocabularyStore.findSelectedWord(id);
-      if (!options.pool) return !!characterLevel(characterOf(itemId) ?? '') && !!resolveContent(itemId);
+      if (!options.pool) return !!resolveContent(itemId);
       return pool().some((item) => item.itemId === itemId && item.available);
     },
 

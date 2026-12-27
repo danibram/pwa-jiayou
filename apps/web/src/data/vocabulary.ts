@@ -1,3 +1,4 @@
+import { referenceData } from '../utils/resourceFiles';
 import { createSignal } from 'solid-js';
 import {
   parseVocabularyEntry,
@@ -17,11 +18,11 @@ import examples from './vocabulary/examples.json';
 export type { CatalogEntry, VocabularyEntry, VocabularyExample, WordPos, WordRelation, WordRelationKind, WordSense } from '@jiayou/content';
 
 export const vocabularyExample = (simplified: string, proposed?: VocabularyExample | null): VocabularyExample | undefined =>
-  proposed === undefined ? (examples as Record<string, VocabularyExample>)[simplified] : proposed ?? undefined;
+  proposed === undefined ? (referenceData('vocabulary/examples', examples) as Record<string, VocabularyExample>)[simplified] : proposed ?? undefined;
 
 /** Every sentence a word shows: its list, or the single legacy sentence, or the sidecar one. */
 export const vocabularyExamples = (word: Pick<VocabularyEntry, 'simplified' | 'examples' | 'example'>): VocabularyExample[] =>
-  wordExamples(word, (examples as Record<string, VocabularyExample>)[word.simplified]);
+  wordExamples(word, (referenceData('vocabulary/examples', examples) as Record<string, VocabularyExample>)[word.simplified]);
 
 export const vocabularyLevels: HskLevel[] = [1, 2, 3, 4, 5, 6];
 
@@ -34,7 +35,8 @@ const parseExtra = (rows: readonly unknown[]): VocabularyEntry[] => rows.map((ra
   return entry;
 });
 
-export const extraVocabulary = parseExtra(extra);
+const publishedOnly = !!import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1';
+export const extraVocabulary = publishedOnly ? [] : parseExtra(extra);
 const [publishedExtra, setExtra] = createSignal(extraVocabulary);
 const [publishedCounts, setPublishedCounts] = createSignal<Partial<Record<HskLevel, number>>>({});
 export const extraWordsOnDevice = publishedExtra;
@@ -53,7 +55,7 @@ export const isExtraWord = (word: VocabularyEntry): boolean => !word.level;
 
 /** The words of each level on the device. Reading it inside a memo re-runs the memo when a level arrives or leaves. */
 const [loadedLevels, setLoadedLevels] = createSignal<Partial<Record<HskLevel, CatalogEntry[]>>>({
-  [BUNDLED_WORD_LEVEL]: parseVocabularyList(hsk1, BUNDLED_WORD_LEVEL),
+  [BUNDLED_WORD_LEVEL]: publishedOnly ? undefined : parseVocabularyList(hsk1, BUNDLED_WORD_LEVEL),
 });
 
 let index: { every: VocabularyEntry[]; byId: Map<string, VocabularyEntry> } | null = null;

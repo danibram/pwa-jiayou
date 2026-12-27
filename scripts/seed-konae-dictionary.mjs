@@ -4,11 +4,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dictionaryParts, validateSnapshot } from '@jiayou/content';
 import { snapshotRevision } from './content-publish.mjs';
+import { commonEntries } from './migrate-konae-common.mjs';
+import { withReviewedOrigins } from '../apps/web/src/data/reviewedOrigins.ts';
 
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(file(path), 'utf8');
 export function seedDictionary(project) {
   const snapshot = JSON.parse(read('content/snapshot.json'));
+  snapshot.characters = withReviewedOrigins(snapshot.characters);
+  const known = new Set(snapshot.characters.map(row => row.character));
+  snapshot.characters.push(...commonEntries().filter(row => !known.has(row.character)));
   const { version, date, notes } = JSON.parse(read('content/version.json'));
   const revision = snapshotRevision(snapshot);
   validateSnapshot(snapshot);

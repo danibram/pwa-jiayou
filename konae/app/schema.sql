@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS dictionary_releases (
 
 CREATE TABLE IF NOT EXISTS dictionary_parts (
   revision TEXT NOT NULL,
-  list TEXT NOT NULL CHECK (list IN ('characters', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')),
+  list TEXT NOT NULL CHECK (list IN ('characters', 'charIndex', 'char1', 'char2', 'char3', 'char4', 'char5', 'char6', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')),
   position INTEGER NOT NULL CHECK (typeof(position) = 'integer' AND position BETWEEN 0 AND 63),
   payload TEXT NOT NULL CHECK (json_valid(payload) AND json_type(payload) = 'array'),
   staged_at INTEGER NOT NULL DEFAULT (unixepoch()),

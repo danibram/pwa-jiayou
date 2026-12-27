@@ -7,7 +7,7 @@ import { databaseFor, profileStorage } from '../persistence/profiles';
 import { learningSettings, LEARNING_SETTINGS_KEY } from '../persistence/learningSettings';
 import { personalLists } from '../stores/personalLists';
 import { vocabularyStore } from '../stores/vocabularyStore';
-import { loadSelectedWords, saveStudyMedia } from '../utils/levelPacks';
+import { loadSelectedWords } from '../utils/levelPacks';
 import { checkStudyOwner, mergeGuestStudy, syncStudy } from './study';
 import { createLearningStore, learningStore } from '../stores/learningStore';
 import { progressSync } from './progress';
@@ -157,7 +157,7 @@ function refreshStudy() {
   learningSettings.reload();
   vocabularyStore.reloadSelection();
   setRestoredPlan(true);
-  void loadSelectedWords().then(saveStudyMedia).catch(() => {});
+  void loadSelectedWords().catch(() => {});
 }
 
 let running: Promise<void> | undefined;

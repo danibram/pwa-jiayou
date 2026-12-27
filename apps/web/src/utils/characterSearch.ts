@@ -1,14 +1,19 @@
-import { createSignal } from 'solid-js';
-import { loosePinyin, mainMeaning, withToneSandhi } from '@jiayou/chinese';
-import commonCharacters from '../data/commonCharacters.json';
+import { common, loadCommon } from '../data/common';
+import { ensureCharacterIndex } from './hostedDictionary';
+import { publishedCharacters, searchRow, type SearchIndexRow } from './publishedCharacters';
+import { loosePinyin } from '@jiayou/chinese';
 import rawIndex from '../data/searchIndex.json';
 import type { HSKCharacter, HskLevel } from '../types';
 import { rankBy } from './searchRank';
 
 export type KnownCharacter = Omit<HSKCharacter, 'hsk_level'> & { hsk_level?: HskLevel };
-export type SearchIndexRow = HSKCharacter & { gloss: string };
+export type { SearchIndexRow };
 
-function searchIndex(characters: HSKCharacter[]) {
+export async function prepareGlobalSearch() {
+  await Promise.all([ensureCharacterIndex(), import.meta.env.VITE_KONAE_MEDIA_ROOT && loadCommon()]);
+}
+
+function searchIndex(characters: SearchIndexRow[], extra: ReturnType<typeof common>) {
   const byCharacter = new Map<string, KnownCharacter & { gloss: string }>();
   const byRadical = new Map<string, SearchIndexRow[]>();
   const bySound = new Map<string, SearchIndexRow[]>();
@@ -17,38 +22,42 @@ function searchIndex(characters: HSKCharacter[]) {
     if (group) group.push(row);
     else map.set(key, [row]);
   };
-  function register<T extends KnownCharacter>(char: T) {
-    const { example } = char;
-    const row = {
-      ...char,
-      gloss: char.gloss ?? mainMeaning(char),
-      stroke_count: char.stroke_count || __STROKE_COUNTS__[char.character] || 0,
-      example: example && { ...example, pinyin: withToneSandhi(example.word, example.pinyin) },
-    };
+  for (const row of characters) {
     byCharacter.set(row.character, row);
-    return row;
-  }
-  const hsk = characters.map((char) => {
-    const row = register(char);
     add(byRadical, row.radical, row);
     for (const sound of new Set(row.pinyin.split(/[\s,;/]+/).map(loosePinyin))) add(bySound, sound, row);
-    return row;
-  });
-  for (const char of commonCharacters) {
-    if (!byCharacter.has(char.character)) register({ ...char, frequency_rank: 0 });
   }
-  return { hsk, rows: [...byCharacter.values()], byCharacter, byRadical, bySound };
+  for (const char of extra) {
+    if (!byCharacter.has(char.character)) byCharacter.set(char.character, searchRow({ ...char, frequency_rank: char.frequency_rank ?? 0 }));
+  }
+  return { rows: [...byCharacter.values()], byCharacter, byRadical, bySound };
 }
 
-const [index, setIndex] = createSignal(searchIndex(rawIndex.map((row) => ({
-  ...row, definition: row.definition ?? row.gloss, stroke_count: 0, general_standard: 0, frequency_rank: 0,
-})) as HSKCharacter[]));
+let source: HSKCharacter[] | undefined;
+let cached: ReturnType<typeof searchIndex> | undefined;
+let commonSource: ReturnType<typeof common> | undefined;
 
-export function setCharacterSearch(characters: HSKCharacter[]) {
-  return setIndex(searchIndex(characters)).hsk;
+function index() {
+  const published = publishedCharacters();
+  const extra = common();
+  if (!cached || published !== source || extra !== commonSource) {
+    if (!published && import.meta.env.VITE_KONAE_MEDIA_ROOT) void ensureCharacterIndex().catch(() => {});
+    source = published;
+    commonSource = extra;
+    cached = searchIndex(published?.map(searchRow) ?? (import.meta.env.VITE_KONAE_MEDIA_ROOT ? [] : rawIndex).map((row) => searchRow({
+      ...row, definition: row.definition ?? row.gloss, stroke_count: 0, general_standard: 0, frequency_rank: 0,
+    } as HSKCharacter)), extra);
+  }
+  return cached;
 }
 
-export const indexRowFor = (character: string) => index().byCharacter.get(character);
+export const indexRowFor = (character: string) => {
+  const row = index().byCharacter.get(character);
+  if (!row && import.meta.env.VITE_KONAE_MEDIA_ROOT && publishedCharacters() && !common().length) {
+    void loadCommon().catch(() => {});
+  }
+  return row;
+};
 export const charactersBySound = (base: string) => index().bySound.get(base) ?? [];
 
 export const charactersWithRadical = (radical: string, except: string, levels: readonly HskLevel[]): SearchIndexRow[] =>

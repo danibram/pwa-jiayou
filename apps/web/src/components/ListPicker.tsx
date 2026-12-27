@@ -1,7 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
 import { FAVORITES, personalLists, type PersonalList } from '../stores/personalLists';
 import type { VocabularyEntry } from '../data/vocabulary';
-import { saveStudyMedia } from '../utils/levelPacks';
 import Drawer from './Drawer';
 import Icon from './Icon';
 
@@ -35,14 +34,12 @@ export default function ListPicker(props: { word: VocabularyEntry; close: () => 
   };
   const confirm = () => {
     if (editing() && name().trim() && !create()) return;
-    const wasFavorite = personalLists.favorites().includes(word.id);
     try {
       personalLists.save(word.id, picked(), created().filter(l => picked().has(l.id)));
     } catch {
       setError('No se pudieron guardar tus listas en este navegador. Vuelve a intentarlo.');
       return;
     }
-    if (!wasFavorite && picked().has(FAVORITES)) void saveStudyMedia();
     props.close();
   };
   return (

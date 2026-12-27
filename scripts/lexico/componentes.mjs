@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { reviewHistory, reviewScreening } from './grafias.mjs';
 import { audit } from './audit.mjs';
 import { phoneticFamilies } from '../../apps/web/src/utils/phoneticFamilies.ts';
 import { extendedReview, independentReview, reviewOrigins } from './desglose.mjs';
@@ -90,6 +91,14 @@ for (const row of review) {
 }
 const changes = independentReview(review, catalog, parts, shapes, dictionary, glyphFor);
 const notes = reviewOrigins(table('revision-origenes.tsv'), catalog, parts, shapes);
+const historyRows = table('revision-grafias.tsv');
+const originalSelection = reviewScreening(table('cribado-grafias.tsv'), historyRows, catalog);
+const history = reviewHistory(historyRows, catalog, notes,
+  readdirSync(join(root, 'apps/web/src/components/origin/forms')).filter(file => file.endsWith('.svg')));
+if (dictionary) {
+  const candidates = dictionary.filter(row => row.etymology?.type === 'pictographic' && catalog.has(row.character));
+  assert.deepEqual(originalSelection, new Set(candidates.map(row => row.character)));
+}
 const { members, bases } = phoneticFamilies(parts, shapes);
 for (const [char, sounds] of bases) assert(!sounds.has(char), 'Enlace circular en ' + char);
 
@@ -101,6 +110,7 @@ function output(file, records) {
 output('apps/web/src/data/characterParts.json', parts);
 output('apps/web/src/data/characterShapes.json', shapes);
 output('apps/web/src/data/characterOrigins.json', notes);
+output('apps/web/src/data/characterHistory.json', history);
 const count = Object.keys(parts).length + Object.keys(shapes).length;
 const groups = [...members.values()].filter((group) => group.size > 1).length;
 console.log(`Primer lote · ${initial - corrected} aceptadas y ${corrected} corregidas.`);
@@ -112,6 +122,7 @@ const withFamily = [...catalog.keys()].filter(hasFamily);
 const familyOnly = withFamily.filter((char) => !parts[char] && !shapes[char]);
 console.log(`${withFamily.length} fichas HSK con familia, incluidas ${familyOnly.length} sin desglose propio.`);
 
-const explained = Object.values(notes);
+console.log(`${Object.keys(history).length} fichas con evolución de la escritura.`);
+const explained = Object.keys(notes).filter(char => !parts[char] && !shapes[char]).map(char => notes[char]);
 const historical = explained.filter((note) => note.type === 'origen').length;
 console.log(`Sin desglose · ${historical} notas de origen, ${explained.length - historical} de forma y ${catalog.size - count - explained.length} sin nota.`);

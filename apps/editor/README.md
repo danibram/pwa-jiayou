@@ -17,7 +17,7 @@ Abre `http://127.0.0.1:4318`. El comando copia `content/snapshot.json`, `content
 ## Editar
 
 - **Palabras**: busca por chino, pinyin o traducción, filtra por nivel HSK y corrige la lectura, la traducción y los temas. En la ficha, el pinyin se edita sílaba a sílaba con su tono (o como texto, para lecturas con erhua) y los temas son fichas que se marcan con un clic. La escritura de una palabra publicada no cambia. "Lista" elige entre Extra y HSK 1 a 6, también para palabras publicadas: el identificador se conserva, así que el progreso sigue. "Nueva palabra" crea la entrada en el nivel del filtro activo, la pone arriba de la lista con la etiqueta "Nueva" y, si esa palabra ya existe, muestra sus datos con un botón para editarla en vez de duplicarla. El filtro Extra muestra las palabras sin nivel.
-- **Caracteres**: significado breve, definición y ejemplo (palabra, pinyin y traducción van juntos).
+- En **Caracteres** puedes buscar entre las 6.500 fichas por carácter, pinyin o traducción. Elige un nivel HSK o **Fuera de HSK** para ver las 3.850 fichas sin nivel. Puedes corregir el significado breve, la definición y el ejemplo. Si incluyes un ejemplo, completa la palabra, el pinyin y la traducción.
 - En **Temas** puedes crear y modificar temas y subtemas, cambiar su orden, elegir el tema padre y asignar palabras en bloque o una a una. El recuento incluye las palabras de los subtemas. En la ficha se editan las asignaciones directas. Puedes asignar una palabra a varios temas y subtemas. Los caracteres del tema son opcionales.
 - En **Listas** puedes crear, modificar y ocultar listas públicas. En la ficha del libro, pulsa "Nueva sublista" para crear una lección o "Añadir lista existente" para agrupar una lista independiente. Las flechas cambian el orden de las sublistas en la app. "Separar" conserva la lista y sus palabras.
 - Para elegir las palabras de una lista, combina filtros por tema, subtema y nivel HSK, pulsa "Añadir resultados" y ajusta la selección con las casillas. La lista conserva las palabras elegidas aunque cambien los temas o los niveles. Las listas personales y Favoritas pertenecen al perfil del navegador de cada alumno.
@@ -27,7 +27,7 @@ Abre `http://127.0.0.1:4318`. El comando copia `content/snapshot.json`, `content
 
 ## Revisar y promover
 
-Revisar muestra una entrada cada vez con las columnas Publicado y Propuesta. Puedes filtrar por HSK 1 a 6 o Extra, elegir palabras, caracteres, temas o listas, y buscar en el texto anterior y propuesto. El filtro usa el nivel del borrador. Anterior y Siguiente recorren las entradas visibles; Editar ficha abre la entrada seleccionada.
+Revisar muestra una entrada cada vez con las columnas Publicado y Propuesta. Puedes filtrar por HSK 1 a 6, Extra o Fuera de HSK, elegir palabras, caracteres, temas o listas, y buscar en el texto anterior y propuesto. El filtro usa el nivel del borrador. Anterior y Siguiente recorren las entradas visibles; Editar ficha abre la entrada seleccionada.
 
 La comparación incluye traducciones, frases propias y relaciones, como sinónimos y antónimos. Las frases y relaciones sin cambios aparecen en Se conserva. Un borrador puede incluir frases de referencia por palabra; el editor las muestra al revisar y no las publica.
 

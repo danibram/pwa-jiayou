@@ -1,4 +1,5 @@
-import { Component, createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from 'solid-js';
+import { loadCommon } from '../data/common';
+import { Component, createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { formatPinyinWord } from '@jiayou/chinese';
 import SpeakButton from '../components/SpeakButton';
 import TopBar from '../components/TopBar';
@@ -13,10 +14,11 @@ import ResultRow from '../components/ResultRow';
 import { isWordRecalled } from '../utils/progressSummary';
 import { statusWord, TopicBar, topicCountsLine, type StudyStatus, type TopicCounts } from '../components/TopicProgress';
 import { rankBy, searchKey } from '../utils/searchRank';
-import { characterTerms, indexRowFor, searchCharacters, type KnownCharacter } from '../utils/characterSearch';
+import { characterTerms, indexRowFor, prepareGlobalSearch, searchCharacters, type KnownCharacter } from '../utils/characterSearch';
 import { glossHead } from '@jiayou/chinese';
 import { mainMeaning } from '@jiayou/chinese';
 import CharacterDetailSheet from '../components/CharacterDetailSheet';
+import { WordOrigins } from '../components/origin/CharacterOrigin';
 import SoundAlike, { type SoundAlikeItem } from '../components/SoundAlike';
 import { familyByChar, linkedIds, wordSoundAlikes } from '../utils/wordDetail';
 import { leadSense, sensesText, topicMembers } from '@jiayou/content';
@@ -34,7 +36,7 @@ import { hskListId } from '../data/lists';
 import { waters } from '../data/waters';
 import GroupFilters from '../components/GroupFilters';
 import GroupRow from '../components/GroupRow';
-import { loadLevelWords } from '../utils/levelPacks';
+import { loadLevelWords, loadWordsById } from '../utils/levelPacks';
 import { personalLists } from '../stores/personalLists';
 import ExplorerGroups from '../components/ExplorerGroups';
 import ListPicker from '../components/ListPicker';
@@ -121,17 +123,22 @@ const Vocabulario: Component<Props> = (props) => {
   const [loadError, setLoadError] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   const catalogLevel = createMemo(() => levelOfGroup(props.browse.topic || ''));
+  let request = 0;
   const loadCatalog = async () => {
+    const current = ++request;
+    const level = catalogLevel();
     setLoading(true);
     setLoadError(false);
-    try { await loadLevelWords(vocabularyLevels); }
-    catch { setLoadError(true); }
-    finally { setLoading(false); }
+    try {
+      if (props.wordId) await loadWordsById([props.wordId]);
+      else await loadLevelWords(level ? [level] : vocabularyLevels);
+    } catch { if (current === request) setLoadError(true); }
+    finally { if (current === request) setLoading(false); }
   };
   const needsCatalog = createMemo(() => !props.wordId || !findWord(props.wordId));
   createEffect(() => {
     if (!needsCatalog()) return;
-    untrack(() => void loadCatalog());
+    void loadCatalog();
     window.addEventListener('online', loadCatalog);
     onCleanup(() => window.removeEventListener('online', loadCatalog));
   });
@@ -176,11 +183,20 @@ const Vocabulario: Component<Props> = (props) => {
     if (!topic()) return words().map(rowFor);
     return words().filter(groupFilter(practiceKey())).map(rowFor);
   });
+  const globalSearch = createMemo(() => browsing() && !!query().trim() && !topic());
+  const [indexError, setIndexError] = createSignal(false);
+  const retryIndex = () => {
+    setIndexError(false);
+    void prepareGlobalSearch().catch(() => setIndexError(true));
+  };
+  createEffect(() => {
+    if (globalSearch()) retryIndex();
+    else if (props.browse.characters) void loadCommon().catch(() => setIndexError(true));
+  });
   const dictionary = createMemo(() => {
-    if (!browsing() || topic()) return [];
+    if (!globalSearch()) return [];
     return source().concat(searchCharacters('', characterStore.state.characters).map(rowFor));
   });
-  const globalSearch = createMemo(() => !!query().trim() && !topic());
   const results = createMemo(() => {
     const shortcuts = new Map<string, FoundRow>();
     if (!globalSearch()) return { rows: rankBy(source(), query(), (row) => row.key), shortcuts };
@@ -255,11 +271,11 @@ const Vocabulario: Component<Props> = (props) => {
     const level = catalogLevel();
     return level && !vocabularyStore.isSelected(hskListId(level));
   };
-  const writable = createMemo(() => (topic() && browsing() ? groupCharacters(practiceKey()) : { study: [], outsideHsk: [] }));
+  const writable = createMemo(() => (topic() && browsing() ? groupCharacters(practiceKey()) : { study: [], unavailable: [] }));
   const showsCharacters = () => !!props.browse.characters && writable().study.length > 0;
   const outsideNote = () => {
-    const chars = writable().outsideHsk;
-    return chars.length ? `${chars.join(', ')} no ${chars.length === 1 ? 'está' : 'están'} en HSK. Puedes ver sus trazos desde la palabra.` : undefined;
+    const chars = writable().unavailable;
+    return chars.length ? `${chars.join(', ')} todavía no ${chars.length === 1 ? 'tiene' : 'tienen'} trazos disponibles.` : undefined;
   };
   const emptyList = createMemo(() => personalLists.lists().find(list => list.id === topic() && !list.wordIds.length));
   const groupWordsBeforeFilters = createMemo(() => topic() ? words().filter(groupFilter(topic())) : []);
@@ -331,6 +347,9 @@ const Vocabulario: Component<Props> = (props) => {
             backLabel="Volver"
           />
         </div>
+      </Show>
+      <Show when={globalSearch() && indexError()}>
+        <button type="button" class="btn-quiet min-h-11" onClick={() => void retryIndex()}>Faltan caracteres. Reintentar búsqueda</button>
       </Show>
       <Show when={loading() && !props.wordId && !props.browse.topic}><p role="status" class="text-sm text-ink-soft">Cargando catálogo…</p></Show>
       <Show when={loadError() && needsCatalog()}><button class="text-sm text-seal min-h-11" onClick={loadCatalog}>Faltan niveles. Reintentar descarga</button></Show>
@@ -434,7 +453,7 @@ const Vocabulario: Component<Props> = (props) => {
                 const char = row.char;
                 const meaning = mainMeaning(char);
                 const detail = char.hsk_level ? '' : char.definition.split('; ').slice(1).join(' · ');
-                const status = char.hsk_level !== undefined ? charStatus(char.character) : undefined;
+                const status = charStatus(char.character);
                 const levelLabel = char.hsk_level !== undefined ? `HSK ${char.hsk_level}` : 'Diccionario';
                 return (
                   <ResultRow
@@ -537,6 +556,7 @@ const Vocabulario: Component<Props> = (props) => {
               {saveButton(word())}
               <Show when={!inPlan().has(word().id) || (!isNew(word().id) && !isPending(word().id))}><p class="mt-2 text-xs text-ink-soft">Práctica libre, sin cambiar la fecha de repaso.</p></Show>
             </div>
+            <WordOrigins characters={word().characters} />
             <WordExample word={word()} onCharacter={setCharOpen} class="mt-6 border-t border-line pt-5" />
             <WordRelations word={word()} onOpenWord={props.onSelect} />
             <SoundAlike

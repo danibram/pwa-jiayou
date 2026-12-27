@@ -1,7 +1,8 @@
+import { openHostedDictionary, usingHostedDictionary } from './utils/hostedDictionary';
 /* @refresh reload */
 import { render } from 'solid-js/web';
 import './index.css';
-import App from './App';
+import App, { initialGate } from './App';
 import { accountNotice, dismissNotice, startAccount } from './account/account';
 import Toast from './components/Toast';
 import UpdateNotice from './components/UpdateNotice';
@@ -49,15 +50,32 @@ if (!(root instanceof HTMLElement)) {
   );
 }
 
-// The words of the lists being studied come from their packs (the cache once saved), so the first
-// screen, a shared word link or a resumed session already finds them. A slow network does not hold
-// the first screen back: after a moment the app opens and the words fill in as they arrive.
-const FIRST_PAINT_WAIT_MS = 1500;
-if (openingEditor()) location.replace('/editor.html');
-else void Promise.race([Promise.all([loadSelectedWords(), startAccount()]), new Promise((resolve) => setTimeout(resolve, FIRST_PAINT_WAIT_MS))])
-  .catch(() => {})
-  .finally(() => render(() => <>
+async function start(target: HTMLElement) {
+  const account = startAccount().catch(() => {});
+  const hosted = import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1';
+  if (hosted) {
+    target.textContent = 'Abriendo el diccionario…';
+    await (initialGate() === 'app' ? loadSelectedWords() : openHostedDictionary([1])).catch(() => {});
+    if (!usingHostedDictionary()) {
+      target.textContent = 'No se pudo abrir el diccionario. Comprueba la conexión. ';
+      const retry = document.createElement('button');
+      retry.textContent = 'Reintentar';
+      retry.onclick = () => location.reload();
+      target.append(retry);
+      window.addEventListener('online', () => location.reload(), { once: true });
+      return;
+    }
+    target.textContent = '';
+  } else {
+    const wait = location.pathname === import.meta.env.BASE_URL ? 120 : 1500;
+    await Promise.race([Promise.all([initialGate() === 'app' && loadSelectedWords(), account]), new Promise(resolve => setTimeout(resolve, wait))]).catch(() => {});
+  }
+  render(() => <>
     <App />
     <Toast open={!!accountNotice()} title={accountNotice()} onClose={dismissNotice} />
     <UpdateNotice />
-  </>, root));
+  </>, target);
+}
+
+if (openingEditor()) location.replace('/editor.html');
+else void start(root);

@@ -17,7 +17,9 @@ import { displayGloss, glossHead } from '@jiayou/chinese';
 import { mainMeaning, otherMeanings } from '@jiayou/chinese';
 import { leadSense } from '@jiayou/content';
 import { canSpeak } from '../utils/speech';
-import { hasStrokeData } from '../utils/levelPacks';
+import { hasStrokeData, loadInstalledPacks } from '../utils/levelPacks';
+import { usingHostedDictionary } from '../utils/hostedDictionary';
+import { characterLevel } from '../data/catalog';
 
 interface CharacterDetailSheetProps {
   /** Without `hsk_level` the character is outside HSK: no badge, and its strokes load online rather than from a list. */
@@ -64,6 +66,10 @@ function CharacterSentence(props: { example: CharacterExample; character: string
 /** One look at a character, the same from search, a word page or anywhere else. Nothing here changes what you study. */
 const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   const char = () => props.character;
+  createEffect(() => {
+    const level = char().hsk_level ?? characterLevel(char().character);
+    if (level && usingHostedDictionary()) void loadInstalledPacks([level]).catch(() => {});
+  });
   const forms = createHanziForms(() => char().character, () => {
     const word = props.currentWord;
     const index = word?.characters.indexOf(char().character) ?? -1;
@@ -161,6 +167,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
 
       <CharacterParts
         character={char().character}
+        origin={char().origin}
         pinyin={char().pinyin}
         traditional={forms.swapped()}
         onOpenCharacter={props.onOpenCharacter}

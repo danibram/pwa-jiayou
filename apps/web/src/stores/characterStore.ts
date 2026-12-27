@@ -1,6 +1,7 @@
 import { createStore } from 'solid-js/store';
 import { withToneSandhi } from '@jiayou/chinese';
 import { BUNDLED_LEVEL, catalogLevels } from '../data/catalog';
+import hsk1Glosses from '../data/glosses/hsk1.json';
 import hsk1Data from '../data/hsk1.json';
 import { ExampleWord, HSKCharacter, HskLevel } from '../types';
 import { isHskLevel, isRecord, isString } from '../utils/parse';
@@ -80,9 +81,7 @@ const parseGlossFile = (value: unknown): Record<string, { gloss: string; example
   return glosses;
 };
 
-const glossFiles = import.meta.glob<unknown>('../data/glosses/*.json', { eager: true, import: 'default' });
-const glosses: Record<string, { gloss: string; example: ExampleWord }> = {};
-for (const file of Object.values(glossFiles)) Object.assign(glosses, parseGlossFile(file));
+const glosses = parseGlossFile(hsk1Glosses);
 
 const parseCharacter = (raw: unknown): HSKCharacter => {
   if (!isRecord(raw) || !isString(raw.character) || raw.character.length === 0 || !isHskLevel(raw.hsk_level)) {
@@ -121,7 +120,8 @@ export const dayNumber = () => {
   return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
 };
 
-const bundled = parseCharacterList(hsk1Data, BUNDLED_LEVEL);
+const bundled = import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1'
+  ? [] : parseCharacterList(hsk1Data, BUNDLED_LEVEL);
 let listRevision = 0;
 
 // Initialize store
@@ -146,6 +146,7 @@ const saveProgress = () => {
 };
 
 export const characterStore = {
+  legacyFirstLevel: () => parseCharacterList(hsk1Data, BUNDLED_LEVEL),
   get state() {
     return store;
   },
@@ -169,7 +170,7 @@ export const characterStore = {
       throw new Error('Esa lista no se puede instalar.');
     }
     const kept = store.characters.filter((character) => !levels.has(character.hsk_level));
-    setStore('characters', [...kept, ...incoming]);
+    setStore('characters', [...kept, ...incoming].sort((a, b) => a.hsk_level - b.hsk_level));
     listRevision += 1;
   },
 

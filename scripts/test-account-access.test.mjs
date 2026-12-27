@@ -83,7 +83,7 @@ test('dictionary edits require a current grant, independently of learner access'
   assert.equal(prune.run({ 1: 'student' }).changes, 0);
   assert.equal(prune.run({ 1: 'editor' }).changes, 1);
   const manifest = {};
-  for (const list of ['characters', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6']) {
+  for (const list of ['charIndex', 'char1', 'char2', 'char3', 'char4', 'char5', 'char6', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6']) {
     const part = { 2: 'base', 3: 'next', 4: list, 5: 0, 6: '[]' };
     assert.equal(stage.run({ 1: 'student', ...part }).changes, 0);
     assert.equal(stage.run({ 1: 'editor', ...part }).changes, 1);
@@ -109,5 +109,25 @@ test('public media reads only return requested audio, up to 24 clips', () => {
   const read = db.prepare(action.statement);
   assert.deepEqual(read.all({ 1: JSON.stringify(['other', paths[0]]) }).map(row => row.path), [paths[0]]);
   assert.equal(read.all({ 1: JSON.stringify(paths) }).length, 24);
+  db.close();
+});
+
+test('offline pages return only requested audio within the Konae byte and row limits', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(source('schema.sql'));
+  const action = actions['media.download'];
+  assert.equal(action.access, 'anonymous');
+  const read = db.prepare(action.statement);
+  const paths = Array.from({ length: 145 }, (_, i) => 'audio/h/' + i + '.mp3');
+  const insert = db.prepare('INSERT INTO study_media VALUES (?, ?)');
+  for (const path of [...paths, 'private', 'audio/h/other.mp3']) insert.run(path, 'data');
+  const query = items => read.all({ 1: JSON.stringify(items) });
+  assert.deepEqual(query(['private', paths[0]]).map(row => row.path), [paths[0]]);
+  assert.equal(query(paths).length, 144);
+  db.exec("UPDATE study_media SET payload = printf('%024772d', 1)");
+  const page = query(paths);
+  assert.ok(page.length > 0 && page.length < 144);
+  assert.ok(Buffer.byteLength(JSON.stringify(page)) <= 1_900_000);
+  assert.deepEqual(page.map(row => row.path).sort(), paths.slice(0, page.length).sort());
   db.close();
 });

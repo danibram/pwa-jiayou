@@ -8,7 +8,7 @@ import { useLearningStore } from '../components/LearningStoreContext';
 import RecallResult from '../components/learning/RecallResult';
 import TopBar from '../components/TopBar';
 import { findWord } from '../data/vocabulary';
-import { characterLevel } from '../data/catalog';
+import { inCharacterCatalog } from '../data/catalog';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { writtenFromMemory } from '../utils/characterProgress';
 import { ALL_ID, WEAK_ID } from '../utils/wordSessions';
@@ -50,7 +50,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
   const atLeast = (kind: Kind, from: MemoryStep) => met()[kind].filter(item => rank(item.step) >= rank(from)).length;
   const kind = (): Kind => chosen() ?? (met().characters.length || !met().words.length ? 'characters' : 'words');
   const planned = createMemo(() => (kind() === 'characters'
-    ? met().characters.map(row => row.itemId).filter(id => characterLevel(characterOf(id) ?? ''))
+    ? met().characters.map(row => row.itemId).filter(id => inCharacterCatalog(characterOf(id) ?? ''))
     : vocabularyStore.getSelectedWords().map(word => wordItemId(word.id))));
   const forecast = createMemo(() => reviewForecast(
     planned().map(id => store.state(id)).filter((state): state is SchedulerState => !!state), store.now(), store.dayRule()));

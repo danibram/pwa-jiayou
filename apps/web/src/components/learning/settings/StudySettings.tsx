@@ -45,7 +45,7 @@ const StudySettings: Component<StudySettingsProps> = (props) => {
           </div>
         </div>
         <p class="mt-1 text-sm leading-snug text-ink-soft">
-          <Show when={growing()} fallback={<>Las que te enseña Hoy, en una o varias sesiones. Los repasos van aparte y salen primero. Contando el río y Temas, el tope es {settings().newPerDay}.</>}>
+          <Show when={growing()} fallback={<>Las que te enseña Hoy, en una o varias sesiones. Los repasos van aparte y salen primero. Contando el río y Explorar, el tope es {settings().newPerDay}.</>}>
             Subes poco a poco hasta {settings().todayNewPerDay} en tus primeros días de práctica. Si lo cambias, se queda fijo.
           </Show>
         </p>

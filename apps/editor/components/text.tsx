@@ -16,8 +16,8 @@ export const Hanzi: Component<{ text: string; class?: string; size?: 'sm' | 'md'
   <span class={`hanzi hanzi-${props.size ?? 'md'} ${props.class ?? ''}`} lang="zh-Hans">{props.text}</span>
 );
 
-export const LevelTag: Component<{ level?: number }> = (props) => (
-  <Show when={props.level} fallback={<span class="tag tag-extra">Extra</span>}>
+export const LevelTag: Component<{ level?: number; character?: boolean }> = (props) => (
+  <Show when={props.level} fallback={<span class="tag tag-extra">{props.character ? 'Fuera de HSK' : 'Extra'}</span>}>
     {(level) => <span class="tag">HSK {level()}</span>}
   </Show>
 );

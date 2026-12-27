@@ -1,42 +1,28 @@
 import { levelMist, mistLifts, waterView } from '../utils/mistMap';
 import { agree, countNoun } from '../utils/countNoun';
-import { Component, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { Component, createMemo, createSignal, lazy, onCleanup, onMount, Show, Suspense } from 'solid-js';
 import TopBar from '../components/TopBar';
-import Pinyin from '../components/Pinyin';
 import RiceGrid from '../components/RiceGrid';
 import ScriptSwitch, { createHanziForms } from '../components/ScriptSwitch';
 import { CardForms } from '../components/learning/parts';
-import CharacterDetailSheet from '../components/CharacterDetailSheet';
-import WordExample from '../components/WordExample';
 import WordPeekSheet from '../components/WordPeekSheet';
-import WordRef from '../components/WordRef';
-import WordRelations from '../components/WordRelations';
-import WordSenses from '../components/WordSenses';
-import type { StudyStatus } from '../components/TopicProgress';
-import { characterStore } from '../stores/characterStore';
-import { characterOrWordStub } from '../utils/wordCharacter';
-import { characterItemId } from '@jiayou/learning/items';
-import { firstRecalls, studyStatusOf } from '@jiayou/learning/progress';
+import { firstRecalls } from '@jiayou/learning/progress';
 import { LearningCard, LearningSessionShell } from '../components/learning';
 import SessionSummary, { wordChip, type SummaryItemResult } from '../components/learning/summary/SessionSummary';
 import { useLearningStore } from '../components/LearningStoreContext';
 import { topicById } from '../data/topics';
-import { loadLevelWords } from '../utils/levelPacks';
-import { allWords, catalogWords, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
+import { loadLevelWords, loadWordsById } from '../utils/levelPacks';
+import { allWords, findWord, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { groupFilter, levelOfGroup } from '../data/explorer';
 import { isWordRecalled } from '../utils/progressSummary';
 import { wordItemId } from '@jiayou/learning/items';
 import { leadSense } from '@jiayou/content';
-import { characterExample, characterGloss } from '../utils/wordParts';
-import { levelRank } from '../utils/wordOrder';
 import { stopSpeech } from '../utils/speech';
 import { ALL_ID, MORE_ID, sessionTarget } from '../utils/wordSessions';
 import { BRIEF_WORK_LIMIT, waterOf } from '../utils/riverStart';
 import type { Water } from '../data/waters';
 import WaterStrip from '../components/WaterStrip';
-import { missingWords, phrasesRead, planPhrases } from '../utils/phraseFocus';
-import { phrasesOf } from '../data/phrases';
-import PhraseLine from '../components/PhraseLine';
+import { phrasesRead } from '../utils/phraseFocus';
 import { learningSettings } from '../persistence/learningSettings';
 import { createLearningSession, createSessionSummary } from '../stores/learningSessionStore';
 import { vocabularyStore } from '../stores/vocabularyStore';
@@ -63,81 +49,8 @@ const entryOf = (itemId: ItemId): VocabularyEntry | undefined => {
   return wordId === null ? undefined : findWord(wordId);
 };
 
-/** Another HSK word that shares a character, as a usage example. Not one of the word's own parts (好 in 你好): the tiles already show those. */
-const relatedWord = (entry: VocabularyEntry) =>
-  catalogWords().find((other) =>
-    other.id !== entry.id &&
-    other.simplified !== entry.simplified &&
-    !entry.simplified.includes(other.simplified) &&
-    other.level <= Math.max(levelRank(entry), 2) &&
-    other.characters.some((char) => entry.characters.includes(char)));
-
-/** What the page adds under an answer: every other use, a sentence, the characters, close words and a word sharing a character. Everything opens in place. */
-const WordDetails: Component<{ entry: VocabularyEntry; onCharacter: (char: string) => void; onWord: (id: string) => void }> = (props) => {
-  const store = useLearningStore();
-  const phrase = createMemo(() => {
-    const { id, level } = props.entry;
-    return planPhrases().byWord.get(id) ?? (level && phrasesOf([level]).byWord.get(id));
-  });
-  const related = () => relatedWord(props.entry);
-  const example = () => (!related() && props.entry.characters.length === 1 ? characterExample(props.entry.simplified) : undefined);
-  const count = () => props.entry.characters.length;
-  return (
-    <div class="mx-auto w-full max-w-[34rem] pt-2 text-left" data-testid="word-details">
-      {/* The whole meaning first: every use by part of speech, with how it is used. */}
-      <WordSenses word={props.entry} compact omitLead={!props.entry.senses[0]?.note} heading={props.entry.senses[0]?.note ? 'Significado' : undefined} class="border-t border-line pt-4" />
-      <section class="mt-4 border-t border-line pt-4" aria-label="Caracteres">
-        <h3 class="eyebrow">{count() > 1 ? 'Sus caracteres' : 'El carácter'}</h3>
-        <div class="mt-2 grid gap-2" style={{ 'grid-template-columns': `repeat(${Math.min(count(), 4)}, minmax(0, 1fr))` }}>
-          <For each={props.entry.characters}>{(char, index) => {
-            const gloss = () => characterGloss(char);
-            const repeated = () => props.entry.characters.filter((part) => part === char).length > 1;
-            return (
-              <button
-                type="button"
-                class="tile flex min-h-24 min-w-0 flex-col items-center justify-center gap-1 px-2 py-3 transition-transform active:scale-[0.97]"
-                onClick={() => props.onCharacter(char)}
-                aria-label={`Ver el carácter ${char}${gloss() ? `, ${gloss()}` : ''}${repeated() ? `, posición ${index() + 1} de ${count()}` : ''}`}
-              >
-                <span class="block font-hanzi text-[2.75rem] leading-none" lang="zh-CN">{char}</span>
-                <Show when={gloss()}><span class="block max-w-full truncate text-sm text-ink-soft">{gloss()}</span></Show>
-              </button>
-            );
-          }}</For>
-        </div>
-      </section>
-      <Show when={phrase()}>{(goal) => (
-        <section class="mt-4 border-t border-line pt-4" aria-label="La frase de esta palabra">
-          <h3 class="eyebrow">Su frase</h3>
-          <PhraseLine phrase={goal()} missing={missingWords(goal(), store).filter((id) => id !== props.entry.id)} onCharacter={props.onCharacter} class="mt-1 text-[1.625rem]" />
-          <Show when={goal().pinyin}>{(reading) => <Pinyin text={reading()} class="mt-0.5 block text-sm" />}</Show>
-          <p class="mt-1 text-sm text-ink-soft">{goal().spanish}</p>
-        </section>
-      )}</Show>
-      <WordExample word={props.entry} omit={phrase()?.chinese} onCharacter={props.onCharacter} class="mt-4 border-t border-line pt-4" />
-      <WordRelations word={props.entry} onOpenWord={props.onWord} />
-      <Show when={related()}>{(other) => (
-        <section class="mt-4 border-t border-line pt-4" aria-label="Aparece en">
-          <h3 class="eyebrow">Aparece en</h3>
-          <div class="mt-2">
-            <WordRef row hanzi={other().simplified} pinyin={other().pinyin} gloss={leadSense(other().senses)} focus={props.entry.simplified} onOpen={() => props.onWord(other().id)} />
-          </div>
-        </section>
-      )}</Show>
-      {/* A one-character word with no other word to show it in (的, 了) gets its curated example. */}
-      <Show when={example()}>{(shown) => (
-        <section class="mt-4 border-t border-line pt-4" aria-label="Ejemplo">
-          <h3 class="eyebrow">Ejemplo</h3>
-          <p class="mt-1 flex flex-wrap items-baseline gap-x-2 text-ink">
-            <span class="font-hanzi text-[1.5rem] leading-none" lang="zh-CN">{shown().word}</span>
-            <Pinyin word text={shown().pinyin} class="text-base font-medium whitespace-nowrap" />
-          </p>
-          <p class="mt-0.5 text-sm text-ink-soft">{shown().es}</p>
-        </section>
-      )}</Show>
-    </div>
-  );
-};
+const WordDetails = lazy(() => import('../components/ReviewDetails').then(m => ({ default: m.WordDetails })));
+const ReviewCharacter = lazy(() => import('../components/ReviewDetails').then(m => ({ default: m.ReviewCharacter })));
 
 /** What is open over the session: a character or a word, one at a time. */
 type Peek = { kind: 'char'; char: string } | { kind: 'word'; id: string };
@@ -150,10 +63,13 @@ type Peek = { kind: 'char'; char: string } | { kind: 'word'; id: string };
 const VocabularyReview: Component<Props> = (props) => {
   const store = useLearningStore();
   const target = sessionTarget(props.practiceId);
+  const ownLevel = target.topicIds?.length === 1 ? levelOfGroup(target.topicIds[0]) : undefined;
+  onMount(() => void WordDetails.preload().catch(() => {}));
   /** Some level could not download, so a topic may hold more words than this device knows of. */
   const [wordsMissing, setWordsMissing] = createSignal(false);
-  const prepareWords = target.topicIds || (target.wordId && !findWord(target.wordId))
-    ? loadLevelWords(vocabularyLevels).catch(() => { setWordsMissing(true); }) : undefined;
+  const requested = target.topicIds ? loadLevelWords(ownLevel ? [ownLevel] : vocabularyLevels)
+    : target.wordId ? loadWordsById([target.wordId]) : undefined;
+  const prepareWords = requested?.catch(() => { setWordsMissing(true); });
   const session = createLearningSession({
     mode: target.mode, scope: target.scope, store, resume: props.resume, prepareWords,
     initialWorkLimit: props.brief && target.mode === 'today' ? BRIEF_WORK_LIMIT : undefined,
@@ -172,13 +88,6 @@ const VocabularyReview: Component<Props> = (props) => {
   /** A word opened from the summary says how it went in the session. */
   const [peekNotes, setPeekNotes] = createSignal<Record<string, string>>({});
   const peekWord = (id: string) => vocabularyStore.findSelectedWord(id) ?? findWord(id);
-  const charInstalled = (char: string) => characterStore.state.characters.some((row) => row.character === char);
-  const charStatus = (char: string): StudyStatus | undefined => {
-    if (!charInstalled(char)) return undefined;
-    const status = store.status(characterItemId(char));
-    return status === 'new' ? undefined : studyStatusOf(status);
-  };
-
   const onCard = () => ['presenting', 'feedback', 'saving', 'error'].includes(session.view.state) && !!session.view.selection;
 
   const currentEntry = createMemo(() => {
@@ -197,7 +106,6 @@ const VocabularyReview: Component<Props> = (props) => {
 
   const group = target.topicIds?.[0]?.split('~')[0];
   const list = group && (group.startsWith('level-') || group.startsWith('my-') || topicById(group)?.kind === 'collection');
-  const ownLevel = target.topicIds?.length === 1 ? levelOfGroup(target.topicIds[0]) : undefined;
   const exitLabel = () => target.wordId ? 'Volver a la palabra' : props.fromRiver ? 'Volver al río' : list ? 'Volver a la lista' : target.topicIds ? 'Volver al tema' : 'Volver al inicio';
 
   const taughtToday = () => store.newBudget(target.mode).taught;
@@ -376,38 +284,27 @@ const VocabularyReview: Component<Props> = (props) => {
               details={<Show when={currentEntry()}>{(entry) => (
                 <>
                   <div class="text-center"><ScriptSwitch forms={forms} /></div>
-                  <WordDetails entry={entry()} onCharacter={openChar} onWord={openWord} />
+                  <Suspense fallback={<p aria-busy="true">Cargando detalles…</p>}>
+                    <WordDetails entry={entry()} onCharacter={openChar} onWord={openWord} />
+                  </Suspense>
                 </>
               )}</Show>}
             />
           </CardForms.Provider>
         </LearningSessionShell>
       </Show>
-      <Show when={peek()} keyed>{(open) => (
-        <Show when={open.kind === 'char' ? characterOrWordStub((open as { char: string }).char, characterStore.state.characters) : undefined} fallback={
-          <Show when={open.kind === 'word' ? peekWord((open as { id: string }).id) : undefined}>{(word) => (
+      <Show when={peek()} keyed>{(open) =>
+        open.kind === 'char' ? (
+          <ReviewCharacter char={open.char} currentWord={parentWord()} onCharacter={openChar} onWord={openWord}
+            onBack={back()} onClose={() => setPeek(undefined)} onStrokes={props.onStrokes} />
+        ) : (
+          <Show when={peekWord(open.id)}>{(word) => (
             <WordPeekSheet word={word()} note={stack().length === 1 ? peekNotes()[word().id] : undefined} onCharacter={openChar} onBack={back()} onClose={() => setPeek(undefined)}>
               <WordDetails entry={word()} onCharacter={openChar} onWord={openWord} />
             </WordPeekSheet>
           )}</Show>
-        }>{(record) => (
-          <CharacterDetailSheet
-            character={record()}
-            currentWord={parentWord()}
-            quietStrokes
-            status={charStatus(record().character)}
-            onOpenCharacter={openChar}
-            onOpenWord={openWord}
-            onBack={back()}
-            onStrokes={() => {
-              const char = record().character;
-              setPeek(undefined);
-              props.onStrokes(char);
-            }}
-            onClose={() => setPeek(undefined)}
-          />
-        )}</Show>
-      )}</Show>
+        )
+      }</Show>
     </div>
   );
 };

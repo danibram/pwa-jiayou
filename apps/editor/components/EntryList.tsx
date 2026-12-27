@@ -13,12 +13,14 @@ interface EntryListProps<T> {
   levels?: boolean;
   /** Adds an Extra chip, sent as level -1, for words outside the HSK lists. */
   extra?: boolean;
+  outsideHsk?: boolean;
   level: number;
   onLevel: (level: number) => void;
   action?: JSX.Element;
   empty?: string;
 }
 
+export const OUTSIDE_HSK = -2;
 const PAGE = 80;
 
 /** Search box, level chips and a keyboard-navigable list that grows in pages. */
@@ -51,12 +53,12 @@ export function EntryList<T>(props: EntryListProps<T>) {
       </div>
       <Show when={props.levels}>
         <div class="chips" role="group" aria-label="Nivel">
-          <For each={[0, 1, 2, 3, 4, 5, 6, ...(props.extra ? [-1] : [])]}>{(level) => (
-            <button type="button" class="chip" aria-pressed={props.level === level} onClick={() => props.onLevel(level)}>{level === 0 ? 'Todos' : level === -1 ? 'Extra' : `HSK ${level}`}</button>
+          <For each={[0, 1, 2, 3, 4, 5, 6, ...(props.extra ? [-1] : []), ...(props.outsideHsk ? [OUTSIDE_HSK] : [])]}>{(level) => (
+            <button type="button" class="chip" aria-pressed={props.level === level} onClick={() => props.onLevel(level)}>{level === 0 ? 'Todos' : level === -1 ? 'Extra' : level === OUTSIDE_HSK ? 'Fuera de HSK' : `HSK ${level}`}</button>
           )}</For>
         </div>
       </Show>
-      <p class="count" aria-live="polite">{props.items.length.toLocaleString('es')} {props.items.length === 1 ? noun().replace(/s$/, '') : noun()}</p>
+      <p class="count" aria-live="polite">{props.items.length.toLocaleString('es')} {props.items.length === 1 ? props.label === 'Caracteres' ? 'carácter' : noun().replace(/s$/, '') : noun()}</p>
       <div class="list" ref={list} tabIndex={0} onKeyDown={onKey} aria-label={`Lista de ${noun()}`}>
         <Show when={props.items.length} fallback={<p class="empty">{props.empty ?? 'Sin resultados.'}</p>}>
           <For each={visible()}>{(item) => (

@@ -2,7 +2,7 @@ import { Component, For, Show, createMemo, createResource, createSignal } from '
 import { sensesText } from '@jiayou/content';
 import { examplesFor, message, useEditor, type Change } from '../lib/store';
 import { formatWordRelations } from '@jiayou/content';
-import { EntryList } from './EntryList';
+import { EntryList, OUTSIDE_HSK } from './EntryList';
 import { Hanzi, LevelTag } from './text';
 
 const KIND: Record<Change['kind'], string> = { word: 'Palabra', character: 'Carácter', topic: 'Tema', collection: 'Lista', order: 'Orden' };
@@ -30,6 +30,7 @@ const ReviewSection: Component = () => {
     return reviewEntries().filter((change) => {
       if (kind() !== 'all' && change.kind !== kind()) return false;
       if (level() === -1 && !(change.kind === 'word' && change.level === undefined)) return false;
+      if (level() === OUTSIDE_HSK && !(change.kind === 'character' && change.level === undefined)) return false;
       if (level() > 0 && change.level !== level()) return false;
       const content = searchable([change.title, change.subtitle, ...change.fields.flatMap((field) => [field.before, field.after])].join(' '));
       return terms.every((term) => content.includes(term));
@@ -102,7 +103,7 @@ const ReviewSection: Component = () => {
           label="Cambios" items={filtered()} key={changeKey}
           selected={current() ? changeKey(current()!) : ''} onSelect={setSelected}
           query={query()} onQuery={setQuery} placeholder="Palabra, pinyin o traducción"
-          levels extra level={level()} onLevel={setLevel}
+          levels extra outsideHsk level={level()} onLevel={setLevel}
           empty={reviewEntries().length ? 'No hay cambios con estos filtros.' : 'No hay cambios pendientes.'}
           row={(change) => <>
             <Show when={change.kind === 'word' || change.kind === 'character'} fallback={<span class="review-kind-label">{KIND[change.kind]}</span>}>
@@ -112,7 +113,7 @@ const ReviewSection: Component = () => {
               <span class="row-title">{change.kind === 'word' || change.kind === 'character' ? change.subtitle.split(' · ')[0] : change.title}</span>
               <span class="row-sub">{KIND[change.kind]} · {change.fields.length ? change.fields.map((field) => field.name).join(', ') : 'Referencias para redactar'}</span>
             </span>
-            <Show when={change.kind === 'word' || change.kind === 'character'}><LevelTag level={change.level} /></Show>
+            <Show when={change.kind === 'word' || change.kind === 'character'}><LevelTag character={change.kind === 'character'} level={change.level} /></Show>
           </>}
         />
         <p class="review-filter-hint">El filtro usa el nivel propuesto. Los temas aparecen en Todos.</p>
@@ -146,7 +147,7 @@ const ReviewSection: Component = () => {
             <header class="review-entry-head">
               <div>
                 <p class="eyebrow"><span>{KIND[change().kind]}{change().isNew ? change().kind === 'collection' ? ' nueva' : ' nuevo' : ''}</span>
-                  <Show when={change().kind === 'word' || change().kind === 'character'}><LevelTag level={change().level} /></Show>
+                  <Show when={change().kind === 'word' || change().kind === 'character'}><LevelTag character={change().kind === 'character'} level={change().level} /></Show>
                 </p>
                 <h3><Show when={change().kind === 'word' || change().kind === 'character'} fallback={change().title}>
                   <Hanzi text={change().title} size="lg" />

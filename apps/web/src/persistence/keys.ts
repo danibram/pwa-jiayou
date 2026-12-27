@@ -17,6 +17,8 @@ export const KEYS = {
   /** Selected character levels and the place in Explorar. Not progress, despite the name. */
   characterDeck: 'hsk-flashcards-progress',
   installedLevels: 'hsk-installed-levels',
+  offlineLists: 'jiayou-offline-lists',
+  offlineVoices: 'jiayou-offline-voices',
   /** This device's random id, made once. Stamps every progress write so two devices can be told apart. */
   deviceId: 'jiayou-device-id',
   hanziScript: 'jiayou-hanzi-script',

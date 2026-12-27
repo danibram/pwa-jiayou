@@ -1,8 +1,18 @@
+import { createSignal } from 'solid-js';
 import type { HskLevel } from '../types';
 import { isHskLevel } from '../utils/parse';
 import rawLevels from './characterLevels.json';
 
-const characterLevels = rawLevels as Record<string, number>;
+function buildCatalog(levels: Record<string, number>, common: string[]) {
+  const other = new Set(common.filter(char => !levels[char]));
+  return { levels, other, count: Object.keys(levels).length + other.size };
+}
+
+const [catalog, setCatalog] = createSignal(buildCatalog(rawLevels, [...__COMMON_CHARACTERS__]));
+
+export const otherCharacters = (): ReadonlySet<string> => catalog().other;
+export const inCharacterCatalog = (char: string) => !!characterLevel(char) || otherCharacters().has(char);
+export const characterCount = () => catalog().count;
 
 export interface CatalogLevel {
   level: HskLevel;
@@ -13,7 +23,7 @@ export interface CatalogLevel {
 
 const listedCounts = () => {
   const counts = new Map<HskLevel, number>();
-  for (const value of Object.values(characterLevels)) {
+  for (const value of Object.values(catalog().levels)) {
     if (!isHskLevel(value)) continue;
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
@@ -41,10 +51,22 @@ export const catalogLevel = (level: HskLevel): CatalogLevel => {
   return found;
 };
 
-export const charactersOfLevel = (level: number): string[] =>
-  Object.keys(characterLevels).filter((char) => characterLevels[char] === level);
+export const charactersOfLevel = (level: number): string[] => {
+  const { levels } = catalog();
+  return Object.keys(levels).filter(char => levels[char] === level);
+};
 
 export const characterLevel = (char: string): HskLevel | undefined => {
-  const level = characterLevels[char];
+  const level = catalog().levels[char];
   return isHskLevel(level) ? level : undefined;
 };
+
+export function installCharacterLevels(index: { character: string; hsk_level: HskLevel }[], common: { character: string }[]) {
+  const levels = Object.fromEntries(index.map(row => [row.character, row.hsk_level]));
+  setCatalog(buildCatalog(levels, common.map(row => row.character)));
+  const totals = listedCounts();
+  for (const row of catalogLevels) {
+    row.count = totals.get(row.level) ?? 0;
+    row.available = row.count > 0;
+  }
+}

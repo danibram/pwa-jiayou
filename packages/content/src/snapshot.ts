@@ -1,4 +1,4 @@
-import type { HSKCharacter } from './contracts.ts';
+import type { DictionaryCharacter } from './contracts.ts';
 import { isWordRelationKind } from './relations.ts';
 import { isWordPos } from './senses.ts';
 import { topicMembers, type Topic } from './topic.ts';
@@ -13,7 +13,7 @@ export type SnapshotWord = VocabularyEntry & { retired?: true };
 export interface ContentSnapshot {
   schemaVersion: 1;
   vocabulary: SnapshotWord[];
-  characters: HSKCharacter[];
+  characters: DictionaryCharacter[];
   topics: Topic[];
 }
 
@@ -30,6 +30,24 @@ const han = (value: unknown): value is string => typeof value === 'string' && /^
 const level = (value: unknown): boolean => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 6;
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
 const fail = (message: string): never => { throw new Error(message); };
+const secureSource = (value: unknown) => text(value) && /^https:\/\/[a-z0-9.-]+\/[^\s]+$/i.test(value);
+
+function validOrigin(char: string, origin: unknown): boolean {
+  if (!object(origin) || (origin.type !== 'origen' && origin.type !== 'forma')
+    || !text(origin.text) || !origin.text.includes(char) || [...origin.text].length > 175) return false;
+  const form = origin.evolution;
+  if (form === undefined) return true;
+  if (!object(form) || !han(form.reference) || !strings(form.images) || !strings(form.descriptions)) return false;
+  const { images, descriptions, traditional, credits, extra } = form;
+  if (traditional !== undefined && (!han(traditional) || traditional === char || !origin.text.includes(traditional))) return false;
+  const count = images.length + (traditional ? 1 : 0);
+  if (count < 1 || count > 2 || images.length !== descriptions.length || new Set(images).size !== images.length
+    || images.some(id => !/^\p{Script=Han}-(oracle|bronze|seal|bigseal|variant)$/u.test(id))) return false;
+  if (extra !== undefined && !secureSource(extra)) return false;
+  return credits === undefined || (object(credits)
+    && Object.entries(credits).every(([id, url]) => images.includes(id) && secureSource(url)));
+}
+
 const unique = (ids: string[], label: string) => {
   if (new Set(ids).size !== ids.length) fail(`${label} duplicado.`);
 };
@@ -38,7 +56,7 @@ const unique = (ids: string[], label: string) => {
  * `published` is every word id the registry has ever published. A word that is new to `base` may not
  * take one of them: the id would start pointing at another entry and inherit its saved progress.
  */
-export function validateSnapshot(value: unknown, base?: ContentSnapshot, published: Iterable<string> = [], { partialVocabulary = false } = {}): asserts value is ContentSnapshot {
+export function validateSnapshot(value: unknown, base?: ContentSnapshot, published: Iterable<string> = [], { partialVocabulary = false, partialCharacters = false } = {}): asserts value is ContentSnapshot {
   if (!object(value) || value.schemaVersion !== 1 || !Array.isArray(value.vocabulary) || !Array.isArray(value.characters) || !Array.isArray(value.topics)) {
     return fail('Formato de contenido inválido.');
   }
@@ -126,17 +144,18 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
     }
   }
   for (const char of chars) {
+    if (object(char) && char.origin !== undefined && (!han(char.character) || !validOrigin(char.character, char.origin))) fail('Origen de carácter inválido.');
     if (object(char) && char.gloss !== undefined && !text(char.gloss)) fail('Glosa inválida.');
     if (object(char) && char.example !== undefined && (!object(char.example) || typeof char.example.word !== 'string' || typeof char.example.pinyin !== 'string' || typeof char.example.es !== 'string')) fail('Ejemplo inválido.');
     if (base && object(char) && object(char.example) && (!text(char.example.word) || !text(char.example.pinyin) || !text(char.example.es))) {
       const original = base.characters.find((row) => row.character === char.character);
       if (JSON.stringify(original?.example) !== JSON.stringify(char.example)) fail('Ejemplo incompleto.');
     }
-    if (!object(char) || !han(char.character) || !text(char.traditional) || !text(char.pinyin) || !text(char.definition) || !text(char.radical) || !level(char.hsk_level) || !Number.isFinite(char.stroke_count) || (char.general_standard !== undefined && !Number.isFinite(char.general_standard)) || (char.frequency_rank !== undefined && !Number.isFinite(char.frequency_rank))) fail('Carácter inválido.');
+    if (!object(char) || !han(char.character) || !text(char.traditional) || !text(char.pinyin) || !text(char.definition) || !text(char.radical) || (char.hsk_level !== undefined && !level(char.hsk_level)) || !Number.isFinite(char.stroke_count) || (char.general_standard !== undefined && !Number.isFinite(char.general_standard)) || (char.frequency_rank !== undefined && !Number.isFinite(char.frequency_rank))) fail('Carácter inválido.');
   }
-  const charRows = chars as HSKCharacter[];
+  const charRows = chars as DictionaryCharacter[];
   const knownChars = new Set(charRows.map((row) => row.character));
-  if (topicRows.some((topic) => topic.characters.some((char) => !knownChars.has(char)))) fail('Carácter desconocido en un tema.');
+  if (!partialCharacters && topicRows.some((topic) => topic.characters.some((char) => !knownChars.has(char)))) fail('Carácter desconocido en un tema.');
   unique(charRows.map((row) => row.character), 'Carácter');
   if (base) {
     const preserve = (before: string[], after: string[], label: string) => {

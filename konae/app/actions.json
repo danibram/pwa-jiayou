@@ -70,7 +70,7 @@
     "dictionary.publish": {
       "kind": "mutation",
       "access": "authenticated",
-      "statement": "INSERT INTO dictionary_releases (revision, version, date, notes, manifest)\nSELECT ?3, version + 1, strftime('%Y-%m-%d', 'now'), ?4, ?5\nFROM dictionary_releases\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND revision = ?2 AND version = (SELECT MAX(version) FROM dictionary_releases)\n  AND json_type(?5) = 'object'\n  AND (SELECT COUNT(DISTINCT key) FROM json_each(?5)) = 9\n  AND (SELECT COUNT(*) FROM json_each(?5)) = 9\n  AND NOT EXISTS (\n    SELECT 1 FROM json_each(?5) AS entry\n    WHERE entry.key NOT IN ('characters', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')\n      OR json_type(entry.value, '$.parts') IS NOT 'integer'\n      OR json_type(entry.value, '$.count') IS NOT 'integer'\n      OR json_type(entry.value, '$.active') IS NOT 'integer'\n      OR json_extract(entry.value, '$.active') NOT BETWEEN 0 AND json_extract(entry.value, '$.count')\n      OR json_extract(entry.value, '$.parts') NOT BETWEEN 1 AND 64\n      OR json_extract(entry.value, '$.count') < 0\n      OR NOT EXISTS (\n        SELECT 1 FROM dictionary_parts\n        WHERE revision = ?3 AND list = entry.key\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(entry.value, '$.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(entry.value, '$.count')\n      )\n  )",
+      "statement": "INSERT INTO dictionary_releases (revision, version, date, notes, manifest)\nSELECT ?3, version + 1, strftime('%Y-%m-%d', 'now'), ?4, ?5\nFROM dictionary_releases\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND revision = ?2 AND version = (SELECT MAX(version) FROM dictionary_releases)\n  AND json_type(?5) = 'object'\n  AND (SELECT COUNT(DISTINCT key) FROM json_each(?5)) = 15\n  AND (SELECT COUNT(*) FROM json_each(?5)) = 15\n  AND json_extract(?5, '$.charIndex.count') = (\n    SELECT SUM(json_extract(value, '$.count')) FROM json_each(?5) WHERE key GLOB 'char[1-6]'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM json_each(?5) AS entry\n    WHERE entry.key NOT IN ('charIndex', 'char1', 'char2', 'char3', 'char4', 'char5', 'char6', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')\n      OR json_type(entry.value, '$.parts') IS NOT 'integer'\n      OR json_type(entry.value, '$.count') IS NOT 'integer'\n      OR json_type(entry.value, '$.active') IS NOT 'integer'\n      OR json_extract(entry.value, '$.active') NOT BETWEEN 0 AND json_extract(entry.value, '$.count')\n      OR json_extract(entry.value, '$.parts') NOT BETWEEN 1 AND 64\n      OR json_extract(entry.value, '$.count') < 0\n      OR NOT EXISTS (\n        SELECT 1 FROM dictionary_parts\n        WHERE revision = ?3 AND list = entry.key\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(entry.value, '$.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(entry.value, '$.count')\n      )\n  )\n  AND (\n    (json_type(?5, '$.charIndex.common') IS NULL\n      AND json_type(manifest, '$.charIndex.common') IS NULL\n      AND NOT EXISTS (SELECT 1 FROM dictionary_parts WHERE revision = ?3 AND list = 'characters'))\n    OR (\n      json_type(?5, '$.charIndex.common') = 'object'\n      AND json_type(?5, '$.charIndex.common.parts') = 'integer'\n      AND json_type(?5, '$.charIndex.common.count') = 'integer'\n      AND json_type(?5, '$.charIndex.common.active') = 'integer'\n      AND json_extract(?5, '$.charIndex.common.count') >= COALESCE(json_extract(manifest, '$.charIndex.common.count'), 1)\n      AND json_extract(?5, '$.charIndex.common.active') = json_extract(?5, '$.charIndex.common.count')\n      AND EXISTS (\n        SELECT 1 FROM dictionary_parts WHERE revision = ?3 AND list = 'characters'\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(?5, '$.charIndex.common.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(?5, '$.charIndex.common.count')\n      )\n      AND NOT EXISTS (\n        SELECT json_extract(c.value, '$.character') FROM dictionary_parts p, json_each(p.payload) c\n        WHERE p.revision = ?2 AND p.list = 'characters' AND json_type(manifest, '$.charIndex.common') IS NOT NULL\n        EXCEPT\n        SELECT json_extract(c.value, '$.character') FROM dictionary_parts p, json_each(p.payload) c\n        WHERE p.revision = ?3 AND p.list = 'characters'\n      )\n    )\n  )",
       "bindings": [
         {
           "source": "actor",
@@ -98,7 +98,7 @@
           "source": "input",
           "key": "manifest",
           "type": "string",
-          "maxLength": 2000
+          "maxLength": 8192
         }
       ],
       "guard": "Cambió la versión publicada, faltan datos o tu cuenta no puede publicar."
@@ -235,6 +235,19 @@
         }
       ],
       "guard": "No se pudieron guardar tus listas en esta cuenta."
+    },
+    "media.download": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT m.path, m.payload FROM (SELECT m.path, sum(length(m.payload) + length(m.path) + 32) OVER (ORDER BY j.key) AS bytes FROM json_each(?1) j JOIN study_media m ON m.path = j.value WHERE m.path GLOB 'audio/*') r JOIN study_media m ON m.path = r.path WHERE r.bytes <= 1900000 LIMIT 144",
+      "bindings": [
+        {
+          "source": "input",
+          "key": "paths",
+          "type": "string",
+          "maxLength": 4096
+        }
+      ]
     },
     "media.read": {
       "kind": "query",

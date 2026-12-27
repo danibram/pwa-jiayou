@@ -12,6 +12,21 @@ export interface ExampleWord {
   es: string;
 }
 
+export interface CharacterEvolution {
+  reference: string;
+  images: string[];
+  descriptions: string[];
+  credits?: Record<string, string>;
+  traditional?: string;
+  extra?: string;
+}
+
+export interface CharacterOrigin {
+  type: 'origen' | 'forma';
+  text: string;
+  evolution?: CharacterEvolution;
+}
+
 export interface HSKCharacter {
   character: string;
   traditional: string;
@@ -25,4 +40,7 @@ export interface HSKCharacter {
   /** Short learner gloss in the sense HSK uses; falls back to the first definition clause. */
   gloss?: string;
   example?: ExampleWord;
+  origin?: CharacterOrigin;
 }
+
+export type DictionaryCharacter = Omit<HSKCharacter, 'hsk_level'> & { hsk_level?: HskLevel };

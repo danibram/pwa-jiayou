@@ -10,7 +10,7 @@ interface OrderableWord {
 }
 
 /** Words a beginner can use on day one (hola, yo, gracias, uno…), taught before the frequency order. */
-export const STARTER_WORDS: readonly string[] = Array.isArray(starter.words) ? starter.words : [];
+export let STARTER_WORDS: readonly string[] = Array.isArray(starter.words) ? starter.words : [];
 
 /** For sorting by level: words outside HSK go after HSK 6. */
 export const levelRank = (word: { level?: HskLevel }): number => word.level ?? 7;
@@ -62,3 +62,5 @@ export const orderByLevel = <T extends OrderableWord>(words: T[], frequencyOrder
   const levels = [...new Set(words.map(levelRank))].sort((a, b) => a - b);
   return levels.flatMap((level) => orderForLearning(words.filter((word) => levelRank(word) === level), frequencyOrder, STARTER_WORDS, phrases));
 };
+
+export function installStarterWords(words: string[]) { STARTER_WORDS = words; }

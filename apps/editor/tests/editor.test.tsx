@@ -444,3 +444,29 @@ describe('content editor', () => {
     expect(screen.getByRole('cell', { name: 'HSK 3' })).toBeInTheDocument();
   });
 });
+
+it('filters, edits and restores a non-HSK character when the plain draft exceeds storage quota', async () => {
+  const data = structuredClone(base);
+  data.characters.push({ character: '氢', traditional: '氫', pinyin: 'qīng', definition: 'hidrógeno', radical: '气', stroke_count: 9, general_standard: 1542, frequency_rank: 0 });
+  vi.stubGlobal('fetch', mockFetch(false, data));
+  const write = localStorage.setItem.bind(localStorage);
+  vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+    if (value.startsWith('{')) throw new DOMException('quota', 'QuotaExceededError');
+    write(key, value);
+  });
+  const view = render(() => <Editor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Caracteres' }));
+  expect(screen.getByText('7 caracteres')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Fuera de HSK' }));
+  expect(screen.getByText('1 carácter')).toBeVisible();
+  fireEvent.input(screen.getByLabelText('Buscar caracteres'), { target: { value: 'qing' } });
+  fireEvent.click(screen.getByRole('button', { name: /氢/ }));
+  fireEvent.input(screen.getByLabelText('Definición'), { target: { value: 'gas hidrógeno' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+  expect(localStorage.getItem('jiayou-content-draft-v1')).toMatch(/^lz16:/);
+  view.unmount();
+  render(() => <Editor />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fuera de HSK' }));
+  expect(screen.getByRole('article', { name: 'Cambios de 氢' })).toHaveTextContent('gas hidrógeno');
+});

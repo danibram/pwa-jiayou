@@ -69,7 +69,7 @@ it('says what a session brings and keeps the hard ones apart', async () => {
   fireEvent.click(screen.getByRole('button', { name: /^Practicar trazos ?El que te cuesta$/ }));
   const picker = screen.getByRole('combobox', { name: 'Nivel de caracteres' }) as HTMLSelectElement;
   expect(picker.value).toBe('');
-  expect(Array.from(picker.options, option => option.text)).toEqual(['Todos los niveles', 'HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6']);
+  expect(Array.from(picker.options, option => option.text)).toEqual(['Todos', 'Todos los HSK', 'HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'Fuera de HSK']);
   fireEvent.change(picker, { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Practicar trazos HSK 2' }));
   fireEvent.change(picker, { target: { value: '' } });
@@ -84,7 +84,7 @@ it('opens the entire catalog regardless of legacy downloads and lets the learner
   const [browse, setBrowse] = createSignal<CharacterScreen>({ page: 'caracteres' });
   renderWithStore(() => <Caracteres browse={browse()} onBrowse={setBrowse} onWrite={vi.fn()} onWriteOne={vi.fn()} />, store);
   const picker = screen.getByRole('combobox', { name: 'Nivel de caracteres' }) as HTMLSelectElement;
-  expect(picker.selectedOptions[0].text).toBe('Todos los niveles');
+  expect(picker.selectedOptions[0].text).toBe('Todos');
   fireEvent.change(picker, { target: { value: '2' } });
   expect(screen.queryByRole('region', { name: 'HSK 1' })).toBeNull();
   fireEvent.change(picker, { target: { value: '' } });
@@ -92,6 +92,28 @@ it('opens the entire catalog regardless of legacy downloads and lets the learner
   fireEvent.click(screen.getByRole('button', { name: 'Ver HSK 2' }));
   expect(screen.getByRole('region', { name: 'HSK 2' })).toBeTruthy();
   expect(characterStore.state.selectedLevels).toEqual([1, 2]);
+});
+
+it('filters the dictionary without changing HSK levels and pages the larger groups', () => {
+  const [browse, setBrowse] = createSignal<CharacterScreen>({ page: 'caracteres' });
+  const onWrite = vi.fn();
+  renderWithStore(() => <Caracteres browse={browse()} onBrowse={setBrowse} onWrite={onWrite} onWriteOne={vi.fn()} />, store);
+  const picker = screen.getByRole('combobox', { name: 'Nivel de caracteres' });
+  const filters = within(screen.getByRole('group', { name: 'Filtrar caracteres' }));
+  expect(filters.getByRole('button', { name: '6500 Todos' })).toBeVisible();
+  fireEvent.change(picker, { target: { value: 'hsk' } });
+  expect(filters.getByRole('button', { name: '2650 Todos' })).toBeVisible();
+  fireEvent.change(picker, { target: { value: 'fuera-hsk' } });
+  expect(filters.getByRole('button', { name: '3850 Todos' })).toBeVisible();
+  const first = screen.getAllByRole('listitem').length;
+  expect(first).toBeLessThan(3850);
+  fireEvent.click(screen.getByRole('button', { name: 'Ver más caracteres' }));
+  expect(screen.getAllByRole('listitem').length).toBeGreaterThan(first);
+  fireEvent.click(screen.getByRole('button', { name: /^氢, hidrógeno/ }));
+  expect(screen.getByRole('button', { name: 'Ver ficha' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Practicar trazos Fuera de HSK' }));
+  expect(onWrite).toHaveBeenCalledWith({ kind: 'group', key: 'fuera-hsk' });
+  expect(characterStore.state.selectedLevels).toEqual([1]);
 });
 
 it('restores a character beyond the first page and clears its position when changing levels', () => {

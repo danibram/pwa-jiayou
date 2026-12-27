@@ -210,10 +210,13 @@ describe('character content in the learning store', () => {
     expect(contentReferenceOf(content!).contentRevision).toMatch(/^c1:[0-9a-f]{16}$/);
   });
 
-  it('leaves a character outside HSK without content, so no session plans it', () => {
+  it('uses the original dictionary entry for a character outside HSK and skips missing strokes', () => {
     const store = createLearningStore({ channel: null, locks: null });
-    expect(store.content(characterItemId('喱'))).toBeNull();
-    expect(store.inPool(characterItemId('喱'))).toBe(false);
+    const id = characterItemId('喱');
+    expect(store.content(id)).toMatchObject({ kind: 'character', character: { character: '喱', pinyin: 'lí' } });
+    expect(store.content(id)).not.toHaveProperty('character.gloss');
+    expect(store.inPool(id)).toBe(true);
+    expect(store.inPool(characterItemId('匜'))).toBe(false);
   });
 
   it('writes catalog characters and topics without selecting any levels', async () => {

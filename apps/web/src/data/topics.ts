@@ -880,7 +880,7 @@ export const topics: Topic[] = [
   },
 ];
 
-const [currentTopics, setTopics] = createSignal(topics);
+const [currentTopics, setTopics] = createSignal<Topic[]>(import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1' ? [] : topics);
 export { currentTopics, setTopics };
 
 /** Topic names (Temas) this character appears in, sorted for display. */

@@ -1,3 +1,4 @@
+import { hasStrokeData } from '../utils/resourceFiles';
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show, type JSX } from 'solid-js';
 import { glossHead, mainMeaning } from '@jiayou/chinese';
 import { characterStore } from '../stores/characterStore';
@@ -89,6 +90,7 @@ export default function CharacterGrid(props: Props) {
   };
   const states = createMemo(() => new Map(all().map(char => [char, props.skills?.get(char)?.state ?? writingState(char, store)])));
   const writingDetail = (char: string) => {
+    if (!hasStrokeData(char)) return 'Sin trazos disponibles';
     const skill = props.skills?.get(char);
     if (skill?.mastered) return 'Dominas su escritura';
     if (skill?.memory && !skill.weak) return 'Lo has escrito de memoria';
@@ -168,7 +170,9 @@ export default function CharacterGrid(props: Props) {
               <p class="mt-0.5 text-xs leading-tight text-ink-soft">{writingDetail(char())}</p>
             </div>
             <div class="flex shrink-0 flex-col gap-1.5">
-              <button type="button" class="btn-quiet h-11 px-3 text-sm" onClick={() => { remember(char()); props.onWrite(char()); }}>Escribir este</button>
+              <Show when={hasStrokeData(char())}>
+                <button type="button" class="btn-quiet h-11 px-3 text-sm" onClick={() => { remember(char()); props.onWrite(char()); }}>Escribir este</button>
+              </Show>
               <Show when={props.onOpen && known(char())}>
                 <button type="button" class="btn-ghost h-11 px-3 text-sm" onClick={() => { remember(char()); props.onOpen!(char()); }}>Ver ficha</button>
               </Show>

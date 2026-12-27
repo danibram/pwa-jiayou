@@ -1,31 +1,15 @@
+import { hasResources } from './resourceFiles';
 import { isKonaeAudio, fetchStudyMedia } from './studyMedia';
 import { createSignal } from 'solid-js';
-import { characterLevel } from '../data/catalog';
-import clips from '../data/syllable-clips.json';
-import cmnClips from '../data/syllable-clips-cmn.json';
-import { characterStore } from '../stores/characterStore';
-import { clipVoice, handianClip, hasHandian, openCacheFor, packHasClip, packMediaRoot } from './levelPacks';
+import { mode, setModeSignal, isMode, LEGACY_INDEX_KEY, handianClip, hasHandian, type Speaker, type VoiceMode } from './voicePreferences';
+export { voices, type VoiceMode, type VoiceOption } from './voicePreferences';
+import { clipVoice, openCacheFor, resolveKey } from './levelPacks';
 import { pinyinParts, syllableKey } from '@jiayou/chinese';
 import { KEYS } from '../persistence/keys';
 import { storage } from '../persistence/keyValue';
 
-const CLIP = new Set(clips);
-const CMN = new Set(cmnClips);
-
-type Speaker = 'f' | 'm' | 'c';
 type Recording = Speaker | 'handian';
 type TtsGender = 'f' | 'm';
-
-export type VoiceMode = 'mainland' | 'handian' | 'taiwan' | 'tts';
-
-/** Before Chen Wang led, the index pointed into woman, man, Chen Wang. */
-const LEGACY_INDEX_KEY = 'hsk-voice-index';
-const LEGACY_ORDER: Speaker[] = ['f', 'm', 'c'];
-
-const isSpeaker = (value: unknown): value is Speaker => value === 'f' || value === 'm' || value === 'c';
-const isMode = (value: unknown): value is VoiceMode => voices.some((voice) => voice.id === value);
-
-const speakerToMode = (speaker: Speaker): VoiceMode => (speaker === 'c' ? 'mainland' : 'taiwan');
 
 const MODE_LABEL: Record<VoiceMode, string> = {
   mainland: 'China continental',
@@ -34,46 +18,6 @@ const MODE_LABEL: Record<VoiceMode, string> = {
   tts: 'Sintética',
 };
 
-export interface VoiceOption {
-  id: VoiceMode;
-  /** Button behaviour on each tap, shown under the region. */
-  name: string;
-  /** Where the sound comes from, the picker's main label. */
-  region: string;
-}
-
-export const voices: VoiceOption[] = [
-  { id: 'mainland', name: 'Una persona, con acento del continente', region: 'China' },
-  ...(hasHandian ? [{
-    id: 'handian' as const, name: 'Grabaciones del diccionario 汉典', region: 'Hàndiǎn',
-  }] : []),
-  { id: 'taiwan', name: 'Una mujer y un hombre, se turnan', region: 'Taiwán' },
-  { id: 'tts', name: 'Sintética, la pone tu móvil u ordenador', region: 'Voz del dispositivo' },
-];
-
-/** The choice lives in localStorage. Older builds kept a speaker per tab. */
-const readMode = (): VoiceMode => {
-  try {
-    const stored = storage.read(KEYS.voiceMode);
-    if (isMode(stored)) return stored;
-  } catch {
-    // Fall through.
-  }
-  try {
-    const stored = storage.read(KEYS.legacyVoice) ?? sessionStorage.getItem(KEYS.legacyVoice);
-    if (isSpeaker(stored)) return speakerToMode(stored);
-    const legacy = sessionStorage.getItem(LEGACY_INDEX_KEY);
-    const n = Number(legacy);
-    if (legacy !== null && Number.isInteger(n) && n >= 0) {
-      return speakerToMode(LEGACY_ORDER[n % LEGACY_ORDER.length]);
-    }
-  } catch {
-    // Private mode can block storage.
-  }
-  return 'mainland';
-};
-
-const [mode, setModeSignal] = createSignal<VoiceMode>(readMode());
 const readRotation = () => {
   try { return storage.read(KEYS.rotateVoices) !== '0'; } catch { return true; }
 };
@@ -131,49 +75,7 @@ function stopClip() {
   if (currentBlob) URL.revokeObjectURL(currentBlob);
   currentBlob = undefined;
 }
-let citations = new Map<string, string>();
-let citedRevision = -1;
-
-const citationKey = (hanzi: string): string | null => {
-  if (citedRevision !== characterStore.listRevision) {
-    citedRevision = characterStore.listRevision;
-    citations = new Map();
-    for (const row of characterStore.state.characters) {
-      const first = row.pinyin.split(/[\s,;/]+/).find(Boolean);
-      const key = first ? syllableKey(first) : null;
-      if (key) citations.set(row.character, key);
-    }
-  }
-  return citations.get(hanzi) ?? null;
-};
-
-const resolveKey = (key: string | null, hanzi?: string, exact = false): string | null => {
-  if (!key) return null;
-  const level = hanzi ? characterLevel(hanzi) : undefined;
-  if (CLIP.has(key)) return key;
-  if (level && level > 1 && packHasClip(level, key)) return key;
-  if (!hanzi || exact) return null;
-  // CNS only ships a closed set of neutrals. Use the character's citation
-  // clip when the HSK neutral is missing (谢谢 → xie4, 朋友 → you3).
-  const cited = citationKey(hanzi);
-  if (cited && CLIP.has(cited)) return cited;
-  if (cited && level && level > 1 && packHasClip(level, cited)) return cited;
-  return null;
-};
-
-const clipUrl = (voice: Speaker, key: string, hanzi?: string) => {
-  const level = hanzi ? characterLevel(hanzi) : undefined;
-  const v = fileVoice(voice, key);
-  // Bundled HSK 1 clips first: pack folders may omit a shared syllable, and a
-  // missing pack URL can resolve to the SPA HTML shell with status 200.
-  if (CLIP.has(key) || (v === 'c' && CMN.has(key))) {
-    return `/audio/${v}/${key}.mp3`;
-  }
-  if (level && level > 1 && packHasClip(level, key)) {
-    return `${packMediaRoot(level)}audio/${v}/${key}.mp3`;
-  }
-  return `/audio/${v}/${key}.mp3`;
-};
+const clipUrl = (voice: Speaker, key: string) => `/audio/${fileVoice(voice, key)}/${key}.mp3`;
 
 export const canSpeak = (): boolean =>
   typeof Audio !== 'undefined' ||
@@ -288,11 +190,11 @@ const playClips = (
     const requested = syllableKey(part.syllable);
     const key = resolveKey(requested, char, exact);
     const local = handianClip(requested);
-    return { char, key, local };
+    return { key, local };
   });
   const speaker = choice === 'rotate' ? nextRecording(syllables) : choice;
-  const urls = syllables.map(({ char, key, local }) => {
-    const standard = key ? clipUrl(speaker === 'handian' ? 'c' : speaker, key, char) : null;
+  const urls = syllables.map(({ key, local }) => {
+    const standard = key ? clipUrl(speaker === 'handian' ? 'c' : speaker, key) : null;
     if (speaker === 'handian' && local) return [local, standard];
     return [standard];
   });
@@ -321,7 +223,7 @@ const playClips = (
     let source = url;
     if (isKonaeAudio(url)) {
       try {
-        const cache = await openCacheFor(url);
+        const cache = hasResources() ? null : await openCacheFor(url);
         const cached = await cache?.match(url);
         const response = cached ?? await fetchStudyMedia(url);
         if (!response.ok) throw new Error('Audio no disponible.');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { topicMembers, validateDraft, validateSnapshot, type ContentSnapshot } from '../src/index.ts';
+import { parseCharacterIndex, parseCharacterLevel, parseCommonCharacters, topicMembers, validateDraft, validateSnapshot, type ContentSnapshot } from '../src/index.ts';
 
 const base: ContentSnapshot = {
   schemaVersion: 1,
@@ -156,4 +156,33 @@ describe('content validation', () => {
     next.vocabulary[0].relations = [{ kind: 'antonym', id: 'word-4e8c-er4' }];
     expect(() => validateSnapshot(next, base)).toThrow(/palabra retirada/);
   });
+});
+
+it('accepts entries without a level and keeps the original character ids and levels', () => {
+  const full = copy();
+  full.characters.push({ character: '氢', traditional: '氫', pinyin: 'qīng', definition: 'hidrógeno', radical: '气', stroke_count: 9, general_standard: 1, frequency_rank: 0 });
+  validateSnapshot(full, base);
+  const updated = structuredClone(full);
+  const last = updated.characters.at(-1)!;
+  last.definition = 'hidrógeno, elemento químico';
+  validateSnapshot(updated, full);
+  last.hsk_level = 1;
+  expect(() => validateSnapshot(updated, full)).toThrow(/nivel/);
+  delete last.hsk_level;
+  updated.characters.push(last);
+  expect(() => validateSnapshot(updated, full)).toThrow(/duplicado/);
+  expect(() => validateSnapshot(base, full)).toThrow(/identificador/);
+  delete updated.characters[0].hsk_level;
+  updated.characters.pop();
+  expect(() => validateSnapshot(updated, full)).toThrow(/nivel/);
+});
+
+it('checks HSK levels in their own partitions, even when the editor accepts unlevelled entries', () => {
+  const ordinary = copy().characters[0];
+  delete ordinary.hsk_level;
+  expect(parseCommonCharacters([ordinary])).toEqual([ordinary]);
+  expect(() => parseCommonCharacters(base.characters)).toThrow(/nivel/);
+  expect(() => parseCharacterLevel([ordinary], 1)).toThrow(/Nivel/);
+  expect(() => parseCharacterIndex([['一', '', 'yī', undefined, '一', 'número', '', 1]])).toThrow(/nivel/);
+  expect(() => parseCommonCharacters([{ ...ordinary, hsk_level: 0 }])).toThrow(/inválido/);
 });
