@@ -12,6 +12,7 @@ const searchable = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, 
 const ReviewSection: Component = () => {
   const editor = useEditor();
   const [notes, setNotes] = createSignal('');
+  const [archive, setArchive] = createSignal<File>();
   const [busy, setBusy] = createSignal(false);
   const [query, setQuery] = createSignal('');
   const [level, setLevel] = createSignal(0);
@@ -66,9 +67,9 @@ const ReviewSection: Component = () => {
     editor.setSelected(change.id);
   };
   const [plan] = createResource(
-    () => (editor.server() === 'available' ? editor.changes() : undefined),
-    async (changes) => {
-      if (!changes.length) return undefined;
+    () => (editor.server() === 'available' ? { changes: editor.changes(), file: archive() } : undefined),
+    async ({changes, file}) => {
+      if (!changes.length && !file) return undefined;
       try { return { ok: true as const, ...(await editor.plan()) }; }
       catch (err) { return { ok: false as const, error: message(err) }; }
     },
@@ -77,11 +78,11 @@ const ReviewSection: Component = () => {
   const promote = async () => {
     if (busy()) return;
     const count = editor.changes().length;
-    const target = editor.hosted ? 'en Jiāyóu' : 'en los archivos del repositorio';
+    const target = archive() ? 'y los archivos de ' + archive()!.name + ' en Jiāyóu' : 'en Jiāyóu';
     if (!window.confirm(`¿Publicar ${count} ${count === 1 ? 'cambio' : 'cambios'} ${target} como versión ${next()}?`)) return;
     setBusy(true);
-    try { await editor.promote(notes()); setNotes(''); }
-    catch (err) { editor.setError(`No se pudo promover. ${message(err)}`); }
+    try { await editor.promote(notes(), archive()); setNotes(''); setArchive(undefined); }
+    catch (err) { editor.setError(`No se pudo publicar. ${message(err)}`); }
     finally { setBusy(false); }
   };
 
@@ -126,7 +127,7 @@ const ReviewSection: Component = () => {
         </header>
         <Show when={editor.promotion()}>{(result) => (
           <div class="done">
-            <p><strong>Contenido v{result().version.version} {editor.hosted ? 'publicado en Jiāyóu.' : 'escrito en el repositorio.'}</strong></p>
+            <p><strong>Contenido v{result().version.version} publicado en Jiāyóu.</strong></p>
             <ul class="files"><For each={result().files}>{(file) => <li><code>{file}</code></li>}</For></ul>
           </div>
         )}</Show>
@@ -196,11 +197,8 @@ const ReviewSection: Component = () => {
         <p class="version-line"><span class="tag">v{editor.version().version || '?'}</span> <span aria-hidden="true">→</span> <span class="tag tag-next">v{next()}</span></p>
         <Show when={editor.server() === 'available'} fallback={
           <div class="offline-promote">
-            <p class="muted">{editor.server() === 'unknown' ? 'Comprobando el servidor del editor…' : 'Este editor se sirve sin el servidor de desarrollo, así que no puede escribir en el repo. Descarga el archivo y promuévelo desde la terminal:'}</p>
-            <Show when={editor.server() === 'missing'}>
-              <pre><code>npm --prefix editor run promote -- ~/Downloads/jiayou-publicacion.json</code></pre>
-              <button type="button" class="btn btn-ink" disabled={editor.changes().length === 0} onClick={() => editor.publication()}>Descargar para publicar</button>
-            </Show>
+            <p class="muted">Abre el editor de Konae e importa el borrador para publicarlo.</p>
+            <button type="button" class="btn btn-ink" disabled={editor.changes().length === 0} onClick={() => editor.publication()}>Descargar para publicar</button>
           </div>
         }>
           <div class="field">
@@ -208,17 +206,25 @@ const ReviewSection: Component = () => {
             <textarea id="promote-notes" maxLength={editor.hosted ? 1500 : undefined} rows={3} value={notes()} placeholder="Corrige la glosa de 的 y renombra el tema Familia." onInput={(event) => setNotes(event.currentTarget.value)} />
             <p class="hint">Las notas se guardan con la publicación.</p>
           </div>
+          <details class="alt">
+            <summary>Actualizar archivos del diccionario</summary>
+            <p class="hint">Elige konae-resources.json. El editor verifica cada paquete antes de publicar.</p>
+            <input type="file" accept=".json" disabled={busy()} onChange={event => {
+              setArchive(event.currentTarget.files?.[0]);
+              event.currentTarget.value = '';
+            }} />
+            <Show when={archive()}>{file => <button type="button" disabled={busy()} onClick={() => setArchive(undefined)}>Quitar {file().name}</button>}</Show>
+          </details>
           <Show when={plan.loading}><p class="muted">Comprobando el borrador…</p></Show>
           <Show when={plan()}>{(result) => (
             <Show when={result().ok} fallback={<p class="warn" role="alert">{(result() as { error: string }).error}</p>}>
-              <Show when={!editor.hosted}><p class="muted">Se escribirán {(result() as { files: string[] }).files.length} archivos.</p></Show>
               <ul class="files"><For each={(result() as { files: string[] }).files}>{(file) => <li><code>{file}</code></li>}</For></ul>
             </Show>
           )}</Show>
-          <button type="button" class="btn btn-seal promote-btn" disabled={busy() || editor.changes().length === 0 || !(plan()?.ok ?? false)} onClick={() => void promote()}>
-            {editor.hosted ? (busy() ? 'Publicando…' : `Publicar versión ${next()}`) : (busy() ? 'Promoviendo…' : `Promover a la versión ${next()}`)}
+          <button type="button" class="btn btn-seal promote-btn" disabled={busy() || (!editor.changes().length && !archive()) || !(plan()?.ok ?? false)} onClick={() => void promote()}>
+            {busy() ? 'Publicando…' : `Publicar versión ${next()}`}
           </button>
-          <p class="hint">{editor.hosted ? 'Quien estudie verá los cambios al volver a abrir la app con conexión.' : 'El borrador local se vacía después de escribir los archivos.'}</p>
+          <p class="hint">Quien estudie verá los cambios al volver a abrir la app con conexión.</p>
           <details class="alt">
             <summary>Prefiero descargar el archivo</summary>
             <button type="button" class="btn btn-quiet" disabled={editor.changes().length === 0} onClick={() => editor.publication()}>Descargar para publicar</button>

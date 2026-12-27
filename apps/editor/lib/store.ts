@@ -1,4 +1,6 @@
-import { createContext, createDeferred, createMemo, createSignal, useContext, type Accessor } from 'solid-js';
+import { describeSentences, linkedSentences, placeStarter, sentenceAt, type SentenceField, type SentenceUse } from './links';
+import { compactDraft, remoteDraft } from './remoteDraft';
+import { batch, createContext, createDeferred, createMemo, createSignal, useContext, type Accessor } from 'solid-js';
 import { WORD_POS_LABELS, sensesText, type WordPos, type WordSense } from '@jiayou/content';
 import { createStore, produce, unwrap } from 'solid-js/store';
 import type { VocabularyEntry } from '../../web/src/data/vocabulary';
@@ -6,20 +8,20 @@ import type { Topic } from '../../web/src/data/topics';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 import type { ContentDraft, ContentSnapshot, DictionaryCharacter } from '@jiayou/content';
 import {
-  currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot, topicMembers,
+  currentDictionary, dictionaryParts, konaeRuntime, publishDictionary, readDictionarySnapshot, readResource, type ResourceIndex, topicMembers,
   upgradeDictionaryTopics, validateDraft, validateSnapshot, type DictionaryRelease,
 } from '@jiayou/content';
 import { wordId } from '@jiayou/chinese';
 import type { HskLevel } from '../../web/src/types';
 import { formatWordRelations, SYMMETRIC_RELATION_KINDS, wordExamples, type WordRelationKind } from '@jiayou/content';
-import legacyExamples from '../../web/src/data/vocabulary/examples.json';
+import { legacyVocabulary } from '../../web/src/data/legacyVocabulary';
+import { characterChanges, checkCharacterDraft, checkDrawings, drawings } from './characterFields';
 import type { VocabularyExample } from '../../web/src/data/vocabulary';
 
 /** The sentences a word shows in the app: its list, else its single legacy sentence or the sidecar one. */
+let exampleIndex = legacyVocabulary.examples as Record<string, VocabularyExample>;
 export const examplesFor = (word: VocabularyEntry): VocabularyExample[] =>
-  wordExamples(word, (legacyExamples as Record<string, VocabularyExample>)[word.simplified]);
-
-const examplesText = (list: VocabularyExample[]) => list.map((example) => [example.chinese, example.pinyin, example.spanish].filter(Boolean).join(' · ')).join('\n');
+  wordExamples(word, exampleIndex[word.simplified]);
 
 export const STORAGE_KEY = 'jiayou-content-draft-v1';
 const compressedPrefix = 'lz16:';
@@ -76,7 +78,7 @@ export function validateEditableDraft(value: unknown, base: ContentSnapshot, rev
   const originals = new Map(base.characters.map(row => [row.character, row]));
   for (const c of candidate.snapshot.characters) {
     if (!c || typeof c.definition !== 'string') throw new Error('Carácter inválido.');
-    c.definition ||= 'pendiente';
+    checkCharacterDraft(c);
     if (c.gloss === '') delete c.gloss;
     if (c.example && JSON.stringify(c.example) !== JSON.stringify(originals.get(c.character)?.example)) {
       c.example.word ||= '字'; c.example.pinyin ||= 'zi'; c.example.es ||= 'pendiente';
@@ -104,8 +106,7 @@ const show = (value: unknown): string => {
 const formatSenses = (senses: WordSense[] | undefined) =>
   (senses ?? []).map((sense) => `${sense.pos ? `${WORD_POS_LABELS[sense.pos]}: ` : ''}${sense.text}${sense.note ? ` (${sense.note})` : ''}`).join(' · ');
 
-const WORD_FIELDS: [keyof VocabularyEntry, string][] = [['simplified', 'Simplificado'], ['traditional', 'Tradicional'], ['pinyin', 'Pinyin'], ['senses', 'Significados'], ['level', 'Nivel'], ['topicIds', 'Temas'], ['relations', 'Relaciones']];
-const CHARACTER_FIELDS: [keyof DictionaryCharacter, string][] = [['gloss', 'Significado breve'], ['definition', 'Definición'], ['pinyin', 'Pinyin'], ['traditional', 'Tradicional'], ['radical', 'Radical'], ['stroke_count', 'Trazos']];
+const WORD_FIELDS: [keyof VocabularyEntry, string][] = [['simplified', 'Simplificado'], ['traditional', 'Tradicional'], ['pinyin', 'Pinyin'], ['senses', 'Significados'], ['level', 'Nivel'], ['starterRank', 'Orden inicial'], ['topicIds', 'Temas'], ['relations', 'Relaciones']];
 const TOPIC_FIELDS: [keyof Topic, string][] = [['title', 'Nombre'], ['glyph', 'Carácter representativo'], ['kind', 'Tipo'], ['parentId', 'Dentro de'], ['listed', 'Visible en Temas'], ['characters', 'Caracteres'], ['wordIds', 'Palabras']];
 
 /** Field by field differences between the draft and the published snapshot. */
@@ -115,6 +116,8 @@ export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapsho
   const wordTitle = new Map(current.vocabulary.map((word) => [word.id, word.simplified || word.id]));
   const titles = (ids: string[]) => ids.map((id) => topicTitle.get(id) ?? id).join(', ');
   const relationText = (value: unknown) => formatWordRelations(value as VocabularyEntry['relations'], (id) => wordTitle.get(id) ?? id);
+  const describePrior = describeSentences(original);
+  const describeNext = describeSentences(current);
   const oldWords = new Map(original.vocabulary.map((row) => [row.id, row]));
   for (const word of current.vocabulary) {
     const before = oldWords.get(word.id);
@@ -123,29 +126,25 @@ export const diffSnapshots = (current: ContentSnapshot, original: ContentSnapsho
     for (const [key, name] of WORD_FIELDS) {
       const a = before?.[key];
       const b = word[key];
-      if (before && same(a, b)) continue;
+      if ((before || key === 'starterRank') && same(a, b)) continue;
       const format = key === 'topicIds' ? (value: unknown) => titles(value as string[]) : key === 'level' ? (value: unknown) => (value ? `HSK ${String(value)}` : 'Extra') : key === 'relations' ? relationText : key === 'senses' ? (value: unknown) => formatSenses(value as WordSense[] | undefined) : show;
       fields.push({ name, before: before ? format(a) : '', after: format(b) });
     }
     if (before && !!before.retired !== !!word.retired) fields.push({ name: 'Retirada', before: before.retired ? 'sí' : 'no', after: word.retired ? 'sí' : 'no' });
-    const priorExamples = before ? examplesText(examplesFor(before)) : '';
-    const nextExamples = examplesText(examplesFor(word));
-    if (priorExamples !== nextExamples) fields.push({ name: 'Frases', before: priorExamples, after: nextExamples });
+    const priorExamples = before ? examplesFor(before) : [];
+    const nextExamples = examplesFor(word);
+    if (!same(priorExamples, nextExamples)) {
+      const prior = priorExamples.map(describePrior).join('\n');
+      const next = nextExamples.map(describeNext).join('\n');
+      if (prior !== next) fields.push({ name: 'Frases', before: prior, after: next });
+    }
     if (fields.length) result.push({ kind: 'word', id: word.id, title: word.simplified || 'Palabra nueva', subtitle: `${word.pinyin} · ${sensesText(word.senses ?? [])}`, level: word.level, isNew: !before, fields });
   }
   const oldChars = new Map(original.characters.map((row) => [row.character, row]));
   for (const char of current.characters) {
     const before = oldChars.get(char.character);
     if (before && same(before, char)) continue;
-    const fields: FieldChange[] = [];
-    for (const [key, name] of CHARACTER_FIELDS) {
-      if (before && same(before[key], char[key])) continue;
-      fields.push({ name, before: before ? show(before[key]) : '', after: show(char[key]) });
-    }
-    if (!before || !same(before.example, char.example)) {
-      const example = (value: DictionaryCharacter['example']) => (value ? `${value.word} · ${value.pinyin} · ${value.es}` : '');
-      fields.push({ name: 'Ejemplo', before: before ? example(before.example) : '', after: example(char.example) });
-    }
+    const fields = characterChanges(char, before, describePrior, describeNext);
     if (fields.length) result.push({ kind: 'character', id: char.character, title: char.character, subtitle: `${char.pinyin} · ${char.gloss || char.definition}`, level: char.hsk_level, isNew: !before, fields });
   }
   const oldTopics = new Map(original.topics.map((row) => [row.id, row]));
@@ -206,32 +205,25 @@ export function createEditorStore() {
 
   const hosted = Boolean(konaeRuntime());
   let release: DictionaryRelease | undefined;
+  const [availableDrawings, setAvailableDrawings] = createSignal(drawings);
+  let remote: ReturnType<typeof remoteDraft> | undefined;
+
+  async function loadExamples(digest?: string) {
+    if (!digest) return;
+    const directory = await readResource<ResourceIndex>(digest);
+    setAvailableDrawings(directory.groups.flatMap(group => group.keys)
+      .filter(path => path.startsWith('forms/') && path.endsWith('.svg')).map(path => path.slice(6, -4)).sort());
+    if (!release?.manifest.charIndex?.relational) exampleIndex = await readResource(directory.data['vocabulary/examples']);
+  }
 
   const loadBase = async () => {
-    if (hosted) {
-      release = await currentDictionary();
-      if (!release) throw new Error('El diccionario aún no está publicado en Konae.');
-      const data = await readDictionarySnapshot(release);
-      setVersion({ version: release.version, date: release.date, notes: release.notes });
-      return { data, manifest: release };
-    }
-
-    const root = `${import.meta.env.BASE_URL}base/`;
-    const [snapshotResponse, manifestResponse, versionResponse] = await Promise.all([
-      fetch(`${root}snapshot.json`), fetch(`${root}revision.json`), fetch(`${root}version.json`),
-    ]);
-    if (!snapshotResponse.ok || !manifestResponse.ok) throw new Error('No se pudo cargar el contenido publicado.');
-    const data: unknown = await snapshotResponse.json();
-    validateSnapshot(data);
-    const manifest: unknown = await manifestResponse.json();
-    if (!manifest || typeof manifest !== 'object' || !('revision' in manifest) || typeof manifest.revision !== 'string') {
-      throw new Error('La revisión del contenido no es válida.');
-    }
-    if (versionResponse.ok) {
-      const row = (await versionResponse.json().catch(() => null)) as Partial<ContentVersion> | null;
-      if (row && typeof row.version === 'number') setVersion({ version: row.version, date: typeof row.date === 'string' ? row.date : '', notes: typeof row.notes === 'string' ? row.notes : '' });
-    }
-    return { data, manifest: { revision: manifest.revision } };
+    release = await currentDictionary();
+    exampleIndex = release?.manifest.charIndex?.relational ? {} : legacyVocabulary.examples;
+    if (!release) throw new Error('El diccionario aún no está publicado en Konae.');
+    const data = await readDictionarySnapshot(release);
+    await loadExamples(release.manifest.charIndex?.resources);
+    setVersion({ version: release.version, date: release.date, notes: release.notes });
+    return { data, manifest: release };
   };
 
   const load = async () => {
@@ -240,9 +232,18 @@ export function createEditorStore() {
       setBase(copy(data));
       setRevision(manifest.revision);
       setState('snapshot', copy(data));
-      setLoaded(true);
+      remote = hosted ? remoteDraft(manifest.revision, copy(data)) : undefined;
       try {
-        const stored = readLocalDraft();
+        const local = readLocalDraft();
+        const synced = await remote?.load().catch(error => {
+          setError('No se pudo leer el borrador de Konae. ' + message(error));
+          return undefined;
+        });
+        if (local && synced && compactDraft(JSON.parse(local), data) !== compactDraft(JSON.parse(synced), data)) {
+          setError('Hay dos borradores distintos. Exporta la copia local antes de resolver el conflicto.');
+          setStorageBlocked(true);
+        }
+        const stored = local ?? synced ?? null;
         setRawStored(stored);
         if (stored) {
           const draft: unknown = JSON.parse(stored);
@@ -250,27 +251,19 @@ export function createEditorStore() {
           setState('snapshot', copy(draft.snapshot));
           setReferences(copy(draft.references ?? {}));
           setTick((value) => value + 1);
-          setStatus('Borrador guardado en este dispositivo');
+          setStatus(synced && !local ? 'Borrador recuperado de Konae' : 'Borrador guardado en este dispositivo');
         } else setStatus('Contenido publicado cargado');
       } catch (err) {
         setStorageBlocked(true);
         setError(`No se pudo leer el borrador guardado. ${message(err)} Exporta o revisa la copia antes de reemplazarla.`);
         setStatus('Contenido publicado cargado');
       }
+      setLoaded(true);
     } catch (err) {
       setError(message(err));
       setStatus('No se pudo cargar el editor');
     }
-    if (hosted) {
-      setServer(release ? 'available' : 'missing');
-      return;
-    }
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}__content/status`.replace(/^\.\//, '/'));
-      setServer(response.ok ? 'available' : 'missing');
-    } catch {
-      setServer('missing');
-    }
+    setServer(hosted && release ? 'available' : 'missing');
   };
 
   let autosave: ReturnType<typeof setTimeout> | undefined;
@@ -291,7 +284,19 @@ export function createEditorStore() {
   const save = () => {
     try {
       if (storageBlocked()) throw new Error('El borrador guardado no se puede leer. Importa una copia válida para reemplazarlo.');
-      const serialized = JSON.stringify(draft());
+      const candidate = draft();
+      const serialized = JSON.stringify(candidate);
+      const current = tick();
+      if (remote) void remote.save(candidate).then(() => {
+        if (revision() !== candidate.baseRevision || current !== tick()) return;
+        if (readLocalDraft() === serialized) localStorage.removeItem(STORAGE_KEY);
+        setRawStored(null);
+        setDirty(false);
+        setStatus('Borrador guardado en Konae');
+        setError('');
+      }).catch(err => {
+        if (revision() === candidate.baseRevision && current === tick()) setError('No se pudo sincronizar. ' + message(err));
+      });
       writeLocalDraft(serialized);
       setRawStored(serialized);
       setDirty(false);
@@ -341,9 +346,12 @@ export function createEditorStore() {
   };
 
   const resetDraft = () => {
-    if (!window.confirm('¿Descartar los cambios y el borrador guardado en este dispositivo?')) return;
+    if (!window.confirm(storageBlocked() ? '¿Descartar la copia local y volver a cargar el borrador de Konae?' : '¿Descartar el borrador y los cambios sin publicar?')) return;
+    clearTimeout(autosave);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      if (remote && storageBlocked()) { window.location.reload(); return; }
+      if (remote) void remote.save().catch(err => setError(message(err)));
       setRawStored(null); setStorageBlocked(false);
       setState('snapshot', copy(base()!));
       setReferences({});
@@ -364,34 +372,42 @@ export function createEditorStore() {
   // The badge and the review list can lag a keystroke; the forms cannot.
   const changesDeferred = createDeferred(changes, { timeoutMs: 250 });
 
-  const api = async <T,>(path: string, body: unknown): Promise<T> => {
-    const response = await fetch(`/__content/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const payload = (await response.json().catch(() => ({}))) as T & { error?: string };
-    if (!response.ok) throw new Error(payload.error ?? 'El servidor rechazó la petición.');
-    return payload;
-  };
   const plan = async (): Promise<PromotionPlan> => {
-    if (!hosted) return api<PromotionPlan>('plan', { draft: draft() });
+    if (!release) throw new Error('Abre el editor en Konae.');
     const candidate = draft();
     validateDraft(candidate, base()!, revision());
+    checkDrawings(candidate.snapshot, availableDrawings());
     dictionaryParts(candidate.snapshot);
     return { files: [], version: version() };
   };
 
-  const promote = async (notes: string) => {
+  const promote = async (notes: string, archive?: File) => {
     const candidate = draft();
+    if (storageBlocked()) throw new Error('Resuelve el conflicto de borradores antes de publicar.');
     const previousTick = tick();
-    validateSnapshot(candidate.snapshot, base());
+    validateDraft(candidate, base()!, revision());
+    if (!archive) checkDrawings(candidate.snapshot, availableDrawings());
     const result = await (async (): Promise<PromotionResult> => {
-      if (!hosted) return api<PromotionResult>('promote', { draft: candidate, notes });
       if (!release) throw new Error('Vuelve a cargar el contenido publicado.');
-      release = await publishDictionary(candidate.snapshot, release, notes.trim() || 'Correcciones del diccionario.');
+      let resources = release.manifest.charIndex?.resources;
+      let examples = exampleIndex;
+      if (archive) {
+        const { uploadResources } = await import('./resourceImport');
+        const bundle = JSON.parse(await archive.text());
+        examples = bundle.data['vocabulary/examples'];
+        resources = await uploadResources(bundle, candidate.snapshot, resources,
+          (done, total) => setStatus(`Verificados ${done} de ${total} paquetes`));
+        if (resources === release.manifest.charIndex?.resources && !changes().length) throw new Error('Estos archivos ya están publicados.');
+      }
+      release = await publishDictionary(candidate.snapshot, release, notes.trim() || 'Correcciones del diccionario.', resources);
+      exampleIndex = release.manifest.charIndex?.relational ? {} : examples;
       const { revision, version, date, notes: publishedNotes } = release;
       return { revision, version: { version, date, notes: publishedNotes }, files: [] };
     })();
     const next = candidate.snapshot;
     setBase(next);
     setRevision(result.revision);
+    remote = remoteDraft(result.revision, copy(next));
     setVersion(result.version);
     if (tick() !== previousTick) {
       save();
@@ -408,7 +424,8 @@ export function createEditorStore() {
     return result;
   };
 
-  const switchSection = (next: Section) => { setSection(next); setSelected(''); };
+  const openEntry = (next: Section, id: string) => batch(() => { setSection(next); setSelected(id); });
+  const switchSection = (next: Section) => openEntry(next, '');
 
   const word = createMemo(() => state.snapshot.vocabulary.find((w) => w.id === selected()));
   const character = createMemo(() => state.snapshot.characters.find((c) => c.character === selected()));
@@ -475,13 +492,59 @@ export function createEditorStore() {
     item.examples = change(examplesFor(item).map((example) => ({ ...example })));
     delete item.example;
   });
-  const updateWordExample = (index: number, field: keyof VocabularyExample, value: string) =>
-    setWordExamples((list) => list.map((example, i) => (i === index ? { ...example, [field]: value } : example)));
+  const uses = createMemo(() => linkedSentences(snapshot()));
+  const otherOwners = (id?: string) => id ? (uses().get(id) ?? []).filter(use => use.id !== selected() || use.section !== section()) : [];
+  const changeSentence = (s: ContentSnapshot, sentence: VocabularyExample, field: SentenceField, value: string) => {
+    sentence[field] = value;
+    for (const use of otherOwners(sentence.sentenceId)) {
+      const linked = sentenceAt(s, use);
+      if (linked && linked.sentenceId === sentence.sentenceId) linked[field] = value;
+    }
+  };
+  const updateWordExample = (index: number, field: SentenceField, value: string) => edit(s => {
+    const item = s.vocabulary.find(w => w.id === selected());
+    if (!item) return;
+    if (!item.examples) {
+      item.examples = examplesFor(item).map(example => ({ ...example }));
+      delete item.example;
+    }
+    const sentence = item.examples[index];
+    if (sentence) changeSentence(s, sentence, field, value);
+  });
+  const updateCharacterSentence = (field: SentenceField, value: string) => edit(s => {
+    const item = s.characters.find(c => c.character === selected());
+    if (!item) return;
+    item.sentence ??= { chinese: '', pinyin: '', spanish: '' };
+    changeSentence(s, item.sentence, field, value);
+    if (!item.sentence.sentenceId && !item.sentence.chinese && !item.sentence.pinyin && !item.sentence.spanish) delete item.sentence;
+  });
+  const linkSentence = (source: SentenceUse) => edit(s => {
+    const owner = sentenceAt(s, source);
+    if (!owner) return;
+    const { chinese, spanish, pinyin } = owner;
+    const sentenceId = owner.sentenceId ?? crypto.randomUUID();
+    if (section() === 'characters') {
+      const row = s.characters.find(c => c.character === selected());
+      if (!row || row.sentence || !pinyin || !chinese.includes(row.character)) return;
+      row.sentence = { sentenceId, chinese, pinyin, spanish };
+    } else {
+      const word = s.vocabulary.find(w => w.id === selected());
+      if (!word || !chinese.includes(word.simplified) || examplesFor(word).some(example => example.chinese === chinese)) return;
+      word.examples = [...examplesFor(word), { sentenceId, chinese, spanish, ...(pinyin && { pinyin }) }];
+      delete word.example;
+    }
+    owner.sentenceId = sentenceId;
+  });
+  const setStarterRank = (rank?: number) => edit(s => {
+    const item = s.vocabulary.find(w => w.id === selected());
+    if (item?.level === 1 && !item.retired) placeStarter(s.vocabulary, item, rank);
+  });
   const addWordExample = () => setWordExamples((list) => [...list, { chinese: '', spanish: '' }]);
   const removeWordExample = (index: number) => setWordExamples((list) => list.filter((_, i) => i !== index));
   const setWordLevel = (id: string, level: HskLevel | undefined) => edit((s) => {
     const item = s.vocabulary.find((w) => w.id === id);
     if (!item) return;
+    if (level !== 1) placeStarter(s.vocabulary, item);
     if (level === undefined) delete item.level;
     else item.level = level;
   });
@@ -517,6 +580,8 @@ export function createEditorStore() {
   const removeWord = (id: string) => {
     if (!isNewWord(id)) return;
     edit((s) => {
+      const item = s.vocabulary.find(w => w.id === id);
+      if (item) placeStarter(s.vocabulary, item);
       s.vocabulary = s.vocabulary.filter((w) => w.id !== id);
       for (const list of s.topics) if (list.wordIds) list.wordIds = list.wordIds.filter(word => word !== id);
       for (const word of s.vocabulary) {
@@ -538,6 +603,7 @@ export function createEditorStore() {
       const item = s.vocabulary.find((w) => w.id === id);
       if (!item) return;
       if (!retired) { delete item.retired; return; }
+      placeStarter(s.vocabulary, item);
       item.retired = true;
       for (const word of s.vocabulary) {
         if (!word.relations?.length) continue;
@@ -549,15 +615,17 @@ export function createEditorStore() {
     });
   };
 
-  const updateCharacter = (field: keyof DictionaryCharacter, value: string) => edit((s) => {
-    const item = s.characters.find((c) => c.character === selected());
-    if (!item) return;
-    if (field === 'gloss' && !value) delete item.gloss;
-    else Object.assign(item, { [field]: value });
+  const editCharacter = (change: (row: Omit<DictionaryCharacter, 'character' | 'hsk_level'>) => void) => edit(s => {
+    const item = s.characters.find(c => c.character === selected());
+    if (item) change(item);
   });
-  const updateExample = (field: 'word' | 'pinyin' | 'es', value: string) => edit((s) => {
-    const item = s.characters.find((c) => c.character === selected());
-    if (item) item.example = { word: '', pinyin: '', es: '', ...item.example, [field]: value };
+  const updateCharacter = (field: 'gloss' | 'definition' | 'pinyin' | 'traditional' | 'radical', value: string) => editCharacter(item => {
+    if (field === 'gloss' && !value) delete item.gloss;
+    else item[field] = value;
+  });
+  const updateExample = (field: 'word' | 'pinyin' | 'es', value: string) => editCharacter(item => {
+    item.example = { word: '', pinyin: '', es: '', ...item.example, [field]: value };
+    if (!item.example.word && !item.example.pinyin && !item.example.es) delete item.example;
   });
 
   const uniqueTopicId = (title: string, except: string) => {
@@ -671,10 +739,11 @@ export function createEditorStore() {
   });
 
   return {
-    hosted,
+    mediaRevision: () => revision() && release?.manifest.charIndex?.relational ? revision() : undefined,
+    hosted, availableDrawings, openEntry, otherOwners, updateCharacterSentence, linkSentence, setStarterRank,
     base, snapshot, ready, revision, version, section, selected, setSelected, status, error, setError, storageBlocked, dirty, rawStored, server, promotion, references, updateWordExample, addWordExample, removeWordExample,
     load, edit, draft, save, exportDraft, downloadStored, publication, importDraft, resetDraft, changes, changesDeferred, plan, promote, switchSection,
-    word, character, topic, isNewTopic, isNewWord, updateWord, updateSense, addSense, removeSense, moveSense, setWordLevel, toggleWordTopic, setWordRelation, addWord, removeWord, setWordRetired, updateCharacter, updateExample,
+    word, character, topic, isNewTopic, isNewWord, updateWord, updateSense, addSense, removeSense, moveSense, setWordLevel, toggleWordTopic, setWordRelation, addWord, removeWord, setWordRetired, editCharacter, updateCharacter, updateExample,
     addCollection, setListParent, moveSublist, setMembership, addTopic, updateTopic, setTopicCharacters, removeTopic, moveTopic, assignWords,
   };
 }

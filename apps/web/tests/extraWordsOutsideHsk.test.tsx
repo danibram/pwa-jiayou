@@ -6,8 +6,14 @@ import { EXTRA_LIST } from '../src/data/lists';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
 import { characterOrWordStub } from '../src/utils/wordCharacter';
 
-vi.mock('../src/data/commonCharacters.json', () => ({ default: [] }));
-vi.mock('../src/data/vocabulary/extra.json', async () => ({ default: (await import('./fixtures/extraWords')).extraWords }));
+vi.mock('../src/data/common', async original => ({
+  ...await original<typeof import('../src/data/common')>(),
+  common: () => [],
+}));
+vi.mock('../src/data/seed', async original => ({
+  ...await original<typeof import('../src/data/seed')>(),
+  extraWords: (await import('./fixtures/extraWords')).extraWords,
+}));
 vi.mock('../src/components/CharacterGlyph', () => ({ default: (props: { char: string }) => <div>{props.char}</div> }));
 
 afterEach(() => {

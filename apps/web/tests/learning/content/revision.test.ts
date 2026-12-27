@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalCharacter,
@@ -8,21 +7,13 @@ import {
   hash64,
   wordRevision,
 } from '@jiayou/content';
-import commonCharacters from '../../../src/data/commonCharacters.json';
+import { commonCharacters, hskCharacters } from '../../../src/data/seed';
 import { extraVocabulary } from '../../../src/data/vocabulary';
 import { parseCharacterList } from '../../../src/stores/characterStore';
-import type { HskLevel } from '../../../src/types';
 import { vocabulary } from '../../fixtures/levelWords';
-import hsk1 from '../../../src/data/vocabulary/hsk1.json';
-import hsk2 from '../../../src/data/vocabulary/hsk2.json';
-import hsk3 from '../../../src/data/vocabulary/hsk3.json';
-import hsk4 from '../../../src/data/vocabulary/hsk4.json';
-import hsk5 from '../../../src/data/vocabulary/hsk5.json';
-import hsk6 from '../../../src/data/vocabulary/hsk6.json';
-import extra from '../../../src/data/vocabulary/extra.json';
+import { rawWords } from '../../fixtures/seed';
 
-type RawWord = (typeof hsk1)[number];
-const rawWords = [hsk1, hsk2, hsk3, hsk4, hsk5, hsk6, extra].flat() as unknown as RawWord[];
+type RawWord = (typeof rawWords)[number];
 const rawById = new Map(rawWords.map((word) => [word.id, word]));
 const raw = (id: string) => {
   const word = rawById.get(id);
@@ -30,13 +21,7 @@ const raw = (id: string) => {
   return word;
 };
 
-/** Characters as the stroke page reads them: HSK 1 bundled, the other levels from their pack, glosses merged. */
-const characters = [
-  ...parseCharacterList(JSON.parse(readFileSync('src/data/hsk1.json', 'utf8')), 1),
-  ...([2, 3, 4, 5, 6] as HskLevel[]).flatMap((level) =>
-    parseCharacterList(JSON.parse(readFileSync(`public/packs/hsk${level}.json`, 'utf8')), level),
-  ),
-];
+const characters = parseCharacterList(hskCharacters);
 
 describe('word content revision', () => {
   const ai = raw('word-7231-ai4');

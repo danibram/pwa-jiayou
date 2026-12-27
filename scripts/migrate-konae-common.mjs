@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { parseCharacterIndex, parseCommonCharacters, parseDictionaryRelease, publicationParts } from '@jiayou/content';
-
-export function commonEntries() {
-  const file = new URL('../apps/web/src/data/commonCharacters.json', import.meta.url);
-  const rows = JSON.parse(readFileSync(file, 'utf8'));
-  return parseCommonCharacters(rows.map(row => ({ ...row, frequency_rank: row.frequency_rank ?? 0 })));
-}
+import { parseCharacterIndex, parseDictionaryRelease, publicationParts } from '@jiayou/content';
+import { readSeed } from './seed-catalog.mjs';
 
 export async function planCommon(db) {
   const base = parseDictionaryRelease(db.prepare('SELECT * FROM dictionary_releases ORDER BY version DESC LIMIT 1').get());
@@ -23,7 +18,7 @@ export async function planCommon(db) {
   }
   const index = parseCharacterIndex(existing.filter(p => p.list === 'charIndex').flatMap(p => JSON.parse(p.payload)));
   const hsk = new Set(index.map(c => c.character));
-  const characters = commonEntries().filter(c => !hsk.has(c.character));
+  const characters = readSeed().characters.filter(c => !c.hsk_level && !hsk.has(c.character));
   const next = await publicationParts({ schemaVersion: 1, characters, topics: [], vocabulary: [] });
   const manifest = structuredClone(base.manifest);
   manifest.charIndex.common = next.manifest.charIndex.common;

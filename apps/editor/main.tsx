@@ -1,17 +1,16 @@
 import { createResource, lazy, Match, onCleanup, Switch } from 'solid-js';
 import { render } from 'solid-js/web';
-import { editorAccess, konaeRuntime } from '@jiayou/content';
+import { editorAccess } from '@jiayou/content';
 import { KEYS } from '../web/src/persistence/keys';
 import './base.css';
 import './tailwind.css';
 import './content-editor.css';
 
 const Editor = lazy(() => import('./Editor'));
-const permission = async () => !import.meta.env.VITE_KONAE_MEDIA_ROOT && !konaeRuntime() ? 'editor' : editorAccess();
 
 function App() {
   try { sessionStorage.removeItem(KEYS.editorSignIn); } catch { /* The login link also works without storage. */ }
-  const [access, { refetch }] = createResource(permission);
+  const [access, { refetch }] = createResource(() => editorAccess());
   const recheck = () => { if (!document.hidden) void refetch(); };
   document.addEventListener('visibilitychange', recheck);
   onCleanup(() => document.removeEventListener('visibilitychange', recheck));

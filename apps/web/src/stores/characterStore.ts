@@ -1,8 +1,7 @@
 import { createStore } from 'solid-js/store';
 import { withToneSandhi } from '@jiayou/chinese';
-import { BUNDLED_LEVEL, catalogLevels } from '../data/catalog';
-import hsk1Glosses from '../data/glosses/hsk1.json';
-import hsk1Data from '../data/hsk1.json';
+import { BUNDLED_LEVEL, catalogLevels, publishedOnly } from '../data/catalog';
+import { hskCharacters } from '../data/seed';
 import { ExampleWord, HSKCharacter, HskLevel } from '../types';
 import { isHskLevel, isRecord, isString } from '../utils/parse';
 import { KEYS } from '../persistence/keys';
@@ -69,25 +68,10 @@ const parseExample = (value: unknown): ExampleWord | undefined => {
   return { word: value.word, pinyin: withToneSandhi(value.word, value.pinyin), es: value.es };
 };
 
-const parseGlossFile = (value: unknown): Record<string, { gloss: string; example: ExampleWord }> => {
-  if (!isRecord(value)) return {};
-  const glosses: Record<string, { gloss: string; example: ExampleWord }> = {};
-  for (const [char, entry] of Object.entries(value)) {
-    if (!isRecord(entry) || !isString(entry.gloss)) continue;
-    const example = parseExample(entry.example);
-    if (!example) continue;
-    glosses[char] = { gloss: entry.gloss, example };
-  }
-  return glosses;
-};
-
-const glosses = parseGlossFile(hsk1Glosses);
-
 const parseCharacter = (raw: unknown): HSKCharacter => {
   if (!isRecord(raw) || !isString(raw.character) || raw.character.length === 0 || !isHskLevel(raw.hsk_level)) {
     throw new Error('Hay un carácter del catálogo que no se puede leer.');
   }
-  const gloss = glosses[raw.character];
   const inlineGloss = isString(raw.gloss) ? raw.gloss : undefined;
   const strokes = raw.stroke_count ?? raw.strokes;
   return {
@@ -100,8 +84,8 @@ const parseCharacter = (raw: unknown): HSKCharacter => {
     hsk_level: raw.hsk_level,
     general_standard: count(raw.general_standard),
     frequency_rank: count(raw.frequency_rank),
-    gloss: inlineGloss ?? gloss?.gloss,
-    example: parseExample(raw.example) ?? gloss?.example,
+    gloss: inlineGloss,
+    example: parseExample(raw.example),
   };
 };
 
@@ -120,8 +104,7 @@ export const dayNumber = () => {
   return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
 };
 
-const bundled = import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1'
-  ? [] : parseCharacterList(hsk1Data, BUNDLED_LEVEL);
+const bundled = publishedOnly ? [] : parseCharacterList(hskCharacters.filter(row => row.hsk_level === BUNDLED_LEVEL), BUNDLED_LEVEL);
 let listRevision = 0;
 
 // Initialize store
@@ -146,7 +129,6 @@ const saveProgress = () => {
 };
 
 export const characterStore = {
-  legacyFirstLevel: () => parseCharacterList(hsk1Data, BUNDLED_LEVEL),
   get state() {
     return store;
   },

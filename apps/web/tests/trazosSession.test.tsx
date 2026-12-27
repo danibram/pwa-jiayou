@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { packBody } from './fixtures/seed';
 import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Caracteres from '../src/pages/Caracteres';
@@ -144,7 +144,7 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
   it('retries a missing HSK level and saves the character without changing the old selection', async () => {
     const mine = store();
     const fetch = vi.fn().mockRejectedValueOnce(new Error('offline'))
-      .mockImplementation(async () => new Response(readFileSync('public/packs/hsk2.json', 'utf8')));
+      .mockImplementation(async () => new Response(packBody(2)));
     vi.stubGlobal('fetch', fetch);
     try {
       renderWithStore(() => <Trazos focus={{ kind: 'character', char: '吧' }} onBack={() => {}} />, mine);

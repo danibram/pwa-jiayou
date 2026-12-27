@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import raw from '../../../../content/version.json';
+import { version as raw } from 'virtual:jiayou-seed';
 
 /** The editorial release the app was built with. The editor bumps it when a draft is promoted. */
 export interface ContentVersion {

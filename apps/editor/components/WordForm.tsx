@@ -1,3 +1,4 @@
+import { PublishedMedia } from './PublishedMedia';
 import { Component, For, Show, createMemo, createSignal } from 'solid-js';
 import PinyinEditor from '../../web/src/components/PinyinEditor';
 import SegmentedPicker from '../../web/src/components/SegmentedPicker';
@@ -10,6 +11,8 @@ import {
   WORD_RELATION_LABELS,
   type WordRelationKind,
 } from '@jiayou/content';
+import { SentencePicker, SharedSentence } from './SentenceLinks';
+import { starters } from '../lib/links';
 import { examplesFor, useEditor } from '../lib/store';
 import { WORD_POS, WORD_POS_LABELS, leadSense, sensesText } from '@jiayou/content';
 import { Field, Hanzi, Pinyin } from './text';
@@ -39,8 +42,10 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
   const [relationKind, setRelationKind] = createSignal<WordRelationKind>('synonym');
   const [relationQuery, setRelationQuery] = createSignal('');
   const isNew = () => editor.isNewWord(props.word.id);
+  const remaining = createMemo(() => starters(editor.snapshot().vocabulary).filter(row => row.id !== props.word.id));
   const chars = () => [...props.word.simplified];
   const readings = createMemo(() => new Map(editor.snapshot().characters.map((c) => [c.character, c.pinyin.split(/[\s,;/]+/).find(Boolean) ?? ''])));
+  const linkedCharacters = createMemo(() => [...new Set(chars())].filter(char => readings().has(char)));
   /** Each character's first reading, the same hint the app gives. */
   const hint = createMemo(() => {
     const parts = chars().map((char) => readings().get(char));
@@ -106,12 +111,23 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
           onChange={(value) => editor.setWordLevel(props.word.id, value === 'extra' ? undefined : (Number(value) as HskLevel))}
         />
         <p class="hint">
-          <Show when={moved()} fallback={props.word.level ? `Sale en la lista HSK ${props.word.level} de la app.` : 'Extra es una lista de estudio de la app, junto a HSK 1 a 6. Se guarda en src/data/vocabulary/extra.json.'}>
+          <Show when={moved()} fallback={props.word.level ? `Sale en la lista HSK ${props.word.level} de la app.` : 'Extra es una lista de estudio de la app, junto a HSK 1 a 6.'}>
             Pasa de {label(published())} a {label(props.word.level)}. Conserva su identificador, así que el progreso de quien ya la estudia se mantiene.
             <Show when={!props.word.level}> Pasa a la lista Extra de la app.</Show>
           </Show>
         </p>
       </div>
+      <Show when={props.word.level === 1 && !editor.word()?.retired}>
+        <div class="field">
+          <label for="starter-order">Orden inicial</label>
+          <select id="starter-order" value={String(props.word.starterRank ?? '')} onChange={event => editor.setStarterRank(Number(event.currentTarget.value) || undefined)}>
+            <option value="">Fuera del grupo inicial</option>
+            <For each={remaining()}>{(word, i) => <option value={i() + 1}>{i() + 1} · Antes de {word.simplified}</option>}</For>
+            <option value={remaining().length + 1}>{remaining().length + 1} · Al final del grupo</option>
+          </select>
+          <p class="hint">Estas palabras abren el HSK 1. Al mover una, las demás se reordenan.</p>
+        </div>
+      </Show>
       <div class="grid-2">
         <div class="field">
           <label for="word-simplified">Simplificado</label>
@@ -134,6 +150,18 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
         <Field label="Tradicional" value={props.word.traditional} disabled={!isNew()} mono lang="zh-Hant" onInput={(value) => editor.updateWord('traditional', onlyHan(value))} />
       </div>
 
+      <Show when={linkedCharacters().length}>
+        <div class="chips" role="group" aria-label="Fichas de caracteres">
+          <span class="label">Caracteres</span>
+          <For each={linkedCharacters()}>{char => (
+            <button type="button" class="chip" aria-label={`Abrir carácter ${char}`} onClick={() => editor.openEntry('characters', char)}>
+              <Hanzi text={char} size="sm" />
+            </button>
+          )}</For>
+        </div>
+      </Show>
+
+      <Show when={!isNew()}><PublishedMedia id={props.word.id} /></Show>
       <Show when={duplicates().length}>
         <div class="dup-box" role="alert">
           <p><strong>{props.word.simplified} ya existe.</strong> {duplicates().length === 1 ? 'Estos son sus datos; edítala en vez de crear otra.' : 'Tiene varias lecturas; elige la que quieras editar.'}</p>
@@ -206,6 +234,7 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
         <ol class="example-list">
           <For each={examplesFor(props.word)}>{(example, index) => (
             <li>
+              <SharedSentence sentence={example} />
               <Field label="Frase en chino" value={example.chinese} multiline lang="zh-Hans" onInput={(value) => editor.updateWordExample(index(), 'chinese', value)} />
               <Field label="Pinyin de la frase" value={example.pinyin ?? ''} lang="zh-Latn-pinyin" onInput={(value) => editor.updateWordExample(index(), 'pinyin', value)} />
               <Field label="Traducción de la frase" value={example.spanish} multiline onInput={(value) => editor.updateWordExample(index(), 'spanish', value)} />
@@ -214,6 +243,7 @@ const WordForm: Component<{ word: VocabularyEntry }> = (props) => {
           )}</For>
         </ol>
         <button type="button" class="btn btn-ghost" onClick={editor.addWordExample}>Añadir frase</button>
+        <SentencePicker target={props.word.simplified} />
       </fieldset>
 
       <div class="field">

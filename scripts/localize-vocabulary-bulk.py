@@ -20,7 +20,7 @@ from pathlib import Path
 import translators as ts
 
 ROOT = Path(__file__).resolve().parents[1]
-VOCAB = ROOT / "src" / "data" / "vocabulary"
+VOCAB = ROOT / ".cache" / "vocabulary"
 CACHE_PATH = VOCAB / ".translate-cache.json"
 ENGINES = ("sogou", "alibaba")
 

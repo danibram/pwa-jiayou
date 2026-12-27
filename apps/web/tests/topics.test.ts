@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import characterLevels from '../src/data/characterLevels.json';
+import { characterLevels } from '../src/data/seed';
 import { listedThemes, topicGap, topicScope, topicTitlesForCharacter, topics } from '../src/data/topics';
 import { characterStore } from '../src/stores/characterStore';
 

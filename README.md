@@ -4,11 +4,12 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ## What it does
 
-### Study lists
+### Words in Hoy
 
-- On first launch the app asks which lists to study. HSK 1 ships in the bundle. HSK 2 to 6 download to the device when you tick them, and are dropped again when you untick them.
-- Ticking a list saves the strokes and audio its words need, including characters that belong to another level. Download runs in the background with a progress line on Home. It retries when the connection comes back.
-- "Extra" holds words outside HSK, curated in the content editor (`apps/editor/`). It is always in the list picker, even while empty, so a learner who ticks it gets the words later releases add. Its characters outside HSK get strokes from the hanzi-writer CDN. Learners do not add or correct words in the app.
+- Opciones → Palabras de Hoy controls which levels supply daily words and reviews. Starting a level from the river adds its words to Hoy.
+- The character grid covers all 6,500 dictionary entries. Filter by HSK level, all HSK characters or characters outside HSK. The level filter only affects this screen and the writing round it opens. The app loads character data as needed and keeps one writing history per character.
+- Opciones → Usar sin internet saves material for offline use. Downloads leave the daily word selection and writing history unchanged.
+- "Extra" holds words outside HSK, curated in the content editor (`apps/editor/`). It is always in the list picker, even while empty, so a learner who ticks it gets the words later releases add. Writing practice includes characters outside HSK whenever the dictionary has stroke data. Learners do not add or correct words in the app.
 - A word has one progress record no matter how many lists contain it.
 
 ### Daily review
@@ -29,7 +30,7 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 - Home shows a word of the day.
 - The bottom menu opens Hoy, Temas, Caracteres and Buscar. It hides in sessions, topics, words and settings. In Caracteres, tap a character to hear it, read its entry or write it. Practicar trazos starts a writing session.
 - Temas and Listas each show their own recent shortcuts under "Practicado hace poco".
-- Mi progreso shows the garden and totals for each level. The Caracteres grid compares listening and writing. "Solo de oído" counts unaided listening hits on single-character words that the learner has yet to write from memory. For longer words, tapping a character shows the word the learner recognized. "De memoria" includes every character written correctly in a review without hints. "Dominados" uses the writing schedule's mastery threshold.
+- Mi progreso shows words recalled and characters written from memory across the catalogue. The garden tracks each HSK level separately. The Caracteres grid compares listening and writing. "Solo de oído" counts unaided listening hits on single-character words that the learner has yet to write from memory. For longer words, tapping a character shows the word the learner recognized. "De memoria" includes every character written correctly in a review without hints. "Dominados" uses the writing schedule's mastery threshold.
 - A topic, level or list switches between its words and its characters. Search and level filters appear from 20 words up.
 
 ### Escribir (stroke order)
@@ -44,9 +45,9 @@ On Konae, Opciones → Voz offers four modes. "Hàndiǎn" plays recordings tagge
 
 ### Offline and updates
 
-- The app shell, fonts and HSK 1 are precached by the service worker. Each level's pack (its words, character list, strokes and clips) goes into a cache of its own, named after a hash of that pack's files, so a release that changes HSK 4 leaves HSK 2 alone.
-- Studied levels download on their own, with their audio and strokes. "Usar sin internet" in Opciones shows what is saved, how much storage it uses, and whether a new version is waiting. Strokes of other levels can be downloaded there.
-- A banner offers new versions. The app checks hourly and when it comes back to the foreground.
+- The service worker precaches the home screen and core study code. The app loads screens, level lists, audio and strokes as needed. Changing the selected levels leaves downloads on the device.
+- In Opciones → Usar sin internet, choose levels or select the levels you study and press "Descargar selección". Keep the app open while it saves the screens, fonts, words, audio and strokes. You can study during the download. Retry to pick up missing files. "Solo trazos" saves strokes separately.
+- The banner offers app updates. Dictionary updates run automatically on launch, reconnect, return to the foreground and hourly. The app verifies changed lists and file groups by SHA-256 before switching editions.
 
 ### Accounts and backup
 
@@ -63,20 +64,21 @@ Copia de seguridad in Opciones saves a JSON file with the learning log, levels, 
 
 ## Data
 
-| Level | Words | Characters | Where |
-| --- | --- | --- | --- |
-| HSK 1 | 151 | 174 | bundled |
-| HSK 2 | 147 | 173 | `apps/web/public/packs/hsk2` |
-| HSK 3 | 298 | 270 | `apps/web/public/packs/hsk3` |
-| HSK 4 | 598 | 444 | `apps/web/public/packs/hsk4` |
-| HSK 5 | 1298 | 619 | `apps/web/public/packs/hsk5` |
-| HSK 6 | 2500 | 970 | `apps/web/public/packs/hsk6` |
+[content/seed.sqlite](content/seed.sqlite) contains one reviewed dictionary release. New installations copy the relational tables and generate download packs from them. For an existing installation with character cards, follow the [SQLite migration guide](konae/README.md#diccionario-relacional-en-sqlite). Tests and standalone builds read the same file. The public PWA downloads the version published by the editor and caches it on the device.
 
-Word lists live in `apps/web/src/data/vocabulary/hskN.json`. HSK 1 is bundled; HSK 2 to 6 are served as `packs/hskN/words.json` (see `apps/web/vite.config.ts`) and download when the list is ticked. Character lists are `apps/web/src/data/hsk1.json` and `apps/web/public/packs/hskN.json`. Each character pack folder holds its stroke JSON, syllable clips and a `manifest.json` with counts and missing files. `apps/web/src/data/searchIndex.json` holds all 2650 characters for search.
+| List | Words | Characters |
+| --- | ---: | ---: |
+| HSK 1 | 158 | 174 |
+| HSK 2 | 154 | 173 |
+| HSK 3 | 300 | 270 |
+| HSK 4 | 595 | 444 |
+| HSK 5 | 1,298 | 619 |
+| HSK 6 | 2,500 | 970 |
+| Outside HSK | 44 | 3,850 |
 
-Word levels come from the HSK 2.0 exclusive lists and do not describe the level of each character. HSK 1 has the 150 official words plus 你好. Sources, licences and the reading rules are in [docs/data/vocabulary.md](docs/data/vocabulary.md).
+Word and character levels are independent. Sources, licences and reading rules are in [docs/data/vocabulary.md](docs/data/vocabulary.md).
 
-Character glosses are curated in Spanish for HSK 1 to 3. HSK 4 to 6 come from HanziDB with machine translation plus curated overrides. The content editor manages corrections and publishes the content files used by the app.
+Character glosses are curated in Spanish for HSK 1 to 3. HSK 4 to 6 come from HanziDB with machine translation plus curated overrides. The content editor manages corrections and publishes revisions to SQLite.
 
 ## Getting started
 
@@ -94,7 +96,8 @@ npm test              # app tests, watch mode
 npm run typecheck     # tsc --noEmit in the app and the editor
 npm run build         # app: typecheck, then vite build into apps/web/dist
 npm run check         # app tests and build, then editor tests and typecheck
-npm run editor        # content editor at http://127.0.0.1:4318
+npm run seed:konae    # once, before the first local editor session
+npm run editor        # Konae dev server, open /editor.html
 ```
 
 ## Deployment
@@ -103,27 +106,11 @@ We deploy Jiāyóu only to [Konae](https://jiayou.konae.app/). Follow the [Konae
 
 ## Content pipelines
 
-Run these after changing data. None of them run at build time.
+Edit the dictionary in Konae. To prepare a new seed, follow the [SQLite export guide](konae/README.md#actualizar-la-base-inicial). The export includes one publication and excludes user data, drafts and older revisions.
 
-### Words
+The optional vocabulary import scripts write candidate lists to `.cache/vocabulary/`. The app and tests ignore that folder. Vite generates the standalone HSK packs from SQLite during the build.
 
-```bash
-npm run build-vocabulary      # fetch HSK 2.0 lists, English meanings
-npm run localize-vocabulary   # Spanish meanings, curated overrides first
-node scripts/fix-vocabulary-data.mjs
-node scripts/fix-traditional.mjs
-```
-
-### Characters
-
-
-```bash
-npm run fetch-hsk             # HSK 4 to 6 rows from hanzidb.org
-npm run localize-hsk          # Spanish glosses and examples for HSK 4 to 6
-npm run search-index          # rebuild apps/web/src/data/searchIndex.json
-npm run strokes               # HSK 1 stroke data into apps/web/public/strokes/
-npm run media-packs           # strokes, clips and manifest per level into apps/web/public/packs/hskN/
-```
+To refresh local media, run `npm run strokes` and `npm run media-packs`.
 
 ### Audio
 
@@ -133,7 +120,7 @@ Two Python scripts refresh the CNS11643 and Chen Wang recordings, and [docs/audi
 
 `scripts/hanzi-chars.mjs` lists the HSK and interface characters. Its header shows how to rebuild `apps/web/public/fonts/wenkai-hsk.woff2` with pyftsubset.
 
-The dictionary loads `wenkai-general.woff2` for additional characters. To rebuild it, collect the Han characters from `apps/web/src/data/commonCharacters.json` and `content/snapshot.json`, including traditional forms, radicals and notes. Exclude the code points in the HSK font with FontTools' `TTFont.getBestCmap()`. Run the same pyftsubset command on LXGW WenKai Medium 1.530 with the remaining characters and the new output filename.
+The dictionary loads `wenkai-general.woff2` for additional characters. To rebuild it, collect the Han characters from `readSeed().characters` in `scripts/seed-catalog.mjs`, including traditional forms, radicals and notes. Exclude the code points in the HSK font with FontTools' `TTFont.getBestCmap()`. Run the same pyftsubset command on LXGW WenKai Medium 1.530 with the remaining characters and the new output filename.
 
 ### Content editor
 
@@ -152,7 +139,7 @@ apps/
 │   │   ├── stores/        learningStore and the session controller, vocabularyStore, characterStore
 │   │   ├── persistence/   IndexedDB learning log, settings, device id
 │   │   ├── utils/         levelPacks (downloads and cache), speech, search, theme
-│   │   └── data/          lists, catalog, topics, vocabulary JSON, character JSON, glosses, overrides, drafts
+│   │   └── data/          catalog readers, topics, word order and audio references
 │   ├── public/            packs, audio, strokes, fonts, icons
 │   └── tests/             vitest, jsdom
 └── editor/                local content editor
@@ -160,7 +147,7 @@ packages/
 ├── chinese/               @jiayou/chinese: pinyin, tones, sandhi, word ids, sound-alikes, glosses
 ├── content/               @jiayou/content: content types, word and snapshot checks, revisions, pack manifest
 └── learning/              @jiayou/learning: FSRS-7, event log rules, sessions, evaluation, backup, progress
-content/                   published content snapshot and version
+content/                   SQLite seed for installations, tests and standalone builds
 scripts/                   data pipelines
 docs/                      audio, vocabulary data, specs, vision, research
 ```

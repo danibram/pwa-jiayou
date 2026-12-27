@@ -19,9 +19,9 @@ En el diccionario publicado, 2.033 fichas tienen `stroke_count` a cero. El repos
 
 - Buscar usa el índice local para los 6.500 caracteres y las palabras de las listas elegidas. Calcula las claves de búsqueda una vez por registro y monta las filas visibles con un margen de cuatro filas por lado. Al escribir con un teclado chino espera a que termine la composición.
 - La ficha muestra los datos de Konae sin esperar a la animación. La compilación calcula los recuentos que faltan. Fuera del plan, se puede calcar sin registrar respuestas.
-- Al iniciar, la app lee la última publicación guardada. Si Konae ofrece una nueva, la app valida y guarda los datos antes de cambiar de versión al recargar. Mientras tanto, la sesión conserva la anterior.
-- La ficha comprueba la memoria y las copias locales antes de pedir el archivo. Si falta, pide solo ese carácter y lo guarda. Una descarga fallida permite reintentar sin cerrar la ficha.
-- En Opciones, "Sin conexión" permite descargar, reanudar o borrar los trazos por nivel y descargar todos juntos. HSK 1 viene incluido. El diccionario de caracteres se guarda entero al abrir con conexión. Las descargas explícitas sobreviven a los cambios de listas. Los archivos que también necesita el estudio pueden ocupar espacio en ambas cachés.
+- Al entrar a estudiar, la app lee la última publicación guardada. Si Konae ofrece una nueva, la app valida y guarda los datos antes de cambiar de versión al recargar. Mientras tanto, la sesión conserva la anterior.
+- La animación comprueba la memoria y las copias locales antes de pedir los trazos. Si faltan, pide solo los de ese carácter y los guarda. Una descarga fallida permite reintentar sin cerrar la ficha.
+- En Opciones → Usar sin internet puedes descargar el plan, elegir niveles o guardar solo sus trazos. Los textos de HSK 1 vienen con la app. Konae guarda el índice y las fichas de los niveles que pides. Las descargas explícitas sobreviven a los cambios de listas. Los archivos que también necesita el estudio pueden ocupar espacio en ambas cachés.
 
 ## Verificación local
 
@@ -61,8 +61,64 @@ Con HSK 1, "ámbar" encontró 琥 y "periodo de diez días" encontró 旬. Al re
 
 ## Pruebas con las 6.500 fichas
 
-El archivo principal superó el límite de 2 MiB que aplica Workbox a cada archivo de la caché inicial. Vite ahora empaqueta las fichas generales por separado. El archivo principal mide 1,26 MB y el de las fichas 0,86 MB antes de comprimir. Ambos figuran en la caché inicial junto a la fuente complementaria de 1,40 MB. La app conserva la precarga de la fuente HSK.
+El archivo principal superó el límite de 2 MiB que aplica Workbox a cada archivo de la caché inicial. Vite ahora empaqueta las fichas generales por separado. En esa prueba, el archivo principal medía 1,26 MB y el de las fichas 0,86 MB antes de comprimir. La caché inicial incluía ambos y la fuente complementaria de 1,40 MB. La app precargaba la fuente HSK.
 
 En tres perfiles nuevos de Chromium, con respuestas simuladas de Konae, pantalla de 375 × 812 y CPU ralentizada cuatro veces, la primera búsqueda de 著 tardó 105, 72 y 73 ms. En 30 repeticiones por consulta y perfil, el percentil 95 quedó entre 17 y 20 ms al buscar 著, cuchara, 龍, pulir jade y 瞟, y al borrar el texto. En otros ocho perfiles, la primera consulta tardó de 73 a 83 ms para 著 y de 31 a 37 ms para "mirar de reojo". Una de las once primeras búsquedas superó los 100 ms.
 
 "Mirar de reojo" encontró 瞟 con HSK 1. Los tres perfiles recuperaron sus trazos de la caché tras recargar sin conexión. En otro perfil abrimos 𥻗, 𬉼 y 㸆 por primera vez sin conexión. Las tres fichas mostraron el carácter y el recuento sin solicitar animaciones al CDN.
+
+## Arranque y descargas bajo demanda
+
+Medimos la compilación web de producción en Chrome local, con perfiles nuevos, pantalla de 393 × 852, CPU ralentizada cuatro veces, 4 Mbit/s de bajada y 80 ms de latencia. El servidor comprimió HTML, JavaScript, CSS y JSON con gzip. Bloqueamos las peticiones externas y el service worker durante las pruebas de tiempo. Cada cifra es la mediana de tres ejecuciones desde la navegación. Un observador registró el primer botón en el DOM. Para la tarjeta pulsamos "Empezar con 5 palabras" en cuanto apareció y esperamos a ver "Enséñamela".
+
+| Medición | Antes | Con carga bajo demanda |
+| --- | ---: | ---: |
+| Primer botón de bienvenida | 3,38 s | 0,76 s |
+| Primer botón de inicio con HSK 1 | 3,39 s | 0,82 s |
+| Primera tarjeta desde la bienvenida | 4,42 s | 1,70 s |
+
+Después de cronometrar el arranque añadimos el índice de palabras por nivel, que solo se pide si falta una palabra, y ajustamos la conservación de cachés antiguas. En la compilación final, el JavaScript que pide el HTML bajó de 902.906 a 198.827 bytes con gzip. La precarga de Workbox bajó de 650 archivos y 10.315 KiB a 12 archivos y 684 KiB sin comprimir. La primera descarga explícita incluye las pantallas, las fuentes y los trazos comunes. Esos recursos ocupan 9,37 MB sin comprimir antes de sumar los niveles elegidos.
+
+Con el service worker activo y sin limitar la red, abrimos HSK 1 y guardamos HSK 1 y 2 desde Opciones. El plan siguió en HSK 1. Borramos un MP3 de la caché y repetimos la descarga. Chrome pidió un solo audio y recuperó el archivo que faltaba. Después de cortar la red y recargar, pudimos abrir una tarjeta de HSK 2, ver sus ejemplos y leer un intervalo del MP3 desde la caché.
+
+## Fichas por nivel en SQLite
+
+Konae guarda las 2.650 fichas en `char1` a `char6` dentro de `dictionary_parts`. La clave primaria permite leer un nivel de una sola revisión. La primera búsqueda global pide `charIndex`, que contiene las dos grafías, el pinyin, el nivel, el radical, la definición, la glosa y el número de trazos. Los ejemplos se quedan en las fichas. Los 3.850 caracteres de uso general siguen en un archivo aparte que la búsqueda global carga bajo demanda.
+
+Comparamos la versión 11 local con su copia anterior a la migración. Medimos la consulta `dictionary.read` y la conversión del JSON con Node y SQLite. La tabla muestra bytes de JSON sin comprimir y la mediana de 100 lecturas tras diez de calentamiento. Estas cifras excluyen la red y el dibujo de la pantalla.
+
+| Lectura | Bytes | Tiempo local |
+| --- | ---: | ---: |
+| Lista anterior | 745.403 | 2,79 ms |
+| Índice HSK | 204.773 | 1,01 ms |
+| Fichas de HSK 1 | 43.615 | 0,18 ms |
+| Fichas de HSK 5 | 179.990 | 0,67 ms |
+| Fichas de HSK 6 | 277.935 | 1,03 ms |
+
+En Chrome conectamos la beta a las consultas de la SQLite local. Inicio y la pantalla de búsqueda vacía pidieron cero listas de caracteres. Buscar 龍, dragón y 龙 pidió el índice una vez. Abrir la ficha pidió solo `char5`. Tras guardar HSK 1 y 2, cortar la red y recargar, la búsqueda y la ficha ya consultada funcionaron sin más lecturas remotas. La descarga también guardó `char3` porque algunas palabras de HSK 2 usan caracteres de ese nivel.
+
+## Descargas en producción, revisión 29
+
+En perfiles nuevos de Chrome medimos desde el clic en "Descargar selección" hasta el aviso de que se puede estudiar sin internet. La revisión 28 tardó 89,4 s en la repetición de control con HSK 1 a 6. Hizo 217 consultas de audio. Los lotes de hasta 24 archivos y la espera de 400 ms entre ellos explican casi todo el tiempo.
+
+La revisión 29 pidió los mismos 4.175 audios en 29 consultas. El navegador guardó también 2.476 trazos. Los niveles 4 a 6 usaron un archivo comprimido por nivel. La primera prueba incluyó una búsqueda antes de descargar. En las otras dos entramos directamente en Opciones.
+
+| Selección | Tiempo de descarga | Repetición con todo guardado |
+|---|---|---|
+| HSK 1 y 2 | 3,2 s | 986 ms |
+| HSK 1 a 6 | 11,4 s, 10,9 s y 10,4 s | 544 ms |
+
+Al repetir la descarga, el navegador no pidió audios. Cuando quitamos 12 MP3 de la caché de prueba, recuperó solo esos 12. Al cortar la red y volver a abrir la app comprobamos el audio, la búsqueda y la ficha de 龙. En una primera visita, antes de recargar, el reproductor lee los MP3 desde Cache Storage porque el trabajador de servicio aún no controla la página.
+
+## Actualizaciones del diccionario
+
+Las mediciones anteriores corresponden al lector de medios antiguo. El nuevo lector guarda por SHA-256 listas completas y paquetes gzip de Files. La versión de SQLite fija qué paquetes y datos de referencia usa cada sesión. La limpieza de borradores conserva todas las publicaciones.
+
+## Trabajo pendiente
+
+- Si crece la base, compartir partes idénticas entre publicaciones de SQLite reduciría las escrituras. Antes de borrar paquetes de Files hay que comprobar las referencias de todas las versiones que se puedan recuperar y de los clientes que aún las usen.
+
+- Si las mediciones en móviles muestran que la decodificación o las escrituras frenan la descarga, comparar paquetes binarios con el formato actual. Habría que mantener la reproducción individual, las cuatro voces y la reparación de archivos sin volver a bajar todo un nivel.
+
+- Separar la lectura y la caché de paquetes de las decisiones del plan permitiría coordinar descargas entre pestañas y detectar cuándo una actualización cambia las pantallas necesarias sin conexión.
+- La sincronización de cuenta exporta todo el historial de IndexedDB. Leer solo los eventos posteriores al último envío confirmado limitaría el coste en cuentas antiguas. Hay que probar los reintentos y las escrituras simultáneas desde dos pestañas antes de cambiar el protocolo.

@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { version } from 'virtual:jiayou-seed';
 import { describe, expect, it } from 'vitest';
 import { contentVersion, contentVersionLabel, formatContentDate } from '../src/data/contentVersion';
 
 describe('content version', () => {
-  it('reads a positive version with a date from content/version.json', () => {
-    const raw = JSON.parse(readFileSync('../../content/version.json', 'utf8'));
-    expect(contentVersion.version).toBe(raw.version);
+  it('reads a positive version with a date from SQLite', () => {
+    expect(contentVersion.version).toBe(version?.version);
     expect(contentVersion.version).toBeGreaterThan(0);
     expect(contentVersion.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(contentVersion.notes.length).toBeGreaterThan(0);

@@ -8,7 +8,7 @@ import {
   characterKey, characterLists, dictionaryCounts, dictionaryParts, parseCharacterIndex, parseCharacterLevel,
   parseDictionaryRelease, validateSnapshot,
 } from '@jiayou/content';
-import { withReviewedOrigins } from '../apps/web/src/data/reviewedOrigins.ts';
+import { readSeed } from './seed-catalog.mjs';
 
 export async function addOrigins(project) {
   const path = realpathSync(join(project, 'data/database.sqlite'));
@@ -16,6 +16,7 @@ export async function addOrigins(project) {
   try {
     const current = db.prepare('SELECT * FROM dictionary_releases ORDER BY version DESC LIMIT 1');
     const base = parseDictionaryRelease(current.get());
+    if (base.manifest.charIndex?.cards) return { added: 0, version: base.version };
     if (!base.manifest.charIndex) throw new Error('Ejecuta primero npm run migrate:konae-characters.');
     const read = db.prepare('SELECT position, payload FROM dictionary_parts WHERE revision = ? AND list = ? ORDER BY position');
     const rows = (revision, manifest, list) => {
@@ -32,7 +33,11 @@ export async function addOrigins(project) {
     if (levels.length !== index.length || byChar.size !== index.length) throw new Error('Las fichas no coinciden con el índice.');
     const original = index.map(row => byChar.get(row.character));
     deepStrictEqual(original.map(characterKey), index.map(characterKey));
-    const characters = withReviewedOrigins(original);
+    const origins = new Map(readSeed().characters.map(row => [row.character, row.origin]));
+    const characters = original.map(row => {
+      const origin = origins.get(row.character);
+      return origin && !row.origin ? { ...row, origin } : row;
+    });
     const added = characters.filter((row, i) => row !== original[i]).length;
     if (!added) return { added, version: base.version };
     const snapshot = { schemaVersion: 1, characters, topics: [], vocabulary: [] };

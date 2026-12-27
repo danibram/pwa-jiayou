@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import hsk1 from '../../../src/data/vocabulary/hsk1.json';
+import { firstWords as hsk1 } from '../../../src/data/seed';
 import type { ItemContent, WordEntry } from '@jiayou/learning/exercises';
 import type { PoolItem } from '@jiayou/learning/sessions';
 import { isTypedAnswerExercise } from '@jiayou/learning/production';

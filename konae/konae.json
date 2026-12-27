@@ -26,6 +26,9 @@
     },
     "auth": {
       "on": true
+    },
+    "files": {
+      "on": true
     }
   },
   "signInMethods": [

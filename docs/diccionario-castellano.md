@@ -2,7 +2,7 @@
 
 ## Cobertura comprobada
 
-Las 2.650 fichas HSK y las [3.850 fichas de uso general](../apps/web/src/data/commonCharacters.json) suman 6.500 caracteres distintos. Cubren las 5.005 palabras del catálogo y los 3.711 ejemplos distintos de la ampliación. El recuento usa las formas simplificadas y el campo [kTGH de Unihan](https://www.unicode.org/reports/tr38/#kTGH) de la tabla de 2013 de China continental. La tabla no abarca todos los caracteres históricos ni todas las variantes tradicionales.
+Las 2.650 fichas HSK y las [3.850 fichas de uso general](../content/seed.sqlite) suman 6.500 caracteres distintos. Cubren las 5.005 palabras del catálogo y los 3.711 ejemplos distintos de la ampliación. El recuento usa las formas simplificadas y el campo [kTGH de Unihan](https://www.unicode.org/reports/tr38/#kTGH) de la tabla de 2013 de China continental. La tabla no abarca todos los caracteres históricos ni todas las variantes tradicionales.
 
 | Repertorio acumulado | Con ficha | Pendientes |
 | --- | ---: | ---: |

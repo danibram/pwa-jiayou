@@ -1,6 +1,7 @@
-import { characterKey, characterLists, dictionaryCounts, dictionaryLists, contentHash, publicationParts, legacyLists, parseCharacterIndex, parseCharacterLevel, parseCommonCharacters, wordLists, type DictionaryList, type DictionaryManifest, type DictionaryRelease } from './dictionary.ts';
+import { isCardList, orderedCharacters, characterLists, dictionaryCounts, dictionaryLists, contentHash, publicationParts, legacyLists, parseCharacterIndex, parseCharacterLevel, parseCommonCharacters, wordLists, type DictionaryList, type DictionaryManifest, type DictionaryRelease } from './dictionary.ts';
 import type { HskLevel } from './contracts.ts';
-import { validateSnapshot, type ContentSnapshot } from './snapshot.ts';
+import { relationActions } from './relationActions.ts';
+import { assignSentenceIds, validateSnapshot, type ContentSnapshot } from './snapshot.ts';
 
 type ActionInput = Record<string, string | number>;
 interface Session { userId: string; name: string; role: string }
@@ -77,6 +78,14 @@ export function parseDictionaryRelease(value: unknown): DictionaryRelease {
   const manifest = Object.fromEntries(lists.map(list => [list, entry(raw[list])])) as DictionaryManifest;
   if (manifest.charIndex) {
     if (manifest.charIndex.count !== characterLists.reduce((n, key) => n + entry(raw[key]).count, 0)) throw invalid();
+    if (record(raw.charIndex) && raw.charIndex.cards !== undefined) {
+      if (raw.charIndex.cards !== 1) throw invalid();
+      manifest.charIndex.cards = 1;
+    }
+    if (record(raw.charIndex) && raw.charIndex.relational !== undefined) {
+      if (!manifest.charIndex.cards || raw.charIndex.relational !== 1) throw invalid();
+      manifest.charIndex.relational = 1;
+    }
     if (record(raw.charIndex) && raw.charIndex.common !== undefined) {
       const common = entry(raw.charIndex.common);
       if (!common.count || common.count !== common.active) throw invalid();
@@ -106,6 +115,13 @@ export async function currentDictionary() {
 
 export async function readDictionaryList(release: DictionaryRelease, list: DictionaryList): Promise<unknown[]> {
   const rows = await dictionaryAction('read', { revision: release.revision, list });
+  const result = decodeDictionaryList(release, list, rows);
+  const hash = dictionaryCounts(release.manifest, list)?.hash;
+  if (hash && hash !== await contentHash(result)) throw invalid();
+  return result;
+}
+
+export function decodeDictionaryList(release: DictionaryRelease, list: DictionaryList, rows: unknown): unknown[] {
   const expected = dictionaryCounts(release.manifest, list);
   if (!expected || !Array.isArray(rows) || rows.length !== expected.parts) throw invalid();
   const result: unknown[] = [];
@@ -116,11 +132,7 @@ export async function readDictionaryList(release: DictionaryRelease, list: Dicti
     result.push(...chunk);
   }
   if (result.length !== expected.count) throw invalid();
-  const checked = async (rows: unknown[]) => {
-    if (expected.hash && expected.hash !== await contentHash(rows)) throw invalid();
-    return rows;
-  };
-  if (list !== 'topics') return checked(result);
+  if (list !== 'topics') return result;
   const topics: unknown[] = [];
   for (const row of result) {
     if (!record(row) || !('continuationOf' in row)) {
@@ -133,7 +145,7 @@ export async function readDictionaryList(release: DictionaryRelease, list: Dicti
     previous.wordIds.push(...row.wordIds);
   }
   if (topics.length !== expected.active) throw invalid();
-  return checked(topics);
+  return topics;
 }
 
 export function upgradeDictionaryTopics(topics: readonly unknown[], version: number) {
@@ -154,25 +166,20 @@ export function upgradeDictionaryTopics(topics: readonly unknown[], version: num
   }
 }
 
-export async function readDictionarySnapshot(release: DictionaryRelease) {
+export async function readDictionarySnapshot(release: DictionaryRelease, read = readDictionaryList) {
   const characters: unknown[] = [];
   if (release.manifest.charIndex) {
-    const index = parseCharacterIndex(await readDictionaryList(release, 'charIndex'));
+    const index = parseCharacterIndex(await read(release, 'charIndex'));
     const levels = await Promise.all(characterLists.map(async (list, i) =>
-      parseCharacterLevel(await readDictionaryList(release, list), (i + 1) as HskLevel)));
-    const full = new Map(levels.flat().map(row => [row.character, row]));
-    for (const hint of index) {
-      const row = full.get(hint.character);
-      if (!row || JSON.stringify(characterKey(hint)) !== JSON.stringify(characterKey(row))) throw invalid();
-      characters.push(row);
-    }
+      parseCharacterLevel(await read(release, list), (i + 1) as HskLevel)));
+    characters.push(...orderedCharacters(index, levels));
     if (release.manifest.charIndex.common) {
-      characters.push(...parseCommonCharacters(await readDictionaryList(release, 'characters')));
+      characters.push(...parseCommonCharacters(await read(release, 'characters')));
     }
-  } else characters.push(...await readDictionaryList(release, 'characters'));
-  const topics = await readDictionaryList(release, 'topics');
+  } else characters.push(...await read(release, 'characters'));
+  const topics = await read(release, 'topics');
   const vocabulary: unknown[] = [];
-  for (const list of wordLists) vocabulary.push(...await readDictionaryList(release, list));
+  for (const list of wordLists) vocabulary.push(...await read(release, list));
   upgradeDictionaryTopics(topics, release.version);
   const snapshot = { schemaVersion: 1, characters, topics, vocabulary };
   validateSnapshot(snapshot);
@@ -181,13 +188,29 @@ export async function readDictionarySnapshot(release: DictionaryRelease) {
 
 export async function publishDictionary(snapshot: ContentSnapshot, base: DictionaryRelease, notes: string, resources = base.manifest.charIndex?.resources) {
   validateSnapshot(snapshot);
+  if (base.manifest.charIndex?.relational) assignSentenceIds(snapshot);
   const { manifest, parts } = await publicationParts(snapshot, resources);
   if ((manifest.charIndex.common?.count ?? 0) < (base.manifest.charIndex?.common?.count ?? 0)) {
     throw new Error('Faltan caracteres fuera de HSK en el borrador.');
   }
   const revision = crypto.randomUUID();
   await dictionaryAction('prune').catch(() => {});
-  for (const part of parts) await dictionaryAction('stage', { base: base.revision, revision, ...part });
+  if (base.manifest.charIndex?.cards) {
+    manifest.charIndex.cards = 1;
+    await dictionaryAction('cardprune').catch(() => {});
+  }
+  for (const part of parts) {
+    const card = manifest.charIndex.cards && isCardList(part.list);
+    if (card && part.payload === '[]') continue;
+    await dictionaryAction(card ? 'cardstage' : 'stage', { base: base.revision, revision, ...part });
+  }
+
+  if (base.manifest.charIndex?.relational) {
+    manifest.charIndex.relational = 1;
+    await dictionaryAction('unlink').catch(() => {});
+    await dictionaryAction('freeze', { base: base.revision, revision });
+    for (const action of relationActions) await dictionaryAction(action, { base: base.revision, revision });
+  }
 
   let refusal: unknown;
   try {

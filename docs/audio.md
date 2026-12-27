@@ -79,7 +79,7 @@ npm run preview -w @jiayou/web -- --mode handian
 
 La PWA local guarda la colección completa. En Konae, la descarga por nivel y el reproductor usan `handianClip` para elegir las mismas sílabas.
 
-Al actualizar la colección, guarda los MP3 de `apps/web/.cache/handian-dist/handian` en la tabla `study_media` de la app. Cada fila lleva la ruta `audio/h/<sílaba>.mp3` en `path` y el MP3 en base64 en `payload`. Actualiza solo las filas que cambien y compara el contenido con los originales. Antes de publicar el código, comprueba que las claves de `apps/web/src/data/syllable-clips-handian.json` coinciden con los nombres de los archivos sin la extensión.
+Tras renovar las grabaciones, ejecuta `npm run resources:konae` y sigue la [guía de archivos de Konae](../konae/README.md#archivos-del-diccionario). El editor comprueba los paquetes y guarda en SQLite su identificador de Files y su SHA-256. Conserva la tabla `study_media` para los clientes anteriores.
 
 ## Lectura oficial y audio
 

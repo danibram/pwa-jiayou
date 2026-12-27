@@ -1,5 +1,3 @@
-import { gzipSync } from 'node:zlib';
-import { createHash } from 'node:crypto';
 import { defineConfig } from 'vite';
 import solid from 'vite-plugin-solid';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -7,7 +5,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import type { Plugin } from 'vite';
-import { contentManifest, LEVELS, strokeMetadata, wordListPath } from '../../scripts/content-manifest.ts';
+import { readSeed, legacyVocabulary } from '../../scripts/seed-catalog.mjs';
+import { seedPlugin } from './seed';
+import { contentManifest, LEVELS, strokeMetadata, levelFiles } from '../../scripts/content-manifest.ts';
 import { packCacheName } from '@jiayou/content';
 import { assetCache } from './src/utils/offlineAssets';
 import { handian } from './handian';
@@ -15,17 +15,17 @@ import handianClips from './src/data/syllable-clips-handian.json';
 
 // Hashed from the files themselves, so a pack changed without rebuilding content.json still gets a
 // new cache. Only that pack's cache changes; the others keep what the learner already downloaded.
-const content = contentManifest(process.cwd());
 const konae = !!process.env.VITE_KONAE_MEDIA_ROOT;
 const strokeDir = process.env.JIAYOU_STROKE_DIR;
-const common = strokeDir && gzipSync(readFileSync('src/data/commonCharacters.json'), { level: 9 });
-const commonName = common && 'assets/common-' + createHash('sha256').update(common).digest('hex') + '.gz';
+const published = konae && process.env.VITE_PRIVATE_BETA !== '1';
+const snapshot = readSeed();
+const packs = published ? new Map<string, string>() : levelFiles(snapshot);
+const content = contentManifest(process.cwd(), packs);
 
 /** Words per HSK level, so the level pickers can say how big a list is before it is downloaded. */
 const wordLevels: Record<string, number> = {};
 const wordCounts = Object.fromEntries([1, ...LEVELS].map((level) => {
-  const words: unknown = JSON.parse(readFileSync(join(process.cwd(), wordListPath(level)), 'utf8'));
-  if (!Array.isArray(words)) throw new Error('Invalid HSK word list');
+  const words = snapshot.vocabulary.filter(row => row.level === level && !row.retired);
   for (const word of words) wordLevels[word.id] = level;
   return [level, words.length];
 }));
@@ -37,7 +37,6 @@ const wordCounts = Object.fromEntries([1, ...LEVELS].map((level) => {
 const levelWordFiles = (): Plugin => {
   const strokesDir = dirname(createRequire(import.meta.url).resolve('hanzi-writer-data/package.json'));
   const glyphFiles = new Set(readdirSync(strokesDir).filter(name => /^\p{Script=Han}\.json$/u.test(name)));
-  const wordFile = /^\/packs\/hsk(\d)\/words\.json$/;
   return {
     name: 'jiayou-level-words',
     configureServer(server) {
@@ -49,22 +48,18 @@ const levelWordFiles = (): Plugin => {
           res.setHeader('content-type', 'application/json');
           return res.end(readFileSync(join(strokesDir, file)));
         }
-        const level = Number(wordFile.exec((req.url ?? '').split('?')[0])?.[1]);
-        if (!LEVELS.includes(level)) return next();
+        const pack = packs.get((req.url ?? '').split('?')[0].slice(1));
+        if (!pack) return next();
         res.setHeader('content-type', 'application/json');
-        res.end(readFileSync(join(process.cwd(), wordListPath(level))));
+        res.end(pack);
       });
     },
     generateBundle() {
-      if (common && commonName) {
-        this.emitFile({ type: 'asset', fileName: commonName, source: common });
-        return;
-      }
-      if (process.env.VITE_KONAE_FILES_ONLY === '1') return;
+      if (strokeDir || process.env.VITE_KONAE_FILES_ONLY === '1') return;
       if (!konae) {
-        const levels = JSON.parse(readFileSync(join(process.cwd(), 'src/data/characterLevels.json'), 'utf8'));
+        const levels = new Set(snapshot.characters.filter(row => row.hsk_level).map(row => row.character));
         for (const file of glyphFiles) {
-          if (!levels[file.slice(0, -5)]) this.emitFile({ type: 'asset', fileName: 'strokes/extra/' + file, source: readFileSync(join(strokesDir, file)) });
+          if (!levels.has(file.slice(0, -5))) this.emitFile({ type: 'asset', fileName: 'strokes/extra/' + file, source: readFileSync(join(strokesDir, file)) });
         }
         this.emitFile({ type: 'asset', fileName: 'licenses/makemeahanzi/ARPHICPL.TXT', source: readFileSync(join(strokesDir, 'ARPHICPL.TXT')) });
       }
@@ -74,10 +69,7 @@ const levelWordFiles = (): Plugin => {
         encodeURIComponent(file), JSON.parse(readFileSync(join(dir, file), 'utf8')),
       ]));
       this.emitFile({ type: 'asset', fileName: 'base/strokes.json', source: JSON.stringify(strokes) });
-      for (const level of LEVELS) {
-        const words = JSON.parse(readFileSync(join(process.cwd(), wordListPath(level)), 'utf8'));
-        this.emitFile({ type: 'asset', fileName: `packs/hsk${level}/words.json`, source: JSON.stringify(words) });
-      }
+      for (const [fileName, source] of packs) this.emitFile({ type: 'asset', fileName, source });
     },
   };
 };
@@ -94,9 +86,9 @@ const audioRoutes = content.packs.map((pack) => ({
 
 export default defineConfig({
   define: {
-    ...strokeMetadata(process.cwd()),
+    __LEGACY_VOCABULARY__: JSON.stringify(legacyVocabulary(snapshot)),
+    ...strokeMetadata(process.cwd(), published ? undefined : snapshot),
     __STROKE_PACKS__: strokeDir ? readFileSync(join(strokeDir, 'index.json'), 'utf8') : '{}',
-    __COMMON_ASSET__: JSON.stringify(commonName || ''),
     __CONTENT__: JSON.stringify(content),
     __WORD_COUNTS__: JSON.stringify(wordCounts),
     __WORD_LEVELS__: JSON.stringify(wordLevels),
@@ -106,7 +98,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.endsWith('/data/commonCharacters.json')) return 'common-characters';
           if (id.includes('/node_modules/posthog-js/') || id.includes('/node_modules/@posthog/')) return 'posthog';
           // ts-fsrs loads its FSRS-7 model with a dynamic import, and Vite would put that model in a
           // chunk that imports the entry chunk back. One chunk for the library and srs-kit has no such
@@ -117,6 +108,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    seedPlugin(published ? undefined : snapshot),
     solid(),
     handian(),
     levelWordFiles(),
@@ -126,8 +118,7 @@ export default defineConfig({
       generateBundle(_, bundle) {
         const files = Object.keys(bundle).filter(file => /^assets\/.*\.(js|webp)$/.test(file)
           && !/^assets\/(index|fsrs|posthog|workbox-window[^/]*)-/.test(file));
-        if (commonName) files.push(commonName);
-        else if (process.env.VITE_KONAE_FILES_ONLY !== '1') files.push('base/strokes.json');
+        if (!strokeDir && process.env.VITE_KONAE_FILES_ONLY !== '1') files.push('base/strokes.json');
         files.push('fonts/wenkai-hsk.woff2', 'fonts/wenkai-general.woff2');
         this.emitFile({ type: 'asset', fileName: 'offline-assets.json', source: JSON.stringify(files.sort()) });
       },
@@ -163,12 +154,16 @@ export default defineConfig({
         ],
       },
       workbox: {
+        ...(!published ? { maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 } : {}),
         // Konae inserts a blocking script before the app. Keep it with the matching kernel.
         additionalManifestEntries: konae
           ? [{ url: '/runtime.js', revision: JSON.parse(readFileSync('../../konae/konae.json', 'utf8')).kernel }]
           : [],
         navigateFallbackDenylist: [/^\/editor(?:\.html|\/)?$/, /^\/_konae(?:\/|$)/],
-        globPatterns: ['*.{png,svg,ico,html}', 'offline-assets.json', 'assets/*.css', 'assets/{index,fsrs,workbox-window*}-*.js'],
+        globPatterns: [
+          '*.{png,svg,ico,html}', 'offline-assets.json', 'assets/*.css',
+          ...(published ? ['assets/*.{js,webp}', 'fonts/*.woff2'] : ['assets/{index,fsrs,workbox-window*}-*.js']),
+        ],
         // Optional HSK lists are fetched into their own cache after the user asks for them.
         globIgnores: ['assets/posthog-*.js', '**/packs/**', '**/audio/**', 'strokes/**'],
         runtimeCaching: [

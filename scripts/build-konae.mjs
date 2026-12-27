@@ -18,8 +18,7 @@ const capsule = join(project, 'app');
 const publicFolder = join(capsule, 'public');
 const web = scratch ? join(scratch, 'web') : join(root, 'apps/web/dist');
 const editor = join(root, 'apps/editor/dist');
-const mediaRevision = 'a406be64c76fd3ed1b70b5dacaf74eb2fb771ddb';
-const mediaRoot = `https://raw.githubusercontent.com/danibram/pwa-jiayou/${mediaRevision}/apps/web/public/`;
+const mediaRoot = '/';
 
 const target = beta ? ['--', '--outDir', web] : ['-w', '@jiayou/editor'];
 execFileSync('npm', ['run', 'build', '-w', '@jiayou/web', ...target], {

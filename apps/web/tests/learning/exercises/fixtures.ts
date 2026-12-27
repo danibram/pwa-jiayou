@@ -1,17 +1,10 @@
-import { readFileSync } from 'node:fs';
-import hsk1 from '../../../src/data/vocabulary/hsk1.json';
-import hsk2 from '../../../src/data/vocabulary/hsk2.json';
-import hsk3 from '../../../src/data/vocabulary/hsk3.json';
-import hsk4 from '../../../src/data/vocabulary/hsk4.json';
-import hsk5 from '../../../src/data/vocabulary/hsk5.json';
-import hsk6 from '../../../src/data/vocabulary/hsk6.json';
-import extra from '../../../src/data/vocabulary/extra.json';
+import { cardsFor, rawWords } from '../../fixtures/seed';
 import { parseCharacterList } from '../../../src/stores/characterStore';
 import { seededRandom, type ExerciseContext, type PlannedCardInput, type WordEntry } from '@jiayou/learning/exercises';
 import type { CardIntent, CardReason, ItemId, Skill, SkillEvidence } from '@jiayou/learning/types';
 
 /** Every catalog word, as the published rows carry them. */
-export const vocabulary: WordEntry[] = [hsk1, hsk2, hsk3, hsk4, hsk5, hsk6, extra as WordEntry[]].flat();
+export const vocabulary: WordEntry[] = rawWords;
 const byId = new Map(vocabulary.map((word) => [word.id, word]));
 export const word = (id: string): WordEntry => {
   const found = byId.get(id);
@@ -19,7 +12,7 @@ export const word = (id: string): WordEntry => {
   return found;
 };
 
-export const hsk1Characters = parseCharacterList(JSON.parse(readFileSync('src/data/hsk1.json', 'utf8')), 1);
+export const hsk1Characters = parseCharacterList(cardsFor(1), 1);
 
 export const wordItem = (entry: WordEntry): ItemId => `word-meaning:${entry.id}`;
 

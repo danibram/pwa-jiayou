@@ -1,4 +1,3 @@
-import { loadCommon } from '../data/common';
 import { Component, createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { formatPinyinWord } from '@jiayou/chinese';
 import SpeakButton from '../components/SpeakButton';
@@ -193,7 +192,6 @@ const Vocabulario: Component<Props> = (props) => {
   };
   createEffect(() => {
     if (globalSearch()) retryIndex();
-    else if (props.browse.characters) void loadCommon().catch(() => setIndexError(true));
   });
   const dictionary = createMemo(() => {
     if (!globalSearch()) return [];

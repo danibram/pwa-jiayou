@@ -1,3 +1,4 @@
+import { readSeed } from '../seed-catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -133,16 +134,16 @@ test('Una propuesta descartada se reabre si cambia la ficha o la propuesta', () 
 
 const load = (path) => readFile(new URL('../../' + path, import.meta.url), 'utf8');
 
-const published = async () => JSON.parse(await load('content/snapshot.json')).vocabulary;
+const published = () => readSeed().vocabulary;
 const remaining = () => load('docs/data/revision-frases-v25.tsv');
-const priorCatalog = async () => version24(await published(), await remaining());
+const priorCatalog = async () => version24(published(), await remaining());
 const corrections = () => load('docs/data/revision-frases-v24.tsv');
 const originalExamples = async () => version23(await priorCatalog(), await corrections());
 const version22 = async () => beforeAdditions(await originalExamples(), await load('docs/data/revision-xindongfang-v23.tsv'), 23);
 const reviewedVocabulary = async () => beforeAdditions(await version22(), await load('docs/data/revision-chinoesfera-v22.tsv'), 22);
 
 test('La versión 25 corrige ejemplos distintos de los revisados en la versión 24', async () => {
-  const vocabulary = await published();
+  const vocabulary = published();
   const tsv = await remaining();
   const original = version24(vocabulary, tsv);
   const rows = readLedger(tsv);
@@ -166,14 +167,16 @@ test('Las correcciones de la versión 24 coinciden con las fichas de palabras y 
   const vocabulary = await priorCatalog();
   const original = version23(vocabulary, tsv);
   assert.throws(() => version23(original, tsv), /Revisa el ejemplo/);
-  const sentences = JSON.parse(await load('apps/web/src/data/characterSentences.json'));
-  const byTarget = new Map(sentences.map(row => [row.targets, row]));
+  const byTarget = new Map(readSeed().characters.map(row => [row.character, row.sentence]));
   for (const row of readLedger(tsv)) {
     assert.ok(row.Motivo.trim() && row['Chino anterior'] && row['Pinyin anterior'] && row['Español anterior']);
     if (row.Posición) continue;
-    assert.deepEqual(byTarget.get(row.ID), {
-      targets: row.Ficha, chinese: row.Chino, pinyin: row.Pinyin, spanish: row.Español,
-    });
+    assert.equal(row.ID, row.Ficha);
+    for (const char of row.Ficha) {
+      assert.deepEqual(byTarget.get(char), {
+        chinese: row.Chino, pinyin: row.Pinyin, spanish: row.Español,
+      }, char);
+    }
   }
 });
 

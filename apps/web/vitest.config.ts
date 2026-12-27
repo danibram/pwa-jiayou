@@ -1,10 +1,14 @@
 import { strokeMetadata } from '../../scripts/content-manifest.ts';
+import { seedPlugin } from './seed';
+import { readSeed, legacyVocabulary } from '../../scripts/seed-catalog.mjs';
 import solid from 'vite-plugin-solid';
 import { defineConfig } from 'vitest/config';
 
+const snapshot = readSeed();
+
 export default defineConfig({
-    plugins: [solid()],
-    define: strokeMetadata(process.cwd()),
+    plugins: [solid(), seedPlugin(snapshot, true)],
+    define: { ...strokeMetadata(process.cwd(), snapshot), __LEGACY_VOCABULARY__: JSON.stringify(legacyVocabulary(snapshot)) },
     test: {
         include: ['tests/**/*.test.{ts,tsx}'],
         globals: true,

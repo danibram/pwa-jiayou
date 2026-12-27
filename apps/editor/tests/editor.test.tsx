@@ -1,8 +1,11 @@
+import { mockPublished } from './published';
 import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Editor from '../Editor';
+import { compactDraft, expandDraft } from '../lib/remoteDraft';
 import { validateEditableDraft } from '../lib/store';
 import type { ContentSnapshot } from '@jiayou/content';
+import * as content from '@jiayou/content';
 
 const base: ContentSnapshot = {
   schemaVersion: 1,
@@ -13,35 +16,122 @@ const base: ContentSnapshot = {
     { id: 'saludos', title: 'Saludos', glyph: '好', kind: 'subtopic', parentId: 'personas', characters: ['好', '一', '二', '三', '四'] },
   ],
 };
-const version = { version: 3, date: '2026-11-03', notes: 'Tercera.' };
-
-const mockFetch = (serverAvailable = false, snapshot = base) => vi.fn(async (url: string, init?: RequestInit) => {
-  if (url.includes('__content/status')) return { ok: serverAvailable, json: async () => ({ available: serverAvailable }) };
-  if (url.includes('__content/plan')) return { ok: true, json: async () => ({ files: ['content/snapshot.json', 'src/data/vocabulary/hsk1.json'], version }) };
-  if (url.includes('__content/promote')) {
-    const body = JSON.parse(String(init?.body));
-    return { ok: true, json: async () => ({ version: { version: 4, date: '2026-11-04', notes: body.notes }, files: ['content/snapshot.json', 'content/version.json'], revision: 'rev-2' }) };
-  }
-  if (url.endsWith('revision.json')) return { ok: true, json: async () => ({ revision: 'rev-1' }) };
-  if (url.endsWith('version.json')) return { ok: true, json: async () => version };
-  return { ok: true, json: async () => structuredClone(snapshot) };
-});
-
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal('fetch', mockFetch());
+  mockPublished(base);
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); });
 
 const openWord = async (pinyin = 'hǎo') => fireEvent.click(await screen.findByRole('button', { name: new RegExp(`好.*${pinyin}`) }));
 
 describe('content editor', () => {
+  it('uses the word record even when an older release left a separate examples file', async () => {
+    const { manifest } = content.dictionaryParts(base);
+    manifest.charIndex.relational = 1;
+    manifest.charIndex.resources = 'directory';
+    vi.mocked(content.currentDictionary).mockResolvedValue({
+      revision: 'rev-1', version: 19, date: '', notes: '', manifest,
+    });
+    const read = vi.spyOn(content, 'readResource').mockResolvedValue({
+      groups: [], data: { 'vocabulary/examples': 'legacy' },
+    });
+    render(() => <Editor />);
+    await openWord();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledWith('directory');
+    expect(screen.queryByLabelText('Frase en chino')).toBeNull();
+  });
+
+  it('links a word and a character, edits either copy and removes only the chosen link', async () => {
+    const data = structuredClone(base);
+    const sentence = { chinese: '你好。', pinyin: 'Nǐ hǎo.', spanish: 'Hola.' };
+    data.vocabulary[0].examples = [{ ...sentence, context: ['你'] }];
+    mockPublished(data);
+    render(() => <Editor />);
+    await openWord();
+    const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+    const saved = () => {
+      click('Guardar borrador');
+      const draft = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!);
+      return JSON.parse(expandDraft(compactDraft(draft, data), data)).snapshot as ContentSnapshot;
+    };
+    click('Abrir carácter 好');
+    click('Usar una frase existente');
+    click(/你好。.*Compartir/);
+    expect(screen.getByText(/Al editar la frase/)).toBeInTheDocument();
+    const linked = saved();
+    const sentenceId = linked.vocabulary[0].examples![0].sentenceId;
+    expect(sentenceId).toBeTruthy();
+    expect(linked.characters[0].sentence).toEqual({ ...sentence, sentenceId });
+
+    fireEvent.input(screen.getByLabelText('Traducción de la frase'), { target: { value: '¡Hola!' } });
+    click('Abrir palabra 好 · hǎo');
+    expect(screen.getByLabelText('Traducción de la frase')).toHaveValue('¡Hola!');
+    fireEvent.input(screen.getByLabelText('Traducción de la frase'), { target: { value: 'Buenas.' } });
+    const updated = saved();
+    expect(updated.characters[0].sentence).toEqual({ ...sentence, sentenceId, spanish: 'Buenas.' });
+    expect(updated.vocabulary[0].examples).toEqual([{ ...updated.characters[0].sentence, context: ['你'] }]);
+    click('Revisar');
+    expect(screen.getByText('2 elementos modificados.')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: /Buenas\./ })).toBeInTheDocument();
+    click('Siguiente');
+    expect(screen.getByRole('cell', { name: /Buenas\./ })).toBeInTheDocument();
+    click('Palabras');
+    await openWord();
+    click('Quitar frase');
+    const unlinked = saved();
+    expect(unlinked.vocabulary[0].examples).toEqual([]);
+    expect(unlinked.characters[0].sentence).toEqual(updated.characters[0].sentence);
+  });
+
+  it('reuses the published sentence ID when adding an existing sentence to a word', async () => {
+    const data = structuredClone(base);
+    const sentence = { sentenceId: '639efcfc-fef5-45d0-b41e-ad6f5f69b6b9', chinese: '你好。', pinyin: 'Nǐ hǎo.', spanish: 'Hola.' };
+    data.characters[0].sentence = sentence;
+    mockPublished(data);
+    render(() => <Editor />);
+    await openWord();
+    const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+    click('Usar una frase existente');
+    fireEvent.input(screen.getByLabelText('Buscar una frase con 好'), { target: { value: 'Hola' } });
+    click(/你好。.*Compartir/);
+    click('Carácter 好');
+    click('Quitar frase de esta ficha');
+    click('Guardar borrador');
+    const saved: ContentSnapshot = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot;
+    expect(saved.vocabulary[0].examples).toEqual([sentence]);
+    expect(saved.characters[0].sentence).toBeUndefined();
+  });
+
+  it('reorders the first words in HSK 1 and closes the gap when a word changes level', async () => {
+    const data = structuredClone(base);
+    data.vocabulary.push({ ...data.vocabulary[0], id: 'word-2', simplified: '一', traditional: '一', characters: ['一'], starterRank: 1 });
+    mockPublished(data);
+    render(() => <Editor />);
+    await openWord();
+    const ranks = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      const snapshot: ContentSnapshot = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot;
+      return snapshot.vocabulary.map(word => word.starterRank);
+    };
+    fireEvent.change(screen.getByLabelText('Orden inicial'), { target: { value: '1' } });
+    expect(ranks()).toEqual([1, 2]);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+    expect(screen.getAllByRole('button', { name: /Orden inicial/ })).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Palabras' }));
+    await openWord();
+    expect(screen.getByLabelText('Orden inicial')).toHaveValue('1');
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Lista' })).getByRole('radio', { name: '2' }));
+    expect(screen.queryByLabelText('Orden inicial')).toBeNull();
+    expect(ranks()).toEqual([undefined, 1]);
+  });
+
   it('creates a public list from topic and level filters, then edits the selection by hand', async () => {
     const data = structuredClone(base);
     data.vocabulary[0].topicIds = ['saludos'];
     data.vocabulary.push({ ...data.vocabulary[0], id: 'word-2', level: 2, simplified: '佳', characters: ['佳'] });
     data.vocabulary.push({ ...data.vocabulary[0], id: 'word-3', topicIds: [], simplified: '妙', characters: ['妙'] });
-    vi.stubGlobal('fetch', mockFetch(false, data));
+    mockPublished(data);
     render(() => <Editor />);
     fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
     fireEvent.click(screen.getByText('Nueva lista'));
@@ -65,7 +155,7 @@ describe('content editor', () => {
     const data = structuredClone(base);
     const list = (id: string, title: string) => ({ id, title, glyph: '集', kind: 'collection' as const, characters: [], wordIds: ['word-1'] });
     data.topics.push(list('libro', 'Libro'), list('leccion', 'Lección'), list('viaje', 'Viaje'));
-    vi.stubGlobal('fetch', mockFetch(false, data));
+    mockPublished(data);
     render(() => <Editor />);
     fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
     fireEvent.click(screen.getByRole('button', { name: /Lección/ }));
@@ -100,7 +190,7 @@ describe('content editor', () => {
       id, title, parentId, glyph: '课', kind: 'collection' as const, characters: [], wordIds: ['word-1'],
     });
     data.topics.push(list('libro', 'Libro'), list('uno', 'Primera', 'libro'), list('dos', 'Segunda'));
-    vi.stubGlobal('fetch', mockFetch(false, data));
+    mockPublished(data);
     render(() => <Editor />);
     fireEvent.click(await screen.findByRole('button', { name: 'Listas' }));
     const sidebar = within(screen.getByRole('region', { name: 'Listas públicas' }));
@@ -138,7 +228,7 @@ describe('content editor', () => {
     snapshot.vocabulary[1].senses = [{ text: 'bueno' }, { text: 'hermoso' }];
     snapshot.vocabulary[2].senses = [{ text: 'ingenioso' }];
     snapshot.characters[0].definition = 'bien';
-    vi.stubGlobal('fetch', mockFetch(false, published));
+    mockPublished(published);
     localStorage.setItem('jiayou-content-draft-v1', JSON.stringify({ schemaVersion: 1, baseRevision: 'rev-1', snapshot }));
     render(() => <Editor />);
     fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
@@ -173,7 +263,7 @@ describe('content editor', () => {
     snapshot.vocabulary[0].relations = [{ kind: 'synonym', id: 'word-2' }];
     snapshot.vocabulary[0].example = { chinese: '你的中文很好。', spanish: 'Tu chino es muy bueno.' };
     snapshot.vocabulary[1].senses = [{ text: 'excelente' }];
-    vi.stubGlobal('fetch', mockFetch(false, published));
+    mockPublished(published);
     localStorage.setItem('jiayou-content-draft-v1', JSON.stringify({ schemaVersion: 1, baseRevision: 'rev-1', snapshot }));
     render(() => <Editor />);
     fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
@@ -285,7 +375,7 @@ describe('content editor', () => {
   it('restores legacy Verbos as a theme alongside other word assignments', async () => {
     const snapshot = structuredClone(base);
     snapshot.topics.push({ id: 'verbos', title: 'Verbos', glyph: '做', kind: 'theme', characters: [] });
-    vi.stubGlobal('fetch', mockFetch(false, snapshot));
+    mockPublished(snapshot);
     const draft = structuredClone(snapshot);
     Object.assign(draft.topics[2], { kind: 'tag' });
     draft.vocabulary[0].topicIds = ['verbos'];
@@ -326,25 +416,13 @@ describe('content editor', () => {
     expect(URL.createObjectURL).toHaveBeenCalled();
   });
 
-  it('promotes the draft through the dev server and starts from the new base', async () => {
-    vi.stubGlobal('fetch', mockFetch(true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('offers export only outside Konae even if a legacy server responds', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true })));
     render(() => <Editor />);
     await openWord();
-    fireEvent.input(screen.getByLabelText('Significado (el de la tarjeta)'), { target: { value: 'bien' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar borrador' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Revisar' }));
-    await screen.findByText('content/snapshot.json');
-    fireEvent.input(screen.getByLabelText('Qué cambia en esta versión'), { target: { value: 'Traduce 好 como bien.' } });
-    const button = await screen.findByRole('button', { name: 'Promover a la versión 4' });
-    await waitFor(() => expect(button).toBeEnabled());
-    fireEvent.click(button);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('promovido a la versión 4'));
-    const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(([url]) => String(url).includes('__content/promote'))!;
-    expect(JSON.parse(String((call[1] as RequestInit).body))).toMatchObject({ notes: 'Traduce 好 como bien.', draft: { baseRevision: 'rev-1' } });
-    expect(localStorage.getItem('jiayou-content-draft-v1')).toBeNull();
-    expect(screen.getByText(/contenido v4/)).toBeInTheDocument();
-    expect(screen.getByText('El borrador coincide con el contenido publicado.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Revisar/ }));
+    expect(await screen.findByText(/Abre el editor de Konae/)).toBeInTheDocument();
+    expect(screen.queryByText(/Promover a la versión/)).toBeNull();
   });
 
   it('edits pinyin by syllable and tone, keeps capitals and selects topics with chips', async () => {
@@ -377,12 +455,7 @@ describe('content editor', () => {
       topicIds: [],
       sourceId: 'hsk-2-0',
     });
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (url.includes('__content/status')) return { ok: false, json: async () => ({ available: false }) };
-      if (url.endsWith('revision.json')) return { ok: true, json: async () => ({ revision: 'rev-1' }) };
-      if (url.endsWith('version.json')) return { ok: true, json: async () => version };
-      return { ok: true, json: async () => structuredClone(rich) };
-    }));
+    mockPublished(rich);
     render(() => <Editor />);
     await openWord();
     fireEvent.input(screen.getByLabelText('Buscar sinónimos'), { target: { value: 'excelente' } });
@@ -448,7 +521,7 @@ describe('content editor', () => {
 it('filters, edits and restores a non-HSK character when the plain draft exceeds storage quota', async () => {
   const data = structuredClone(base);
   data.characters.push({ character: '氢', traditional: '氫', pinyin: 'qīng', definition: 'hidrógeno', radical: '气', stroke_count: 9, general_standard: 1542, frequency_rank: 0 });
-  vi.stubGlobal('fetch', mockFetch(false, data));
+  mockPublished(data);
   const write = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
     if (value.startsWith('{')) throw new DOMException('quota', 'QuotaExceededError');
@@ -469,4 +542,63 @@ it('filters, edits and restores a non-HSK character when the plain draft exceeds
   fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fuera de HSK' }));
   expect(screen.getByRole('article', { name: 'Cambios de 氢' })).toHaveTextContent('gas hidrógeno');
+});
+
+it('restores unfinished character fields, completes the form and shows every change for review', async () => {
+  const view = render(() => <Editor />);
+  const open = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Caracteres' }));
+    fireEvent.click(screen.getByRole('button', { name: /好.*hǎo/ }));
+  };
+  const input = (label: string, value: string) => fireEvent.input(screen.getByLabelText(label), { target: { value } });
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  await open();
+  input('Frase en chino', '你好！');
+  click('Añadir desglose por piezas');
+  input('Piezas en orden', '女子');
+  input('Pista de 0 · 女', 'mujer');
+  click('Añadir nota histórica');
+  click('Añadir evolución');
+  click('Añadir grafía');
+  input('Grafía 1', '女-oracle');
+  click('Guardar borrador');
+  view.unmount();
+  render(() => <Editor />);
+  await open();
+  expect(screen.getByLabelText('Pista de 0 · 女')).toHaveValue('mujer');
+  expect(screen.getByLabelText('Frase en chino')).toHaveValue('你好！');
+  expect(screen.getByLabelText('Grafía 1')).toHaveValue('女-oracle');
+  input('Pista de 1 · 子', 'niño');
+  input('Distribución de trazos', '000111');
+  input('Pinyin de la frase', 'Nǐ hǎo!');
+  input('Traducción de la frase', '¡Hola!');
+  input('Nota histórica', 'En 好 se distinguen 女 y 子.');
+  input('Descripción de la grafía 1', 'Una mujer y un niño');
+  input('Pinyin del carácter', 'hǎo, hào');
+  input('Rango de frecuencia', '30');
+  click('Guardar borrador');
+  const saved = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!);
+  expect(saved.snapshot.characters[0]).toMatchObject({
+    character: '好', pinyin: 'hǎo, hào', hsk_level: 1, frequency_rank: 30,
+    shape: { chars: '女子', roles: 'vv', hints: ['mujer', 'niño'], strokes: '000111' },
+    sentence: { chinese: '你好！', pinyin: 'Nǐ hǎo!', spanish: '¡Hola!' },
+    origin: { evolution: { images: ['女-oracle'], descriptions: ['Una mujer y un niño'] } },
+  });
+  click('Revisar');
+  const review = screen.getByRole('article', { name: 'Cambios de 好' });
+  for (const text of ['Rango de frecuencia', 'Pinyin', 'Frase del carácter', 'Componentes', 'Historia del carácter']) {
+    expect(review).toHaveTextContent(text);
+  }
+  click('Editar ficha');
+  click('Quitar nota histórica');
+  click('Quitar desglose');
+  click('Añadir significado y sonido');
+  input('Componente semántico', '女');
+  input('Componente fonético', '子');
+  input('Distribución de trazos', 'sssppp');
+  click('Guardar borrador');
+  const next = JSON.parse(localStorage.getItem('jiayou-content-draft-v1')!).snapshot.characters[0];
+  expect(next.parts).toMatchObject({ semantic: '女', phonetic: '子', strokes: 'sssppp' });
+  expect(next.origin).toBeUndefined();
+  expect(next.shape).toBeUndefined();
 });

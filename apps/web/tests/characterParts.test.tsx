@@ -5,13 +5,13 @@ import strokes from 'hanzi-writer-data/请.json';
 import field from 'hanzi-writer-data/场.json';
 import trees from 'hanzi-writer-data/森.json';
 import { originFor } from '../src/components/origin/forms';
-import origins from '../src/data/characterOrigins.json';
-import shapes from '../src/data/characterShapes.json';
-import catalog from '../src/data/searchIndex.json';
+import { hskCharacters as catalog } from '../src/data/seed';
 import CharacterDetailSheet from '../src/components/CharacterDetailSheet';
 import CharacterParts from '../src/components/CharacterParts';
 import { indexRowFor } from '../src/utils/characterSearch';
-import data from '../src/data/characterParts.json';
+
+const data = Object.fromEntries(catalog.flatMap(row => row.parts ? [[row.character, row.parts] as const] : []));
+const shapes = Object.fromEntries(catalog.flatMap(row => row.shape ? [[row.character, row.shape] as const] : []));
 
 vi.mock('../src/utils/strokeData', async (importOriginal) => ({
   ...await importOriginal<typeof import('../src/utils/strokeData')>(),
@@ -193,7 +193,6 @@ it('matches the reviewed breakdown and family links on every HSK card', () => {
   const { container } = render(() => (
     <CharacterParts character={char().character} pinyin={char().pinyin} traditional={false} onOpenCharacter={() => {}} />
   ));
-  const notes = new Map(Object.entries(origins));
   const variants = new Map(Object.entries({ 刂: '刀', 钅: '金', 礻: '示', 亻: '人', 饣: '食', 徹: '彻', 巛: '川', 𤴓: '正', '⺼': '肉' }));
   const sound = (piece: string) => variants.get(piece) ?? piece;
   const clues = new Map<string, string[]>();
@@ -207,7 +206,7 @@ it('matches the reviewed breakdown and family links on every HSK card', () => {
     const current = row.character;
     const analysis = container.querySelector('[aria-label="Cómo se forma"]');
     expect(Boolean(analysis), current).toBe(clues.has(current));
-    const note = notes.get(current);
+    const note = row.origin;
     const section = container.querySelector('[aria-label="Origen del carácter"], [aria-label="Forma del carácter"]');
     expect(section?.querySelector('p')?.textContent, current).toBe(note?.text);
     if (note) {

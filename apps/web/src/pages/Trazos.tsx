@@ -1,4 +1,3 @@
-import { loadCommon } from '../data/common';
 import { hasStrokeData } from '../utils/resourceFiles';
 import { Component, createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { writingMilestone } from '../utils/garden';
@@ -67,8 +66,7 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
   const level = singleLevel || groupLevel;
   async function prepareWriting() {
     if (level) return loadInstalledPacks([level]).catch(() => undefined);
-    const common = loadCommon().catch(() => undefined);
-    if (group === OTHER_CHARACTERS || props.focus.kind === 'character') return common;
+    if (group === OTHER_CHARACTERS || props.focus.kind === 'character') return;
     if (group === undefined || group === WEAK_CHARACTERS || group === HSK_CHARACTERS) {
       await props.store.init();
       await loadInstalledPacks(writingLevels(props.store)).catch(() => undefined);
@@ -76,7 +74,6 @@ const StrokeSession: Component<TrazosProps & { store: LearningStore; title: stri
       await loadLevelWords(vocabularyLevels).catch(() => undefined);
       await loadCharactersOf(groupWords(group));
     }
-    await common;
   }
   const session = createLearningSession({ mode: 'strokes', scope, store: props.store, prepareWords: prepareWriting() });
   const summary = createSessionSummary(session);

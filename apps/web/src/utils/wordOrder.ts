@@ -1,6 +1,7 @@
 import type { HskLevel } from '../types';
 import { characterLevel } from '../data/catalog';
-import starter from '../data/vocabulary/starter.json';
+import { firstWords } from '../data/seed';
+import { legacyVocabulary } from '../data/legacyVocabulary';
 
 interface OrderableWord {
   id?: string;
@@ -9,8 +10,13 @@ interface OrderableWord {
   characters: string[];
 }
 
+export function starterIds(words: readonly { id: string; starterRank?: number }[]) {
+  return words.filter(word => word.starterRank !== undefined)
+    .sort((a, b) => a.starterRank! - b.starterRank!).map(word => word.id);
+}
+
 /** Words a beginner can use on day one (hola, yo, gracias, uno…), taught before the frequency order. */
-export let STARTER_WORDS: readonly string[] = Array.isArray(starter.words) ? starter.words : [];
+export let STARTER_WORDS: readonly string[] = firstWords.length ? starterIds(firstWords) : legacyVocabulary.words;
 
 /** For sorting by level: words outside HSK go after HSK 6. */
 export const levelRank = (word: { level?: HskLevel }): number => word.level ?? 7;
@@ -32,7 +38,8 @@ export const orderForLearning = <T extends OrderableWord>(
   const ranks = new Map<string, number>();
   frequencyOrder.forEach((char, index) => { if (!ranks.has(char)) ranks.set(char, index); });
   const first = new Map(starterWords.map((word, index) => [word, index - starterWords.length]));
-  const score = (word: T) => (word.simplified !== undefined && first.has(word.simplified) ? first.get(word.simplified)! : Math.max(...word.characters.map((char) => charRank(char, ranks)), 0));
+  const score = (word: T) => first.get(word.id ?? '') ?? first.get(word.simplified ?? '')
+    ?? Math.max(...word.characters.map((char) => charRank(char, ranks)), 0);
 
   const byId = new Map(words.map((word) => [word.id, word]));
   const sentences = phrases.map((ids) => ids.flatMap((id) => byId.get(id) ?? [])).filter((group) => group.length > 0);

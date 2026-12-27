@@ -1,8 +1,7 @@
 import { expect, it } from 'vitest';
 import { readsWord } from '@jiayou/content';
 import { characterExamples, higherExample } from '../src/data/exampleSentences';
-import sentences from '../src/data/characterSentences.json';
-import index from '../src/data/searchIndex.json';
+import { hskCharacters as index } from '../src/data/seed';
 import { indexRowFor } from '../src/utils/characterSearch';
 import { vocabulary, vocabularyByLevel } from './fixtures/levelWords';
 
@@ -32,11 +31,16 @@ it('can show a second sentence from another active card at the same level', () =
 it('keeps the supplementary sentences distinct and within the character lists', () => {
   const seen = new Set(vocabulary.flatMap(word => word.examples?.map(row => row.chinese) ?? []));
   const targets = new Set<string>();
-  const levels = new Map(index.map(row => [row.character, row.hsk_level]));
+  const levels = new Map<string, number>(index.map(row => [row.character, row.hsk_level]));
   for (const word of vocabulary) {
     for (const char of word.characters) levels.set(char, Math.min(levels.get(char) ?? 7, word.level));
   }
-  for (const row of sentences) {
+  const sentences = new Map<string, string>();
+  for (const { character, sentence } of index) {
+    if (sentence) sentences.set(sentence.chinese, (sentences.get(sentence.chinese) ?? '') + character);
+  }
+  for (const [chinese, chars] of sentences) {
+    const row = { chinese, targets: chars };
     expect(seen.has(row.chinese), row.chinese).toBe(false);
     seen.add(row.chinese);
     const level = indexRowFor(row.targets[0])!.hsk_level!;

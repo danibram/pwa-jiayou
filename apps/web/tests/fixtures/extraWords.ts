@@ -1,4 +1,4 @@
-/** Extra words for tests, as the content editor writes them to src/data/vocabulary/extra.json. */
+/** Extra words for tests. */
 const word = (id: string, simplified: string, pinyin: string, meaning: string, topicIds: string[] = []) => ({
   id, simplified, traditional: simplified, pinyin, senses: meaning.split('; ').map((text) => ({ pos: 'sustantivo' as const, text })), characters: [...simplified], topicIds, sourceId: 'curated-extra',
 });

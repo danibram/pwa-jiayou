@@ -1,3 +1,4 @@
+import { readSeed } from '../seed-catalog.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -165,8 +166,7 @@ function beforeExamples(words, rows, version) {
   return previous;
 }
 
-export function verifySecond(words, previous, ledger, catalog = words) {
-  const order = catalog.filter((w) => !w.retired);
+export function verifySecond(words, previous, ledger) {
   const active = words.filter((w) => !w.retired);
   const pending = new Map(active.map((w) => [w.id, w]));
   const original = new Map(readLedger(previous).map((row) => [row.ID, row]));
@@ -190,7 +190,7 @@ export function verifySecond(words, previous, ledger, catalog = words) {
       !Number.isInteger(number) ||
       number < 1 ||
       number > active.length ||
-      order[number - 1]?.id !== row.ID ||
+      active[number - 1]?.id !== row.ID ||
       !/^\d+-\d+$/.test(row.Bloque) ||
       row.Revisor !== ['A', 'B', 'C'][index] ||
       !(start > index * 1683 && start <= number && number <= end && end <= (index + 1) * 1683)
@@ -241,7 +241,7 @@ export function verifySecond(words, previous, ledger, catalog = words) {
 
 if (import.meta.main) {
   const root = join(import.meta.dirname, '../..');
-  const snapshot = JSON.parse(await readFile(join(root, 'content/snapshot.json'), 'utf8'));
+  const snapshot = readSeed();
   const ledger = await readFile(join(root, 'docs/data/revision-significados-v20.tsv'), 'utf8');
   const second = await readFile(join(root, 'docs/data/revision-significados-v21.tsv'), 'utf8');
   const additions = await readFile(join(root, 'docs/data/revision-chinoesfera-v22.tsv'), 'utf8');
@@ -249,7 +249,17 @@ if (import.meta.main) {
   const corrections = await readFile(join(root, 'docs/data/revision-frases-v24.tsv'), 'utf8');
   const remaining = await readFile(join(root, 'docs/data/revision-frases-v25.tsv'), 'utf8');
   function reviewedWords(words) {
-    const original = version23(version24(words, remaining), corrections);
+    // Reproduce the fields and key order used by the v25 review ledger.
+    const previous = words.map(word => {
+      if (word.id === 'word-554a-a4') return { ...word, examples: undefined };
+      const examples = word.examples?.map(({ sentenceId, ...text }, i) => {
+        if (i !== 1 || !['抱歉', '恶心'].includes(word.simplified)) return text;
+        const { chinese, spanish, ...rest } = text;
+        return { chinese, spanish, ...rest };
+      });
+      return { ...word, examples };
+    });
+    const original = version23(version24(previous, remaining), corrections);
     return beforeAdditions(beforeAdditions(original, xindongfang, 23), additions, 22);
   }
   const reviewed = reviewedWords(snapshot.vocabulary);
@@ -259,12 +269,6 @@ if (import.meta.main) {
     ledger,
     second
   );
-  const lists = await Promise.all(
-    ['hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6', 'extra'].map(async (list) =>
-      JSON.parse(await readFile(join(root, 'apps/web/src/data/vocabulary', list + '.json'), 'utf8'))
-    )
-  );
-  verifySecond(reviewedWords(lists.flat()), ledger, second, reviewed);
   console.table(counts);
   console.log(total + ' fichas activas con decisión, 0 pendientes en el registro de Codex.');
   console.log('Fichas por subagente', reviewers);

@@ -210,7 +210,7 @@ def main():
         for row in list(csv.reader(file, delimiter=';'))[1:]:
             lessons[row[2]] = (int(row[0]), row[1], row[3], 'Sí' if row[4] == 'Sin referencia' else 'No')
     download(args.offline)
-    chars = json.loads((ROOT / 'content/snapshot.json').read_text())['characters']
+    chars = json.loads(subprocess.check_output(['node', ROOT / 'scripts/seed-catalog.mjs']))['characters']
     mapping = str.maketrans({c['traditional']: c['character'] for c in chars if len(c.get('traditional') or '') == 1})
     result = list(match(lessons, mapping, references()))
     with args.output.open('w', encoding='utf-8-sig', newline='') as file:

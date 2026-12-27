@@ -11,9 +11,10 @@ import {
 } from '@jiayou/content';
 // Only HSK 1 ships inside the app. HSK 2 to 6 arrive with their level's pack (packs/hskN/words.json)
 // when the learner activates the list, through installLevelWords.
-import hsk1 from './vocabulary/hsk1.json';
-import extra from './vocabulary/extra.json';
-import examples from './vocabulary/examples.json';
+import { firstWords as hsk1, extraWords as extra } from './seed';
+import { legacyVocabulary } from './legacyVocabulary';
+
+const { examples } = legacyVocabulary;
 
 export type { CatalogEntry, VocabularyEntry, VocabularyExample, WordPos, WordRelation, WordRelationKind, WordSense } from '@jiayou/content';
 
@@ -22,7 +23,7 @@ export const vocabularyExample = (simplified: string, proposed?: VocabularyExamp
 
 /** Every sentence a word shows: its list, or the single legacy sentence, or the sidecar one. */
 export const vocabularyExamples = (word: Pick<VocabularyEntry, 'simplified' | 'examples' | 'example'>): VocabularyExample[] =>
-  wordExamples(word, (referenceData('vocabulary/examples', examples) as Record<string, VocabularyExample>)[word.simplified]);
+  wordExamples(word, useLegacyExamples ? vocabularyExample(word.simplified) : undefined);
 
 export const vocabularyLevels: HskLevel[] = [1, 2, 3, 4, 5, 6];
 
@@ -36,12 +37,14 @@ const parseExtra = (rows: readonly unknown[]): VocabularyEntry[] => rows.map((ra
 });
 
 const publishedOnly = !!import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1';
+let useLegacyExamples = publishedOnly;
 export const extraVocabulary = publishedOnly ? [] : parseExtra(extra);
 const [publishedExtra, setExtra] = createSignal(extraVocabulary);
 const [publishedCounts, setPublishedCounts] = createSignal<Partial<Record<HskLevel, number>>>({});
 export const extraWordsOnDevice = publishedExtra;
 
-export function installExtraWords(words: VocabularyEntry[], counts: Record<HskLevel, number>) {
+export function installExtraWords(words: VocabularyEntry[], counts: Record<HskLevel, number>, relational = false) {
+  useLegacyExamples = !relational;
   index = null;
   setExtra(words);
   setPublishedCounts(counts);

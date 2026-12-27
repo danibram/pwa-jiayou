@@ -1,3 +1,4 @@
+import { mockPublished } from './published';
 import { createRoot } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEditorStore } from '../lib/store';
@@ -17,19 +18,14 @@ const base: ContentSnapshot = {
 };
 
 const loadStore = async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (url.endsWith('revision.json')) return { ok: true, json: async () => ({ revision: 'rev-1' }) };
-    if (url.endsWith('version.json')) return { ok: true, json: async () => ({ version: 1, date: '2026-11-05', notes: 'Primera.' }) };
-    if (url.includes('__content/status')) return { ok: false, json: async () => ({}) };
-    return { ok: true, json: async () => structuredClone(base) };
-  }));
+  mockPublished(base);
   let dispose = () => {};
   const store = createRoot((done) => { dispose = done; return createEditorStore(); });
   await store.load();
   return { store, dispose };
 };
 
-afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
+afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
 
 describe('word retirement in the editor', () => {
   it('keeps the row and id, drops links to it and lists the change', async () => {

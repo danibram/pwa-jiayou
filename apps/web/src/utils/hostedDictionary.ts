@@ -1,13 +1,14 @@
-import { installCommonCharacters } from '../data/common';
+import { installCharacterRows } from '../data/common';
 import { activateResources, hasBundledStrokes, prepareResources, refreshBundledStrokes, resource, referenceData } from './resourceFiles';
 import { pinyinParts, syllableKey } from '@jiayou/chinese';
 import { offlineVoices } from './voicePreferences';
 import { characterStore } from '../stores/characterStore';
 import { BUNDLED_LEVEL, charactersOfLevel, installCharacterLevels } from '../data/catalog';
-import { installStarterWords } from './wordOrder';
+import { legacyVocabulary } from '../data/legacyVocabulary';
+import { installStarterWords, starterIds } from './wordOrder';
 import { batch } from 'solid-js';
 import {
-  characterList, contentHash, currentDictionary, dictionaryCounts, parseCommonCharacters, isHskLevel, konaeRuntime, parseCharacterIndex, parseCharacterLevel,
+  characterList, characterLists, orderedCharacters, contentHash, currentDictionary, dictionaryCounts, parseCommonCharacters, isHskLevel, konaeRuntime, parseCharacterIndex, parseCharacterLevel,
   parseDictionaryRelease, parseVocabularyList, readDictionaryList,
   upgradeDictionaryTopics, validateSnapshot, type DictionaryList, type DictionaryRelease, type ResourceIndex, type Topic,
 } from '@jiayou/content';
@@ -139,7 +140,7 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
   if (previous && store && release.manifest.charIndex?.hash) {
     for (const level of [1, 2, 3, 4, 5, 6] as const) {
       if (!selected.includes(level) && await store.match(listPath(previous, `hsk${level}`))) selected.push(level);
-      if (previous.manifest.charIndex && await store.match(listPath(previous, characterList(level)))) cachedCharacters.push(level);
+      if (!release.manifest.charIndex?.cards && previous.manifest.charIndex && await store.match(listPath(previous, characterList(level)))) cachedCharacters.push(level);
     }
   }
   const [topics, extra, words] = await Promise.all([
@@ -161,22 +162,26 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
   const offline = savedOfflineLists();
   const requested = new Set([...hskLevelsOf(offline), ...await offlineLevels(previous ?? release)]);
   const digest = manifest.charIndex?.resources;
-  const [index, common] = await Promise.all([
-    digest || manifest.charIndex?.common ? readIndex(source, release, globals.topics) : undefined,
+  const [hints, common, cards] = await Promise.all([
+    digest || manifest.charIndex?.common || manifest.charIndex?.cards ? readIndex(source, release, globals.topics) : undefined,
     manifest.charIndex?.common ? source.parsed('characters', parseCommonCharacters) : undefined,
+    manifest.charIndex?.cards
+      ? Promise.all(characterLists.map((_, i) => source.levelCharacters((i + 1) as HskLevel)))
+      : undefined,
   ]);
+  const index = hints && cards ? orderedCharacters(hints, cards) : hints;
   if (index && common) {
     validateSnapshot({ ...globals, characters: [...index, ...common] }, undefined, [], { partialVocabulary: true });
   }
   const publicApp = !!import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1';
   let first: HSKCharacter[] | undefined;
-  if (digest || publicApp) {
+  if (cards) {
+    first = cards[0];
+  } else if (digest || publicApp) {
     if (!manifest.charIndex) {
       first = (await readIndex(source, release, globals.topics)).filter(row => row.hsk_level === 1);
     } else if (localOnly && !digest) {
-      first = await source.levelCharacters(1)
-        .catch(() => reader(release).levelCharacters(1))
-        .catch(() => characterStore.legacyFirstLevel());
+      first = await source.levelCharacters(1).catch(() => index?.filter(row => row.hsk_level === 1));
     } else {
       first = await source.levelCharacters(1);
     }
@@ -222,8 +227,10 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
     }
   }
   if (previous && (offline.length || requested.size)) {
-    if (index) await Promise.all([...requested].filter(level => level !== 1).map(source.levelCharacters));
-    else await saveCharacters(source, release, globals.topics, [...requested]);
+    if (!cards) {
+      if (index) await Promise.all([...requested].filter(level => level !== 1).map(source.levelCharacters));
+      else await saveCharacters(source, release, globals.topics, [...requested]);
+    }
     await store?.put(offlineKey(release), Response.json([...requested]));
   }
   for (const level of cachedCharacters) {
@@ -235,11 +242,14 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
     active = { release, topics: globals.topics, levels: new Map() };
     if (resources && index && first) {
       activateResources(resources);
-      installStarterWords(referenceData('vocabulary/starter', { words: [] }).words);
     }
-    if (common) installCommonCharacters(common);
+    installStarterWords(manifest.charIndex?.relational
+      ? starterIds(words[0] ?? [])
+      : referenceData('vocabulary/starter', legacyVocabulary).words);
     if (index) {
-      installCharacterLevels(index, common ?? referenceData('commonCharacters', []));
+      installCharacterRows(cards ? index : undefined, common ?? []);
+      installCharacterLevels(index, common ?? []);
+      cards?.forEach((rows, i) => active!.levels.set((i + 1) as HskLevel, Promise.resolve(rows.map(searchRow))));
       active.index = Promise.resolve(index);
       setPublishedCharacters(index);
     }
@@ -249,7 +259,7 @@ async function load(release: DictionaryRelease, levels: readonly HskLevel[], loc
     installExtraWords(extraWords, {
       1: manifest.hsk1.active, 2: manifest.hsk2.active, 3: manifest.hsk3.active,
       4: manifest.hsk4.active, 5: manifest.hsk5.active, 6: manifest.hsk6.active,
-    });
+    }, !!manifest.charIndex?.relational);
     setContentVersion(release);
   });
   if (localOnly) {

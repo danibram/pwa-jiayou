@@ -10,7 +10,7 @@
     "dictionary.read": {
       "kind": "query",
       "access": "anonymous",
-      "statement": "SELECT position, payload FROM dictionary_parts WHERE revision = ?1 AND list = ?2 AND EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?1) ORDER BY position LIMIT 64",
+      "statement": "SELECT position, payload FROM (\n  SELECT position, payload FROM dictionary_parts WHERE revision = ?1 AND list = ?2\n  UNION ALL\n  SELECT position, '[' || group_concat(payload, ',' ORDER BY ordinal) || ']'\n  FROM dictionary_cards WHERE revision = ?1 AND list = ?2 GROUP BY position\n  UNION ALL\n  SELECT 0, '[]' FROM dictionary_releases\n  WHERE revision = ?1 AND json_extract(manifest, '$.charIndex.cards') = 1\n    AND ?2 GLOB 'char[1-6]' AND json_extract(manifest, '$.' || ?2 || '.count') = 0\n)\nWHERE EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?1)\nORDER BY position LIMIT 64",
       "bindings": [
         {
           "source": "input",
@@ -29,7 +29,48 @@
     "dictionary.stage": {
       "kind": "mutation",
       "access": "authenticated",
-      "statement": "INSERT INTO dictionary_parts (revision, list, position, payload)\nSELECT ?3, ?4, ?5, ?6\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3)\nON CONFLICT (revision, list, position) DO UPDATE SET payload = excluded.payload",
+      "statement": "INSERT INTO dictionary_parts (revision, list, position, payload)\nSELECT ?3, ?4, ?5, ?6\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3)\n  AND NOT EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3)\nON CONFLICT (revision, list, position) DO UPDATE SET payload = excluded.payload",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "list",
+          "type": "string",
+          "maxLength": 12
+        },
+        {
+          "source": "input",
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ],
+      "guard": "El borrador parte de otra versión o tu cuenta no puede publicar."
+    },
+    "dictionary.cardstage": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO dictionary_cards (revision, character, list, position, ordinal, payload)\nSELECT ?3, json_extract(value, '$.character'), ?4, ?5, key, value\nFROM json_each(?6)\nWHERE json_type(?6) = 'array'\n  AND EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3)\n  AND NOT EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3)\nON CONFLICT (revision, character) DO UPDATE SET staged_at = unixepoch()\nWHERE list = excluded.list AND position = excluded.position AND ordinal = excluded.ordinal AND payload = excluded.payload",
       "bindings": [
         {
           "source": "actor",
@@ -70,7 +111,7 @@
     "dictionary.publish": {
       "kind": "mutation",
       "access": "authenticated",
-      "statement": "INSERT INTO dictionary_releases (revision, version, date, notes, manifest)\nSELECT ?3, version + 1, strftime('%Y-%m-%d', 'now'), ?4, ?5\nFROM dictionary_releases\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND revision = ?2 AND version = (SELECT MAX(version) FROM dictionary_releases)\n  AND json_type(?5) = 'object'\n  AND (SELECT COUNT(DISTINCT key) FROM json_each(?5)) = 15\n  AND (SELECT COUNT(*) FROM json_each(?5)) = 15\n  AND json_extract(?5, '$.charIndex.count') = (\n    SELECT SUM(json_extract(value, '$.count')) FROM json_each(?5) WHERE key GLOB 'char[1-6]'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM json_each(?5) AS entry\n    WHERE entry.key NOT IN ('charIndex', 'char1', 'char2', 'char3', 'char4', 'char5', 'char6', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')\n      OR json_type(entry.value, '$.parts') IS NOT 'integer'\n      OR json_type(entry.value, '$.count') IS NOT 'integer'\n      OR json_type(entry.value, '$.active') IS NOT 'integer'\n      OR json_extract(entry.value, '$.active') NOT BETWEEN 0 AND json_extract(entry.value, '$.count')\n      OR json_extract(entry.value, '$.parts') NOT BETWEEN 1 AND 64\n      OR json_extract(entry.value, '$.count') < 0\n      OR NOT EXISTS (\n        SELECT 1 FROM dictionary_parts\n        WHERE revision = ?3 AND list = entry.key\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(entry.value, '$.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(entry.value, '$.count')\n      )\n  )\n  AND (\n    (json_type(?5, '$.charIndex.common') IS NULL\n      AND json_type(manifest, '$.charIndex.common') IS NULL\n      AND NOT EXISTS (SELECT 1 FROM dictionary_parts WHERE revision = ?3 AND list = 'characters'))\n    OR (\n      json_type(?5, '$.charIndex.common') = 'object'\n      AND json_type(?5, '$.charIndex.common.parts') = 'integer'\n      AND json_type(?5, '$.charIndex.common.count') = 'integer'\n      AND json_type(?5, '$.charIndex.common.active') = 'integer'\n      AND json_extract(?5, '$.charIndex.common.count') >= COALESCE(json_extract(manifest, '$.charIndex.common.count'), 1)\n      AND json_extract(?5, '$.charIndex.common.active') = json_extract(?5, '$.charIndex.common.count')\n      AND EXISTS (\n        SELECT 1 FROM dictionary_parts WHERE revision = ?3 AND list = 'characters'\n        GROUP BY list\n        HAVING COUNT(*) = json_extract(?5, '$.charIndex.common.parts')\n          AND MAX(position) = COUNT(*) - 1\n          AND SUM(length(CAST(payload AS BLOB))) <= 1800000\n          AND SUM(json_array_length(payload)) = json_extract(?5, '$.charIndex.common.count')\n      )\n      AND NOT EXISTS (\n        SELECT json_extract(c.value, '$.character') FROM dictionary_parts p, json_each(p.payload) c\n        WHERE p.revision = ?2 AND p.list = 'characters' AND json_type(manifest, '$.charIndex.common') IS NOT NULL\n        EXCEPT\n        SELECT json_extract(c.value, '$.character') FROM dictionary_parts p, json_each(p.payload) c\n        WHERE p.revision = ?3 AND p.list = 'characters'\n      )\n    )\n  )",
+      "statement": "INSERT INTO dictionary_releases (revision, version, date, notes, manifest)\nWITH\n  expected(list, entry) AS (\n    SELECT key, value FROM json_each(?5)\n    UNION ALL SELECT 'characters', json_extract(?5, '$.charIndex.common') WHERE json_type(?5, '$.charIndex.common') IS NOT NULL\n  ),\n  batches(list, position, size, entries) AS (\n    SELECT list, position, length(CAST(payload AS BLOB)), json_array_length(payload)\n    FROM dictionary_parts WHERE revision = ?3\n    UNION ALL\n    SELECT list, position, SUM(length(CAST(payload AS BLOB)) + 1) + 1, COUNT(*)\n    FROM dictionary_cards WHERE revision = ?3 GROUP BY list, position\n    UNION ALL\n    SELECT list, 0, 2, 0 FROM expected WHERE list GLOB 'char[1-6]'\n      AND json_extract(?5, '$.charIndex.cards') = 1 AND json_extract(entry, '$.count') = 0\n  ),\n  totals AS (\n    SELECT list, COUNT(*) AS parts, MAX(position) AS last, SUM(size) AS bytes, SUM(entries) AS items\n    FROM batches GROUP BY list\n  ),\n  previous(character, list) AS (\n    SELECT character, list FROM dictionary_cards WHERE revision = ?2\n    UNION ALL\n    SELECT json_extract(c.value, '$.character'), COALESCE('char' || json_extract(c.value, '$.hsk_level'), 'characters')\n    FROM dictionary_parts p, json_each(p.payload) c\n    WHERE p.revision = ?2 AND (p.list = 'characters' OR p.list GLOB 'char[1-6]')\n  )\nSELECT ?3, version + 1, strftime('%Y-%m-%d', 'now'), ?4, ?5\nFROM dictionary_releases\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND revision = ?2 AND version = (SELECT MAX(version) FROM dictionary_releases)\n  AND json_type(?5) = 'object'\n  AND (SELECT COUNT(DISTINCT key) FROM json_each(?5)) = 15\n  AND (SELECT COUNT(*) FROM json_each(?5)) = 15\n  AND NOT EXISTS (\n    SELECT 1 FROM json_each(?5)\n    WHERE key NOT IN ('charIndex', 'char1', 'char2', 'char3', 'char4', 'char5', 'char6', 'topics', 'extra', 'hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6')\n  )\n  AND json_extract(?5, '$.charIndex.count') = (\n    SELECT SUM(json_extract(entry, '$.count')) FROM expected WHERE list GLOB 'char[1-6]'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM expected LEFT JOIN totals USING (list)\n    WHERE json_type(entry, '$.parts') IS NOT 'integer'\n      OR json_type(entry, '$.count') IS NOT 'integer'\n      OR json_type(entry, '$.active') IS NOT 'integer'\n      OR json_extract(entry, '$.active') NOT BETWEEN 0 AND json_extract(entry, '$.count')\n      OR parts IS NULL OR parts NOT BETWEEN 1 AND 64 OR last <> parts - 1 OR bytes > 1800000\n      OR parts <> json_extract(entry, '$.parts') OR items <> json_extract(entry, '$.count')\n  )\n  AND NOT EXISTS (SELECT list FROM totals EXCEPT SELECT list FROM expected)\n  AND (json_extract(?5, '$.charIndex.resources') IS NULL OR EXISTS (SELECT 1 FROM dictionary_resources WHERE digest = json_extract(?5, '$.charIndex.resources')))\n  AND (json_extract(manifest, '$.charIndex.resources') IS NULL OR json_extract(?5, '$.charIndex.resources') IS NOT NULL)\n  AND (json_type(?5, '$.charIndex.common') IS NULL AND json_type(manifest, '$.charIndex.common') IS NULL\n    OR json_extract(?5, '$.charIndex.common.count') >= COALESCE(json_extract(manifest, '$.charIndex.common.count'), 1)\n      AND json_extract(?5, '$.charIndex.common.active') = json_extract(?5, '$.charIndex.common.count'))\n  AND (\n    (json_type(?5, '$.charIndex.cards') IS NULL AND json_type(manifest, '$.charIndex.cards') IS NULL\n      AND NOT EXISTS (SELECT 1 FROM dictionary_cards WHERE revision = ?3)\n      AND NOT EXISTS (\n        SELECT character FROM previous WHERE list = 'characters'\n        EXCEPT\n        SELECT json_extract(c.value, '$.character') FROM dictionary_parts p, json_each(p.payload) c\n        WHERE p.revision = ?3 AND p.list = 'characters'\n      ))\n    OR (json_type(?5, '$.charIndex.cards') = 'integer' AND json_extract(?5, '$.charIndex.cards') = 1\n      AND NOT EXISTS (\n        SELECT 1 FROM dictionary_parts WHERE revision = ?3 AND (list = 'characters' OR list GLOB 'char[1-6]')\n      )\n      AND NOT EXISTS (\n        SELECT character, list FROM previous\n        EXCEPT SELECT character, list FROM dictionary_cards WHERE revision = ?3\n      )\n      AND NOT EXISTS (\n        SELECT json_array(character, COALESCE(NULLIF(json_extract(payload, '$.traditional'), character), ''),\n          json_extract(payload, '$.pinyin'), json_extract(payload, '$.hsk_level'),\n          json_extract(payload, '$.radical'), json_extract(payload, '$.definition'),\n          COALESCE(json_extract(payload, '$.gloss'), ''), json_extract(payload, '$.stroke_count'))\n        FROM dictionary_cards WHERE revision = ?3 AND list GLOB 'char[1-6]'\n        EXCEPT\n        SELECT c.value\n        FROM dictionary_parts p, json_each(p.payload) c WHERE p.revision = ?3 AND p.list = 'charIndex'\n      ))\n  )\n  AND (json_type(?5, '$.charIndex.relational') IS NULL AND json_type(manifest, '$.charIndex.relational') IS NULL AND NOT EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3)\n    OR json_extract(?5, '$.charIndex.relational')=1 AND json_extract(?5, '$.charIndex.cards')=1 AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3)\n    AND (SELECT count(*) FROM characters WHERE revision=?3)=(SELECT count(*) FROM (SELECT c.character, c.payload->>'traditional', c.payload->>'radical', c.payload->>'stroke_count', c.payload->>'hsk_level',\n    c.payload->>'general_standard',c.payload->>'frequency_rank',c.payload->>'definition',c.payload->>'gloss',\n    row_number() OVER (ORDER BY c.common,c.batch,c.n)-1\n   FROM (\n     SELECT a.character, a.payload, 0 common, p.position batch, j.key n\n     FROM dictionary_parts p CROSS JOIN json_each(p.payload) j CROSS JOIN dictionary_cards a\n     WHERE p.revision=?3 AND p.list='charIndex' AND a.revision=?3 AND a.character=j.value->>0 AND a.list!='characters'\n     UNION ALL SELECT character,payload,1,position,ordinal FROM dictionary_cards WHERE revision=?3 AND list='characters'\n   ) c))\n    AND (SELECT count(*) FROM words WHERE revision=?3)=(SELECT count(*) FROM (SELECT id,w->>'simplified',w->>'traditional',w->>'level',w->>'sourceId',coalesce(w->>'retired',0),\n    row_number() OVER (PARTITION BY list ORDER BY batch,ordinal)-1,\n    CASE WHEN json_type(w,'$.examples')='array' THEN 'array' WHEN json_type(w,'$.example')='object' THEN 'single'\n      WHEN json_type(w,'$.example')='null' THEN 'none' END FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra'))))\n    AND (SELECT count(*) FROM topics WHERE revision=?3)=(SELECT count(*) FROM (SELECT id,t->>'title',t->>'glyph',t->>'kind',t->>'parentId',t->>'listed',row_number() OVER (ORDER BY batch,ordinal)-1\n   FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') WHERE t->>'id' IS NOT NULL))\n    AND (SELECT count(*) FROM sentences WHERE revision=?3)=(SELECT count(*) FROM (SELECT DISTINCT ex->>'sentenceId', ex->>'chinese', ex->>'pinyin', ex->>'spanish' FROM (SELECT ex FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e) UNION ALL SELECT c->'sentence' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE json_type(c,'$.sentence')='object')))\n    AND (SELECT count(*) FROM readings WHERE revision=?3)=(SELECT count(*) FROM (SELECT character,NULL,c->>'pinyin' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) UNION ALL SELECT NULL,id,w->>'pinyin' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra'))))\n    AND (SELECT count(*) FROM word_characters WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,j.key,j.value FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.characters') j))\n    AND (SELECT count(*) FROM meanings WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,j.key,j.value->>'pos',j.value->>'text',j.value->>'note' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.senses') j))\n    AND (SELECT count(*) FROM word_relations WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,j.key,j.value->>'kind',j.value->>'id' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.relations') j))\n    AND (SELECT count(*) FROM word_topics WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,j.key,j.value FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.topicIds') j))\n    AND (SELECT count(*) FROM topic_characters WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,j.key,j.value FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') r,json_each(t,'$.characters') j))\n    AND (SELECT count(*) FROM list_words WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,row_number() OVER (PARTITION BY r.id ORDER BY batch,ordinal,j.key)-1,j.value\n    FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') r,json_each(t,'$.wordIds') j))\n    AND (SELECT count(*) FROM learning_order WHERE revision=?3)=(SELECT count(*) FROM (SELECT id,w->>'starterRank' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) WHERE w->>'starterRank' IS NOT NULL))\n    AND (SELECT count(*) FROM sentence_words WHERE revision=?3)=(SELECT count(*) FROM (SELECT ex->>'sentenceId',id,n FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e)))\n    AND (SELECT count(*) FROM sentence_context WHERE revision=?3)=(SELECT count(*) FROM (SELECT r.id,n,j.key,j.value FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e) r,json_each(ex,'$.context') j))\n    AND (SELECT count(*) FROM sentence_characters WHERE revision=?3)=(SELECT count(*) FROM (SELECT c->>'$.sentence.sentenceId',character FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE json_type(c,'$.sentence')='object'))\n    AND (SELECT count(*) FROM character_examples WHERE revision=?3)=(SELECT count(*) FROM (SELECT character,c->>'$.example.word',c->>'$.example.pinyin',c->>'$.example.es',match.id FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3)\n    LEFT JOIN (SELECT simplified,pinyin,min(w.id) id FROM words w JOIN readings r ON w.revision=r.revision AND w.id=r.word_id\n      WHERE w.revision=?3 AND w.retired=0 GROUP BY simplified,pinyin HAVING count(*)=1) match\n    ON match.simplified=c->>'$.example.word' AND match.pinyin=c->>'$.example.pinyin'\n    WHERE json_type(c,'$.example')='object'))\n    AND (SELECT count(*) FROM origins WHERE revision=?3)=(SELECT count(*) FROM (SELECT character,c->>'$.origin.type',c->>'$.origin.text',c->>'$.origin.evolution.reference',\n    c->>'$.origin.evolution.traditional',c->>'$.origin.evolution.extra' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'origin' IS NOT NULL))\n    AND (SELECT count(*) FROM origin_images WHERE revision=?3)=(SELECT count(*) FROM (SELECT character,j.key,j.value,json_extract(c,'$.origin.evolution.descriptions['||j.key||']')\n   FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.origin.evolution.images') j))\n    AND (SELECT count(*) FROM origin_credits WHERE revision=?3)=(SELECT count(*) FROM (SELECT character,j.key,j.value FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.origin.evolution.credits') j))\n    AND (SELECT count(*) FROM components WHERE revision=?3)=(SELECT count(*) FROM (SELECT pieces.*,a.character FROM (\n    SELECT character,0,c->>'$.parts.semantic' glyph,'semantic',c->>'$.parts.hint',NULL FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL\n    UNION ALL SELECT character,1,c->>'$.parts.phonetic','phonetic',NULL,c->>'$.parts.reading' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL\n    UNION ALL SELECT character,j.key,substr(c->>'$.shape.chars',j.key+1,1),substr(c->>'$.shape.roles',j.key+1,1),j.value,NULL\n    FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.shape.hints') j\n   ) pieces LEFT JOIN characters a ON a.revision=?3 AND a.character=pieces.glyph))\n    AND (SELECT count(*) FROM component_strokes WHERE revision=?3)=(SELECT count(*) FROM (WITH RECURSIVE strokes(character,seq,n) AS (\n    SELECT character,coalesce(c->>'$.parts.strokes',c->>'$.shape.strokes'),0 FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL OR c->>'shape' IS NOT NULL\n    UNION ALL SELECT character,seq,n+1 FROM strokes WHERE n+1<length(seq)\n   ) SELECT character,n,CASE substr(seq,n+1,1) WHEN 's' THEN 0 WHEN 'p' THEN 1 ELSE cast(substr(seq,n+1,1) AS integer) END FROM strokes)))",
       "bindings": [
         {
           "source": "actor",
@@ -106,7 +147,18 @@
     "dictionary.prune": {
       "kind": "mutation",
       "access": "authenticated",
-      "statement": "DELETE FROM dictionary_parts\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND (\n  revision IN (\n    SELECT revision FROM dictionary_releases\n    WHERE version < (SELECT MAX(version) - 1 FROM dictionary_releases)\n  )\n  OR (staged_at < unixepoch() - 86400 AND NOT EXISTS (\n    SELECT 1 FROM dictionary_releases WHERE revision = dictionary_parts.revision\n  ))\n)",
+      "statement": "DELETE FROM dictionary_parts WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND staged_at < unixepoch() - 86400 AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = dictionary_parts.revision)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        }
+      ]
+    },
+    "dictionary.cardprune": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "DELETE FROM dictionary_cards WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND staged_at < unixepoch() - 86400 AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = dictionary_cards.revision)",
       "bindings": [
         {
           "source": "actor",
@@ -259,6 +311,697 @@
           "key": "paths",
           "type": "string",
           "maxLength": 2048
+        }
+      ]
+    },
+    "dictionary.resource": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT position, payload FROM dictionary_resources WHERE digest = ?1 ORDER BY position LIMIT 128",
+      "bindings": [
+        {
+          "source": "input",
+          "key": "digest",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.resourcestage": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT OR IGNORE INTO dictionary_resources (digest, position, payload) SELECT ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "digest",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ]
+    },
+    "dictionary.draftread": {
+      "kind": "query",
+      "access": "authenticated",
+      "statement": "SELECT revision, payload FROM dictionary_drafts WHERE user_id = ?1 AND base = ?2 AND EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) LIMIT 1",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.draftsave": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO dictionary_drafts (user_id, base, revision, payload) SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND COALESCE((SELECT revision FROM dictionary_drafts WHERE user_id = ?1 AND base = ?2), 'none') = ?5 ON CONFLICT(user_id, base) DO UPDATE SET revision=excluded.revision, payload=excluded.payload",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        },
+        {
+          "source": "input",
+          "key": "previous",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.draftstage": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT OR IGNORE INTO dictionary_draft_parts (user_id, revision, position, payload) SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "position",
+          "type": "number"
+        },
+        {
+          "source": "input",
+          "key": "payload",
+          "type": "string",
+          "maxLength": 48000
+        }
+      ]
+    },
+    "dictionary.draftparts": {
+      "kind": "query",
+      "access": "authenticated",
+      "statement": "SELECT position, payload FROM dictionary_draft_parts WHERE user_id = ?1 AND revision = ?2 AND EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) ORDER BY position LIMIT 64",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.draftclean": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "DELETE FROM dictionary_draft_parts WHERE user_id = ?1 AND revision = ?2 AND EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND NOT EXISTS (SELECT 1 FROM dictionary_drafts WHERE user_id = ?1 AND revision = ?2)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.freeze": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT OR IGNORE INTO catalog_builds (revision) SELECT ?3 WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkcharacters": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO characters (revision,character,traditional,radical,stroke_count,hsk_level,general_standard,frequency_rank,definition,gloss,position) SELECT ?3,* FROM (SELECT c.character, c.payload->>'traditional', c.payload->>'radical', c.payload->>'stroke_count', c.payload->>'hsk_level',\n    c.payload->>'general_standard',c.payload->>'frequency_rank',c.payload->>'definition',c.payload->>'gloss',\n    row_number() OVER (ORDER BY c.common,c.batch,c.n)-1\n   FROM (\n     SELECT a.character, a.payload, 0 common, p.position batch, j.key n\n     FROM dictionary_parts p CROSS JOIN json_each(p.payload) j CROSS JOIN dictionary_cards a\n     WHERE p.revision=?3 AND p.list='charIndex' AND a.revision=?3 AND a.character=j.value->>0 AND a.list!='characters'\n     UNION ALL SELECT character,payload,1,position,ordinal FROM dictionary_cards WHERE revision=?3 AND list='characters'\n   ) c)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkwords": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO words (revision,id,simplified,traditional,level,source_id,retired,position,example_mode) SELECT ?3,* FROM (SELECT id,w->>'simplified',w->>'traditional',w->>'level',w->>'sourceId',coalesce(w->>'retired',0),\n    row_number() OVER (PARTITION BY list ORDER BY batch,ordinal)-1,\n    CASE WHEN json_type(w,'$.examples')='array' THEN 'array' WHEN json_type(w,'$.example')='object' THEN 'single'\n      WHEN json_type(w,'$.example')='null' THEN 'none' END FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')))\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linktopics": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO topics (revision,id,title,glyph,kind,parent_id,listed,position) SELECT ?3,* FROM (SELECT id,t->>'title',t->>'glyph',t->>'kind',t->>'parentId',t->>'listed',row_number() OVER (ORDER BY batch,ordinal)-1\n   FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') WHERE t->>'id' IS NOT NULL)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linksentences": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO sentences (revision,id,chinese,pinyin,spanish) SELECT ?3,* FROM (SELECT DISTINCT ex->>'sentenceId', ex->>'chinese', ex->>'pinyin', ex->>'spanish' FROM (SELECT ex FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e) UNION ALL SELECT c->'sentence' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE json_type(c,'$.sentence')='object'))\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkreadings": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO readings (revision,character,word_id,pinyin) SELECT ?3,* FROM (SELECT character,NULL,c->>'pinyin' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) UNION ALL SELECT NULL,id,w->>'pinyin' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')))\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkwordcharacters": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO word_characters (revision,word_id,position,character) SELECT ?3,* FROM (SELECT r.id,j.key,j.value FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.characters') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkmeanings": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO meanings (revision,word_id,position,pos,text,note) SELECT ?3,* FROM (SELECT r.id,j.key,j.value->>'pos',j.value->>'text',j.value->>'note' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.senses') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkwordrelations": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO word_relations (revision,word_id,position,kind,target_id) SELECT ?3,* FROM (SELECT r.id,j.key,j.value->>'kind',j.value->>'id' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.relations') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkwordtopics": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO word_topics (revision,word_id,position,topic_id) SELECT ?3,* FROM (SELECT r.id,j.key,j.value FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) r,json_each(w,'$.topicIds') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linktopiccharacters": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO topic_characters (revision,topic_id,position,character) SELECT ?3,* FROM (SELECT r.id,j.key,j.value FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') r,json_each(t,'$.characters') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linklistwords": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO list_words (revision,list_id,position,word_id) SELECT ?3,* FROM (SELECT r.id,row_number() OVER (PARTITION BY r.id ORDER BY batch,ordinal,j.key)-1,j.value\n    FROM (SELECT p.position batch, j.key ordinal, j.value t, coalesce(j.value->>'id',j.value->>'continuationOf') id\n FROM dictionary_parts p, json_each(p.payload) j WHERE p.revision=?3 AND p.list='topics') r,json_each(t,'$.wordIds') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linklearningorder": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO learning_order (revision,word_id,position) SELECT ?3,* FROM (SELECT id,w->>'starterRank' FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) WHERE w->>'starterRank' IS NOT NULL)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linksentencewords": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO sentence_words (revision,sentence_id,word_id,position) SELECT ?3,* FROM (SELECT ex->>'sentenceId',id,n FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e))\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linksentencecontext": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO sentence_context (revision,word_id,example_position,position,piece) SELECT ?3,* FROM (SELECT r.id,n,j.key,j.value FROM (SELECT wr.id, e.key n, e.value ex FROM (SELECT p.list, p.position batch, j.key ordinal, j.value w, j.value->>'id' id\n FROM dictionary_parts p, json_each(p.payload) j\n WHERE p.revision=?3 AND (p.list GLOB 'hsk[1-6]' OR p.list='extra')) wr,\n json_each(CASE WHEN json_type(w,'$.examples')='array' THEN w->'examples'\n WHEN json_type(w,'$.example')='object' THEN json_array(json(w->'example')) ELSE '[]' END) e) r,json_each(ex,'$.context') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linksentencecharacters": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO sentence_characters (revision,sentence_id,character) SELECT ?3,* FROM (SELECT c->>'$.sentence.sentenceId',character FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE json_type(c,'$.sentence')='object')\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkcharacterexamples": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO character_examples (revision,character,word,pinyin,es,word_id) SELECT ?3,* FROM (SELECT character,c->>'$.example.word',c->>'$.example.pinyin',c->>'$.example.es',match.id FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3)\n    LEFT JOIN (SELECT simplified,pinyin,min(w.id) id FROM words w JOIN readings r ON w.revision=r.revision AND w.id=r.word_id\n      WHERE w.revision=?3 AND w.retired=0 GROUP BY simplified,pinyin HAVING count(*)=1) match\n    ON match.simplified=c->>'$.example.word' AND match.pinyin=c->>'$.example.pinyin'\n    WHERE json_type(c,'$.example')='object')\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkorigins": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO origins (revision,character,type,text,reference,traditional,extra) SELECT ?3,* FROM (SELECT character,c->>'$.origin.type',c->>'$.origin.text',c->>'$.origin.evolution.reference',\n    c->>'$.origin.evolution.traditional',c->>'$.origin.evolution.extra' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'origin' IS NOT NULL)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkoriginimages": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO origin_images (revision,character,position,image,description) SELECT ?3,* FROM (SELECT character,j.key,j.value,json_extract(c,'$.origin.evolution.descriptions['||j.key||']')\n   FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.origin.evolution.images') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkorigincredits": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO origin_credits (revision,character,image,url) SELECT ?3,* FROM (SELECT character,j.key,j.value FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.origin.evolution.credits') j)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkcomponents": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO components (revision,character,position,glyph,role,hint,reading,card) SELECT ?3,* FROM (SELECT pieces.*,a.character FROM (\n    SELECT character,0,c->>'$.parts.semantic' glyph,'semantic',c->>'$.parts.hint',NULL FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL\n    UNION ALL SELECT character,1,c->>'$.parts.phonetic','phonetic',NULL,c->>'$.parts.reading' FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL\n    UNION ALL SELECT character,j.key,substr(c->>'$.shape.chars',j.key+1,1),substr(c->>'$.shape.roles',j.key+1,1),j.value,NULL\n    FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3),json_each(c,'$.shape.hints') j\n   ) pieces LEFT JOIN characters a ON a.revision=?3 AND a.character=pieces.glyph)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.linkcomponentstrokes": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "INSERT INTO component_strokes (revision,character,position,component) SELECT ?3,* FROM (WITH RECURSIVE strokes(character,seq,n) AS (\n    SELECT character,coalesce(c->>'$.parts.strokes',c->>'$.shape.strokes'),0 FROM (SELECT character, payload c FROM dictionary_cards WHERE revision=?3) WHERE c->>'parts' IS NOT NULL OR c->>'shape' IS NOT NULL\n    UNION ALL SELECT character,seq,n+1 FROM strokes WHERE n+1<length(seq)\n   ) SELECT character,n,CASE substr(seq,n+1,1) WHEN 's' THEN 0 WHEN 'p' THEN 1 ELSE cast(substr(seq,n+1,1) AS integer) END FROM strokes)\nWHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1)\n  AND ?2 = (SELECT revision FROM dictionary_releases ORDER BY version DESC LIMIT 1)\n  AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?3) AND EXISTS (SELECT 1 FROM catalog_builds WHERE revision = ?3) ON CONFLICT DO NOTHING",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        },
+        {
+          "source": "input",
+          "key": "base",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "dictionary.unlink": {
+      "kind": "mutation",
+      "access": "authenticated",
+      "statement": "DELETE FROM catalog_builds WHERE EXISTS (SELECT 1 FROM dictionary_editors WHERE user_id = ?1) AND staged_at < unixepoch() - 86400 AND NOT EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = catalog_builds.revision)",
+      "bindings": [
+        {
+          "source": "actor",
+          "field": "id"
+        }
+      ]
+    },
+    "dictionary.media": {
+      "kind": "query",
+      "access": "anonymous",
+      "statement": "SELECT position, character, kind, asset_key, voice, path, ordinal\nFROM (\n  WITH glyphs(position, character) AS (\n    SELECT 0, character FROM characters WHERE revision = ?1 AND character = ?2\n    UNION ALL\n    SELECT position, character FROM word_characters WHERE revision = ?1 AND word_id = ?2\n  ),\n  tokens AS (\n    SELECT row_number() OVER (ORDER BY j.key) - 1 AS position, count(*) OVER () AS total,\n      lower(j.value) AS pinyin\n    FROM readings r, json_each('[' || replace(json_quote(trim(\n      replace(replace(replace(replace(r.pinyin, ',', ' '), ';', ' '), '/', ' '), char(9), ' ')\n    )), ' ', '\",\"') || ']') j\n    WHERE r.revision = ?1 AND (r.character = ?2 OR r.word_id = ?2) AND j.value <> ''\n  ),\n  sounds AS (\n    SELECT t.position, g.character, s.syllable_key AS requested,\n      CASE WHEN s.syllable_key = 'shei2' OR EXISTS (\n        SELECT 1 FROM media WHERE kind = 'audio' AND asset_key = s.syllable_key AND voice = 'f'\n      ) THEN s.syllable_key ELSE citation.syllable_key END AS recorded\n    FROM tokens t\n    LEFT JOIN syllables s ON s.pinyin = t.pinyin\n    LEFT JOIN glyphs g ON g.position = t.position AND t.total = (SELECT count(*) FROM glyphs)\n    LEFT JOIN readings r ON r.revision = ?1 AND r.character = g.character\n    LEFT JOIN syllables citation ON citation.pinyin = lower(r.pinyin)\n  )\n  SELECT s.position, s.character, m.kind, m.asset_key, m.voice, m.path, 0 AS ordinal\n  FROM sounds s JOIN media m ON m.kind = 'audio' AND m.asset_key = s.recorded AND m.voice <> 'h'\n  UNION ALL\n  SELECT s.position, s.character, m.kind, m.asset_key, m.voice, m.path, 0\n  FROM sounds s JOIN media m ON m.kind = 'audio' AND m.asset_key = s.requested AND m.voice = 'h'\n  UNION ALL\n  SELECT g.position, g.character, m.kind, m.asset_key, m.voice, m.path, 0\n  FROM glyphs g CROSS JOIN media m WHERE m.kind = 'strokes' AND m.asset_key = g.character\n  UNION ALL\n  SELECT g.position, g.character, m.kind, m.asset_key, m.voice, m.path, i.position\n  FROM glyphs g CROSS JOIN origin_images i ON i.revision = ?1 AND i.character = g.character\n  JOIN media m ON m.kind = 'form' AND m.asset_key = i.image\n)\nWHERE EXISTS (SELECT 1 FROM dictionary_releases WHERE revision = ?1)\nORDER BY position,kind,ordinal,voice\nLIMIT 1000",
+      "bindings": [
+        {
+          "source": "input",
+          "key": "revision",
+          "type": "string",
+          "maxLength": 64
+        },
+        {
+          "source": "input",
+          "key": "id",
+          "type": "string",
+          "maxLength": 200
         }
       ]
     }

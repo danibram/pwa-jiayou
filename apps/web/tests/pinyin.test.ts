@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import clips from '../src/data/syllable-clips.json';
 import cmnClips from '../src/data/syllable-clips-cmn.json';
 import {
@@ -14,13 +13,8 @@ import {
   toneOf,
 } from '@jiayou/chinese';
 
-const readings = () => {
-  const bundled = JSON.parse(readFileSync('src/data/hsk1.json', 'utf8')) as { character: string; pinyin: string }[];
-  const packs = [2, 3].flatMap(
-    (level) => JSON.parse(readFileSync(`public/packs/hsk${level}.json`, 'utf8')) as { character: string; pinyin: string }[],
-  );
-  return [...bundled, ...packs];
-};
+import { cardsFor } from './fixtures/seed';
+const readings = () => [1, 2, 3].flatMap(cardsFor);
 
 describe('pinyin tones', () => {
   it('reads the tone from the diacritic', () => {

@@ -1,10 +1,11 @@
+import { readSeed, readSeedVersion } from '../seed-catalog.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { validateSnapshot } from '@jiayou/content';
-import { planDraft, snapshotRevision } from '../content-publish.mjs';
+import { planDraft } from '../content-publish.mjs';
 import { audit } from './audit.mjs';
 import { pendingFlags, review } from './review.mjs';
 
@@ -45,8 +46,8 @@ async function run() {
   ) {
     throw Error('Uso: npm run lexico -- auditar | comprobar lote.json | borrador lote.json');
   }
-  const snapshot = await json(join(root, 'content/snapshot.json'));
-  const baseRevision = snapshotRevision(snapshot);
+  const snapshot = readSeed();
+  const baseRevision = readSeedVersion().revision;
   validateSnapshot(structuredClone(snapshot));
   await mkdir(dir, { recursive: true });
   const { url } = (await json(join(root, 'scripts/textbooks/advanced.json')))['cedict.gz'];
@@ -73,7 +74,9 @@ async function run() {
   }
   if (mode !== 'auditar') {
     const batch = await json(file);
-    const { draft, components, changes } = review(snapshot, report, batch, mode === 'comprobar');
+    const { draft, components, changes } = review(
+      { snapshot, revision: baseRevision }, report, batch, mode === 'comprobar'
+    );
     const { files } = await planDraft(draft);
     console.log(
       `${changes.length} cambios, ${components.length} desgloses. El editor modificaría ${files.length} archivos.`

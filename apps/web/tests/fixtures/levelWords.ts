@@ -2,13 +2,9 @@
 // catalog import it from here, which installs every level from the source lists first.
 import { catalogWords, installLevelWords, levelWords, vocabularyLevels, type CatalogEntry } from '../../src/data/vocabulary';
 import type { HskLevel } from '../../src/types';
-import hsk2 from '../../src/data/vocabulary/hsk2.json';
-import hsk3 from '../../src/data/vocabulary/hsk3.json';
-import hsk4 from '../../src/data/vocabulary/hsk4.json';
-import hsk5 from '../../src/data/vocabulary/hsk5.json';
-import hsk6 from '../../src/data/vocabulary/hsk6.json';
+import { wordsFor } from './seed';
 
-export const levelSources: Record<Exclude<HskLevel, 1>, unknown> = { 2: hsk2, 3: hsk3, 4: hsk4, 5: hsk5, 6: hsk6 };
+export const levelSources = { 2: wordsFor(2), 3: wordsFor(3), 4: wordsFor(4), 5: wordsFor(5), 6: wordsFor(6) };
 
 /** Put every HSK level on the device, as if the learner had downloaded them all. */
 export const installAllLevelWords = () => {

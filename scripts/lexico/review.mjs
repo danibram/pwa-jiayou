@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { isWordPos, validateDraft } from '@jiayou/content';
-import { snapshotRevision } from '../content-publish.mjs';
 
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
 const only = (row, keys) => row && Object.keys(row).every((key) => keys.includes(key));
@@ -47,8 +46,7 @@ export function pendingFlags(snapshot, flags, log) {
   });
 }
 
-export function review(base, report, batch, preview = false) {
-  const baseRevision = snapshotRevision(base);
+export function review({ snapshot: base, revision: baseRevision }, report, batch, preview = false) {
   if (batch.baseRevision !== baseRevision)
     throw Error('Ha cambiado el catálogo. Vuelve a contrastar el lote.');
   if (!Array.isArray(batch.changes) || !batch.changes.length) throw Error('Lote vacío.');

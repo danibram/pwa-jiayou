@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSeed } from '../../../scripts/seed-catalog.mjs';
 import { describe, expect, it } from 'vitest';
 import { phraseParts, phrasePath, type PhraseWord } from '../src/phrases.ts';
 
@@ -78,7 +78,7 @@ describe('phrasePath', () => {
 });
 
 describe('the published catalog', () => {
-  const words = JSON.parse(readFileSync(new URL('../../../content/snapshot.json', import.meta.url), 'utf8')).vocabulary as PhraseWord[];
+  const words = readSeed().vocabulary;
   it.each([1, 2, 3, 4, 5, 6] as const)('HSK %i covers every word with a sentence at its level', (level) => {
     const taught = new Set(phrasePath([level], words).flatMap((phrase) => phrase.introduces));
     expect(words.filter(w => w.level === level && !taught.has(w.id)).map(w => w.simplified)).toEqual([]);

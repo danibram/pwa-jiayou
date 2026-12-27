@@ -212,11 +212,12 @@ def safe(value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--offline', action='store_true')
-    parser.add_argument('--snapshot', type=Path, default=ROOT / 'content/snapshot.json')
+    parser.add_argument('--snapshot', type=Path)
     parser.add_argument('--output', type=Path, default=WORK / 'avanzado.csv')
     args = parser.parse_args()
     fetch(args.offline)
-    data = json.loads(args.snapshot.read_text())
+    data = json.loads(args.snapshot.read_text() if args.snapshot else
+                      subprocess.check_output(['node', ROOT / 'scripts/seed-catalog.mjs']))
     cards = [w for level in (4, 5, 6) for w in data['vocabulary'] if w.get('level') == level]
     rows = [(w, e) for w in cards for e in w['examples']]
     entries = cedict()

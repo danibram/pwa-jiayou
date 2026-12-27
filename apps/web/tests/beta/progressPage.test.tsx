@@ -5,7 +5,7 @@ import type { LearningEvent } from '@jiayou/learning/types';
 import { characterItemId, wordItemId } from '@jiayou/learning/items';
 import App from '../../src/App';
 import { levelWords, removeLevelWords } from '../../src/data/vocabulary';
-import hsk3 from '../../src/data/vocabulary/hsk3.json';
+import { wordsFor } from '../fixtures/seed';
 import { characterStore } from '../../src/stores/characterStore';
 import { vocabularyStore } from '../../src/stores/vocabularyStore';
 import { FAVORITES, personalLists } from '../../src/stores/personalLists';
@@ -98,7 +98,7 @@ it('keeps past recall when a level changes and counts a favourite only once', as
 it('counts words recalled in a list from a level that is not on the device, and loads the level for the map', async () => {
   history.replaceState(null, '', '/');
   localStorage.setItem('hsk-installed-levels', '[1]');
-  const words = [hsk3[0]!];
+  const words = [wordsFor(3)[0]!];
   const store = testLearningStore();
   await store.init();
   const itemId = wordItemId(words[0]!.id);

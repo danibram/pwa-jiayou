@@ -131,3 +131,22 @@ test('offline pages return only requested audio within the Konae byte and row li
   assert.deepEqual(page.map(row => row.path).sort(), paths.slice(0, page.length).sort());
   db.close();
 });
+
+test('private drafts survive interrupted uploads and never appear to other editors or learners', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(source('schema.sql'));
+  db.exec("INSERT INTO dictionary_editors VALUES ('a'), ('b')");
+  const statement = name => db.prepare(actions['dictionary.'+name].statement);
+  const write = statement('draftsave');
+  const read = statement('draftread');
+  assert.equal(write.run('student','base','one','{}','none').changes, 0);
+  assert.equal(write.run('a','base','one','{}','none').changes, 1);
+  assert.equal(write.run('a','base','two','{}','none').changes, 0);
+  assert.equal(read.get('a','base').revision,'one');
+  assert.equal(read.get('b','base'),undefined);
+  assert.equal(read.get('a','updated'),undefined);
+  assert.equal(write.run('a','base','two','{}','one').changes,1);
+  db.exec("DELETE FROM dictionary_editors WHERE user_id = 'a'");
+  assert.equal(read.get('a','base'),undefined);
+  db.close();
+});

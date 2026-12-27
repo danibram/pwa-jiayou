@@ -4,7 +4,7 @@ Purpose: a phone-first PWA where a Spanish-speaking learner picks one or several
 
 Jobs the app must do well:
 
-1. Choose study lists, mark individual words as favourites or practise one topic on its own. Editors curate HSK 1 to 6 and Extra in the content editor (`apps/editor/`) and publish them with the app. Learners pick existing words from that catalogue. Each word has one progress record across all lists. Ticking a list downloads the strokes its words use, including characters from other levels and, for Extra words outside HSK, from the CDN.
+1. Choose study lists, mark individual words as favourites or practise one topic on its own. Editors curate HSK 1 to 6 and Extra in the content editor (`apps/editor/`) and publish them in SQLite independently of app releases. Learners pick existing words from that catalogue. Each word has one progress record across all lists. Ticking a list downloads the strokes its words use, including characters from other levels and, for Extra words outside HSK, from the CDN.
 2. Learn new words (meaning, pinyin, audio, examples).
 3. From a word, open each character: meaning, radical, other words with it.
 4. Watch and write a word's characters stroke by stroke.

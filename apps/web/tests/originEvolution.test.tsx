@@ -4,15 +4,13 @@ import { expect, it } from 'vitest';
 import CharacterParts from '../src/components/CharacterParts';
 import { originFor } from '../src/components/origin/forms';
 import OriginEvolution from '../src/components/origin/OriginEvolution';
-import history from '../src/data/characterHistory.json';
-import notes from '../src/data/characterOrigins.json';
+import { hskCharacters } from '../src/data/seed';
 
 it('renders every reviewed comparison with its sources and ends on the catalog character', () => {
-  const chars = Object.keys(history);
+  const chars = hskCharacters.filter(row => row.origin?.evolution).map(row => row.character);
   expect(chars).toHaveLength(290);
   for (const char of chars) {
     const origin = originFor(char)!;
-    expect(notes).toHaveProperty(char);
     const { container, unmount } = render(() => <OriginEvolution origin={origin} />);
     const stages = container.querySelectorAll('[role=img]');
     expect(stages.length).toBeGreaterThanOrEqual(2);
@@ -35,7 +33,7 @@ it('renders every reviewed comparison with its sources and ends on the catalog c
 it('distinguishes a dictionary extract, a seal variant and a merged spelling', () => {
   const { unmount } = render(() => <OriginEvolution origin={originFor('串')!} />);
   expect(screen.getByRole('link', { name: /Liushutong/ })).toHaveAttribute('href', expect.stringContaining('串-bigseal.svg'));
-  expect(notes.串.text).toContain('患');
+  expect(hskCharacters.find(row => row.character === '串')?.origin?.text).toContain('患');
   unmount();
   expect(originFor('胃')?.credits?.['胃-seal']).toMatch(/u3DBDA\.svg$/);
   const { container } = render(() => <OriginEvolution origin={originFor('丑')!} />);
@@ -59,7 +57,7 @@ it('links each reproduction to its own record when the source differs from the c
   const shared = originFor('主')!;
   expect(shared.images).toEqual(['示-oracle', '主-seal']);
   expect(shared.images[0]).toBe(originFor('示')!.images[0]);
-  expect(notes.主.text).toContain('示');
+  expect(hskCharacters.find(row => row.character === '主')?.origin?.text).toContain('示');
 });
 
 it.each([

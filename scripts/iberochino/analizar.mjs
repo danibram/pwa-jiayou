@@ -1,3 +1,4 @@
+import { readSeed } from '../seed-catalog.mjs';
 import assert from 'node:assert/strict';
 import { existsSync,readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ const save=(name,data)=>writeFileSync(join(work,name),data);
 const {lessons,phonetics}=read(join(work,'completo.json'));
 const baseline=join(work,'../referencia.json');
 const old=existsSync(baseline)?read(baseline):lessons;
-const cards=read('content/snapshot.json').vocabulary;
+const cards=readSeed().vocabulary;
 const key=s=>s.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
 const split=s=>s.replace(/\s*\(打电话的时候\)$/,'').split(/(?<=[。？！?!.])\s*-?\s*(?=[一-鿿])/u);
 const known=new Set(old.flatMap(x=>x.rows.map(r=>key(r.zh))));

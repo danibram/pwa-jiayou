@@ -1,20 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { hskCharacters as characters } from '../src/data/seed';
+import { rawWords } from './fixtures/seed';
 
-const root = join(__dirname, '..');
-const read = <T>(path: string): T[] =>
-  existsSync(join(root, path)) ? JSON.parse(readFileSync(join(root, path), 'utf8')) : [];
-const levels = [1, 2, 3, 4, 5, 6];
-
-interface Word { simplified: string; traditional: string }
-interface Row { character: string; traditional: string | null }
-
-const words = levels.flatMap((level) => read<Word>(`src/data/vocabulary/hsk${level}.json`));
-const characters = [
-  ...levels.flatMap((level) => read<Row>(`src/data/hsk${level}.json`)),
-  ...levels.slice(1).flatMap((level) => read<Row>(`public/packs/hsk${level}.json`)),
-];
+const words = rawWords.filter(row => row.level);
 
 /** CJK Extension A and anything outside the BMP: rare forms no learner should see. */
 const rare = (text: string) => [...text].filter((char) => {

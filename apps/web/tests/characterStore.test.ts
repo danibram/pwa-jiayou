@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { characterStore, formatHskLevels, parseCharacterList, selectionFromSaved } from '../src/stores/characterStore';
 
-const pack = (level: number) => JSON.parse(readFileSync(`public/packs/hsk${level}.json`, 'utf8'));
+import { cardsFor as pack } from './fixtures/seed';
 
 describe('Character Store', () => {
   beforeEach(() => {
@@ -156,12 +155,10 @@ describe('Glosses', () => {
 
   it('keeps the same gloss rule in the downloadable lists', () => {
     for (const level of [2, 3, 4]) {
-      const rows = level === 4
-        ? (JSON.parse(readFileSync('src/data/hsk4.json', 'utf8')) as { character: string; gloss: string; example: { word: string } }[])
-        : pack(level);
+      const rows = pack(level);
       for (const row of rows.slice(0, 20)) {
-        expect(row.gloss.length, row.character).toBeLessThanOrEqual(30);
-        expect(row.example.word, row.character).toContain(row.character);
+        expect(row.gloss!.length, row.character).toBeLessThanOrEqual(30);
+        expect(row.example!.word, row.character).toContain(row.character);
       }
     }
   });

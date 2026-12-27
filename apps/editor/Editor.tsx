@@ -82,7 +82,7 @@ const ContentEditor: Component<{ onBack?: () => void }> = (props) => {
                   <span class="rail-count" aria-hidden="true" classList={{ 'rail-changes': item.id === 'review' && counts().review > 0 }}>{counts()[item.id].toLocaleString('es')}</span>
                 </button>
               )}</For>
-              <p class="rail-help">{editor.hosted ? 'El borrador se guarda en este navegador. Publicar actualiza el diccionario de Jiāyóu.' : 'El borrador se guarda en este navegador. Promover escribe los archivos del repositorio.'}</p>
+              <p class="rail-help">{editor.hosted ? 'Konae guarda tu borrador en tu cuenta de editor. Publicar actualiza el diccionario.' : 'Guarda el borrador en este navegador o expórtalo para abrirlo en Konae.'}</p>
             </nav>
             <main class="main">
               <Switch>

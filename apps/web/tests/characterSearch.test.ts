@@ -5,7 +5,7 @@ import {
   pinyinSyllableHighlights,
   searchCharacters,
 } from '../src/utils/characterSearch';
-import common from '../src/data/commonCharacters.json';
+import { commonCharacters as common } from '../src/data/seed';
 import { vocabulary } from './fixtures/levelWords';
 import type { HSKCharacter } from '../src/types';
 
@@ -35,12 +35,12 @@ describe('characterSearch', () => {
     for (const row of common) {
       expect(characterRecord(row.character, [])).toMatchObject({ character: row.character, pinyin: row.pinyin });
       expect(characterRecord(row.character, [])?.hsk_level).toBeUndefined();
-      const hanzi = row.example.word.match(/\p{Script=Han}/gu)!;
+      const hanzi = row.example!.word.match(/\p{Script=Han}/gu)!;
       expect(hanzi.every((c) => all.has(c))).toBe(true);
-      const syllables = row.example.pinyin.toLowerCase().split(/[, ]+/);
-      expect(syllables, row.example.word).toHaveLength(hanzi.length);
+      const syllables = row.example!.pinyin.toLowerCase().split(/[, ]+/);
+      expect(syllables, row.example!.word).toHaveLength(hanzi.length);
       expect(syllables[hanzi.indexOf(row.character)]).toBe(row.pinyin.toLowerCase());
-      expect(row.example.es.trim()).toBeTruthy();
+      expect(row.example!.es.trim()).toBeTruthy();
       expect(row.stroke_count).toBeGreaterThan(0);
     }
   });

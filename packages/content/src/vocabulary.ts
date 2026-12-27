@@ -4,6 +4,7 @@ import { isWordRelationKind, type WordRelation } from './relations.ts';
 import { parseSenses, type WordSense } from './senses.ts';
 
 export interface VocabularyExample {
+  sentenceId?: string;
   chinese: string;
   spanish: string;
   /** The sentence's reading, words separated by spaces. Older sentences have none. */
@@ -33,6 +34,7 @@ export const wordExamples = (word: Pick<VocabularyEntry, 'examples' | 'example'>
 };
 
 export interface VocabularyEntry {
+  starterRank?: number;
   id: string;
   simplified: string;
   traditional: string;
@@ -135,6 +137,7 @@ export const parseVocabularyEntry = (raw: unknown, allowExtra = false): CatalogE
     characters: row.characters as string[],
     topicIds: row.topicIds as string[],
     sourceId: row.sourceId,
+    ...(typeof row.starterRank === 'number' ? { starterRank: row.starterRank } : {}),
     ...(relations ? { relations } : {}),
     ...(row.example !== undefined ? { example: row.example as VocabularyExample | null } : {}),
     ...(row.examples !== undefined ? { examples: row.examples as VocabularyExample[] } : {}),

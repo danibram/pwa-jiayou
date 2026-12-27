@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Trazos from '../src/pages/Trazos';
 import { renderWithStore } from './fixtures/learningStore';
 
-vi.mock('../src/data/vocabulary/extra.json', async () => ({ default: (await import('./fixtures/extraWords')).extraWords }));
+vi.mock('../src/data/seed', async original => ({
+  ...await original<typeof import('../src/data/seed')>(),
+  extraWords: (await import('./fixtures/extraWords')).extraWords,
+}));
 vi.mock('../src/components/StrokeCanvas', () => ({ default: (props: { char: string }) => <div data-testid="canvas">{props.char}</div> }));
 
 afterEach(() => {

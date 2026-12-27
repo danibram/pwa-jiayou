@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { characterItemId, characterOf } from '@jiayou/learning/items';
 import { DEFAULT_SESSION_SETTINGS } from '@jiayou/learning/sessions';
 import { groupCharacters, groupFilter, groupWords, publicLists, sublistsOf, visibleParent } from '../src/data/explorer';
-import characterLevels from '../src/data/characterLevels.json';
+import { characterLevels } from '../src/data/seed';
 import { currentTopics, setTopics, topicById, topics } from '../src/data/topics';
 import { allWords } from '../src/data/vocabulary';
 import Trazos from '../src/pages/Trazos';

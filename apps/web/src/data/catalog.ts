@@ -1,14 +1,15 @@
 import { createSignal } from 'solid-js';
 import type { HskLevel } from '../types';
 import { isHskLevel } from '../utils/parse';
-import rawLevels from './characterLevels.json';
+import { characterLevels, commonCharacters } from './seed';
 
 function buildCatalog(levels: Record<string, number>, common: string[]) {
   const other = new Set(common.filter(char => !levels[char]));
   return { levels, other, count: Object.keys(levels).length + other.size };
 }
 
-const [catalog, setCatalog] = createSignal(buildCatalog(rawLevels, [...__COMMON_CHARACTERS__]));
+export const publishedOnly = !!import.meta.env.VITE_KONAE_MEDIA_ROOT && import.meta.env.VITE_PRIVATE_BETA !== '1';
+const [catalog, setCatalog] = createSignal(publishedOnly ? buildCatalog({}, []) : buildCatalog(characterLevels, commonCharacters.map(row => row.character)));
 
 export const otherCharacters = (): ReadonlySet<string> => catalog().other;
 export const inCharacterCatalog = (char: string) => !!characterLevel(char) || otherCharacters().has(char);
@@ -34,15 +35,10 @@ const counts = listedCounts();
 
 export const BUNDLED_LEVEL: HskLevel = 1;
 
-const installablePack = (level: HskLevel) => {
-  if (level === BUNDLED_LEVEL) return true;
-  return level >= 2 && level <= 6 && (counts.get(level) ?? 0) > 0;
-};
-
 export const catalogLevels: CatalogLevel[] = ([1, 2, 3, 4, 5, 6] as const).map((level) => {
-  const listed = counts.get(level) ?? 0;
-  if (listed > 0) return { level, count: listed, available: installablePack(level) };
-  return { level, count: 0, available: false };
+  const count = counts.get(level) ?? 0;
+  // Keep the learner's saved levels while the published catalog opens.
+  return { level, count, available: publishedOnly || count > 0 };
 });
 
 export const catalogLevel = (level: HskLevel): CatalogLevel => {

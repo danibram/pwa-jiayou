@@ -1,7 +1,9 @@
+import { PublishedMedia } from './PublishedMedia';
 import { Component, Show, createMemo, createSignal } from 'solid-js';
 import { leadSense } from '@jiayou/content';
 import { useEditor } from '../lib/store';
 import { EntryList, OUTSIDE_HSK } from './EntryList';
+import { CharacterBreakdown, CharacterHistory, CharacterReadings, CharacterSentence } from './CharacterFields';
 import { Field, Hanzi, LevelTag, Pinyin } from './text';
 
 const fold = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -21,7 +23,7 @@ const CharactersSection: Component = () => {
   const wordsWith = createMemo(() => {
     const char = editor.character();
     if (!char) return [];
-    return (editor.snapshot().vocabulary ?? []).filter((w) => w.characters.includes(char.character)).slice(0, 12);
+    return (editor.snapshot().vocabulary ?? []).filter((w) => w.characters.includes(char.character));
   });
 
   return (
@@ -50,7 +52,7 @@ const CharactersSection: Component = () => {
         )}
       />
       <section class="detail" aria-label="Ficha del carácter">
-        <Show when={editor.character()} fallback={<div class="placeholder"><Hanzi text="字" size="xl" /><p>Elige un carácter para corregir su significado breve, su definición o su ejemplo.</p></div>}>
+        <Show when={editor.character()} fallback={<div class="placeholder"><Hanzi text="字" size="xl" /><p>Elige un carácter para editar su ficha.</p></div>}>
           {(c) => (
             <>
               <header class="detail-head">
@@ -59,6 +61,7 @@ const CharactersSection: Component = () => {
                   <h2><Hanzi text={c().character} size="lg" /> <Pinyin text={c().pinyin} class="detail-pinyin" /><Show when={c().traditional !== c().character}><span class="muted"> · trad. <Hanzi text={c().traditional} size="sm" /></span></Show></h2>
                 </div>
               </header>
+              <CharacterReadings row={c()} />
               <Field label="Significado breve" value={c().gloss ?? ''} placeholder="Significado principal" onInput={(value) => editor.updateCharacter('gloss', value)} hint="Lo que ve el alumno en la ficha. Si queda vacío, la app usa la primera acepción de la definición." />
               <Field label="Definición" value={c().definition} multiline onInput={(value) => editor.updateCharacter('definition', value)} />
               <fieldset class="example-field">
@@ -70,10 +73,24 @@ const CharactersSection: Component = () => {
                 </div>
                 <p class="hint">Los tres campos van juntos. Un ejemplo a medias no se publica.</p>
               </fieldset>
+              <PublishedMedia id={c().character} />
+              <CharacterSentence row={c()} />
+              <CharacterBreakdown row={c()} />
+              <CharacterHistory row={c()} />
               <Show when={wordsWith().length}>
                 <section class="related">
                   <h3>Palabras con {c().character}</h3>
-                  <ul>{wordsWith().map((w) => <li><Hanzi text={w.simplified} size="sm" /> <Pinyin text={w.pinyin} /> <span class="muted">{leadSense(w.senses)}</span></li>)}</ul>
+                  <ul>{wordsWith().map((w) => (
+                    <li>
+                      <button type="button" class="relation-hit" aria-label={`Abrir palabra ${w.simplified} · ${w.pinyin}`} onClick={() => editor.openEntry('words', w.id)}>
+                        <Hanzi text={w.simplified} size="sm" />
+                        <span class="row-text">
+                          <Pinyin text={w.pinyin} />
+                          <span class="row-sub">{leadSense(w.senses)}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}</ul>
                 </section>
               </Show>
             </>

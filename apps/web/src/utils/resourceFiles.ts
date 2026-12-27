@@ -143,7 +143,7 @@ export async function prepareResources(index: ResourceIndex, required: string[],
     }
   }
   await Promise.all(Object.entries(index.data).map(async ([name, hash]) => {
-    data[name] = await resource(hash, localOnly, persist);
+    if (name === 'vocabulary/examples' || name === 'vocabulary/starter') data[name] = await resource(hash, localOnly, persist);
   }));
   for (const group of index.groups.filter(g => g.keys[0].startsWith('forms/'))) {
     Object.assign(drawings, await loadGroup(group, persist, localOnly));

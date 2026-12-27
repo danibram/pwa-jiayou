@@ -1,3 +1,4 @@
+import { readSeed } from './seed-catalog.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -16,7 +17,7 @@ test('adds non-HSK entries once and preserves the published dictionary byte for 
     rmSync(folder, { recursive: true, force: true });
   });
   db.exec(readFileSync(new URL('../konae/app/schema.sql', import.meta.url), 'utf8'));
-  const snapshot = JSON.parse(readFileSync(new URL('../content/snapshot.json', import.meta.url), 'utf8'));
+  const snapshot = readSeed();
   snapshot.characters = snapshot.characters.filter(char => char.hsk_level);
   snapshot.characters[0].definition = 'Corrección previa del editor';
   const { manifest, parts } = dictionaryParts(snapshot);

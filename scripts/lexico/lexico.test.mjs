@@ -1,7 +1,6 @@
 import { extendedReview, independentReview, reviewOrigins, strokeMap } from './desglose.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { snapshotRevision } from '../content-publish.mjs';
 import { audit } from './audit.mjs';
 import { evidenceKey, pendingFlags, review } from './review.mjs';
 
@@ -77,7 +76,8 @@ const shapes = [
 const hanzi = shapes.map((r) => JSON.stringify(r)).join('\n');
 const report = audit(base, dictionary, hanzi);
 const find = (name) => report.words.find((w) => w.simplified === name);
-const batch = (...changes) => ({ baseRevision: snapshotRevision(base), changes });
+const release = { snapshot: base, revision: 'seed-v25' };
+const batch = (...changes) => ({ baseRevision: release.revision, changes });
 const link = {
   id: 'w书',
   field: 'relations',
@@ -112,29 +112,30 @@ test('La familia exige dos componentes explícitos y admite sonidos modernos dis
   assert.equal(audit(base, dictionary, mismatch).breakdowns[1].phonetic, undefined);
 });
 test('Conserva las frases y los identificadores sin modificar el original', () => {
-  const { draft } = review(base, report, batch(link));
+  const { draft } = review(release, report, batch(link));
   const expected = structuredClone(base);
   expected.vocabulary[0].relations = link.after;
   assert.deepEqual(draft.snapshot, expected);
+  assert.equal(draft.baseRevision, release.revision);
   assert.equal(base.vocabulary[0].relations, undefined);
 });
 test('Ignora rechazos, permite simular pendientes y exige revisor para exportar', () => {
   const pending = batch({ ...link, status: 'pendiente', reviewer: null });
-  assert.equal(review(base, report, pending, true).changes.length, 1);
-  assert.throws(() => review(base, report, pending), /No hay cambios/);
+  assert.equal(review(release, report, pending, true).changes.length, 1);
+  assert.throws(() => review(release, report, pending), /No hay cambios/);
   assert.throws(
-    () => review(base, report, batch({ ...link, status: 'rechazado' }), true),
+    () => review(release, report, batch({ ...link, status: 'rechazado' }), true),
     /No hay cambios/
   );
-  assert.throws(() => review(base, report, batch({ ...link, reviewer: '' })), /revisor/);
+  assert.throws(() => review(release, report, batch({ ...link, reviewer: '' })), /revisor/);
 });
 test('Bloquea revisiones obsoletas, cambios arbitrarios y duplicados', () => {
-  assert.throws(() => review(base, report, { ...batch(link), baseRevision: 'otra' }), /catálogo/);
-  assert.throws(() => review(base, report, batch({ ...link, before: [] })), /previo/);
+  assert.throws(() => review(release, report, { ...batch(link), baseRevision: 'otra' }), /catálogo/);
+  assert.throws(() => review(release, report, batch({ ...link, before: [] })), /previo/);
   for (const field of ['examples', 'example', 'pinyin', 'id', 'characters']) {
-    assert.throws(() => review(base, report, batch({ ...link, field })), /editable/);
+    assert.throws(() => review(release, report, batch({ ...link, field })), /editable/);
   }
-  assert.throws(() => review(base, report, batch(link, link)), /repetido/);
+  assert.throws(() => review(release, report, batch(link, link)), /repetido/);
 });
 test('Comprueba dependencias incluso si el cambio de acepción aparece después', () => {
   const shop = { ...link, id: 'w商店', after: [{ kind: 'classifier', id: 'w家' }] };
@@ -146,13 +147,13 @@ test('Comprueba dependencias incluso si el cambio de acepción aparece después'
     before,
     after: [...before, { pos: 'clasificador', text: 'para tiendas' }],
   };
-  assert.throws(() => review(base, report, batch(shop)), /acepciones/);
+  assert.throws(() => review(release, report, batch(shop)), /acepciones/);
   assert.throws(
-    () => review(base, report, batch(shop, { ...sense, status: 'pendiente' })),
+    () => review(release, report, batch(shop, { ...sense, status: 'pendiente' })),
     /acepciones/
   );
-  assert.equal(review(base, report, batch(shop, sense)).changes.length, 2);
-  assert.throws(() => review(base, report, batch({ ...link, id: 'w猫' })), /sin respaldo/);
+  assert.equal(review(release, report, batch(shop, sense)).changes.length, 2);
+  assert.throws(() => review(release, report, batch({ ...link, id: 'w猫' })), /sin respaldo/);
 });
 test('Guarda los componentes aparte y rechaza intercambios de función', () => {
   const change = {
@@ -161,13 +162,13 @@ test('Guarda los componentes aparte y rechaza intercambios de función', () => {
     field: 'components',
     after: { semantic: '讠', phonetic: '青', meaning: 'habla' },
   };
-  const result = review(base, report, batch(change));
+  const result = review(release, report, batch(change));
   assert.deepEqual(result.draft.snapshot, base);
   assert.equal(result.components[0].semantic, '讠');
   assert.throws(
     () =>
       review(
-        base,
+        release,
         report,
         batch({ ...change, after: { semantic: '青', phonetic: '讠', meaning: 'habla' } })
       ),

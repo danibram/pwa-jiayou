@@ -1,6 +1,6 @@
 # Revisar el vocabulario con Chino Simplificado
 
-Desde la raíz, con Node 24 o posterior, abre Ardia y ejecuta `npm run chinosimplificado`. La primera descarga necesita la CLI `ardia` y acceso a las listas HSK en el navegador. El script compara todas las fichas activas, incluidas las que no tienen nivel HSK, en `content/snapshot.json`. Escribe en `.cache/chinosimplificado/` y deja el catálogo intacto.
+Desde la raíz, con Node 24 o posterior, abre Ardia y ejecuta `npm run chinosimplificado`. La primera descarga necesita la CLI `ardia` y acceso a las listas HSK en el navegador. El script compara las fichas activas de `content/seed.sqlite`, incluidas las que no tienen nivel HSK. Escribe en `.cache/chinosimplificado/` y deja el catálogo intacto.
 
 ```sh
 npm run chinosimplificado
@@ -46,7 +46,7 @@ El [registro de decisiones](../../docs/data/revision-significados-v20.tsv) tiene
 | `Duda` con texto | Las consultas de 骑 y 棒 se resolvieron en la [versión 21](../lexico/README.md). |
 | `Contraste` igual a `otra lectura`, `varias entradas` o `sin entrada` | Prioriza las 260 fichas que requieren más contexto para cotejarlas con Chino Simplificado. |
 
-El verificador reconstruye la versión 20 con sus acepciones históricas y compara la versión 21 con `content/snapshot.json` y las siete listas de la app. Falla si falta o se repite un ID, si la decisión contradice el cambio o si varían la grafía, la lectura, el nivel, las acepciones, las notas o los ejemplos. Comprueba también las huellas de las acepciones de la versión 19 y de las 33 propuestas. Si cambia el catálogo, identifica las fichas afectadas y revísalas antes de actualizar el registro. Conserva el registro de la versión 20 como histórico al preparar el de otra versión.
+El verificador reconstruye la versión 20 con sus acepciones históricas y contrasta las decisiones de la versión 21 con el vocabulario de `content/seed.sqlite` tras deshacer las revisiones posteriores. Falla si falta o se repite un ID, si la decisión contradice el cambio o si varían la grafía, la lectura, el nivel, las acepciones, las notas o los ejemplos. Comprueba también las huellas de las acepciones de la versión 19 y de las 33 propuestas. Si cambia el catálogo, identifica las fichas afectadas y revísalas antes de actualizar el registro. Conserva el registro de la versión 20 como histórico al preparar el de otra versión.
 
 Codex revisó las glosas. El script generó los resúmenes de `Motivo` a partir de las diferencias, las notas y los ejemplos. `Contraste` describe la comparación anterior a los cambios. `CC-CEDICT` indica las líneas que comparten grafía y lectura en la copia local, incluso si corresponden a otra acepción. La cobertura por ID no acredita una segunda revisión humana ni una comprobación individual de todas las notas y frases.
 

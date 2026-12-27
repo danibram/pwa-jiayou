@@ -1,16 +1,10 @@
-import { referenceData } from '../utils/resourceFiles';
+import { characterDetails } from './characterDetails';
 import { pinyinParts } from '@jiayou/chinese';
 import { readsWord, wordExamples, type CatalogEntry, type HskLevel, type Phrase, type VocabularyEntry, type VocabularyExample } from '@jiayou/content';
 import type { KnownCharacter } from '../utils/characterSearch';
 import { exampleForWord, phrasesOf } from './phrases';
-import characterSentences from './characterSentences.json';
 
-export type CharacterExample = { level: HskLevel; phrase: Phrase; wordId?: string };
-
-let source = characterSentences;
-const build = (rows: typeof characterSentences) => new Map(rows.flatMap(row => [...row.targets].map(char => [char, row] as const)));
-
-let byCharacter = build(source);
+export type CharacterExample = { level?: HskLevel; phrase: Phrase; wordId?: string };
 
 export function higherExample(word: VocabularyEntry, selected: readonly VocabularyEntry[], omit?: string) {
   if (!word.level || word.examples?.length === 0) return;
@@ -26,13 +20,13 @@ export function higherExample(word: VocabularyEntry, selected: readonly Vocabula
   return best;
 }
 
-function standalone(character: string, level: HskLevel): CharacterExample | undefined {
-  const current = referenceData('characterSentences', characterSentences);
-  if (current !== source) byCharacter = build(source = current);
-  const row = byCharacter.get(character);
+function standalone(char: KnownCharacter): CharacterExample | undefined {
+  const { rows, records } = characterDetails();
+  const sentence = records.get(char.character)?.sentence;
+  const row = rows ? sentence : char.sentence ?? sentence;
   if (!row) return;
   const parts = [...row.chinese].map(text => /\p{Script=Han}/u.test(text) ? { text, context: true as const } : { text });
-  return { level, phrase: { ...row, parts, introduces: [] } };
+  return { level: char.hsk_level, phrase: { ...row, parts, introduces: [] } };
 }
 
 export function characterExamples(
@@ -53,18 +47,18 @@ export function characterExamples(
   };
   if (current?.characters.includes(char.character)) add(current);
   const level = char.hsk_level;
-  if (level && levels.includes(level)) {
-    const own = matches.find(word => word.level === level);
-    if (own && result[0]?.level !== level) add(own, !result.length);
-    else if (!own) {
-      const extra = standalone(char.character, level);
-      if (extra && extra.phrase.chinese !== result[0]?.phrase.chinese) result.push(extra);
+  if (!level || levels.includes(level)) {
+    const extra = standalone(char);
+    if (extra && extra.phrase.chinese !== result[0]?.phrase.chinese) result.push(extra);
+    else if (level && result[0]?.level !== level) {
+      const own = matches.find(word => word.level === level);
+      if (own) add(own, !result.length);
     }
   }
   if (!result.length && matches.length) add(matches[0], true);
   if (result.length !== 1) return result;
   const first = result[0];
-  const higher = matches.find(word => word.level > first.level);
+  const higher = matches.find(word => word.level > (first.level ?? 0));
   if (higher) add(higher);
   const source = current?.id === first.wordId ? current : matches.find(word => word.id === first.wordId);
   if (source && result.length === 1) {

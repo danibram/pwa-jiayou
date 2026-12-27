@@ -12,14 +12,12 @@ import ToneNeighbors from './ToneNeighbors';
 import { StatusTag, type StudyStatus } from './TopicProgress';
 import { allWords, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { levelRank } from '../utils/wordOrder';
-import { characterLevelLabel, charactersWithRadical, indexRowFor, type KnownCharacter } from '../utils/characterSearch';
+import { characterLevelLabel, charactersWithRadical, indexRowFor, legacyCharacterDetails, type KnownCharacter } from '../utils/characterSearch';
 import { displayGloss, glossHead } from '@jiayou/chinese';
 import { mainMeaning, otherMeanings } from '@jiayou/chinese';
 import { leadSense } from '@jiayou/content';
 import { canSpeak } from '../utils/speech';
-import { hasStrokeData, loadInstalledPacks } from '../utils/levelPacks';
-import { usingHostedDictionary } from '../utils/hostedDictionary';
-import { characterLevel } from '../data/catalog';
+import { hasStrokeData } from '../utils/levelPacks';
 
 interface CharacterDetailSheetProps {
   /** A word can supply a temporary character record before the catalog has loaded. */
@@ -65,11 +63,8 @@ function CharacterSentence(props: { example: CharacterExample; character: string
 
 /** One look at a character, the same from search, a word page or anywhere else. Nothing here changes what you study. */
 const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
-  const char = () => props.character;
-  createEffect(() => {
-    const level = char().hsk_level ?? characterLevel(char().character);
-    if (level && usingHostedDictionary()) void loadInstalledPacks([level]).catch(() => {});
-  });
+  const legacy = legacyCharacterDetails(() => props.character.character);
+  const char = () => legacy()?.get(props.character.character) ?? props.character;
   const forms = createHanziForms(() => char().character, () => {
     const word = props.currentWord;
     const index = word?.characters.indexOf(char().character) ?? -1;
@@ -218,11 +213,11 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
 
       <Show when={examples()[0]}>{(example) => (
         <section class="mt-5" aria-label="En una frase">
-          <h3 class="eyebrow mb-2">En una frase · HSK {example().level}</h3>
+          <h3 class="eyebrow mb-2">En una frase{example().level && ' · HSK ' + example().level}</h3>
           <CharacterSentence example={example()} character={char().character} />
           <Show when={examples()[1]} keyed>{(more) => (
             <details class="mt-2">
-              <summary class="cursor-pointer py-2 text-sm font-medium text-jade">Otra frase · HSK {more.level}</summary>
+              <summary class="cursor-pointer py-2 text-sm font-medium text-jade">Otra frase{more.level && ' · HSK ' + more.level}</summary>
               <CharacterSentence example={more} character={char().character} />
             </details>
           )}</Show>

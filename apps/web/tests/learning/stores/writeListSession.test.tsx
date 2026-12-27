@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseUserBackup, serializeBackup } from '@jiayou/learning/backup';
 import { characterItemId, characterOf } from '@jiayou/learning/items';
 import { DEFAULT_SESSION_SETTINGS } from '@jiayou/learning/sessions';
-import hsk2Data from '../../../public/packs/hsk2.json';
+import { cardsFor } from '../../fixtures/seed';
 import { characterLevel } from '../../../src/data/catalog';
 import { groupCharacters } from '../../../src/data/explorer';
 import { allWords } from '../../../src/data/vocabulary';
@@ -107,7 +107,7 @@ describe('an unfinished round', () => {
 
 describe('an unfinished writing session', () => {
   const all = { scope: { kind: 'all' as const } };
-  const level2 = parseCharacterList(hsk2Data, 2);
+  const level2 = parseCharacterList(cardsFor(2), 2);
 
   it('resumes the general round after opening a single character and a list, even after reload', async () => {
     listOf('八', '爱');

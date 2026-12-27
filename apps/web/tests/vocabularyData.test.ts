@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sensesText, vocabularySources } from '@jiayou/content';
 import { vocabulary, vocabularyByLevel } from './fixtures/levelWords';
@@ -9,25 +8,18 @@ import {
   vocabularyExample,
 } from '../src/data/vocabulary';
 import sourceFixture from '../src/data/vocabulary/source-fixture.json';
-import hsk1 from '../src/data/vocabulary/hsk1.json';
-import hsk2 from '../src/data/vocabulary/hsk2.json';
-import hsk3 from '../src/data/vocabulary/hsk3.json';
-import hsk4 from '../src/data/vocabulary/hsk4.json';
-import hsk5 from '../src/data/vocabulary/hsk5.json';
-import hsk6 from '../src/data/vocabulary/hsk6.json';
-import extra from '../src/data/vocabulary/extra.json';
-import publishedRegistry from '../src/data/vocabulary/published-ids.json';
+import { snapshot } from 'virtual:jiayou-seed';
+import { rawWords } from './fixtures/seed';
+import { hskCharacters, characterLevels as levels } from '../src/data/seed';
+import { readHistory } from '../../../scripts/seed-history.mjs';
 import { wordId } from '@jiayou/chinese';
 import { topics, topicScope } from '../src/data/topics';
 import { parseCharacterList } from '../src/stores/characterStore';
-import type { HskLevel } from '../src/types';
 import { characterContentId, characterRevision, wordRevision } from '@jiayou/content';
 import { listOf, updateRegistry, type ContentRegistry } from '../../../scripts/content-publish.mjs';
 
-type RawWord = (typeof hsk1)[number] & { level?: number; retired?: true };
-/** Raw JSON readings, so the expected ids do not depend on runtime tone sandhi. */
-const rawWords = [hsk1, hsk2, hsk3, hsk4, hsk5, hsk6, extra].flat() as unknown as RawWord[];
-const registry = publishedRegistry as unknown as ContentRegistry;
+type RawWord = (typeof rawWords)[number];
+const registry = readHistory();
 const revise = { wordRevision, characterRevision, characterContentId };
 
 const hanziHex = (simplified: string) => [...simplified].map((char) => char.codePointAt(0)!.toString(16));
@@ -82,7 +74,6 @@ describe('HSK 2.0 vocabulary', () => {
   });
 
   it('keeps the added PDF words and their characters in the catalog', async () => {
-    const { default: levels } = await import('../src/data/characterLevels.json');
     for (const simplified of ['饭店', '没有', '哪儿', '那儿', '说', '一点儿', '踢足球', '这儿', '电子邮件', '刮风', '刷牙']) {
       const entry = vocabulary.find((word) => word.simplified === simplified);
       expect(entry, simplified).toBeDefined();
@@ -182,34 +173,30 @@ describe('published id registry', () => {
     const gone = entries.filter(([id, entry]) => entry.status === 'available' && !catalogIds.has(id)).map(([id]) => id);
     expect(
       gone,
-      'Saved progress points at these ids and would be orphaned. Restore the entry in src/data/vocabulary/*.json, ' +
-        'keeping its id even if you corrected its hanzi, reading or senses. To retire it, set retired: true on its row in ' +
-        'content/snapshot.json and run `npm run published-ids`. ' +
-        'Do not edit published-ids.json to make this pass.',
+      'Restoring the original word ids keeps saved progress attached to the right cards.',
     ).toEqual([]);
   });
 
   it('keeps retired ids out of the lists the app reads', () => {
     const listed = entries.filter(([id, entry]) => entry.status === 'retired' && catalogIds.has(id)).map(([id]) => id);
-    expect(listed, 'A retired id cannot come back as a listed word. To publish the same entry again, remove retired: true from its row in content/snapshot.json.').toEqual([]);
+    expect(listed, 'Restore retired entries in the editor before adding them to a list.').toEqual([]);
   });
 
   it('lists every catalog id as published, under the list that ships it', () => {
     const unlisted = [...catalogIds].filter((id) => !registry.words[id]);
     expect(
       unlisted,
-      'Ids not published yet. For new vocabulary run `npm run published-ids` and commit published-ids.json. ' +
+      'Ids not published yet. For new vocabulary run `npm run published-ids` and commit content/seed.sqlite. ' +
         'If one replaces a published id, fix that failure first.',
     ).toEqual([]);
     for (const word of rawWords) expect(registry.words[word.id]?.list, word.id).toBe(listOf(word));
   });
 
   it('matches the snapshot the editor publishes from', () => {
-    const snapshot = JSON.parse(readFileSync('../../content/snapshot.json', 'utf8')) as { vocabulary: RawWord[]; characters: { character: string }[]; topics: typeof topics };
     expect(topics).toEqual(snapshot.topics);
     expect(Object.keys(registry.words).sort()).toEqual(snapshot.vocabulary.map((row) => row.id).sort());
     for (const row of snapshot.vocabulary) expect(registry.words[row.id].status, row.id).toBe(row.retired ? 'retired' : 'available');
-    expect(Object.keys(registry.characters).sort()).toEqual(snapshot.characters.map((row) => characterContentId(row.character)).sort());
+    expect(Object.keys(registry.characters).sort()).toEqual(hskCharacters.map((row) => characterContentId(row.character)).sort());
   });
 
   it('publishes the revision the app computes for every word and character', () => {
@@ -217,18 +204,13 @@ describe('published id registry', () => {
     const words = [...vocabulary, ...extraVocabulary];
     expect(words).toHaveLength(rawWords.length);
     const stale = words.filter((word) => registry.words[word.id]?.revisions.at(-1) !== wordRevision(word)).map((word) => word.id);
-    const characters = [
-      ...parseCharacterList(JSON.parse(readFileSync('src/data/hsk1.json', 'utf8')), 1),
-      ...([2, 3, 4, 5, 6] as HskLevel[]).flatMap((level) =>
-        parseCharacterList(JSON.parse(readFileSync(`public/packs/hsk${level}.json`, 'utf8')), level),
-      ),
-    ];
+    const characters = parseCharacterList(hskCharacters);
     expect(characters).toHaveLength(Object.keys(registry.characters).length);
     for (const character of characters) {
       const id = characterContentId(character.character);
       if (registry.characters[id]?.revisions.at(-1) !== characterRevision(character)) stale.push(id);
     }
-    expect(stale, 'Published revisions differ from what the app computes. Run `npm run published-ids` and commit published-ids.json.').toEqual([]);
+    expect(stale, 'Published revisions differ from what the app computes. Run `npm run published-ids` and commit content/seed.sqlite.').toEqual([]);
   });
 });
 

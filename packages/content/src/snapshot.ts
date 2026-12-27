@@ -17,6 +17,46 @@ export interface ContentSnapshot {
   topics: Topic[];
 }
 
+function sentencesOf(snapshot: ContentSnapshot) {
+  return [
+    ...snapshot.characters.flatMap(row => row.sentence ? [row.sentence] : []),
+    ...snapshot.vocabulary.flatMap(row => row.examples ?? (row.example ? [row.example] : [])),
+  ];
+}
+
+const sentenceText = (row: { chinese: string; spanish: string; pinyin?: string }) =>
+  JSON.stringify([row.chinese, row.pinyin, row.spanish]);
+
+export function assignSentenceIds(snapshot: ContentSnapshot, mergeExisting = false) {
+  const known = new Map<string,string>();
+  for (const example of sentencesOf(snapshot)) {
+    const key = sentenceText(example);
+    example.sentenceId ??= (mergeExisting && known.get(key)) || crypto.randomUUID();
+    known.set(key, example.sentenceId);
+  }
+}
+
+function checkLinks(snapshot: ContentSnapshot) {
+  const ranks = new Set<number>();
+  for (const word of snapshot.vocabulary) {
+    const rank = word.starterRank;
+    if (rank === undefined) continue;
+    if (word.retired || word.level !== 1 || !Number.isSafeInteger(rank) || rank < 1 || ranks.has(rank)) {
+      fail('Posición inicial inválida en ' + word.simplified);
+    }
+    ranks.add(rank);
+  }
+  const texts = new Map<string,string>();
+  for (const sentence of sentencesOf(snapshot)) {
+    const id = sentence.sentenceId;
+    if (id === undefined) continue;
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(id)) fail('Identificador de frase inválido.');
+    const text = sentenceText(sentence);
+    if (texts.has(id) && texts.get(id) !== text) fail('La frase compartida tiene dos versiones: ' + sentence.chinese);
+    texts.set(id, text);
+  }
+}
+
 export interface ContentDraft {
   schemaVersion: 1;
   baseRevision: string;
@@ -46,6 +86,35 @@ function validOrigin(char: string, origin: unknown): boolean {
   if (extra !== undefined && !secureSource(extra)) return false;
   return credits === undefined || (object(credits)
     && Object.entries(credits).every(([id, url]) => images.includes(id) && secureSource(url)));
+}
+
+function checkCard(row: Record<string, unknown>) {
+  const { character, parts, shape, sentence, stroke_count } = row;
+  for (const n of [stroke_count, row.general_standard, row.frequency_rank]) {
+    if (n !== undefined && (!Number.isSafeInteger(n) || Number(n) < 0)) fail('Número inválido en ' + character);
+  }
+  if (sentence !== undefined && (!object(sentence) || !text(sentence.chinese) ||
+      !sentence.chinese.includes(String(character)) || !text(sentence.pinyin) || !text(sentence.spanish))) {
+    fail('Frase incompleta o sin el carácter ' + character);
+  }
+  if (parts === undefined && shape === undefined) return;
+  if (parts !== undefined) {
+    if (shape !== undefined || !object(parts) || !han(parts.semantic) || !han(parts.phonetic) ||
+        !text(parts.hint) || !text(parts.reading) || !text(parts.strokes) || !/^[sp]+$/.test(parts.strokes)
+        || !parts.strokes.includes('s') || !parts.strokes.includes('p') || parts.strokes.length !== stroke_count) {
+      fail('Desglose semántico y fonético inválido en ' + character);
+    }
+    return;
+  }
+  if (!object(shape) || !text(shape.chars) || !strings(shape.hints) || !text(shape.roles) ||
+      !/^[vspa]+$/.test(shape.roles) || !text(shape.strokes) || !/^\d+$/.test(shape.strokes) ||
+      shape.strokes.length !== stroke_count) return fail('Desglose gráfico inválido en ' + character);
+  const pieces = [...shape.chars];
+  const order = new Set(shape.strokes);
+  if (pieces.length < 2 || pieces.length !== shape.hints.length || pieces.length !== shape.roles.length ||
+      order.size !== pieces.length || pieces.some((_, i) => !order.has(String(i)))) {
+    fail('Los trazos no corresponden a los componentes de ' + character);
+  }
 }
 
 const unique = (ids: string[], label: string) => {
@@ -144,6 +213,7 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
     }
   }
   for (const char of chars) {
+    if (object(char)) checkCard(char);
     if (object(char) && char.origin !== undefined && (!han(char.character) || !validOrigin(char.character, char.origin))) fail('Origen de carácter inválido.');
     if (object(char) && char.gloss !== undefined && !text(char.gloss)) fail('Glosa inválida.');
     if (object(char) && char.example !== undefined && (!object(char.example) || typeof char.example.word !== 'string' || typeof char.example.pinyin !== 'string' || typeof char.example.es !== 'string')) fail('Ejemplo inválido.');
@@ -153,6 +223,7 @@ export function validateSnapshot(value: unknown, base?: ContentSnapshot, publish
     }
     if (!object(char) || !han(char.character) || !text(char.traditional) || !text(char.pinyin) || !text(char.definition) || !text(char.radical) || (char.hsk_level !== undefined && !level(char.hsk_level)) || !Number.isFinite(char.stroke_count) || (char.general_standard !== undefined && !Number.isFinite(char.general_standard)) || (char.frequency_rank !== undefined && !Number.isFinite(char.frequency_rank))) fail('Carácter inválido.');
   }
+  checkLinks(value as unknown as ContentSnapshot);
   const charRows = chars as DictionaryCharacter[];
   const knownChars = new Set(charRows.map((row) => row.character));
   if (!partialCharacters && topicRows.some((topic) => topic.characters.some((char) => !knownChars.has(char)))) fail('Carácter desconocido en un tema.');

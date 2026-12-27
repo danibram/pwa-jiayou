@@ -2,14 +2,15 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentManifest } from '../../../scripts/content-manifest';
+import { snapshot } from 'virtual:jiayou-seed';
+import { contentManifest, levelFiles } from '../../../scripts/content-manifest';
 import { packCacheName } from '@jiayou/content';
 import { PACK_SCHEMA, usablePacks } from '@jiayou/content';
 
 describe('content manifest', () => {
   it('matches the pack files, so the committed copy is never stale', () => {
     const committed = JSON.parse(readFileSync('public/packs/content.json', 'utf8'));
-    expect(committed).toEqual(contentManifest(process.cwd()));
+    expect(committed).toEqual(contentManifest(process.cwd(), levelFiles(snapshot)));
   });
 
   it('changes only the hash of the pack whose files changed', () => {
@@ -17,14 +18,13 @@ describe('content manifest', () => {
     try {
       for (const level of [2, 3]) {
         mkdirSync(join(root, `public/packs/hsk${level}`), { recursive: true });
-        cpSync(`public/packs/hsk${level}.json`, join(root, `public/packs/hsk${level}.json`));
         cpSync(`public/packs/hsk${level}/syllables.json`, join(root, `public/packs/hsk${level}/syllables.json`));
       }
       mkdirSync(join(root, 'public/audio/f'), { recursive: true });
       cpSync('public/audio/f/a.mp3', join(root, 'public/audio/f/a.mp3'));
-      const before = contentManifest(root);
+      const before = contentManifest(root, levelFiles(snapshot));
       writeFileSync(join(root, 'public/packs/hsk3/strokes.json'), '{}');
-      const after = contentManifest(root);
+      const after = contentManifest(root, levelFiles(snapshot));
       const hash = (manifest: typeof before, id: string) => manifest.packs.find((pack) => pack.id === id)?.hash;
       expect(hash(after, 'hsk2')).toBe(hash(before, 'hsk2'));
       expect(hash(after, 'audio')).toBe(hash(before, 'audio'));

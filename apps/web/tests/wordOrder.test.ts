@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { orderForLearning } from '../src/utils/wordOrder';
+import { orderForLearning, starterIds } from '../src/utils/wordOrder';
 
 const word = (id: string, level: 1 | 2, characters: string[]) => ({ id, level, characters });
 
 describe('orderForLearning', () => {
+  it('prioritizes the linked pronunciation even when two words use the same character', () => {
+    const words = [
+      { ...word('hao4', 1, ['好']), simplified: '好' },
+      { ...word('hao3', 1, ['好']), simplified: '好', starterRank: 1 },
+    ];
+    expect(orderForLearning(words, ['好'], starterIds(words)).map(w => w.id)).toEqual(['hao3', 'hao4']);
+  });
+
   it('orders each level by its rarest character and interleaves levels, lowest first', () => {
     const words = [
       word('ai', 1, ['爱']),

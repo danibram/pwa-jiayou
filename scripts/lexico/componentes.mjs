@@ -1,6 +1,7 @@
+import { readSeed } from '../seed-catalog.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { reviewHistory, reviewScreening } from './grafias.mjs';
@@ -13,10 +14,10 @@ const require = createRequire(join(root, 'apps/web/package.json'));
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const flags = process.argv.slice(2);
-assert(flags.every((f) => ['--generar', '--fuente'].includes(f)), 'Usa --generar o --fuente');
+assert(flags.every(f => f === '--fuente'), 'Usa --fuente para cotejar el diccionario original.');
 const table = (file) => read('docs/data/' + file).trimEnd().split(/\r?\n/).slice(1).map((line) => line.split('\t'));
 const rows = table('revision-componentes.tsv');
-const { characters } = JSON.parse(read('content/snapshot.json'));
+const characters = readSeed().characters.filter(row => row.hsk_level);
 const catalog = new Map(characters.map((row) => [row.character, row.pinyin]));
 const reviewed = new Set();
 const parts = {};
@@ -102,15 +103,13 @@ if (dictionary) {
 const { members, bases } = phoneticFamilies(parts, shapes);
 for (const [char, sounds] of bases) assert(!sounds.has(char), 'Enlace circular en ' + char);
 
-function output(file, records) {
-  const json = '{\n' + Object.entries(records).map(([char, value]) => '  "' + char + '": ' + JSON.stringify(value)).join(',\n') + '\n}\n';
-  if (flags.includes('--generar')) writeFileSync(join(root, file), json);
-  else assert(read(file) === json, 'Regenera los componentes con npm run lexico:componentes -- --generar');
+for (const { character, parts: pair, shape, origin } of characters) {
+  const note = notes[character];
+  const evolution = history[character];
+  assert.deepEqual(pair, parts[character], 'Componentes de ' + character);
+  assert.deepEqual(shape, shapes[character], 'Piezas de ' + character);
+  assert.deepEqual(origin, evolution ? { ...note, evolution } : note, 'Historia de ' + character);
 }
-output('apps/web/src/data/characterParts.json', parts);
-output('apps/web/src/data/characterShapes.json', shapes);
-output('apps/web/src/data/characterOrigins.json', notes);
-output('apps/web/src/data/characterHistory.json', history);
 const count = Object.keys(parts).length + Object.keys(shapes).length;
 const groups = [...members.values()].filter((group) => group.size > 1).length;
 console.log(`Primer lote · ${initial - corrected} aceptadas y ${corrected} corregidas.`);

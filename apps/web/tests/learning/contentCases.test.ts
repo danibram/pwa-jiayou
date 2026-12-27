@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import hsk1 from '../../src/data/vocabulary/hsk1.json';
-import hsk2 from '../../src/data/vocabulary/hsk2.json';
-import hsk3 from '../../src/data/vocabulary/hsk3.json';
-import hsk4 from '../../src/data/vocabulary/hsk4.json';
-import hsk5 from '../../src/data/vocabulary/hsk5.json';
-import hsk6 from '../../src/data/vocabulary/hsk6.json';
-import extra from '../../src/data/vocabulary/extra.json';
+import { rawWords as catalog } from '../fixtures/seed';
 import { ambiguityCases, pinyinCases } from './fixtures/contentCases';
 
-const catalog = [...hsk1, ...hsk2, ...hsk3, ...hsk4, ...hsk5, ...hsk6, ...extra];
 const byId = new Map(catalog.map((entry) => [entry.id, entry]));
 
 describe('learning content cases', () => {

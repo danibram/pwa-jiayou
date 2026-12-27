@@ -7,6 +7,7 @@ const queries = ['dictionary.current', 'dictionary.read'];
 
 export function betaPackage(production, source) {
   const config = structuredClone(production);
+  delete config.modules.files;
   config.id = `app_${randomUUID()}`;
   config.slug = 'jiayou-beta';
   config.name = 'Jiāyóu beta';

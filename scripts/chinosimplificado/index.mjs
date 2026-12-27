@@ -1,7 +1,7 @@
+import { readSeed, readSeedVersion } from '../seed-catalog.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { snapshotRevision } from '../content-publish.mjs';
 import { compare, table } from './comparar.mjs';
 import { readLedger } from './verificar.mjs';
 import { levelPages } from './extraer.mjs';
@@ -32,8 +32,8 @@ async function main() {
       ...(await levelPages(dir, level, local ? 'local' : actualizar ? 'actualizar' : 'cache'))
     );
   }
-  const base = JSON.parse(await readFile(join(root, 'content/snapshot.json'), 'utf8'));
-  const baseRevision = snapshotRevision(base);
+  const base = readSeed();
+  const baseRevision = readSeedVersion().revision;
   const { cards, changes } = compare(
     nivel ? base.vocabulary.filter((w) => levels.includes(w.level)) : base.vocabulary,
     pages,

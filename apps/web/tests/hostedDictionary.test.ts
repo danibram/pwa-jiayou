@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { snapshot as seed } from 'virtual:jiayou-seed';
 import { afterEach, expect, it, vi } from 'vitest';
 import { dictionaryParts, publicationParts, readDictionarySnapshot, type ContentSnapshot } from '@jiayou/content';
 
@@ -76,7 +76,7 @@ it('opens the saved dictionary before checking Konae and only promotes complete 
 it('saves with an update the levels the sentences of the plan read', async () => {
   localStorage.setItem('jiayou-study-lists', JSON.stringify({ selectedLists: ['hsk-3'] }));
   localStorage.setItem('jiayou-offline-lists', JSON.stringify(['hsk-5']));
-  const { vocabulary } = JSON.parse(readFileSync('../../content/snapshot.json', 'utf8')) as ContentSnapshot;
+  const { vocabulary } = seed;
   const ofLevel = (level: number) => vocabulary.filter((word) => word.level === level).slice(0, 3).map((word) => ({ ...word, topicIds: [], relations: undefined }));
   const snapshot = { schemaVersion: 1, topics: [], vocabulary: [1, 2, 3].flatMap(ofLevel), characters: [{
     character: '京', traditional: '京', pinyin: 'jīng', definition: 'capital', radical: '亠', stroke_count: 8, general_standard: 0, frequency_rank: 0, hsk_level: 1,
@@ -243,7 +243,6 @@ it('uses edited non-HSK definitions in search and after reopening offline', asyn
   }) });
   const check = async () => {
     await (await import('../src/utils/hostedDictionary')).openHostedDictionary([1]);
-    await (await import('../src/data/common')).loadCommon();
     const { indexRowFor, indexSize } = await import('../src/utils/characterSearch');
     expect(indexRowFor('氢')?.definition).toBe('hidrógeno revisado');
     expect(indexSize()).toBe(2);
@@ -252,5 +251,56 @@ it('uses edited non-HSK definitions in search and after reopening offline', asyn
   vi.resetModules();
   call.mockClear();
   await check();
+  expect(call).not.toHaveBeenCalled();
+});
+
+it('keeps the previous cards offline until a sentence correction downloads in full', async () => {
+  const sentence = { chinese: '北京', pinyin: 'Běijīng', spanish: 'Pekín' };
+  const snapshot: ContentSnapshot = {
+    schemaVersion: 1, topics: [], vocabulary: [],
+    characters: [
+      { character: '京', traditional: '京', pinyin: 'jīng', definition: 'capital', radical: '亠', stroke_count: 8, general_standard: 0, frequency_rank: 0, hsk_level: 5, sentence },
+      { character: '氢', traditional: '氫', pinyin: 'qīng', definition: 'hidrógeno', radical: '气', stroke_count: 9, general_standard: 0, frequency_rank: 0 },
+    ],
+  };
+  let data = await publicationParts(snapshot);
+  let interrupted = false;
+  let version = 1;
+  const call = vi.fn(async (action: string, input?: { list: string }) => {
+    if (action === 'dictionary.current') {
+      data.manifest.charIndex.cards = 1;
+      return [{ version, revision: 'v' + version, date: '', notes: '', manifest: JSON.stringify(data.manifest) }];
+    }
+    if (interrupted && input?.list === 'char5') throw Error('offline');
+    return data.parts.filter(part => part.list === input?.list);
+  });
+  vi.stubGlobal('miniapp', { actions: { call } });
+  const saved = new Map<string, Response>();
+  vi.stubGlobal('caches', { open: async () => ({
+    match: async (key: string) => saved.get(key)?.clone(),
+    put: async (key: string, value: Response) => { saved.set(key, value); },
+    keys: async () => [],
+  }) });
+  async function reopen(expected: string) {
+    vi.resetModules();
+    call.mockClear();
+    const app = await import('../src/utils/hostedDictionary');
+    await app.openHostedDictionary([1]);
+    const { characterDetails } = await import('../src/data/characterDetails');
+    expect(characterDetails().records.get('京')?.sentence?.spanish).toBe(expected);
+    expect(characterDetails().records.has('氢')).toBe(true);
+    return app;
+  }
+  const first = await reopen('Pekín');
+  sentence.spanish = 'Pekín, capital de China';
+  data = await publicationParts(snapshot);
+  version++;
+  interrupted = true;
+  expect(await first.newerHostedDictionary()).toBe(false);
+  const old = await reopen('Pekín');
+  expect(call).not.toHaveBeenCalled();
+  interrupted = false;
+  expect(await old.newerHostedDictionary()).toBe(true);
+  await reopen(sentence.spanish);
   expect(call).not.toHaveBeenCalled();
 });

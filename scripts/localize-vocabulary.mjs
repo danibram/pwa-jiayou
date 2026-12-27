@@ -1,3 +1,4 @@
+import { readSeed } from './seed-catalog.mjs';
 // Spanish meanings for vocabulary/hskN.json.
 // Curated overrides → single-char character glosses → EN→ES (gtx / MyMemory).
 // Resume: node scripts/localize-vocabulary.mjs --level 1
@@ -7,9 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const vocabDir = join(root, 'apps/web/src/data/vocabulary');
-const curatedDir = join(vocabDir, 'curated');
-const glossDir = join(root, 'apps/web/src/data/glosses');
+const vocabDir = join(root, '.cache/vocabulary');
+const curatedDir = join(root, 'apps/web/src/data/vocabulary/curated');
 const cachePath = join(vocabDir, '.translate-cache.json');
 const args = process.argv.slice(2);
 const levelArg = args.find((a) => a.startsWith('--level='))?.split('=')[1] ?? args[args.indexOf('--level') + 1];
@@ -36,33 +36,9 @@ const loadCurated = () => {
   return map;
 };
 
-const loadCharacterGlosses = () => {
-  const map = {};
-  if (!existsSync(glossDir)) return map;
-  for (const name of readdirSync(glossDir)) {
-    if (!/^hsk\d\.json$/.test(name)) continue;
-    const data = loadJson(join(glossDir, name), {});
-    for (const [char, entry] of Object.entries(data)) {
-      if (entry && typeof entry.gloss === 'string' && entry.gloss.trim()) {
-        map[char] = entry.gloss.trim();
-      }
-    }
-  }
-  for (const level of [1, 2, 3, 4, 5, 6]) {
-    for (const rel of [`apps/web/src/data/hsk${level}.json`, `apps/web/public/packs/hsk${level}.json`]) {
-      const path = join(root, rel);
-      if (!existsSync(path)) continue;
-      const rows = loadJson(path, []);
-      if (!Array.isArray(rows)) continue;
-      for (const row of rows) {
-        if (typeof row?.character === 'string' && typeof row?.gloss === 'string' && row.gloss.trim()) {
-          map[row.character] ??= row.gloss.trim();
-        }
-      }
-    }
-  }
-  return map;
-};
+const loadCharacterGlosses = () => Object.fromEntries(readSeed().characters
+  .filter(row => row.gloss?.trim())
+  .map(row => [row.character, row.gloss.trim()]));
 
 const loadCache = () => {
   const raw = loadJson(cachePath, {});

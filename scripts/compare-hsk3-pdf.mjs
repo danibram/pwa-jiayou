@@ -1,10 +1,10 @@
 #!/usr/bin/env node
+import { readSeed } from './seed-catalog.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const han = /^[\p{Script=Han}]+$/u;
 const entryLine = /^([\p{Script=Han}]+)\s+([a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:\s+[a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+)*)\s+(.+)$/u;
 
@@ -112,9 +112,9 @@ function main(args) {
     : readFileSync(args[1], 'utf8');
   const { rows, unresolved } = extractRows(content);
   if (!rows.length) throw new Error('No se encontraron filas. Comprueba el PDF o el texto extraído.');
-  const catalog = [1, 2, 3, 4, 5, 6].flatMap((level) => JSON.parse(readFileSync(resolve(root, `apps/web/src/data/vocabulary/hsk${level}.json`), 'utf8')));
-  catalog.push(...JSON.parse(readFileSync(resolve(root, 'apps/web/src/data/vocabulary/extra.json'), 'utf8')));
-  const levels = JSON.parse(readFileSync(resolve(root, 'apps/web/src/data/characterLevels.json'), 'utf8'));
+  const { vocabulary, characters } = readSeed();
+  const catalog = vocabulary.filter(word => !word.retired);
+  const levels = Object.fromEntries(characters.map(row => [row.character, row.hsk_level]));
   const results = compare(rows, catalog, levels);
   const counts = Object.fromEntries(['found', 'missing', 'outside-hsk1-3'].map((status) => [status, results.filter((row) => row.status === status).length]));
   const seen = new Set();

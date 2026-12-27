@@ -55,10 +55,10 @@ Para corregir una entrada, busca la palabra en Palabras del editor. En Temas pue
 
 De las 5.005 palabras del catálogo local, 3.675 carecían de tema. En una primera lectura de 100 de esas entradas encontré un tema plausible para 95. Dejé cinco pendientes de revisar por su significado en contexto. La muestra no permite dar por clasificado el catálogo completo.
 
-Para repetir la prueba, ordenar las entradas sin tema de `content/snapshot.json` por el hash SHA-256 de su identificador en orden hexadecimal ascendente y tomar las primeras 100. Las cinco dudas fueron 风险, 使命, 周折, 场面 y 内容.
+Para repetir la prueba, ordenar las entradas sin tema de `content/seed.sqlite` por el hash SHA-256 de su identificador en orden hexadecimal ascendente y tomar las primeras 100. Las cinco dudas fueron 风险, 使命, 周折, 场面 y 内容.
 
 ## Mantenimiento del catálogo
 
 La app y el editor leen las antiguas etiquetas como temas. Verbos conserva el identificador `verbos`, así que las palabras mantienen sus asignaciones y los enlaces a `/temas/verbos` siguen funcionando.
 
-La prueba de catálogo compara los temas de la app con `content/snapshot.json`. Generar los temas al compilar evitaría mantener una segunda copia en `topics.ts`. Otra mejora pendiente es definir tipos distintos para temas, subtemas y listas públicas en `@jiayou/content`. Así TypeScript detectaría un subtema sin padre o un tema con una selección fija de palabras antes de publicar.
+La web local y las pruebas leen los temas de `content/seed.sqlite`. La app pública los carga desde la publicación de Konae. Otra mejora pendiente es definir tipos distintos para temas, subtemas y listas públicas en `@jiayou/content`. Así TypeScript detectaría un subtema sin padre o un tema con una selección fija de palabras antes de publicar.

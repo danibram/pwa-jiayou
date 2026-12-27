@@ -27,6 +27,28 @@ export interface CharacterOrigin {
   evolution?: CharacterEvolution;
 }
 
+export interface CharacterParts {
+  semantic: string;
+  hint: string;
+  phonetic: string;
+  reading: string;
+  strokes: string;
+}
+
+export interface CharacterShape {
+  chars: string;
+  hints: string[];
+  roles: string;
+  strokes: string;
+}
+
+export interface CharacterSentence {
+  sentenceId?: string;
+  chinese: string;
+  pinyin: string;
+  spanish: string;
+}
+
 export interface HSKCharacter {
   character: string;
   traditional: string;
@@ -41,6 +63,9 @@ export interface HSKCharacter {
   gloss?: string;
   example?: ExampleWord;
   origin?: CharacterOrigin;
+  parts?: CharacterParts;
+  shape?: CharacterShape;
+  sentence?: CharacterSentence;
 }
 
 export type DictionaryCharacter = Omit<HSKCharacter, 'hsk_level'> & { hsk_level?: HskLevel };

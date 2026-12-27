@@ -1,3 +1,4 @@
+import { readSeed } from './seed-catalog.mjs';
 // Apply curated Spanish glosses, pinyin fixes and topic tags to the built vocabulary JSON.
 // Idempotent: run it after build-vocabulary.mjs and localize-vocabulary.mjs.
 // Usage: node scripts/fix-vocabulary-data.mjs
@@ -7,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { wordId } from './syllable-keys.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dataDir = join(root, 'apps/web/src/data/vocabulary');
-const curatedDir = join(dataDir, 'curated');
+const dataDir = join(root, '.cache/vocabulary');
+const curatedDir = join(root, 'apps/web/src/data/vocabulary/curated');
 const LEVELS = [1, 2, 3, 4, 5, 6];
 
 // Proper nouns keep a capital on the first syllable. Everything else is lowercase.
@@ -59,14 +60,9 @@ for (const [topicId, words] of Object.entries(handTopics)) {
   for (const word of words) topicsByWord.set(word, [...(topicsByWord.get(word) ?? []), topicId]);
 }
 
-// Character lists per topic, read from src/data/topics.ts.
-const topicsSource = readFileSync(join(root, 'apps/web/src/data/topics.ts'), 'utf8');
 const charTopics = new Map();
-for (const match of topicsSource.matchAll(/id: '([a-z]+)'[\s\S]*?characters: \[([\s\S]*?)\]/g)) {
-  for (const char of match[2].match(/'([^']+)'/g) ?? []) {
-    const c = char.slice(1, -1);
-    charTopics.set(c, [...(charTopics.get(c) ?? []), match[1]]);
-  }
+for (const { id, characters } of readSeed().topics) {
+  for (const char of characters) charTopics.set(char, [...(charTopics.get(char) ?? []), id]);
 }
 // Concrete topics where a one-character word means what its character means.
 const CHAR_TOPICS = new Set(['numeros', 'colores', 'animales', 'cuerpo', 'ropa', 'comida', 'naturaleza', 'familia', 'direcciones', 'transporte', 'clasificadores']);

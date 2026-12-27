@@ -1,7 +1,8 @@
+import { readSeed } from '../seed-catalog.mjs';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { books, read, root, work } from './collect.mjs';
+import { books, read, work } from './collect.mjs';
 
 export const patterns = [
   ['…吗', /吗？/, 'Pregunta cerrada. Comprueba los signos de interrogación en español.'],
@@ -116,7 +117,7 @@ export function exercises(refs) {
 function run() {
   const { sources, failures, rows } = read(join(work, 'collection.json'));
   if (!rows.length || failures.length) throw new Error('Resuelve las incidencias de la recogida antes de comparar.');
-  const { vocabulary, characters } = read(join(root, 'content/snapshot.json'));
+  const { vocabulary, characters } = readSeed();
   const simplified = new Map(characters.map(c => [c.traditional, c.character]));
   const tag = item => {
     const text = [...item.zh].map(c => simplified.get(c) ?? c).join('');

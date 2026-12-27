@@ -1,12 +1,10 @@
-import { referenceData } from '../utils/resourceFiles';
+import { characterDetails } from '../data/characterDetails';
 import { type Component, createMemo, createResource, For, Show } from 'solid-js';
 import { foldPinyin, glossHead, toneOf } from '@jiayou/chinese';
-import data from '../data/characterParts.json';
 import type { HSKCharacter } from '../types';
-import shapeData from '../data/characterShapes.json';
 import type { CharacterJson } from 'hanzi-writer';
 import { indexRowFor } from '../utils/characterSearch';
-import { familyBase, isSound, phoneticFamilies } from '../utils/phoneticFamilies';
+import { familyBase, isSound } from '../utils/phoneticFamilies';
 import { hasStrokeData } from '../utils/levelPacks';
 import { loadStrokeData } from '../utils/strokeData';
 import Icon from './Icon';
@@ -20,23 +18,6 @@ interface Props {
   traditional: boolean;
   origin?: HSKCharacter['origin'];
   onOpenCharacter?: (character: string) => void;
-}
-
-type Parts = typeof data[keyof typeof data];
-const parts = new Map<string, Parts>(Object.entries(data));
-const shapes = new Map<string, { chars: string; hints: string[]; roles: string; strokes: string }>(Object.entries(shapeData));
-let { members, bases, abbreviations } = phoneticFamilies(data, shapeData);
-let installed = data;
-function usePublishedParts() {
-  const pairs = referenceData('characterParts', data);
-  if (installed === pairs) return;
-  const drawings = referenceData('characterShapes', shapeData);
-  installed = pairs;
-  parts.clear();
-  shapes.clear();
-  for (const [char, row] of Object.entries(pairs)) parts.set(char, row);
-  for (const [char, row] of Object.entries(drawings)) shapes.set(char, row);
-  ({ members, bases, abbreviations } = phoneticFamilies(pairs, drawings));
 }
 
 const fullForms: Record<string, string> = {
@@ -63,8 +44,8 @@ interface PieceInfo {
 }
 
 function analysisFor(character: string) {
-  usePublishedParts();
-  const pair = parts.get(character);
+  const { parts, drawings } = characterDetails();
+  const pair = parts[character];
   if (pair) {
     return {
       pieces: [
@@ -74,7 +55,7 @@ function analysisFor(character: string) {
       mask: Array.from(pair.strokes, (role) => role === 's' ? 0 : 1),
     };
   }
-  const shape = shapes.get(character);
+  const shape = drawings[character];
   if (!shape) return;
   const pieces: PieceInfo[] = [];
   const indices = Array.from(shape.chars, (char, i) => {
@@ -204,7 +185,7 @@ const SoundComparison: Component<{ pieces: PieceInfo[]; pinyin: string }> = (pro
 };
 
 function relatives(base: string, current: string, pinyin: string) {
-  const rows = [...members.get(base) ?? []].flatMap((char) => {
+  const rows = [...characterDetails().members.get(base) ?? []].flatMap((char) => {
     const row = char !== current && indexRowFor(char);
     return row ? [row] : [];
   });
@@ -223,12 +204,13 @@ const CharacterParts: Component<Props> = (props) => {
     (char) => loadStrokeData(char).catch(() => undefined));
   const glyph = () => !data.loading && data()?.strokes.length === analysis()?.mask.length ? data() : undefined;
   const groups = createMemo(() => {
+    const { bases, abbreviations } = characterDetails();
     const keys = new Set([...bases.get(props.character) ?? [], props.character]);
     return [...keys].flatMap((base) => {
       const index = analysis()?.pieces.findIndex((piece) => isSound(piece.role) && familyBase(piece.char) === base) ?? -1;
       const piece = analysis()?.pieces[index];
       const rows = relatives(base, props.character, props.pinyin);
-      return rows.length ? [{ base, rows, index, piece }] : [];
+      return rows.length ? [{ base, rows, index, piece, abbreviation: abbreviations.get(base) }] : [];
     });
   });
   return (
@@ -256,14 +238,14 @@ const CharacterParts: Component<Props> = (props) => {
       <Show when={groups().length}>
         <section class="mt-5" aria-label="Familia fonética">
           <h3 class="eyebrow">Familia fonética</h3>
-          <For each={groups()}>{({ base, rows, index, piece }) => (
+          <For each={groups()}>{({ base, rows, index, piece, abbreviation }) => (
             <div class="mt-1.5">
               <p class="text-sm text-ink-soft">
-                {abbreviations.has(base) ? 'Con una abreviatura de ' : 'Con '}
+                {abbreviation ? 'Con una abreviatura de ' : 'Con '}
                 <span lang="zh-CN" class="inline-flex align-middle font-hanzi text-lg" style={{ color: `rgb(var(--${piece?.color ?? 'seal'}))` }}>
-                  <PieceGlyph char={abbreviations.get(base) ?? base} mask={analysis()?.mask ?? []}
+                  <PieceGlyph char={abbreviation ?? base} mask={analysis()?.mask ?? []}
                     index={index} glyph={piece?.role === 'p' && piece.char === base ? glyph() : undefined} />
-                </span>{abbreviations.has(base) ? '' : ' como componente fonético'}
+                </span>{abbreviation ? '' : ' como componente fonético'}
               </p>
               <ul class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <For each={rows}>{(row) => (

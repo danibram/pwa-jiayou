@@ -9,7 +9,7 @@ export const dictionaryLists = ['charIndex', ...characterLists, ...sharedLists] 
 export const legacyLists = ['characters', ...sharedLists] as const;
 export type DictionaryList = typeof dictionaryLists[number] | 'characters';
 type Counts = { hash?: string; resources?: string; parts: number; count: number; active: number };
-type IndexMetadata = { charIndex: Counts & { common?: Counts } };
+type IndexMetadata = { charIndex: Counts & { common?: Counts; cards?: 1; relational?: 1 } };
 export type DictionaryManifest = Record<typeof sharedLists[number], Counts> &
   Partial<Record<DictionaryList, Counts> & IndexMetadata>;
 
@@ -19,6 +19,8 @@ export function dictionaryCounts(manifest: DictionaryManifest, list: DictionaryL
 }
 
 const hasHskLevel = (row: DictionaryCharacter): row is HSKCharacter => row.hsk_level !== undefined;
+
+export const isCardList = (list: DictionaryList) => list === 'characters' || characterLists.some(key => key === list);
 
 export const characterList = (level: HskLevel) => `char${level}` as const;
 
@@ -41,6 +43,18 @@ export function parseCharacterIndex(rows: readonly unknown[], topics: Topic[] = 
   validateSnapshot(snapshot, undefined, [], { partialVocabulary: true });
   if (!snapshot.characters.every(hasHskLevel)) throw new Error('Índice de caracteres sin nivel.');
   return snapshot.characters;
+}
+
+export function orderedCharacters(index: HSKCharacter[], levels: HSKCharacter[][]): HSKCharacter[] {
+  const full = new Map(levels.flat().map(row => [row.character, row]));
+  if (full.size !== index.length) throw new Error('Las fichas y el índice tienen tamaños diferentes.');
+  return index.map(hint => {
+    const row = full.get(hint.character);
+    if (!row || JSON.stringify(characterKey(hint)) !== JSON.stringify(characterKey(row))) {
+      throw new Error('La ficha no coincide con el índice de ' + hint.character);
+    }
+    return row;
+  });
 }
 
 export function parseCharacterLevel(rows: unknown[], level: HskLevel): HSKCharacter[] {

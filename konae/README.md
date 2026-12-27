@@ -39,7 +39,39 @@ konae publish --dir konae
 konae push --dir konae
 ```
 
-Comprueba que la publicación apunta a `jiayou.konae.app` y que la base publicada está vacía antes de ejecutar `konae push --dir konae --yes`. La base inicial combina `content/snapshot.json` con las fichas sin nivel de `apps/web/src/data/commonCharacters.json`.
+Comprueba que la publicación apunta a `jiayou.konae.app` y que la base publicada está vacía antes de ejecutar `konae push --dir konae --yes`. El comando `npm run seed:konae` aplica el esquema actual y copia la publicación de `content/seed.sqlite`. Si ya hay una publicación local, el comando se detiene.
+
+## Actualizar la base inicial
+
+Usa una copia SQLite que contenga la publicación revisada que quieras distribuir. Para exportar la última versión de una instalación local, ejecuta desde la raíz del proyecto:
+
+```sh
+npm run seed:export -- konae/data/database.sqlite content/candidata.sqlite
+```
+
+El destino debe ser un archivo nuevo. Para probar esa copia en otra carpeta, ejecuta `npm run seed:konae -- .cache/prueba-diccionario content/candidata.sqlite`. El exportador comprueba las fichas, las listas y el índice. Copia las relaciones de la publicación actual, el índice de archivos y el orden de las palabras. Conserva el historial de identificadores de la base inicial para que un cambio de lectura o de nivel respete el progreso. Si faltan palabras ya publicadas, revisa la base de origen antes de continuar. Las cuentas, el progreso, los borradores y las versiones anteriores quedan fuera. Si la publicación depende de archivos remotos de Konae Files, el exportador se detiene porque el catálogo debe funcionar con los recursos locales.
+
+Comprueba la fecha y las notas de la versión antes de sustituir `content/seed.sqlite`. Los números de versión de producción y del catálogo local pertenecen a historiales distintos. Conserva una copia de la base anterior, cambia el nombre de la candidata a `seed.sqlite` y ejecuta `npm run check`. Si cambia el catálogo, actualiza el registro de identificadores con `npm run published-ids` y el manifiesto con `npm run media-packs`. Revisa los cambios antes de incorporarlos al repositorio.
+
+Las pruebas y la compilación local leen la base en modo de solo lectura. Actualizarla deja intactas las instalaciones existentes y la publicación pública.
+
+## Diccionario relacional en SQLite
+
+Las instalaciones nuevas leen `content/seed.sqlite`. Cada palabra tiene un identificador estable y cada carácter se identifica por su grafía. Las claves externas incluyen la revisión para que una corrección conserve las versiones anteriores. `word_characters` guarda cada posición, incluidas las repeticiones. `sentence_words` y `sentence_characters` apuntan a una misma frase. El contexto pertenece a la palabra que usa esa frase.
+
+Las lecturas, acepciones, temas, listas, componentes, grafías y el orden inicial de HSK 1 tienen tablas propias. `dictionary.media` consulta las lecturas y los índices de archivos de audio, trazos y grafías. Los archivos se distribuyen con la app. Las nueve frases de `legacy_examples` mantienen la compatibilidad con las versiones anteriores.
+
+El editor prepara los bloques de descarga de una revisión y cierra la carga antes de crear sus relaciones. SQLite comprueba las cantidades y las referencias antes de publicar. La app y el editor leen los bloques inmutables de `dictionary_parts` y `dictionary_cards`. Si se interrumpe una actualización, la app conserva la última versión completa en el dispositivo. Al instalar, el proceso vuelve a generar los bloques a partir de las relaciones de la base inicial.
+
+Para migrar una instalación con fichas y recursos locales, detén el servidor y ejecuta `npm run migrate:konae-relations`. El comando comprueba la copia de seguridad en `konae/.konae/backups/`, reconstruye las fichas y las compara antes de confirmar la transacción. Puedes repetirlo. La versión anterior sigue disponible.
+
+Si modificas las tablas de `scripts/relational-sql.mjs` o las consultas de medios, ejecuta `node scripts/relational-actions.mjs` para regenerar el esquema, las acciones de Konae y la secuencia de publicación. Comprueba el resultado con `npm run check`.
+
+## Importar fichas de versiones anteriores
+
+En una base local con las listas HSK y la lista `characters`, ejecuta `npm run migrate:konae-cards`. El comando guarda una copia de la base en `konae/.konae/backups/` y crea una versión a partir de la última publicación. Incorpora los componentes, los desgloses y las frases de la base inicial. Conserva las correcciones y todas las versiones anteriores. Si el manifiesto ya indica `charIndex.cards = 1`, termina sin importar nada.
+
+Para corregir una ficha, abre `/editor.html`, elige Caracteres, edita y publica desde Revisar. La PWA pública recibe las fichas de SQLite. Los dibujos históricos y los trazos de Hanzi Writer se distribuyen como recursos gráficos.
 
 ## Actualizar el formato de caracteres
 
@@ -52,6 +84,14 @@ La migración local no toca la instalación pública. Para una instalación exis
 En una base local que ya separa los niveles, ejecuta `npm run migrate:konae-common` para incorporar las 3.850 fichas sin nivel. El comando guarda una copia en `konae/.konae/backups/` y crea una versión del diccionario. Si esa versión ya incluye las fichas, repetir el comando conserva las correcciones del editor. Las bases nuevas las incluyen desde el principio.
 
 La app y el editor leen las fichas sin nivel de la lista `characters` de SQLite. El manifiesto de cada versión guarda su recuento en `charIndex.common.count`. El índice `charIndex` conserva los 2.650 caracteres HSK para que los lectores anteriores puedan seguir usándolo.
+
+## Historia de los caracteres
+
+Cada ficha completa de `char1` a `char6` puede llevar una nota en `origin`. El campo `origin.evolution` contiene las etapas, descripciones y fuentes cuando hay grafías para comparar. El índice de búsqueda conserva su tamaño. La PWA incluye los SVG para poder consultarlos sin conexión.
+
+En una base local dividida por niveles, `npm run migrate:konae-origins` guarda una copia en `konae/.konae/backups/` y añade las notas que faltan en una nueva versión de SQLite. Repetir el comando conserva las notas publicadas. Las bases nuevas las reciben con `npm run seed:konae`.
+
+Para una instalación pública que ya tenga diccionario, despliega la PWA y el editor. En **Revisar**, pulsa **Añadir notas históricas al borrador**. Revisa los cambios antes de publicar, ya que el editor publica el borrador completo. El botón aparece solo si faltan notas. Hasta entonces, la PWA usa las notas incluidas en la app para las fichas que aún no las tengan.
 
 ## Dar o quitar acceso al editor
 
@@ -89,6 +129,26 @@ npm run seed:konae
 konae dev --dir konae
 ```
 
-`seed:konae` se ejecuta una vez sobre una base local vacía. Usa la cuenta de prueba de `konae dev` y añade su ID a `dictionary_editors` con `konae sql --dir konae`. El Kernel de desarrollo limita las conexiones al mismo origen, por lo que audio y trazos remotos se comprueban en un Kernel con la configuración de publicación.
+`seed:konae` se ejecuta una vez sobre una base local vacía. Usa la cuenta de prueba de `konae dev` y añade su ID a `dictionary_editors` con `konae sql --dir konae`.
 
-La app guarda los MP3 en `study_media`. La consulta pública `media.read` devuelve hasta 24 audios por petición. Publicar el código conserva los MP3. Para actualizar las grabaciones, consulta [las instrucciones de audio](../docs/audio.md). Solo los trazos de los paquetes opcionales usan la revisión fijada del repositorio. Los diccionarios, las cuentas editoriales y las reglas de acceso viajan al exportar la app desde Konae.
+## Archivos del diccionario
+
+### Trazos incluidos en la app
+
+`npm run build:konae` empaqueta los trazos de [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data#usage) junto con la app. Basta la credencial de despliegue. El compilador agrupa hasta 64 caracteres del mismo nivel, codifica las diferencias entre coordenadas y comprime cada paquete con gzip. Si una coordenada tiene decimales, conserva el registro original. Antes de publicar comprueba que al decodificar se recuperan todos los campos de cada carácter.
+
+[Hanzi Writer](https://hanziwriter.org/docs.html) recibe un `charDataLoader` que lee `/strokes/<sha256>.gz` del mismo dominio y comprueba el hash. Los usuarios descargan los paquetes que consultan o eligen guardar. Al actualizar la app, el lector vuelve a descargar los paquetes guardados que hayan cambiado. La licencia Arphic queda en `public/licenses/makemeahanzi/`. Las grafías históricas viajan en el módulo de la ficha. Las cuatro voces siguen disponibles en `study_media` durante la transición.
+
+El límite del despliegue es de 16 MiB. Comprueba el tamaño con `konae publish --dir konae --plan`. Para actualizar solo la biblioteca de trazos no necesitas entrar al editor ni activar Files.
+
+### Publicar los medios mediante Files
+
+1. Activa Files en el proyecto Jiāyóu. Comprueba con `modules_read` que la opción permite archivos públicos. Las cuentas con sesión pueden subir archivos. Solo las de `dictionary_editors` pueden publicar el índice. La sesión del propietario en el MCP permite listar archivos con `project_files_list`. Para subirlos, inicia sesión en la app.
+2. En una instalación existente, conserva una exportación de las publicaciones y verifica los audios contra los originales. Ejecuta `npm run build:konae` y revisa `konae publish --dir konae --plan`. La actualización añade `dictionary_resources`, `dictionary_drafts` y `dictionary_draft_parts`. Despliega el código con `konae publish --dir konae`. No ejecutes `push`, una importación completa ni la semilla sobre una base con datos.
+3. Ejecuta `npm run resources:konae`. Lee las cuatro voces locales, los SVG, los datos de referencia y el paquete instalado de [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data#usage). En **Revisar → Actualizar archivos del diccionario**, elige `.cache/konae-resources.json`. Para migrar sin cambios de texto, comprueba que la revisión muestra cero cambios. Publica con una nota.
+4. El editor sube paquetes gzip públicos, vuelve a leerlos sin credenciales y verifica su SHA-256. Si se corta la conexión, repite el paso anterior desde el mismo navegador. SQLite conserva los identificadores de Files, los hashes y las referencias de cada versión. Solo los archivos del diccionario son públicos. Los borradores y el progreso pertenecen a cada cuenta.
+5. Comprueba que `dictionary.current` incluye `charIndex.resources` en el manifiesto. Abre una ficha como invitado y comprueba el sonido y los trazos. Cuando todos los clientes usen el índice de Files, `npm run build:konae -- --files-only` permite desplegar sin incluir los trazos y grafías en el código. Conserva `study_media` mientras haya clientes antiguos. La beta privada usa su propia base y sus propias reglas.
+
+Con el índice de Files activo, el cargador obtiene los paquetes desde la caché o desde `/_konae/files/` en el mismo dominio.
+
+La PWA comprueba la versión al abrirse, al recuperar la conexión, al volver a primer plano y cada hora. Compara los hashes de las listas y archivos, guarda los cambios y activa la revisión al abrir de nuevo o al volver a Inicio desde un repaso de vocabulario. Si falla una descarga necesaria, conserva la versión anterior. Para revertir una corrección, publica otra versión con los valores anteriores y los mismos identificadores. Conserva todas las versiones publicadas y los archivos a los que apuntan.

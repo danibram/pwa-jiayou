@@ -1,48 +1,28 @@
 // Per-level stroke + audio bundles under public/packs/hskN/.
-// Character JSON lists: public/packs/hskN.json (or src/data/hsk4.json for 4–6).
 // Run: node scripts/build-media-packs.mjs
 // Audio slices need public/audio/{f,m,c}/ first (see docs/audio.md).
+import { readSeed } from './seed-catalog.mjs';
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readFileSync,
-  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syllableKeysForRows } from './syllable-keys.mjs';
-import { contentManifest } from './content-manifest.ts';
+import { contentManifest, levelFiles } from './content-manifest.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const strokeSource = join(root, 'node_modules/hanzi-writer-data');
 const VOICES = ['f', 'm', 'c'];
 
-const listPath = (level) => {
-  if (level === 1) return join(root, 'apps/web/src/data/hsk1.json');
-  const pack = join(root, `apps/web/public/packs/hsk${level}.json`);
-  if (existsSync(pack)) return pack;
-  const data = join(root, `apps/web/src/data/hsk${level}.json`);
-  if (existsSync(data)) return data;
-  return null;
-};
-
-const ensureCharacterPack = (level, rows) => {
-  if (level === 1) return;
-  const dest = join(root, `apps/web/public/packs/hsk${level}.json`);
-  writeFileSync(dest, `${JSON.stringify(rows, null, 4)}\n`, 'utf8');
-};
+const snapshot = readSeed();
 
 const buildLevel = (level) => {
-  const path = listPath(level);
-  if (!path) {
-    console.log(`HSK ${level}: skip (no list)`);
-    return;
-  }
-  const rows = JSON.parse(readFileSync(path, 'utf8'));
-  ensureCharacterPack(level, rows);
+  const rows = snapshot.characters.filter(row => row.hsk_level === level);
+  if (!rows.length) throw Error(`Faltan los caracteres de HSK ${level}`);
 
   const packRoot = join(root, `apps/web/public/packs/hsk${level}`);
   const strokeDir = join(packRoot, 'strokes');
@@ -103,5 +83,5 @@ const buildLevel = (level) => {
 mkdirSync(join(root, 'apps/web/public/packs'), { recursive: true });
 for (const level of [2, 3, 4, 5, 6]) buildLevel(level);
 // Written last, over the files just built. Each pack's hash changes only when its own files do.
-writeFileSync(join(root, 'apps/web/public/packs/content.json'), `${JSON.stringify(contentManifest(join(root, 'apps/web')), null, 2)}\n`, 'utf8');
+writeFileSync(join(root, 'apps/web/public/packs/content.json'), `${JSON.stringify(contentManifest(join(root, 'apps/web'), levelFiles(snapshot)), null, 2)}\n`, 'utf8');
 console.log('apps/web/public/packs/content.json updated');

@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sensesText } from '@jiayou/content';
 
-vi.mock('../src/data/vocabulary/extra.json', () => ({
-  default: [
+vi.mock('../src/data/seed', async original => ({
+  ...await original<typeof import('../src/data/seed')>(),
+  extraWords: [
     { id: 'word-7a0b-5e8f-5458-cheng2-xu4-yuan2', simplified: '程序员', traditional: '程序員', pinyin: 'chéng xù yuán', senses: [{ text: 'programador' }], characters: ['程', '序', '员'], topicIds: ['trabajo'], sourceId: 'curated-extra' },
   ],
 }));
@@ -13,7 +14,7 @@ const { EXTRA_LIST, listLabel, studyList, studyLists } = await import('../src/da
 const { allWords, findWord } = await import('../src/data/vocabulary');
 
 describe('Extra vocabulary', () => {
-  it('reads extra.json as words without a level', () => {
+  it('reads Extra entries as words without a level', () => {
     expect(extraVocabulary).toHaveLength(1);
     expect(extraVocabulary[0].level).toBeUndefined();
     expect(isExtraWord(extraVocabulary[0])).toBe(true);

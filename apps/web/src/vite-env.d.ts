@@ -9,5 +9,8 @@ declare const __STROKE_COUNTS__: Record<string, number>;
 declare const __MISSING_STROKES__: string;
 declare const __STROKE_BYTES__: Record<number, number>;
 declare const __STROKE_PACKS__: Record<string, string>;
-declare const __COMMON_CHARACTERS__: string;
-declare const __COMMON_ASSET__: string;
+
+declare module 'virtual:jiayou-seed' {
+  export const snapshot: import('@jiayou/content').ContentSnapshot;
+  export const version: import('./data/contentVersion').ContentVersion | null;
+}

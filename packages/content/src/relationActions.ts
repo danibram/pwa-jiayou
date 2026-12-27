@@ -1,0 +1,23 @@
+export const relationActions = [
+  "linkcharacters",
+  "linkwords",
+  "linktopics",
+  "linksentences",
+  "linkreadings",
+  "linkwordcharacters",
+  "linkmeanings",
+  "linkwordrelations",
+  "linkwordtopics",
+  "linktopiccharacters",
+  "linklistwords",
+  "linklearningorder",
+  "linksentencewords",
+  "linksentencecontext",
+  "linksentencecharacters",
+  "linkcharacterexamples",
+  "linkorigins",
+  "linkoriginimages",
+  "linkorigincredits",
+  "linkcomponents",
+  "linkcomponentstrokes"
+] as const;

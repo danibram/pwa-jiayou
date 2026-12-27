@@ -1,10 +1,9 @@
-// Apply char\tgloss\tword\tpinyin\tes TSV into hskN data + sidecar + pack.
+// Prepare an editor draft from a reviewed TSV.
 // Usage: node scripts/apply-gloss-tsv.mjs --level=4 /tmp/hsk4-es.tsv
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { readSeed, readSeedVersion } from './seed-catalog.mjs';
+import { exportDraft } from './content-publish.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const level = Number(args.find((a) => a.startsWith('--level='))?.split('=')[1] ?? args[args.indexOf('--level') + 1]);
 const tsvPath = args.find((a) => !a.startsWith('--') && a.endsWith('.tsv')) ?? args.at(-1);
@@ -27,43 +26,14 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   };
 }
 
-const dataPath =
-  level === 1
-    ? join(root, 'apps/web/src/data/hsk1.json')
-    : level <= 3
-      ? join(root, `apps/web/public/packs/hsk${level}.json`)
-      : join(root, `apps/web/src/data/hsk${level}.json`);
-
-const rows = JSON.parse(readFileSync(dataPath, 'utf8'));
-const sidecarPath = join(root, `apps/web/src/data/glosses/hsk${level}.json`);
-const sidecar = existsSync(sidecarPath) ? JSON.parse(readFileSync(sidecarPath, 'utf8')) : {};
-let applied = 0;
-const missing = [];
-
+const snapshot = readSeed();
+const rows = snapshot.characters.filter(row => row.hsk_level === level);
+const pending = new Set(Object.keys(curated));
 for (const row of rows) {
-  const c = curated[row.character];
-  if (!c) {
-    missing.push(row.character);
-    continue;
-  }
-  row.gloss = c.gloss;
-  row.definition = c.definition;
-  row.example = c.example;
-  sidecar[row.character] = { gloss: c.gloss, example: c.example };
-  applied += 1;
+  if (!pending.delete(row.character)) continue;
+  const { gloss, definition, example } = curated[row.character];
+  Object.assign(row, { gloss, definition, example: { ...example, pinyin: example.pinyin || row.pinyin } });
 }
-
-mkdirSync(dirname(sidecarPath), { recursive: true });
-writeFileSync(sidecarPath, `${JSON.stringify(sidecar, null, 2)}\n`, 'utf8');
-writeFileSync(dataPath, `${JSON.stringify(rows, null, 4)}\n`, 'utf8');
-if (level >= 4) {
-  writeFileSync(join(root, `apps/web/public/packs/hsk${level}.json`), `${JSON.stringify(rows, null, 4)}\n`, 'utf8');
-}
-writeFileSync(
-  join(root, `apps/web/src/data/glosses/curated/hsk${level}.json`),
-  `${JSON.stringify(curated, null, 2)}\n`,
-  'utf8',
-);
-
-console.log(`HSK ${level}: applied ${applied}/${rows.length}`);
-if (missing.length) console.warn(`missing ${missing.length}: ${missing.slice(0, 20).join(' ')}`);
+if (pending.size) throw Error(`Fuera de HSK ${level}: ${[...pending].join(' ')}`);
+const files = await exportDraft({ schemaVersion: 1, baseRevision: readSeedVersion().revision, snapshot });
+console.log(files.length ? files.join('\n') : 'Sin cambios.');

@@ -1,9 +1,10 @@
-import { characterLevel, otherCharacters } from '../data/catalog';
-import { common, loadCommon } from '../data/common';
-import { ensureCharacterIndex } from './hostedDictionary';
+import { characterLevel, otherCharacters, publishedOnly } from '../data/catalog';
+import { common, publishedCharacterRows } from '../data/common';
+import { createResource } from 'solid-js';
+import { ensureCharacterIndex, hostedCharacters, usingHostedDictionary } from './hostedDictionary';
 import { publishedCharacters, searchRow, type SearchIndexRow } from './publishedCharacters';
 import { loosePinyin } from '@jiayou/chinese';
-import rawIndex from '../data/searchIndex.json';
+import { hskCharacters } from '../data/seed';
 import type { HSKCharacter, HskLevel } from '../types';
 import { rankBy } from './searchRank';
 
@@ -18,8 +19,20 @@ export function characterLevelLabel(char: KnownCharacter) {
   return outsideHsk(char) ? 'Fuera de HSK' : undefined;
 }
 
-export async function prepareGlobalSearch() {
-  await Promise.all([ensureCharacterIndex(), import.meta.env.VITE_KONAE_MEDIA_ROOT && loadCommon()]);
+export { ensureCharacterIndex as prepareGlobalSearch };
+
+// Older releases put examples and origins in the level lists, outside the search index.
+export function legacyCharacterDetails(characters: () => string) {
+  const [cards] = createResource(
+    () => !publishedCharacterRows() && usingHostedDictionary() && characters(),
+    async chars => {
+      await ensureCharacterIndex().catch(() => {});
+      const levels = new Set([...chars].map(char => indexRowFor(char)?.hsk_level).filter(level => level !== undefined));
+      const rows = await Promise.all([...levels].map(level => hostedCharacters(level)?.catch(() => [])));
+      return new Map(rows.flatMap(list => (list ?? []).map(row => [row.character, row] as const)));
+    },
+  );
+  return cards;
 }
 
 function searchIndex(characters: SearchIndexRow[], extra: ReturnType<typeof common>) {
@@ -53,20 +66,12 @@ function index() {
     if (!published && import.meta.env.VITE_KONAE_MEDIA_ROOT) void ensureCharacterIndex().catch(() => {});
     source = published;
     commonSource = extra;
-    cached = searchIndex(published?.map(searchRow) ?? (import.meta.env.VITE_KONAE_MEDIA_ROOT ? [] : rawIndex).map((row) => searchRow({
-      ...row, definition: row.definition ?? row.gloss, stroke_count: 0, general_standard: 0, frequency_rank: 0,
-    } as HSKCharacter)), extra);
+    cached = searchIndex((published ?? (publishedOnly ? [] : hskCharacters)).map(searchRow), extra);
   }
   return cached;
 }
 
-export const indexRowFor = (character: string) => {
-  const row = index().byCharacter.get(character);
-  if (!row && import.meta.env.VITE_KONAE_MEDIA_ROOT && publishedCharacters() && !common().length) {
-    void loadCommon().catch(() => {});
-  }
-  return row;
-};
+export const indexRowFor = (character: string) => index().byCharacter.get(character);
 export const charactersBySound = (base: string) => index().bySound.get(base) ?? [];
 
 export const charactersWithRadical = (radical: string, except: string, levels: readonly HskLevel[]): SearchIndexRow[] =>
@@ -83,7 +88,7 @@ export const characterTerms = (char: KnownCharacter) => ({
 });
 
 export function searchCharacters(query: string, installed: readonly HSKCharacter[]): KnownCharacter[] {
-  const local = installed.filter((char) => !indexRowFor(char.character));
+  const local = publishedCharacterRows() ? [] : installed.filter((char) => !indexRowFor(char.character));
   const rows = local.length ? [...index().rows, ...local] : index().rows;
   if (!query) return rows;
   return rankBy(rows, query, characterTerms);
@@ -94,6 +99,7 @@ export { pinyinSyllableHighlights } from './pinyinHighlights';
 export const indexSize = () => index().rows.length;
 
 export const characterRecord = (character: string, installed: readonly HSKCharacter[]): KnownCharacter | undefined => {
+  if (publishedCharacterRows()) return indexRowFor(character);
   const row = installed.find((item) => item.character === character);
   if (!row) return indexRowFor(character);
   return row.stroke_count ? row : { ...row, stroke_count: __STROKE_COUNTS__[character] ?? 0 };

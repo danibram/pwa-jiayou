@@ -16,10 +16,18 @@ Este documento coordinó la implementación por fases. Todas las pantallas usan 
 | 7A | Entregada. Limpieza descrita abajo |
 | 7B y 7C | En curso. Validación de la PWA en el navegador y auditoría de pérdida de datos, evaluación y carga |
 
+## Progreso por carácter
+
+Mi progreso cuenta las palabras recordadas y los caracteres escritos de memoria en todo el catálogo. Cada árbol conserva las cifras de su nivel HSK. El catálogo carga los identificadores al inicio y las definiciones al abrir el diccionario o practicar. Así, Hoy puede contar las fichas sin descargar todas sus definiciones.
+
+La cuadrícula de Caracteres cruza los aciertos de oído con los repasos de escritura por carácter. El registro conserva la palabra de cada ejercicio, así que el recuento funciona aunque el alumno quite el nivel. Acertar 你好 de oído aporta contexto para 你 y 好. Solo un ejercicio con 你 como respuesta acredita un acierto individual para 你.
+
+Si más pantallas necesitan este desglose, conviene calcularlo una vez por versión del registro y compartirlo entre el jardín, las cifras y Trazos. Así las tres vistas aplicarían el mismo criterio al deshacer un intento. Para estimar cuánto dura el recuerdo auditivo harían falta repasos de escucha espaciados con su propio calendario. El calendario de significado mide otra habilidad.
+
 ## Desviaciones del plan
 
 - En Trazos no se ofrece "Ya la sé". Un carácter siempre se ve y se calca antes de escribirlo de memoria.
-- Un carácter fuera del catálogo HSK, fuera de los niveles elegidos o sin descargar solo muestra sus trazos. No entra en ninguna sesión, porque su glosa sale de la palabra que lo usa y no tiene una revisión c1 estable.
+- Cada carácter del diccionario con trazos disponibles tiene su propio historial de escritura. Para los caracteres sin nivel HSK, la revisión c1 usa la definición original de la ficha. La búsqueda puede acortarla sin cambiar esa revisión. Los caracteres sin trazos conservan su ficha y quedan fuera de las sesiones de escritura.
 - No existe `packages/learning/src/introduction/`. La enseñanza vive en el constructor de sesiones (`sessions/requeue.ts`) y en el selector de ejercicios (`exposureCard`).
 - La copia combinada de la fase 4, con eventos de vocabulario y progreso v4 de caracteres, duró hasta la fase 5C. Ahora se exporta solo el registro de eventos. Las copias v4 y combinadas se siguen leyendo, pero su progreso antiguo no se importa y la pantalla lo avisa.
 - Las sesiones guardadas empezaron siendo una sola para toda la app. En 7A pasó a haber una por modo, para que abrir Trazos no borre una sesión de palabras en pausa.

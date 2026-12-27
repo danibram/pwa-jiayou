@@ -24,9 +24,13 @@ This changes nothing in the plan. The answer is still free practice, with no all
 
 Home is a map of the six HSK levels. A learner who opens a level expects its words to come back, and only words of the plan have reviews, so starting a level adds it to the plan. Looking at it does not. The plan can be changed in Opciones.
 
-The button of the river and the one of a level start Hoy while Hoy has cards in that level. A round of the level has its own, larger allowance, and starting with it would ignore the pace the learner chose. Once Hoy is done, both start rounds of the level. With two levels in the plan Hoy may mix them. A water opens Hoy only while Hoy has words of its level, and otherwise starts a round of that level. A button and its session come from one value, `riverStart.ts`, after an architecture review on 2026-12-23 found them disagreeing.
+The button of the river and the one of a level start Hoy while Hoy has cards in that level. A round of the level has its own, larger allowance, and starting with it would ignore the pace the learner chose. Once the daily words are done, the level offers another round. With two levels in the plan Hoy may mix them. A water opens Hoy only while Hoy has words of its level, and otherwise starts a round of that level. A button and its session come from one value, `riverStart.ts`, after an architecture review on 2026-12-23 found them disagreeing.
 
-The same review left three changes for later. Waters could be named by group instead of by HSK level, which would let public lists join the river as tributaries. Writing could be one more kind of start, so the river would also resume it. A right answer could be one event that the ink, the vibration and a future sound listen to.
+Two proposals from that review remain open. Waters could be named by group instead of by HSK level, which would let public lists join the river as tributaries. A right answer could be one event that the ink, the vibration and a future sound listen to.
+
+Hoy also offers writing reviews and resumes the general writing session. Once the daily words are done, writing takes the main button ahead of optional practice. The review count includes characters whose packs have yet to load.
+
+The store keeps one session per mode. When a list or single character is paused, Hoy opens the Trazos overview so the tap cannot replace that session. Storing sessions by mode and scope would let learners switch between a list and daily writing without losing their place.
 
 Words seen already thin the clouds, so the first session changes the map. Only recalled words move them apart.
 

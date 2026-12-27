@@ -53,8 +53,8 @@ test('seeds the reviewed histories in new SQLite dictionaries', async t => {
   assert.equal((await addOrigins(folder)).added, 0);
   const db = new DatabaseSync(join(folder, 'data/database.sqlite'), { readOnly: true });
   t.after(() => db.close());
-  const rows = db.prepare("SELECT payload FROM dictionary_parts WHERE list GLOB 'char[1-6]'").all()
-    .flatMap(row => JSON.parse(row.payload));
+  const rows = db.prepare("SELECT payload FROM dictionary_cards WHERE list GLOB 'char[1-6]'").all()
+    .map(row => JSON.parse(row.payload));
   assert.equal(rows.filter(row => row.origin?.evolution).length, 290);
   assert.equal(rows.filter(row => row.origin && !row.origin.evolution).length, 27);
 });

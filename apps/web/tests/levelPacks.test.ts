@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { characterStore } from '../src/stores/characterStore';
@@ -12,9 +11,7 @@ import { loadStrokeData } from '../src/utils/strokeData';
 import { phrasesOf } from '../src/data/phrases';
 import { allWords, hasLevelWords, levelWords, removeLevelWords, wordCount } from '../src/data/vocabulary';
 
-/** What the server sends for a level's pack list, or for its word list (packs/hskN/words.json). */
-const body = (level: number, url = '') =>
-  readFileSync(url.includes('/words.json') ? `src/data/vocabulary/hsk${level}.json` : `public/packs/hsk${level}.json`, 'utf8');
+import { packBody as body } from './fixtures/seed';
 const strokeJson = '{"strokes":["M0 0"],"medians":[[[0,0],[1,1]]]}';
 
 describe('level packs', () => {
