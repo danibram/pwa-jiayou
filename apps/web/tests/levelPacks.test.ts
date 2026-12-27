@@ -66,7 +66,7 @@ describe('level packs', () => {
     expect(characterStore.hasLevel(2)).toBe(true);
     expect(characterStore.hasLevel(3)).toBe(true);
     expect(readInstalledLevels()).toEqual([1, 2, 3]);
-    expect(characterStore.state.selectedLevels).toEqual([1, 2]);
+    expect(characterStore.state.selectedLevels).toEqual([]);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2']);
     expect(progress.at(-1)).toBe(0);
     const files = new Set(stored.keys());
@@ -81,7 +81,7 @@ describe('level packs', () => {
     expect(characterStore.hasLevel(2)).toBe(true);
     expect(characterStore.hasLevel(3)).toBe(false);
     expect(readInstalledLevels()).toEqual([1, 2]);
-    expect(characterStore.state.selectedLevels).toEqual([1]);
+    expect(characterStore.state.selectedLevels).toEqual([]);
     expect([...stored.keys()].some((key) => key.includes('hsk3'))).toBe(false);
   });
 
@@ -136,7 +136,7 @@ describe('level packs', () => {
     });
     const download = applyListChoice(['hsk-1', 'hsk-2', 'hsk-3']);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2', 'hsk-3']);
-    expect(characterStore.state.selectedLevels).toEqual([1, 2, 3]);
+    expect(characterStore.state.selectedLevels).toEqual([]);
     await expect(download).rejects.toThrow(/HSK 3/);
     expect(characterStore.hasLevel(2)).toBe(true);
     expect(characterStore.hasLevel(3)).toBe(false);

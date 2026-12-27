@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
 import { groupCharacters, groupWords, isList, levelOfGroup } from '../data/explorer';
+import { BUNDLED_LEVEL, characterLevel, charactersOfLevel, catalogLevels } from '../data/catalog';
 import { WEAK_CHARACTERS } from '../screen';
 import { topicById } from '../data/topics';
 import { allWords, findWord } from '../data/vocabulary';
@@ -183,24 +184,29 @@ const withThemes = (topicIds: readonly string[]): string[] => [
 /** The new words of each sentence. No word is in two. */
 const phraseWords = ({ phrases }: PhrasePath) => phrases.map((phrase) => phrase.introduces);
 
-/**
- * Words of the selected lists, in learning order, then the characters of the selected levels in
- * catalog order. Trazos plans only the characters, every other mode only the words.
- */
-const defaultPool = (resolve: (itemId: ItemId) => ItemContent | null) => (lists?: readonly ListId[]): PoolItem[] => {
+const writingItems = (resolve: (itemId: ItemId) => ItemContent | null): PoolItem[] => {
+  const installed = characterRows();
+  const items = [...installed.keys()].map(characterItemId);
+  for (const { level } of catalogLevels) {
+    if (characterStore.hasLevel(level)) continue;
+    items.push(...charactersOfLevel(level).map(characterItemId));
+  }
+  return items.map(itemId => ({ itemId, available: resolve(itemId) !== null }));
+};
+
+// Opening a stroke pack must not reorder the next word session.
+const frequencyOrder = () => characterStore.state.characters.filter(row => row.hsk_level === BUNDLED_LEVEL)
+  .map(row => row.character);
+
+const dailyWords = (resolve: (itemId: ItemId) => ItemContent | null, lists?: readonly ListId[]): PoolItem[] => {
   const words = orderForLearning(
-    lists ? planWords(lists) : vocabularyStore.getSelectedWords(), characterStore.state.characters.map((row) => row.character), STARTER_WORDS,
+    lists ? planWords(lists) : vocabularyStore.getSelectedWords(), frequencyOrder(), STARTER_WORDS,
     phraseWords(phrasesOf(lists ? hskLevelsOf(lists) : vocabularyStore.studiedLevels())),
   );
-  const wordItems = words.map((word) => {
+  return words.map((word) => {
     const itemId = wordItemId(word.id);
     return { itemId, available: resolve(itemId) !== null, topicIds: withThemes(word.topicIds) };
   });
-  const characterItems = characterStore.getCharactersByLevel().map((row) => {
-    const itemId = characterItemId(row.character);
-    return { itemId, available: resolve(itemId) !== null };
-  });
-  return [...wordItems, ...characterItems];
 };
 
 const groupByItem = (events: readonly LearningEvent[]): Map<ItemId, LearningEvent[]> => {
@@ -228,11 +234,16 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
   const currentSettings = (): SessionSettings => (typeof settingsOption === 'function' ? settingsOption() : settingsOption);
   const speechAvailable = options.speechAvailable ?? canSpeak;
   const resolveContent = options.resolveContent ?? defaultResolve;
-  const pool = options.pool ?? defaultPool(resolveContent);
+  const pool = (kind?: ItemKind, lists?: readonly ListId[]): readonly PoolItem[] => {
+    if (options.pool) return options.pool(lists);
+    if (kind === 'character-writing') return writingItems(resolveContent);
+    if (kind === 'word-meaning') return dailyWords(resolveContent, lists);
+    return [...dailyWords(resolveContent, lists), ...writingItems(resolveContent)];
+  };
   const vocabulary = options.vocabulary ?? allWords;
 
   function sessionPool(scope?: SessionScope, mode?: SessionMode, lists?: readonly ListId[]): PoolItem[] {
-    const plan = [...pool(lists)];
+    const plan = [...pool(mode === 'strokes' ? 'character-writing' : mode ? 'word-meaning' : undefined, lists)];
     if (options.pool || !scope || scope.kind === 'all') return plan;
     if (mode === 'strokes') return scope.kind === 'topics' ? writingPool(scope.topicIds, plan) : plan;
     if (scope.kind === 'topics') return wordPool(scope.topicIds, plan, lists ? hskLevelsOf(lists) : vocabularyStore.studiedLevels());
@@ -244,7 +255,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
   function wordPool(groups: readonly string[], plan: readonly PoolItem[], studied: readonly HskLevel[]): PoolItem[] {
     const active = new Map(plan.map(item => [item.itemId, item]));
     const members = new Map<ItemId, PoolItem & { topicIds: string[] }>();
-    const frequency = characterStore.state.characters.map(row => row.character);
+    const frequency = frequencyOrder();
     for (const group of groups) {
       const words = groupWords(group);
       const level = levelOfGroup(group);
@@ -435,7 +446,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     return starting;
   };
 
-  const kindPool = (kind: ItemKind) => pool().filter((item) => item.available && itemKind(item.itemId) === kind);
+  const kindPool = (kind: ItemKind) => pool(kind).filter((item) => item.available && itemKind(item.itemId) === kind);
 
   /** `recalledItems` reads the whole log, so it is kept until the log changes. */
   let recalled: { log: readonly LearningEvent[]; items: ReadonlySet<ItemId> } | null = null;
@@ -619,6 +630,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     inPool(itemId: ItemId): boolean {
       const id = wordIdOf(itemId);
       if (!options.pool && id !== null) return !!vocabularyStore.findSelectedWord(id);
+      if (!options.pool) return !!characterLevel(characterOf(itemId) ?? '') && !!resolveContent(itemId);
       return pool().some((item) => item.itemId === itemId && item.available);
     },
 

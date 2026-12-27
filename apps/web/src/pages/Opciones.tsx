@@ -73,7 +73,7 @@ const Opciones: Component<OpcionesProps> = (props) => {
                   </OptionGroup>
                 </Show>
                 <OptionGroup title="Estudio">
-                  <OptionRow title="Niveles" value={listLabel(vocabularyStore.state.selectedLists)} onOpen={props.onManageLists}
+                  <OptionRow title="Palabras de Hoy" value={listLabel(vocabularyStore.state.selectedLists)} onOpen={props.onManageLists}
                     help={`De aquí salen tus palabras nuevas y tus repasos.${favorites() ? favorites() === 1 ? ' También entra tu favorita.' : ` También entran tus ${favorites()} favoritas.` : ''}`} />
                   <StudySettings newToday={store.newBudget().cap} />
                 </OptionGroup>

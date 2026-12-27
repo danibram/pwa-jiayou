@@ -83,7 +83,7 @@ describe('the word review page over the learning store', () => {
     expect(screen.getByRole('group', { name: POOL_WORDS[0].simplified })).toBeTruthy();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '10');
     expect(screen.queryByRole('button', { name: 'Enséñamela' })).toBeNull();
-    expect(screen.getByTestId('word-details')).toBeTruthy();
+    expect(await screen.findByTestId('word-details')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ya la sé' })).toBeNull();
     // A character opens over the card; its strokes are one more tap, and the session waits meanwhile.
     const firstChar = [...POOL_WORDS[0].simplified][0];
@@ -185,10 +185,10 @@ describe('the word review page over the learning store', () => {
     }
   });
 
-  it('says a single word outside the checked lists cannot be studied here', async () => {
+  it('reports an unavailable word without asking for a level change', async () => {
     env = environment();
     const store = env.store({ speechAvailable: () => false });
     open(store, { practiceId: 'word-not-in-pool', resume: false });
-    expect(await screen.findByText('Esta palabra no está en tus niveles')).toBeTruthy();
+    expect(await screen.findByText('Esta palabra no está disponible')).toBeTruthy();
   });
 });

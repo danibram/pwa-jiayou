@@ -7,7 +7,7 @@ export type StrokeFocus =
   /** A list, level or topic, by its practice key: `practicouno`, `comida~23`. */
   | { kind: 'group'; key: string };
 
-/** The characters of the plan the learner gets wrong, as a group Trazos can write. */
+/** A writing session for characters the learner recently missed. */
 export const WEAK_CHARACTERS = 'te-cuestan';
 
 /** The two parts of the Temas index. The HSK levels are on the river. */
@@ -45,6 +45,10 @@ export type VocabularyScreen = {
   panel?: VocabularyPanel;
 };
 
+export const characterFilters = ['all', 'ear', 'memory', 'mastered', 'weak'] as const;
+export type CharacterFilter = typeof characterFilters[number];
+export type CharacterScreen = { page: 'caracteres'; filter?: CharacterFilter; level?: HskLevel };
+
 export type Screen =
   /** With a water, the map looks closely at that HSK level. */
   | { page: 'home'; water?: HskLevel }
@@ -53,8 +57,7 @@ export type Screen =
   | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
   | { page: 'opciones'; section?: OptionsSection }
-  /** The front page of Trazos. With `weak`, on the characters the learner gets wrong. */
-  | { page: 'caracteres'; weak?: boolean }
+  | CharacterScreen
   | { page: 'trazos'; focus: StrokeFocus; from: Screen };
 
 export type HomeTarget =
@@ -64,7 +67,7 @@ export type HomeTarget =
   | { page: 'vocabulary-review'; resume: boolean; practiceId?: string }
   | { page: 'progreso'; figures?: true; level?: HskLevel }
   | { page: 'acerca' }
-  | { page: 'caracteres'; weak?: boolean }
+  | CharacterScreen
   | { page: 'opciones'; section?: OptionsSection };
 
 export const homeScreen = { page: 'home' } satisfies Screen;
@@ -72,12 +75,12 @@ export const homeScreen = { page: 'home' } satisfies Screen;
 export const isFrontPage = (screen: Screen) => screen.page === 'home' && !screen.water;
 
 /** The bottom menu. */
-export type Section = 'hoy' | 'temas' | 'trazos' | 'buscar';
+export type Section = 'hoy' | 'temas' | 'caracteres' | 'buscar';
 
 /** The section a screen is the front page of. Words, topics, sessions and settings have none and hide the menu. */
 export const sectionOf = (screen: Screen): Section | undefined => {
   if (isFrontPage(screen)) return 'hoy';
-  if (screen.page === 'caracteres') return 'trazos';
+  if (screen.page === 'caracteres') return 'caracteres';
   if (screen.page !== 'vocabulario' || screen.wordId) return undefined;
   const browse = screen.browse ?? initialBrowse(screen.topic);
   if (browse.choosingTopic) return 'temas';
@@ -115,7 +118,10 @@ export const parseScreen = (value: unknown): Screen | undefined => {
   };
   if (value.page === 'acerca') return { page: value.page };
   if (value.page === 'opciones') return { page: 'opciones', ...(isOptionsSection(value.section) ? { section: value.section } : {}) };
-  if (value.page === 'caracteres') return { page: 'caracteres', ...(value.weak === true ? { weak: true } : {}) };
+  if (value.page === 'caracteres') {
+    const filter = value.weak === true ? 'weak' : characterFilters.find(key => key === value.filter);
+    return { page: 'caracteres', ...(filter && { filter }), ...(isHskLevel(value.level) && { level: value.level }) };
+  }
   if (value.page === 'vocabulario') {
     const screen: VocabularyScreen = { page: 'vocabulario', topic: value.topic === true };
     if (typeof value.wordId === 'string') screen.wordId = value.wordId;

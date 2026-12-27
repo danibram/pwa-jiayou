@@ -11,7 +11,7 @@ import { characterStore } from '../src/stores/characterStore';
 import { waters } from '../src/data/waters';
 import { wordItemId } from '@jiayou/learning/items';
 import { riverStart, waterOf, waterStart } from '../src/utils/riverStart';
-import { addLevelToPlan, loadLevelWords } from '../src/utils/levelPacks';
+import { addLevelToToday, loadInstalledPacks, loadLevelWords } from '../src/utils/levelPacks';
 import { roundLine, studyRound } from '../src/utils/studyRound';
 import { renderWithStore, testLearningStore } from './fixtures/learningStore';
 import { DAY, finish } from './learning/stores/fixtures';
@@ -46,7 +46,7 @@ describe('the river', () => {
     renderWithStore(() => <App />);
     expect(await button('Empezar HSK 1, 10 palabras nuevas')).toBeEnabled();
     for (const level of [1, 2, 3, 4, 5, 6]) expect(await button(new RegExp(`^HSK ${level}, `))).toBeEnabled();
-    expect(await button(/^HSK 1, 0 de 158 palabras vistas, 0 recordadas, en tu plan$/)).toBeTruthy();
+    expect(await button(/^HSK 1, 0 de 158 palabras vistas, 0 recordadas$/)).toBeTruthy();
   });
 
   it('opens a level, starts its session and comes back to the same water, one step at a time', async () => {
@@ -82,24 +82,44 @@ describe('the river', () => {
     expect(document.querySelector('.splash')).toBeNull();
   });
 
-  it('adds a level to the plan only when its session starts', async () => {
+  it('keeps the order and budget of Hoy when a writing pack loads', async () => {
+    await loadLevelWords([2]);
+    vocabularyStore.selectLists(['hsk-2']);
+    const store = newStore();
+    await store.init();
+    try {
+      const next = () => store.previewPlan('today')!.cards.map(card => card.itemId);
+      const before = next();
+      const budget = store.newBudget();
+      expect(before.length).toBeGreaterThan(0);
+      await loadInstalledPacks([2]);
+      expect(next()).toEqual(before);
+      expect(store.newBudget()).toEqual(budget);
+    } finally {
+      characterStore.removeLevel(2);
+      store.close();
+    }
+  });
+
+  it('adds words to Hoy only when the level session starts', async () => {
     renderWithStore(() => <App />);
     await click(/^HSK 2, /);
     await waitFor(() => expect(hasLevelWords(2)).toBe(true));
     const start = await button(/^Empezar, \d+ palabras nuevas$/);
-    expect(screen.getByText(/HSK 2 entra en tu plan y sus palabras volverán como repasos/)).toBeTruthy();
+    const before = [...characterStore.state.selectedLevels];
+    expect(screen.getByText(/Al empezar, las palabras de HSK 2 aparecerán en tus repasos/)).toBeTruthy();
     const shown = screen.getByRole('list', { name: 'En esta ronda' }).firstElementChild!.textContent!;
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1']);
     fireEvent.click(start);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2']);
-    expect(characterStore.state.selectedLevels).toEqual([1, 2]);
+    expect(characterStore.state.selectedLevels).toEqual(before);
     expect(await screen.findByRole('img', { name: shown }, { timeout: 5000 })).toBeTruthy();
     expect(location.pathname).toBe('/repaso/topic%3Alevel-2');
   });
 
   it('keeps the words of other levels on the device when a level joins the plan', async () => {
     await loadLevelWords([2, 5]);
-    await addLevelToPlan(2);
+    await addLevelToToday(2);
     expect(vocabularyStore.state.selectedLists).toEqual(['hsk-1', 'hsk-2']);
     expect(hasLevelWords(5)).toBe(true);
   });

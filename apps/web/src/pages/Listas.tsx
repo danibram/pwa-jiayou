@@ -2,12 +2,11 @@ import { Component, createSignal, For, onCleanup, Show } from 'solid-js';
 import { captureListDownloadFailed, captureListsSelected } from '../analytics';
 import Icon from '../components/Icon';
 import TopBar from '../components/TopBar';
-import { BUNDLED_LEVEL, catalogLevel } from '../data/catalog';
 import { DEFAULT_LIST, hskLevelsOf, listLabel, type ListId } from '../data/lists';
 import { learningSettings } from '../persistence/learningSettings';
 import { studyList, studyLists } from '../stores/studyLists';
 import { vocabularyStore } from '../stores/vocabularyStore';
-import { applyListChoice, loadLevelWords, hasUsedApp, readInstalledLevels } from '../utils/levelPacks';
+import { applyListChoice, loadLevelWords } from '../utils/levelPacks';
 
 interface ListasProps {
   onDone?: () => void;
@@ -15,15 +14,8 @@ interface ListasProps {
   onCancel?: () => void;
 }
 
-/** The lists being studied now. A first visit starts at HSK 1. */
-const startingChoice = (): ListId[] => {
-  // Extra stays ticked even while it is empty, so the words a release brings join the study plan.
-  if (readInstalledLevels() || hasUsedApp()) return vocabularyStore.state.selectedLists;
-  return [DEFAULT_LIST];
-};
-
 const Listas: Component<ListasProps> = (props) => {
-  const [chosen, setChosen] = createSignal<ListId[]>(startingChoice());
+  const [chosen, setChosen] = createSignal<ListId[]>([...vocabularyStore.state.selectedLists]);
   const [checkKnown, setCheckKnown] = createSignal(learningSettings.settings().checkKnown);
   const [loading, setLoading] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
@@ -68,15 +60,15 @@ const Listas: Component<ListasProps> = (props) => {
     <div class="screen">
       <Show when={props.onCancel}>
         <div class="animate-rise">
-          <TopBar title="Niveles" onBack={() => props.onCancel?.()} backLabel="Volver" />
+          <TopBar title="Palabras de Hoy" onBack={() => props.onCancel?.()} backLabel="Volver" />
         </div>
       </Show>
       <div class="min-h-0 flex-1 overflow-y-auto no-scrollbar pt-4">
-        <h1 class="font-display text-[1.75rem] font-semibold leading-tight animate-rise [animation-delay:60ms]">¿Qué niveles quieres estudiar?</h1>
+        <h1 class="font-display text-[1.75rem] font-semibold leading-tight animate-rise [animation-delay:60ms]">¿Qué niveles quieres practicar?</h1>
         <p class="mt-2 text-sm leading-relaxed text-ink-soft animate-rise [animation-delay:90ms]">
           {props.onCancel
-            ? 'Las palabras de los niveles marcados salen en Hoy y vuelven como repasos. Si quitas uno, no pierdes lo aprendido, pero se borran sus audios y trazos de este dispositivo.'
-            : 'Marca uno o varios. Puedes empezar enseguida y cambiarlo cuando quieras en Opciones.'} Sus audios y trazos se guardan solos para usarlos sin internet.
+            ? 'Elige de qué niveles salen las palabras de Hoy. Puedes practicar caracteres de cualquier nivel.'
+            : 'Marca uno o varios. Puedes empezar enseguida y cambiarlo cuando quieras en Opciones.'} Para descargar audios y trazos, ve a Opciones y elige "Usar sin internet".
         </p>
         <Show when={props.firstSession}>
           <button type="button" class="btn-ghost mt-1 h-11 underline" disabled={loading()} onClick={() => props.firstSession?.begin([DEFAULT_LIST], checkKnown())}>No sé mi nivel</button>
@@ -85,23 +77,10 @@ const Listas: Component<ListasProps> = (props) => {
           {/* Extra shows even while empty: ticking it subscribes to the words that later releases add. */}
           <For each={studyLists()}>
             {(list) => {
-              const pack = list.hskLevel ? catalogLevel(list.hskLevel) : undefined;
               const words = list.total === 1 ? '1 palabra' : `${list.total} palabras`;
-              const counts = list.total === 0 ? 'Sin palabras todavía. Llegan con las actualizaciones.' : `${words}${pack ? ` · ${pack.count} caracteres` : ''}`;
+              const counts = list.total === 0 ? 'Sin palabras todavía. Llegan con las actualizaciones.' : words;
               return (
-              <li class="border-t border-line first:border-t-0">
-                <Show
-                  when={!pack || pack.available || pack.level === BUNDLED_LEVEL}
-                  fallback={
-                    <div class="flex min-h-11 items-center gap-3 py-3">
-                      <div class="min-w-0 flex-1">
-                        <div class="font-medium">{list.title}</div>
-                        <div class="text-sm text-ink-soft tabular-nums">{counts}</div>
-                      </div>
-                      <span class="text-sm text-ink-faint">Sin paquete</span>
-                    </div>
-                  }
-                >
+                <li class="border-t border-line first:border-t-0">
                   <button
                     type="button"
                     role="checkbox"
@@ -123,17 +102,11 @@ const Listas: Component<ListasProps> = (props) => {
                       </Show>
                     </span>
                     <span class="min-w-0 flex-1">
-                      <span class="block font-medium">
-                        {list.title}
-                        <Show when={pack?.level === BUNDLED_LEVEL}>
-                          <span class="ml-2 text-xs font-normal text-ink-faint">Incluido</span>
-                        </Show>
-                      </span>
+                      <span class="block font-medium">{list.title}</span>
                       <span class="block text-sm text-ink-soft tabular-nums">{counts}</span>
                     </span>
                   </button>
-                </Show>
-              </li>
+                </li>
               );
             }}
           </For>

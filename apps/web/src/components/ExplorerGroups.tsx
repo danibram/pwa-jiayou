@@ -1,5 +1,5 @@
 import { createMemo, For, onMount, Show, type Component } from 'solid-js';
-import { childGroups, groupLabel, groupPath, groupTitle, isList, levelGroups, publicLists, searchGroups, type Group } from '../data/explorer';
+import { childGroups, groupLabel, groupPath, groupTitle, isList, levelGroups, paneOf, publicLists, searchGroups, type Group } from '../data/explorer';
 import { listedThemes, topicById } from '../data/topics';
 import { groupScreen, type ExplorerPane, type VocabularyBrowseState } from '../screen';
 import { FAVORITES, personalLists } from '../stores/personalLists';
@@ -13,7 +13,7 @@ interface Props {
   onBrowse: (changes: Partial<VocabularyBrowseState>) => void;
   /** Opens a group by its practice key, which may carry a level filter. */
   open: (key: string) => void;
-  /** Looks for the text among the words of the plan instead of among the groups. */
+  /** Carries the query into the word and character search. */
   onSearchWords: (query: string) => void;
   counts: (id: string) => TopicCounts;
 }
@@ -39,7 +39,7 @@ export default function ExplorerGroups(props: Props) {
   const query = createMemo(() => props.browse.query.trim());
   const pane = () => props.browse.pane ?? 'temas';
   const saved = readRecentGroups();
-  const recent = createMemo(() => saved.filter((key) => groupScreen(key) && groupTitle(key) && topicById(key.split('~')[0])?.listed !== false));
+  const recent = createMemo(() => saved.filter((key) => paneOf(key.split('~')[0]) === pane() && groupScreen(key) && groupTitle(key) && topicById(key.split('~')[0])?.listed !== false));
   const found = createMemo(() => searchGroups(query()).filter(shown));
 
   /** One group. With groups inside it names them, and the arrow shows them in place without leaving the page. */
@@ -119,20 +119,22 @@ export default function ExplorerGroups(props: Props) {
           </ul>
           <Show when={!found().length}><p role="status" class="mt-4 text-center text-sm text-ink-soft">Ningún tema ni lista se llama así.</p></Show>
           <button type="button" class="btn-quiet mt-4 min-h-11 w-full px-4 py-2 text-sm" onClick={() => props.onSearchWords(query())}>
-            Buscar "{query()}" en mi plan
+            Buscar "{query()}" en palabras y caracteres
           </button>
         </>
       }>
         <Show when={recent().length}>
-          <div role="group" aria-label="Practicado hace poco" class="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 no-scrollbar">
-            <Icon name="replay" size={16} class="shrink-0 text-ink-faint" />
+          <h2 id="recent-groups" class="eyebrow mb-1 mt-4">Practicado hace poco</h2>
+          <div role="group" aria-labelledby="recent-groups" class="-mx-4 flex items-center gap-2 overflow-x-auto px-4 no-scrollbar">
             <For each={recent()}>{(key) => (
-              <button type="button" class="btn-quiet h-11 shrink-0 whitespace-nowrap px-3 text-sm font-medium" onClick={() => props.open(key)}>{groupLabel(key)}</button>
+              <button type="button" class="btn-ghost h-11 shrink-0 gap-1 whitespace-nowrap text-sm font-medium" onClick={() => props.open(key)}>
+                {groupLabel(key)} <Icon name="next" size={16} class="text-ink-faint" />
+              </button>
             )}</For>
           </div>
         </Show>
         <Show when={pane() === 'temas'}>
-          <Section title="Temas" hidden rows={listedThemes().filter(shown)} />
+          <Section title="Temas" hidden={!recent().length} rows={listedThemes().filter(shown)} />
         </Show>
         <Show when={pane() === 'listas'}>
           <Section title="Mis listas" rows={personalLists.lists()} />

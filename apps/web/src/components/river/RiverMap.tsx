@@ -9,11 +9,10 @@ import MistMap from '../MistMap';
 export interface RiverLevel { tree: Tree; water: Water; mist: LevelMist; planned: boolean; due: number }
 
 /** What a level is called for someone who does not see the map. */
-const describe = ({ water, mist, planned, due }: RiverLevel) => [
+const describe = ({ water, mist, due }: RiverLevel) => [
   `HSK ${water.level}`,
   mist.downloaded ? `${mist.met} de ${mist.total} palabras vistas, ${mist.recalled} ${mist.recalled === 1 ? 'recordada' : 'recordadas'}` : `${mist.total} palabras, sin descargar`,
   ...(due ? [`${due} por repasar`] : []),
-  ...(planned ? ['en tu plan'] : []),
 ].join(', ');
 
 /**

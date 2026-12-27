@@ -23,11 +23,13 @@ A phone-first progressive web app for Spanish speakers learning Chinese. It cove
 
 ### Browse
 
-- Buscar searches the study plan by Chinese, pinyin or Spanish. The plan combines active levels, Extra if selected and individual words from Favoritas.
-- [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners create personal lists and can practise words outside their plan without scheduling reviews.
+- Buscar searches all HSK levels, Extra and the character dictionary by Chinese, pinyin or Spanish.
+- [Temas](docs/vision/temas-y-listas.md) lets learners explore the full catalogue by topic, HSK level and list. Editors manage topics and public lists. Learners create personal lists and can practise words outside their selected levels without scheduling reviews.
 - Every word opens its characters. A character sheet shows the gloss HSK uses, the dictionary definition, radical, stroke count, an example word, and the other words that use it.
 - Home shows a word of the day.
-- A bottom menu opens Hoy, Temas, Trazos and Buscar. It hides in sessions, topics, words and settings. Trazos opens Tus caracteres, a grid with how each character of your levels is going, and its badge counts the ones due.
+- The bottom menu opens Hoy, Temas, Caracteres and Buscar. It hides in sessions, topics, words and settings. In Caracteres, tap a character to hear it, read its entry or write it. Practicar trazos starts a writing session.
+- Temas and Listas each show their own recent shortcuts under "Practicado hace poco".
+- Mi progreso shows the garden and totals for each level. The Caracteres grid compares listening and writing. "Solo de oído" counts unaided listening hits on single-character words that the learner has yet to write from memory. For longer words, tapping a character shows the word the learner recognized. "De memoria" includes every character written correctly in a review without hints. "Dominados" uses the writing schedule's mastery threshold.
 - A topic, level or list switches between its words and its characters. Search and level filters appear from 20 words up.
 
 ### Escribir (stroke order)

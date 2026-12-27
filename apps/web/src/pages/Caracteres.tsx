@@ -1,69 +1,130 @@
-import { createMemo, createResource, createSignal, Show } from 'solid-js';
+import { createMemo, createResource, createSignal, For, Show } from 'solid-js';
 import CharacterGrid from '../components/CharacterGrid';
 import { useLearningStore } from '../components/LearningStoreContext';
-import SegmentedPicker from '../components/SegmentedPicker';
+import CharacterProgress from '../components/CharacterProgress';
+import CharacterDetailSheet from '../components/CharacterDetailSheet';
+import { catalogLevels, charactersOfLevel } from '../data/catalog';
+import { WEAK_CHARACTERS, type CharacterScreen, type StrokeFocus } from '../screen';
+import { characterRecord } from '../utils/characterSearch';
+import { characterItemId } from '@jiayou/learning/items';
+import { studyStatusOf } from '@jiayou/learning/progress';
 import { characterStore } from '../stores/characterStore';
 import { STUDY_RULES } from '@jiayou/learning/types';
-import { writingState } from '../utils/characterProgress';
+import { loadInstalledPacks } from '../utils/levelPacks';
+import { characterSkills, writingLevels } from '../utils/characterProgress';
 
 interface Props {
-  /** Opens on the ones the learner gets wrong. */
-  weak?: boolean;
-  /** Starts a session with what is due and new, or with the ones the learner gets wrong. */
-  onWrite: (weak: boolean) => void;
+  browse: CharacterScreen;
+  onBrowse: (next: CharacterScreen) => void;
+  onWrite: (focus: StrokeFocus) => void;
   onWriteOne: (char: string) => void;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The front page of Trazos: the characters of the plan, how each one goes, and what a session would bring. */
+/** The level filter changes only this view and the group the practice button opens. */
 export default function Caracteres(props: Props) {
   const store = useLearningStore();
-  const [show, setShow] = createSignal<'todos' | 'cuestan'>(props.weak ? 'cuestan' : 'todos');
-  const groups = createMemo(() => {
-    const rows = characterStore.getCharactersByLevel();
-    return [...new Set(rows.map(row => row.hsk_level))].sort().map(level => ({
-      title: `HSK ${level}`,
-      characters: rows.filter(row => row.hsk_level === level).map(row => row.character),
-    }));
+  const filter = () => props.browse.filter ?? 'all';
+  const level = () => props.browse.level;
+  const levels = createMemo(() => {
+    const current = level();
+    return current ? [current] : catalogLevels.map(row => row.level);
   });
-  const weak = createMemo(() => groups().flatMap(group => group.characters).filter(char => writingState(char, store) === 'weak'));
-  const shown = createMemo(() => (show() === 'todos' ? groups() : [{ characters: weak() }]));
+  const [characters, { refetch }] = createResource(levels, selected =>
+    loadInstalledPacks(level() ? selected : writingLevels(store)).then(() => true, () => false), { initialValue: true });
+  const groups = createMemo(() => levels().map(level => ({
+    title: `HSK ${level}`,
+    characters: charactersOfLevel(level),
+  })));
+  const skills = createMemo(() => characterSkills(store, groups().flatMap(group => group.characters)));
+  const counts = createMemo(() => {
+    const totals = { all: skills().size, ear: 0, memory: 0, mastered: 0, weak: 0 };
+    for (const row of skills().values()) {
+      if (row.ear) totals.ear++;
+      if (row.memory) totals.memory++;
+      if (row.mastered) totals.mastered++;
+      if (row.weak) totals.weak++;
+    }
+    return totals;
+  });
+  const shown = createMemo(() => {
+    const key = filter();
+    if (key === 'all') return groups();
+    return groups().map(group => ({
+      ...group, characters: group.characters.filter(char => skills().get(char)?.[key]),
+    })).filter(group => group.characters.length);
+  });
+  const [path, setPath] = createSignal<string[]>([]);
+  const record = (char: string) => characterRecord(char, characterStore.state.characters);
+  const selected = createMemo(() => {
+    const char = path()[path().length - 1];
+    return char ? record(char) : undefined;
+  });
+  const open = (char: string) => {
+    if (record(char)) setPath(previous => [...previous, char]);
+  };
   const [paused] = createResource(() => store.activeSessions().then(sessions => sessions.some(s => s.mode === 'strokes' && s.scope.kind === 'all')).catch(() => false));
-  const counts = createMemo(() => store.previewPlan('strokes')?.counts);
+  const plan = createMemo(() => store.previewPlan('strokes')?.counts);
+  const sessionFocus = (): StrokeFocus => {
+    if (filter() === 'weak') return { kind: 'group', key: WEAK_CHARACTERS };
+    if (level()) return { kind: 'group', key: `level-${level()}` };
+    return { kind: 'level' };
+  };
   const detail = () => {
+    if (filter() === 'weak') {
+      if (level() || !counts().weak) return '';
+      return counts().weak === 1 ? 'El que te cuesta' : `${Math.min(counts().weak, STUDY_RULES.writingRound)} que te cuestan`;
+    }
+    if (level()) return `HSK ${level()}`;
     if (paused()) return 'Sigue donde lo dejaste';
-    const due = counts()?.scheduled ?? 0;
-    const fresh = counts()?.newItems ?? 0;
+    const due = plan()?.scheduled ?? 0;
+    const fresh = plan()?.newItems ?? 0;
     return [due ? plural(due, 'repaso', 'repasos') : '', fresh ? plural(fresh, 'nuevo', 'nuevos') : ''].filter(Boolean).join(' y ');
   };
 
   return (
     <div class="screen">
-      <h1 class="mt-1 font-display text-[1.75rem] font-semibold leading-tight [@media(max-height:480px)]:sr-only">Tus caracteres</h1>
-      <SegmentedPicker class="mt-3 [@media(max-height:480px)]:mt-0" label="Qué caracteres ver" value={show()} onChange={setShow}
-        options={[{ value: 'todos', label: 'Todos' }, { value: 'cuestan', label: weak().length ? `Te cuestan, ${weak().length}` : 'Te cuestan' }]} />
-      <CharacterGrid groups={shown()} onWrite={props.onWriteOne} empty={
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <h1 class="font-display text-2xl font-semibold leading-tight">Caracteres</h1>
+        <select class="h-11 max-w-full rounded-tile border border-line bg-surface px-2 text-sm" aria-label="Nivel de caracteres"
+          value={level() ?? ''}
+          onChange={event => {
+            const level = catalogLevels.find(row => row.level === Number(event.currentTarget.value))?.level;
+            props.onBrowse({ page: 'caracteres', level });
+          }}>
+          <option value="">Todos los niveles</option>
+          <For each={catalogLevels}>{row => <option value={row.level}>HSK {row.level}</option>}</For>
+        </select>
+      </div>
+      <CharacterProgress counts={counts()} filter={filter()} onChange={filter => props.onBrowse({ ...props.browse, filter })} />
+      <Show when={characters.loading}><p role="status">Cargando caracteres…</p></Show>
+      <Show when={!characters.loading && characters.latest === false}>
+        <button type="button" class="btn-quiet h-11" onClick={() => void refetch()}>Faltan caracteres. Reintentar</button>
+      </Show>
+      <CharacterGrid groups={shown()} skills={skills()} onWrite={props.onWriteOne} onOpen={open} empty={
         <p class="mt-8 text-center text-sm leading-relaxed text-ink-soft">
-          {groups().length
-            ? 'Ninguno por ahora. Aquí verás los que falles al escribirlos de memoria.'
-            : 'Elige un nivel en Opciones y aquí verás sus caracteres.'}
+          Todavía no hay caracteres en este grupo.
         </p>
       } />
-      <Show when={show() === 'cuestan' && weak().length}>
-        <button type="button" class="btn-ink mt-2 h-16 shrink-0 flex-col gap-0.5 [@media(max-height:480px)]:h-12" onClick={() => props.onWrite(true)}>
-          <span class="leading-tight">Escribir</span>
-          <span class="font-sans text-xs leading-tight tabular-nums opacity-85">{weak().length === 1 ? 'El que te cuesta' : `${Math.min(weak().length, STUDY_RULES.writingRound)} que te cuestan`}</span>
-        </button>
-      </Show>
-      <Show when={show() === 'todos' && groups().length}>
-        <Show when={detail()} fallback={<p role="status" class="mt-2 shrink-0 text-center text-sm text-ink-soft">Todo al día. Si quieres seguir, toca un carácter y escríbelo.</p>}>
-          <button type="button" class="btn-ink mt-2 h-16 shrink-0 flex-col gap-0.5 [@media(max-height:480px)]:h-12" onClick={() => props.onWrite(false)}>
-            <span class="leading-tight">Escribir</span>
+      <Show when={counts().all && (filter() === 'all' || filter() === 'weak')}>
+        <Show when={detail()} fallback={
+          <Show when={filter() === 'all'}>
+            <p role="status" class="mt-2 shrink-0 text-center text-sm text-ink-soft">Todo al día. Si quieres seguir, toca un carácter y escríbelo.</p>
+          </Show>
+        }>
+          <button type="button" class="btn-ink mt-2 h-16 shrink-0 flex-col gap-0.5 [@media(max-height:480px)]:h-12" onClick={() => props.onWrite(sessionFocus())}>
+            <span class="leading-tight">Practicar trazos</span>
             <span class="font-sans text-xs leading-tight tabular-nums opacity-85">{detail()}</span>
           </button>
         </Show>
       </Show>
+      <Show when={selected()}>{item => (
+        <CharacterDetailSheet character={item()} status={studyStatusOf(store.status(characterItemId(item().character)))}
+          onOpenCharacter={open}
+          onBack={path().length > 1 ? () => setPath(previous => previous.slice(0, -1)) : undefined}
+          onStrokes={() => props.onWriteOne(item().character)} onClose={() => setPath([])} />
+      )}</Show>
     </div>
   );
 }

@@ -7,7 +7,6 @@ import { databaseFor, profileStorage } from '../persistence/profiles';
 import { learningSettings, LEARNING_SETTINGS_KEY } from '../persistence/learningSettings';
 import { personalLists } from '../stores/personalLists';
 import { vocabularyStore } from '../stores/vocabularyStore';
-import { characterStore } from '../stores/characterStore';
 import { loadSelectedWords, saveStudyMedia } from '../utils/levelPacks';
 import { checkStudyOwner, mergeGuestStudy, syncStudy } from './study';
 import { createLearningStore, learningStore } from '../stores/learningStore';
@@ -156,10 +155,7 @@ export { restoredPlan };
 function refreshStudy() {
   personalLists.reload();
   learningSettings.reload();
-  const before = vocabularyStore.state.selectedLists.join();
   vocabularyStore.reloadSelection();
-  const levels = vocabularyStore.studiedLevels();
-  if (levels.length && before !== vocabularyStore.state.selectedLists.join()) characterStore.selectLevels(levels);
   setRestoredPlan(true);
   void loadSelectedWords().then(saveStudyMedia).catch(() => {});
 }

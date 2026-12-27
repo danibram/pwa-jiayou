@@ -135,8 +135,7 @@ const Vocabulario: Component<Props> = (props) => {
     catch { setLoadError(true); }
     finally { setLoading(false); }
   };
-  /** Buscar looks only in the plan. The menu goes from there to Temas without leaving this page. */
-  const needsCatalog = createMemo(() => props.browse.choosingTopic || !!props.browse.topic || (!!props.wordId && !findWord(props.wordId)));
+  const needsCatalog = createMemo(() => !props.wordId || !findWord(props.wordId));
   createEffect(() => {
     if (!needsCatalog()) return;
     untrack(() => void loadCatalog());
@@ -170,20 +169,13 @@ const Vocabulario: Component<Props> = (props) => {
     if (!themeId) return [];
     return subtopicsOf(themeId).filter((sub) => words().some((word) => word.topicIds.includes(sub.id)));
   });
-  const selectedWords = createMemo(() => vocabularyStore.getSelectedWords());
-  const inPlan = createMemo(() => new Set(selectedWords().map(w => w.id)));
-  const levels = createMemo(() => vocabularyStore.studiedLevels());
-  const myLevels = () => !!filter().length && levels().join() === filter().join();
-  const charInPlan = (char: KnownCharacter) => {
-    if (char.hsk_level !== undefined) return levels().includes(char.hsk_level);
-    return extraWordsOnDevice().some((word) => word.characters.includes(char.character) && inPlan().has(word.id));
-  };
+  const inPlan = createMemo(() => new Set(vocabularyStore.getSelectedWords().map(w => w.id)));
   const query = createMemo(() => props.browse.query);
   const setQuery = (query: string) => update({ query, scroll: 0 });
   const browsing = createMemo(() => !selected() && !props.browse.choosingTopic);
   const source = createMemo(() => {
     if (!browsing()) return [];
-    if (!topic()) return selectedWords().map(rowFor);
+    if (!topic()) return words().map(rowFor);
     return words().filter(groupFilter(practiceKey())).map(rowFor);
   });
   const dictionary = createMemo(() => {
@@ -194,8 +186,7 @@ const Vocabulario: Component<Props> = (props) => {
   const results = createMemo(() => {
     const shortcuts = new Map<string, FoundRow>();
     if (!globalSearch()) return { rows: rankBy(source(), query(), (row) => row.key), shortcuts };
-    const matches = rankBy(dictionary(), query(), (row) => row.key,
-      (row) => row.kind === 'word' || charInPlan(row.char));
+    const matches = rankBy(dictionary(), query(), (row) => row.key);
     // Keep the character if its reading or meaning matched but its word didn't.
     for (const row of matches) {
       if (row.kind === 'word' && indexRowFor(row.word.simplified) && !shortcuts.has(row.word.simplified)) {
@@ -209,14 +200,11 @@ const Vocabulario: Component<Props> = (props) => {
   const rows = createMemo((): Row[] => query().trim() ? results().rows
     : [...sublists().map((list) => ({ kind: 'list' as const, list })), ...results().rows]);
   const plural = (n: number) => (n === 1 ? '1 palabra' : `${n} palabras`);
-  /**
-   * "3 palabras en HSK 1 y 2 caracteres del diccionario": characters are counted apart so the word
-   * count still means words. Buscar says where it looked, words in the plan and characters everywhere.
-   */
+  /** Count a word with a character shortcut only once. */
   const resultCount = createMemo(() => {
     const found = results().rows;
     const chars = found.filter((row) => row.kind === 'char').length;
-    const words = plural(found.length - chars) + (topic() ? '' : ` en ${vocabularyStore.listLabel()}`);
+    const words = plural(found.length - chars);
     return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`} del diccionario` : words;
   });
   const noCounts = () => ({ total: 0, recalled: 0, met: 0 });
@@ -346,7 +334,7 @@ const Vocabulario: Component<Props> = (props) => {
           />
         </div>
       </Show>
-      <Show when={loading() && props.browse.choosingTopic}><p role="status" class="text-sm text-ink-soft">Cargando catálogo…</p></Show>
+      <Show when={loading() && !props.wordId && !props.browse.topic}><p role="status" class="text-sm text-ink-soft">Cargando catálogo…</p></Show>
       <Show when={loadError() && needsCatalog()}><button class="text-sm text-seal min-h-11" onClick={loadCatalog}>Faltan niveles. Reintentar descarga</button></Show>
       <Show when={picking()} keyed>{word => <ListPicker word={word} close={() => showPanel()} />}</Show>
       <Show when={selected()} fallback={
@@ -398,8 +386,6 @@ const Vocabulario: Component<Props> = (props) => {
           <Show when={topic() && !topic().startsWith('level-') && searchable()}>
             <div ref={element => revealSelection(element, () => filter().join())} role="group" aria-label="Filtrar por nivel" class="mt-2 flex shrink-0 gap-1 overflow-x-auto no-scrollbar">
               <button class="btn-ghost h-11 shrink-0 px-3 text-sm" classList={{'bg-line': !filter().length}} aria-pressed={!filter().length} onClick={() => setFilter([])}>Todos</button>
-              <button class="btn-ghost h-11 shrink-0 px-3 text-sm" disabled={!levels().length}
-                classList={{ 'bg-line': myLevels() }} aria-pressed={myLevels()} onClick={() => setFilter([...levels()])}>Mis niveles</button>
               <For each={extraWordsOnDevice().length ? [...vocabularyLevels,0] : vocabularyLevels}>{n =>
                 <button class="h-11 shrink-0 rounded-tile border border-line px-3 text-sm" classList={{'bg-ink text-paper': filter().includes(n)}}
                   aria-pressed={filter().includes(n)} onClick={() => toggleLevel(n)}>{n ? 'HSK ' + n : 'Extra'}</button>
@@ -438,7 +424,7 @@ const Vocabulario: Component<Props> = (props) => {
                     {chosenTopics().length ? 'Prueba con otros filtros o busca fuera de esta lista.' : 'Revisa la ortografía o prueba con pinyin sin tonos.'}
                   </p>
                   <Show when={chosenTopics().length}>
-                    <button type="button" class="btn-quiet mt-3 h-11 px-4 text-sm" onClick={() => update({ topic: '', filter: [], scroll: 0 })}>Buscar en mi plan</button>
+                    <button type="button" class="btn-quiet mt-3 h-11 px-4 text-sm" onClick={() => update({ topic: '', filter: [], scroll: 0 })}>Buscar en palabras y caracteres</button>
                   </Show>
                 </div>
               }>{(row) => {
@@ -459,9 +445,8 @@ const Vocabulario: Component<Props> = (props) => {
                         pinyin={word.pinyin}
                         meaning={leadSense(word.senses)}
                         badge={topic().startsWith('level-') ? undefined : levelLabel}
-                        outsidePlan={!inPlan().has(word.id)}
                         status={statusOf(word.id)}
-                        label={`${word.simplified}, ${formatPinyinWord(word.pinyin)}, ${leadSense(word.senses)}, ${levelLabel}, ${statusWord(statusOf(word.id), true)}${inPlan().has(word.id) ? '' : ', fuera de tus niveles'}`}
+                        label={`${word.simplified}, ${formatPinyinWord(word.pinyin)}, ${leadSense(word.senses)}, ${levelLabel}, ${statusWord(statusOf(word.id), true)}`}
                         onClick={() => props.onSelect(word.id)}
                       />
                       <Show when={results().shortcuts.get(word.simplified) === row}>
@@ -487,7 +472,6 @@ const Vocabulario: Component<Props> = (props) => {
                     badge={levelLabel}
                     character
                     detail={detail || 'Carácter'}
-                    outsidePlan={!charInPlan(char)}
                     status={status}
                     label={`Carácter ${char.character}, ${char.pinyin}, ${meaning}, ${detail ? detail + ', ' : ''}${levelLabel}${status ? `, ${statusWord(status, false)}` : ''}`}
                     onClick={() => setCharOpen(char.character)}

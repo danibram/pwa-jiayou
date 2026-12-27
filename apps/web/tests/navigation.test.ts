@@ -20,7 +20,7 @@ describe('screen urls', () => {
     { page: 'opciones' },
     { page: 'opciones', section: 'sin-internet' },
     { page: 'caracteres' },
-    { page: 'trazos', focus: { kind: 'group', key: 'te-cuestan' }, from: { page: 'caracteres', weak: true } },
+    { page: 'trazos', focus: { kind: 'group', key: 'te-cuestan' }, from: { page: 'caracteres', filter: 'weak' } },
     { page: 'trazos', focus: { kind: 'level' }, from: homeScreen },
     { page: 'trazos', focus: { kind: 'character', char: '爱' }, from: homeScreen },
     { page: 'trazos', focus: { kind: 'group', key: 'practicouno' }, from: { page: 'vocabulario', browse: { ...initialBrowse(false, 'practicouno'), filter: [] } } },

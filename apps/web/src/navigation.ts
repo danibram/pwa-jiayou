@@ -11,7 +11,7 @@
  *   /trazos                    strokes for the level
  *   /trazos/<char>             strokes for one character
  *   /trazos?tema=<key>         writing the characters of a topic, level or list, with its level filter
- *   /caracteres                the characters of the plan, the front page of Trazos
+ *   /caracteres                character study by ear and in writing
  *   /opciones/<part>           settings, or one part of them: cuenta, voz, sin-internet, copia
  *   /progreso                  garden progress
  *   /progreso/cifras           learning report
@@ -78,7 +78,7 @@ export const urlToScreen = (url: URL | string): Screen | undefined => {
     case 'trazos': {
       const key = parsed.searchParams.get('tema');
       if (!id && key) {
-        const from: Screen | undefined = key === WEAK_CHARACTERS ? { page: 'caracteres', weak: true } : groupScreen(key);
+        const from: Screen | undefined = key === WEAK_CHARACTERS ? { page: 'caracteres', filter: 'weak' } : groupScreen(key);
         return from && { page: 'trazos', focus: { kind: 'group', key }, from };
       }
       const focus: StrokeFocus = id ? { kind: 'character', char: id } : { kind: 'level' };

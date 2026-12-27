@@ -15,12 +15,11 @@ const page = (simplified: string) => {
 describe('suena parecido', () => {
   beforeEach(() => vocabularyStore.selectLists(ALL_HSK));
 
-  it('compares only words and characters of the lists being studied', () => {
+  it('compares similar sounds across HSK levels', () => {
     vocabularyStore.selectLists(['hsk-1']);
     render(() => <ToneNeighbors character="吗" pinyin="ma" />);
     const section = screen.getByRole('region', { name: 'Suena parecido' });
-    // 马 is HSK 3: off while only HSK 1 is studied. 妈妈 and 吗 are HSK 1.
-    expect(within(section).queryByText('马')).toBeNull();
+    expect(within(section).getByText('马')).toBeTruthy();
     expect(within(section).getByText('妈')).toBeTruthy();
   });
 

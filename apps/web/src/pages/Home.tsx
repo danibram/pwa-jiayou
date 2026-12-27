@@ -12,7 +12,7 @@ import type { Water } from '../data/waters';
 import { groupScreen, type HomeTarget } from '../screen';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import type { HskLevel } from '../types';
-import { addLevelToPlan, downloadState, loadLevelWords, saveStudyMedia } from '../utils/levelPacks';
+import { addLevelToToday, downloadState, loadLevelWords, saveStudyMedia } from '../utils/levelPacks';
 import { throughMist } from '../utils/mistCurtain';
 import { levelMist, waterView, type WaterView } from '../utils/mistMap';
 import { createGarden } from '../utils/garden';
@@ -80,7 +80,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
     const practiceId = start.kind === 'today' ? undefined : start.practiceId;
     const joining = start.kind === 'round' && start.joins ? start.water.level : undefined;
     cross({ page: 'vocabulary-review', resume: true, ...(practiceId ? { practiceId } : {}) }, over ?? start.water, () => {
-      if (joining) void addLevelToPlan(joining);
+      if (joining) void addLevelToToday(joining);
     });
   };
 
@@ -108,8 +108,8 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
     const waiting = store.pendingToday();
     if (start.joins) {
       return start.free && waiting
-        ? `HSK ${open.water.level} entra en tu plan. Hoy es práctica libre, porque antes ${waiting === 1 ? 'te espera 1 repaso' : `te esperan ${waiting} repasos`}.`
-        : `HSK ${open.water.level} entra en tu plan y sus palabras volverán como repasos.`;
+        ? `Las palabras de HSK ${open.water.level} aparecerán en Hoy. Esta ronda es libre porque tienes ${waiting === 1 ? '1 repaso pendiente' : `${waiting} repasos pendientes`}.`
+        : `Al empezar, las palabras de HSK ${open.water.level} aparecerán en tus repasos.`;
     }
     if (!start.free) return undefined;
     return waiting > open.due
@@ -153,7 +153,7 @@ export default function Home(props: { water?: HskLevel; onNavigate: (target: Hom
         <Show when={props.water} fallback={<>
           <img src="/icon.svg" alt="" class="h-9 w-9 shrink-0 rounded-[0.65rem] shadow-lift" />
           <h1 class="min-w-0 flex-1 font-sans text-[1.25rem] font-semibold tracking-tight">Jiāyóu</h1>
-          <button type="button" class="btn-quiet h-11 shrink-0 gap-1 px-2.5 text-sm tabular-nums sm:px-3.5" onClick={() => props.onNavigate({ page: 'progreso' })}
+          <button type="button" class="btn-quiet h-11 shrink-0 gap-1 px-2.5 text-sm tabular-nums sm:px-3.5" onClick={() => props.onNavigate({ page: 'progreso', level: vocabularyStore.studiedLevels()[0] })}
             aria-label={streak().days ? `Mi progreso, racha de ${streak().days} ${streak().days === 1 ? 'día' : 'días'}` : 'Mi progreso'}>
             Mi progreso
             <Show when={streak().days}>

@@ -5,7 +5,7 @@ import { characterItemId } from '@jiayou/learning/items';
 import { groupCharacters, groupWords } from '../src/data/explorer';
 import Caracteres from '../src/pages/Caracteres';
 import Vocabulario, { type VocabularyBrowseState } from '../src/pages/Vocabulario';
-import { initialBrowse } from '../src/screen';
+import { initialBrowse, type CharacterScreen } from '../src/screen';
 import { characterStore } from '../src/stores/characterStore';
 import type { LearningStore } from '../src/stores/learningStore';
 import { renderWithStore, testLearningStore } from './fixtures/learningStore';
@@ -61,10 +61,35 @@ it('says what a session brings and keeps the hard ones apart', async () => {
   const onWrite = vi.fn();
   const hard = characterStore.getCharactersByLevel()[3].character;
   withStatus({ [hard]: 'weak' });
-  renderWithStore(() => <Caracteres onWrite={onWrite} onWriteOne={() => {}} />, store);
-  fireEvent.click(await screen.findByRole('button', { name: /^Escribir ?\d+ nuevos$/ }));
-  fireEvent.click(screen.getByRole('radio', { name: 'Te cuestan, 1' }));
+  const [browse, setBrowse] = createSignal<CharacterScreen>({ page: 'caracteres' });
+  renderWithStore(() => <Caracteres browse={browse()} onBrowse={setBrowse} onWrite={onWrite} onWriteOne={() => {}} />, store);
+  fireEvent.click(await screen.findByRole('button', { name: /^Practicar trazos ?\d+ nuevos$/ }));
+  fireEvent.click(screen.getByRole('button', { name: '1 Te cuestan' }));
   expect(screen.getAllByRole('button', { name: /lo has fallado hace poco/ })).toHaveLength(1);
-  fireEvent.click(screen.getByRole('button', { name: /^Escribir ?El que te cuesta$/ }));
-  expect(onWrite.mock.calls).toEqual([[false], [true]]);
+  fireEvent.click(screen.getByRole('button', { name: /^Practicar trazos ?El que te cuesta$/ }));
+  const picker = screen.getByRole('combobox', { name: 'Nivel de caracteres' }) as HTMLSelectElement;
+  expect(picker.value).toBe('');
+  expect(Array.from(picker.options, option => option.text)).toEqual(['Todos los niveles', 'HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6']);
+  fireEvent.change(picker, { target: { value: '2' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Practicar trazos HSK 2' }));
+  fireEvent.change(picker, { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Practicar trazos ?\d+ nuevos$/ }));
+  expect(onWrite.mock.calls).toEqual([
+    [{ kind: 'level' }], [{ kind: 'group', key: 'te-cuestan' }], [{ kind: 'group', key: 'level-2' }], [{ kind: 'level' }],
+  ]);
+});
+
+it('opens the entire catalog regardless of legacy downloads and lets the learner filter it', () => {
+  characterStore.selectLevels([1, 2]);
+  const [browse, setBrowse] = createSignal<CharacterScreen>({ page: 'caracteres' });
+  renderWithStore(() => <Caracteres browse={browse()} onBrowse={setBrowse} onWrite={vi.fn()} onWriteOne={vi.fn()} />, store);
+  const picker = screen.getByRole('combobox', { name: 'Nivel de caracteres' }) as HTMLSelectElement;
+  expect(picker.selectedOptions[0].text).toBe('Todos los niveles');
+  fireEvent.change(picker, { target: { value: '2' } });
+  expect(screen.queryByRole('region', { name: 'HSK 1' })).toBeNull();
+  fireEvent.change(picker, { target: { value: '' } });
+  expect(screen.getByRole('region', { name: 'HSK 1' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Ver HSK 2' }));
+  expect(screen.getByRole('region', { name: 'HSK 2' })).toBeTruthy();
+  expect(characterStore.state.selectedLevels).toEqual([1, 2]);
 });

@@ -216,10 +216,9 @@ describe('character content in the learning store', () => {
     expect(store.inPool(characterItemId('喱'))).toBe(false);
   });
 
-  it('puts the selected levels in the pool, and writes a topic with the characters of its words', async () => {
+  it('writes catalog characters and topics without selecting any levels', async () => {
     const store = createLearningStore({ indexedDB: new IDBFactory(), channel: null, locks: null, deviceId: () => 'device-a' });
-    expect(store.inPool(characterItemId('爸'))).toBe(false);
-    characterStore.selectLevels([1]);
+    characterStore.selectLevels([]);
     expect(store.inPool(characterItemId('爸'))).toBe(true);
     await store.init();
     const plan = store.previewPlan('strokes', { kind: 'topics', topicIds: ['personas'] })!;

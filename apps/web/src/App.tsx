@@ -18,7 +18,6 @@ import { parentOf } from './data/explorer';
 import VocabularyReview from './pages/VocabularyReview';
 import {
   homeScreen,
-  WEAK_CHARACTERS,
   isFrontPage,
   initialBrowse,
   sectionOf,
@@ -164,7 +163,7 @@ const App: Component = () => {
   const chooseSection = (next: Section) => {
     if (next === 'hoy') return isFrontPage(screen()) ? undefined : goHome();
     if (next === section()) return;
-    if (next === 'trazos') return openSection({ page: 'caracteres' });
+    if (next === 'caracteres') return openSection({ page: 'caracteres' });
     openSection({ page: 'vocabulario', topic: next === 'temas' });
   };
 
@@ -242,12 +241,9 @@ const App: Component = () => {
             <Progreso onBack={() => back({ page: 'progreso', level: progressPage()?.level })} onNavigate={navigate} />
           </Show>
         </Match>
-        <Match when={charactersPage()} keyed>
-          {page => <Caracteres weak={page.weak} onWriteOne={openStrokes}
-            onWrite={weak => {
-              if (weak) replace({ page: 'caracteres', weak: true });
-              push({ page: 'trazos', focus: weak ? { kind: 'group', key: WEAK_CHARACTERS } : { kind: 'level' }, from: screen() });
-            }} />}
+        <Match when={charactersPage()}>
+          {page => <Caracteres browse={page()} onBrowse={next => replace(next)} onWriteOne={openStrokes}
+            onWrite={focus => push({ page: 'trazos', focus, from: screen() })} />}
         </Match>
         <Match when={screen().page === 'home'}>
           <Home water={openWater()} onNavigate={navigate} onLeaveWater={() => back(homeScreen)} />

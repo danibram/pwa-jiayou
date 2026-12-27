@@ -15,7 +15,7 @@ describe('vocabulary home', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Temas/ }));
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     // Familia is a subtopic of Personas y relaciones: the theme opens first, then its chip.
-    fireEvent.click(screen.getByRole('button', { name: /^Personas y relaciones,/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Personas y relaciones,/ }));
     fireEvent.click(within(screen.getByRole('group', { name: 'Subtemas' })).getByRole('button', { name: 'Familia' }));
     expect(screen.getByText('Familia', { selector: 'header div' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Practicar palabras ?\d+/ })).toBeTruthy();
@@ -30,14 +30,14 @@ describe('vocabulary home', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver el carácter 爸, 1 de 2' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Ver trazos y escribirlo/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
     expect(await screen.findByText('HSK 1')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
     expect(await screen.findByText('Familia', { selector: 'header div' })).toBeTruthy();
     expect(await screen.findByText('爸爸')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
     expect(await screen.findByText('Personas y relaciones', { selector: 'header div' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
     expect(await screen.findByRole('heading', { name: 'Temas' })).toBeTruthy();
     expect(localStorage.getItem('jiayou-topics')).toBeNull();
   });

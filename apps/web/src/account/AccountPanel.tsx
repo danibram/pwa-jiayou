@@ -158,7 +158,7 @@ export default function Account(props: { initialMode?: AccountMode }) {
         <Show when={signedIn} fallback={<Login initialMode={props.initialMode} />}>
           <p class="break-words font-semibold">{accountName() || 'Mi cuenta'}</p>
           <p role="status" class="text-ink-soft">
-            {accountStatus() === 'saved' ? 'Tus listas, tu progreso y tu plan de estudio están al día.'
+            {accountStatus() === 'saved' ? 'Tu progreso, tus listas y tus ajustes están al día.'
               : accountStatus() === 'pending' ? 'Tus cambios siguen en este navegador. Los guardaremos en tu cuenta cuando vuelva la conexión.'
               : accountStatus() === 'error' ? 'No se pudo cerrar la sesión. Vuelve a intentarlo.'
               : 'Sincronizando tus listas y tu progreso…'}

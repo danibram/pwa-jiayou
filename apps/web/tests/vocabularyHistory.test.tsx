@@ -172,7 +172,7 @@ describe('Temas on mobile', () => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'clasif' } });
     expect(await screen.findByRole('button', { name: /^Clasificadores, Gramática y uso,/ })).toBeTruthy();
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'amar' } });
-    await click('Buscar "amar" en mi plan');
+    await click('Buscar "amar" en palabras y caracteres');
     await title('Buscar');
     expect(screen.getByRole('searchbox')).toHaveValue('amar');
     expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
@@ -258,7 +258,7 @@ describe('the section menu', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
     await title('Comida y bebida');
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en palabras y caracteres' }));
     await title('Buscar');
     await open(/^Temas/);
     await title('Temas');
@@ -273,7 +273,7 @@ describe('the section menu', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Comida y bebida,/ }));
     await title('Comida y bebida');
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en mi plan' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Buscar en palabras y caracteres' }));
     await title('Buscar');
     history.back();
     await title('Comida y bebida');
@@ -308,14 +308,14 @@ describe('the section menu', () => {
     expect(menu()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
     await title('Temas');
-    await open(/^Trazos/);
+    await open(/^Caracteres/);
     // Trazos has a front page with the menu. Its session covers it.
-    await title('Tus caracteres');
+    await title('Caracteres');
     expect(menu()).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: /^Escribir ?\d/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Practicar trazos ?\d/ }));
     await waitFor(() => expect(menu()).toBeNull());
     fireEvent.click(await screen.findByRole('button', { name: 'Volver' }));
-    await title('Tus caracteres');
+    await title('Caracteres');
     await open(/^Hoy/);
     // Asking for a role among 174 characters is slow enough to use up the wait on a busy machine.
     await waitFor(() => expect(location.pathname).toBe('/'));

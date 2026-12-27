@@ -1,9 +1,8 @@
 import { Component, createMemo, For, Show } from 'solid-js';
-import { vocabularyExamples, type VocabularyEntry } from '../data/vocabulary';
+import { allWords, vocabularyExamples, type VocabularyEntry } from '../data/vocabulary';
 import { markWord } from '../utils/wordDetail';
 import Pinyin from './Pinyin';
 import { higherExample } from '../data/exampleSentences';
-import { vocabularyStore } from '../stores/vocabularyStore';
 
 interface Props {
   word: VocabularyEntry;
@@ -16,7 +15,7 @@ interface Props {
 
 /** The word in its sentences, marked, each character tappable, with the reading and the Spanish under it. */
 const WordExample: Component<Props> = (props) => {
-  const higher = createMemo(() => higherExample(props.word, vocabularyStore.getSelectedWords(), props.omit));
+  const higher = createMemo(() => higherExample(props.word, allWords(), props.omit));
   const sentences = createMemo(() => {
     const own = vocabularyExamples(props.word).filter((example) => example.chinese !== props.omit);
     const more = higher();

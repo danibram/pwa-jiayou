@@ -510,17 +510,16 @@ const downloadLists = async (lists: readonly ListId[], onProgress?: PackProgress
 };
 
 /**
- * One level more in the plan, its words and its characters. Unlike `applyListChoice` it deletes nothing:
+ * Add the level's words to Hoy. Unlike `applyListChoice` it deletes nothing:
  * the learner may have words of other levels from a list, or be looking at them on the river.
  */
-export const addLevelToPlan = (level: HskLevel) => {
+export const addLevelToToday = (level: HskLevel) => {
   vocabularyStore.selectLists([...vocabularyStore.state.selectedLists, hskListId(level)]);
-  characterStore.selectLevels([...characterStore.state.selectedLevels, level]);
   return saveStudyMedia();
 };
 
 /**
- * Study exactly `wanted`, and keep only the packs their words use. Characters follow the HSK lists among them.
+ * Study exactly `wanted`, and keep only the packs their words use.
  * The selection takes effect immediately while its media downloads.
  */
 export const applyListChoice = async (wanted: readonly ListId[], onProgress?: PackProgress) => {
@@ -528,7 +527,6 @@ export const applyListChoice = async (wanted: readonly ListId[], onProgress?: Pa
   vocabularyStore.selectLists(wanted);
   if (readInstalledLevels() === null) writeInstalledLevels([BUNDLED_LEVEL]);
   const levels = hskLevelsOf(wanted);
-  if (levels.length > 0) characterStore.selectLevels(levels);
   const selection = [...wanted];
   const run = pendingMedia.catch(() => {}).then(async () => {
     const installed = await downloadLists(selection, onProgress);

@@ -70,7 +70,7 @@ function apply(data: StudyData, entries: Entry[]): StudyData {
       if (item === 'levels' && Array.isArray(parsed) && knownLists(parsed).length) result.levels = knownLists(parsed);
       else if (item === 'settings' && isRecord(parsed)) {
         result.settings = parseStudySettings({ ...parsed, version: 1 });
-      } else throw Error('Plan de estudio inválido.');
+      } else throw Error('Los niveles o ajustes no son válidos.');
       continue;
     }
     if (!/^my-[a-z0-9-]+$/.test(section) || typeof item !== 'string') throw Error('Lista inválida.');

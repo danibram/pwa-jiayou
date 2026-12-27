@@ -93,10 +93,11 @@ describe('a character outside HSK', () => {
     expect(screen.queryByLabelText(/Carácter 喱/)).toBeNull();
   });
 
-  it('leaves Extra words out of search while the Extra list is off', () => {
+  it('finds Extra words without adding them to Hoy', () => {
     vi.useFakeTimers();
     page({ query: '喱' });
-    expect(screen.queryAllByText('喱')).toHaveLength(0);
+    expect(screen.getByText('喱')).toBeTruthy();
+    expect(vocabularyStore.isSelected(EXTRA_LIST)).toBe(false);
     vi.useRealTimers();
   });
 

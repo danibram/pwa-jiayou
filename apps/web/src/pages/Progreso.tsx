@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { leadSense } from '@jiayou/content';
-import { characterItemId, characterOf, itemKind, wordIdOf, wordItemId } from '@jiayou/learning/items';
+import { characterOf, itemKind, wordIdOf, wordItemId } from '@jiayou/learning/items';
 import { activityStreak, firstRecalls, memoryStep, MEMORY_STEPS, reviewForecast, type MemoryStep } from '@jiayou/learning/progress';
 import type { ItemId, SchedulerState } from '@jiayou/learning/types';
 import ActivityCalendar from '../components/ActivityCalendar';
@@ -8,7 +8,7 @@ import { useLearningStore } from '../components/LearningStoreContext';
 import RecallResult from '../components/learning/RecallResult';
 import TopBar from '../components/TopBar';
 import { findWord } from '../data/vocabulary';
-import { characterStore } from '../stores/characterStore';
+import { characterLevel } from '../data/catalog';
 import { vocabularyStore } from '../stores/vocabularyStore';
 import { writtenFromMemory } from '../utils/characterProgress';
 import { ALL_ID, WEAK_ID } from '../utils/wordSessions';
@@ -48,7 +48,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
   const atLeast = (kind: Kind, from: MemoryStep) => met()[kind].filter(item => rank(item.step) >= rank(from)).length;
   const kind = (): Kind => chosen() ?? (met().characters.length || !met().words.length ? 'characters' : 'words');
   const planned = createMemo(() => (kind() === 'characters'
-    ? characterStore.getCharactersByLevel().map(row => characterItemId(row.character))
+    ? met().characters.map(row => row.itemId).filter(id => characterLevel(characterOf(id) ?? ''))
     : vocabularyStore.getSelectedWords().map(word => wordItemId(word.id))));
   const forecast = createMemo(() => reviewForecast(
     planned().map(id => store.state(id)).filter((state): state is SchedulerState => !!state), store.now(), store.dayRule()));
@@ -137,7 +137,7 @@ export default function Progreso(props: { onBack: () => void; onNavigate: (targe
                   );
                 }}</For>
               </ul>
-              <button type="button" class="btn-ink mt-3 h-14 w-full" onClick={() => props.onNavigate(kind() === 'characters' ? { page: 'caracteres', weak: true } : { page: 'vocabulary-review', resume: false, practiceId: WEAK_ID })}>
+              <button type="button" class="btn-ink mt-3 h-14 w-full" onClick={() => props.onNavigate(kind() === 'characters' ? { page: 'caracteres', filter: 'weak' } : { page: 'vocabulary-review', resume: false, practiceId: WEAK_ID })}>
                 {kind() === 'characters' ? 'Practicar los que te cuestan' : 'Practicar las que te cuestan'}
               </button>
             </section>

@@ -55,7 +55,7 @@ it('filters by HSK and commits several memberships together without activating a
     browse={browse()} onBrowse={setBrowse} onWrite={() => {}} onPractice={practice} />);
   await store.init();
   const filters = within(screen.getByRole('group', { name: 'Filtrar por nivel' }));
-  fireEvent.click(filters.getByText('Mis niveles'));
+  fireEvent.click(filters.getByText('HSK 1'));
   expect(screen.queryByText('菜单')).toBeNull();
   fireEvent.click(filters.getByText('HSK 3'));
   fireEvent.click(screen.getByRole('button', { name: /^菜单,/ }));

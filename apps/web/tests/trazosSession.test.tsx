@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Caracteres from '../src/pages/Caracteres';
 import Home from '../src/pages/Home';
 import Trazos from '../src/pages/Trazos';
 import SectionMenu from '../src/components/SectionMenu';
@@ -140,11 +142,37 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
     expect(practices.some((event) => event.id === (voided[0] as { targetEventId: string }).targetEventId && 'actions' in event && event.actions.some((action) => action.type === 'drawing' && action.mistakes === 1))).toBe(true);
   });
 
-  it('watches and traces a character outside the selected levels without saving anything', async () => {
+  it('retries a missing HSK level and saves the character without changing the old selection', async () => {
+    const mine = store();
+    const fetch = vi.fn().mockRejectedValueOnce(new Error('offline'))
+      .mockImplementation(async () => new Response(readFileSync('public/packs/hsk2.json', 'utf8')));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      renderWithStore(() => <Trazos focus={{ kind: 'character', char: '吧' }} onBack={() => {}} />, mine);
+      expect(await screen.findByText('Falta descargar este carácter')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+      await runSession();
+      expect(mine.events().some(event => event.itemId === characterItemId('吧') && event.type === 'practice')).toBe(true);
+      expect(characterStore.state.selectedLevels).toEqual([1]);
+    } finally {
+      vi.unstubAllGlobals();
+      characterStore.removeLevel(2);
+    }
+  });
+
+  it('saves an HSK character even with an empty legacy selection', async () => {
     characterStore.selectLevels([]);
     const mine = store();
     renderWithStore(() => <Trazos focus={{ kind: 'character', char: '爱' }} onBack={() => {}} />, mine);
-    expect(screen.getByText(/no está en tus niveles/)).toBeTruthy();
+    await runSession();
+    expect(mine.events().some(event => event.itemId === characterItemId('爱') && event.type === 'practice')).toBe(true);
+  });
+
+  it('watches and traces a character outside HSK without saving anything', async () => {
+    characterStore.selectLevels([]);
+    const mine = store();
+    renderWithStore(() => <Trazos focus={{ kind: 'character', char: '喱' }} onBack={() => {}} />, mine);
+    expect(screen.getByText(/no está en las listas HSK/)).toBeTruthy();
     expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'watch');
     fireEvent.click(screen.getByRole('button', { name: 'Calcar' }));
     expect(screen.getByTestId('canvas')).toHaveAttribute('data-mode', 'write');
@@ -154,7 +182,7 @@ describe('Trazos on the learning log', { timeout: 20_000 }, () => {
 });
 
 describe('character status from the learning log', { timeout: 20_000 }, () => {
-  it('the menu counts the characters due in Trazos, and the word list their status', async () => {
+  it('shows due reviews inside Trazos and keeps the menu label stable', async () => {
     const mine = store();
     const session = renderWithStore(() => <Trazos focus={{ kind: 'level' }} onBack={() => {}} />, mine);
     await runSession();
@@ -165,13 +193,15 @@ describe('character status from the learning log', { timeout: 20_000 }, () => {
 
     const today = () => <><Home onNavigate={() => {}} onLeaveWater={() => {}} /><SectionMenu active="hoy" onOpen={() => {}} /></>;
     const home = renderWithStore(today, mine);
-    expect(await screen.findByRole('button', { name: 'Trazos' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Caracteres' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Mi progreso, racha de 1 día' })).toBeTruthy();
     home.unmount();
 
     now += DAY;
     renderWithStore(today, mine);
-    expect(await screen.findByRole('button', { name: `Trazos, ${taught} por repasar` })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Caracteres' })).toHaveTextContent(/^Caracteres$/);
+    renderWithStore(() => <Caracteres browse={{ page: 'caracteres' }} onBrowse={() => {}} onWrite={() => {}} onWriteOne={() => {}} />, mine);
+    expect(await screen.findByRole('button', { name: new RegExp(`^Practicar trazos ${taught} repaso`) })).toBeVisible();
     expect(mine.status(traced.itemId)).toBe('learning');
   });
 

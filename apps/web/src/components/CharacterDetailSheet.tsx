@@ -10,8 +10,7 @@ import PhraseLine from './PhraseLine';
 import { characterExamples, type CharacterExample } from '../data/exampleSentences';
 import ToneNeighbors from './ToneNeighbors';
 import { StatusTag, type StudyStatus } from './TopicProgress';
-import type { VocabularyEntry } from '../data/vocabulary';
-import { vocabularyStore } from '../stores/vocabularyStore';
+import { allWords, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { levelRank } from '../utils/wordOrder';
 import { charactersWithRadical, indexRowFor, type KnownCharacter } from '../utils/characterSearch';
 import { displayGloss, glossHead } from '@jiayou/chinese';
@@ -40,11 +39,11 @@ interface CharacterDetailSheetProps {
 }
 
 /**
- * Up to six words of the checked lists that use the character: the character as a word of its own
+ * Up to six words using the character: the character as a word of its own
  * first, then the lowest level.
  */
 const wordsWith = (char: string, currentWordId?: string) =>
-  vocabularyStore.getSelectedWords()
+  allWords()
     .filter((word: VocabularyEntry) => word.characters.includes(char) && word.id !== currentWordId)
     .sort((a, b) =>
       Number(b.simplified === char) - Number(a.simplified === char) ||
@@ -72,7 +71,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
   });
   const [loadedStrokes, setLoadedStrokes] = createSignal(0);
   const words = createMemo(() => wordsWith(char().character, props.currentWord?.id));
-  const examples = createMemo(() => characterExamples(char(), vocabularyStore.getSelectedWords(), vocabularyStore.studiedLevels(), props.currentWord));
+  const examples = createMemo(() => characterExamples(char(), allWords(), vocabularyLevels, props.currentWord));
   const headline = () => glossHead(mainMeaning(char()));
   const fold = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
   /** The extra senses, minus any the headline already says. */
@@ -112,7 +111,7 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
     const r = char().radical;
     if (!r || r === char().character) return undefined;
     const row = indexRowFor(r);
-    return { char: r, pinyin: row?.pinyin, gloss: row ? glossHead(row.gloss) : undefined, siblings: charactersWithRadical(r, char().character, vocabularyStore.studiedLevels()).slice(0, 6) };
+    return { char: r, pinyin: row?.pinyin, gloss: row ? glossHead(row.gloss) : undefined, siblings: charactersWithRadical(r, char().character, vocabularyLevels).slice(0, 6) };
   });
 
   return (

@@ -13,7 +13,7 @@ it('says each setting on one page and opens the rest on its own', () => {
   personalLists.save('word-id', new Set([FAVORITES]), []);
   const { store } = renderWithStore(() => <Opciones onBack={() => {}} onOpen={open} onManageLists={levels} onAbout={() => {}} />);
   const study = within(screen.getByRole('region', { name: 'Estudio' }));
-  fireEvent.click(study.getByRole('button', { name: /^Niveles.*tu favorita.*HSK 1/ }));
+  fireEvent.click(study.getByRole('button', { name: /^Palabras de Hoy.*tu favorita.*HSK 1/ }));
   expect(levels).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole('button', { name: /^Voz.*Alternar voces/ }));
   fireEvent.click(screen.getByRole('button', { name: /^Usar sin internet/ }));

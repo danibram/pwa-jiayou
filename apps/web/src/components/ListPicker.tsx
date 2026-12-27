@@ -55,7 +55,7 @@ export default function ListPicker(props: { word: VocabularyEntry; close: () => 
             <input type="checkbox" class="h-5 w-5 shrink-0 accent-jade" checked={picked().has(list.id)}
               onChange={event => choose(list.id, event.currentTarget.checked)} />
             <span class="min-w-0 flex-1 break-words">{list.title}</span>
-            <Show when={list.id === FAVORITES}><span class="text-sm text-ink-soft">Añade al plan</span></Show>
+            <Show when={list.id === FAVORITES}><span class="text-sm text-ink-soft">Se incluye en Hoy</span></Show>
           </label>
         }</For>
         <Show when={editing()} fallback={

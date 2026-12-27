@@ -207,7 +207,7 @@ const VocabularyReview: Component<Props> = (props) => {
     (emptyPlan()?.leftOutCounts[reason] ?? 0) > 0;
   const many = !!target.topicIds && target.topicIds.length > 1;
   const emptyTitle = () => {
-    if (leftOut('not-in-pool')) return 'Esta palabra no está en tus niveles';
+    if (leftOut('not-in-pool')) return 'Esta palabra no está disponible';
     if (leftOut('new-budget-day')) return `Ya has aprendido ${countNoun(taughtToday(), 'word')} ${agree(taughtToday(), 'word', 'nuev')} hoy`;
     if (leftOut('pending-elsewhere')) return 'Primero, los repasos de hoy';
     if (leftOut('tomorrow-load')) return 'Mañana ya tienes muchos repasos';
@@ -219,7 +219,7 @@ const VocabularyReview: Component<Props> = (props) => {
     return 'Todo al día';
   };
   const emptyBody = () => {
-    if (leftOut('not-in-pool')) return 'Marca su nivel en Opciones para estudiarla.';
+    if (leftOut('not-in-pool')) return 'Comprueba la conexión y vuelve a buscarla.';
     if (leftOut('new-budget-day')) {
       return target.topicIds
         ? (list ? 'Esta lista te espera mañana.' : many ? 'Estos temas te esperan mañana.' : 'Este tema te espera mañana.')

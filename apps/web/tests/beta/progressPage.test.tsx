@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { afterEach, expect, it, vi } from 'vitest';
-import { at, exposure, review } from '@jiayou/learning/testing/scheduler';
-import { wordItemId } from '@jiayou/learning/items';
+import { at, exposure, practice, review, voided } from '@jiayou/learning/testing/scheduler';
+import type { LearningEvent } from '@jiayou/learning/types';
+import { characterItemId, wordItemId } from '@jiayou/learning/items';
 import App from '../../src/App';
 import { installLevelWords, levelWords, removeLevelWords } from '../../src/data/vocabulary';
 import * as levelPacks from '../../src/utils/levelPacks';
+import { characterStore } from '../../src/stores/characterStore';
 import { vocabularyStore } from '../../src/stores/vocabularyStore';
 import { FAVORITES, personalLists } from '../../src/stores/personalLists';
 import { renderWithStore, testLearningStore } from '../fixtures/learningStore';
@@ -13,6 +15,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vocabularyStore.reset();
+  characterStore.reset();
 });
 
 it('opens an empty report from home, preserves its URL and links to the characters', async () => {
@@ -21,6 +24,8 @@ it('opens an empty report from home, preserves its URL and links to the characte
   fireEvent.click(await screen.findByRole('button', { name: /Mi progreso/ }, { timeout: 5000 }));
   expect(location.pathname).toBe('/progreso');
   expect(screen.getByText('Por descubrir')).toBeVisible();
+  expect(screen.getByText(/0 de 174 caracteres escritos de memoria/)).toBeVisible();
+  expect(screen.queryByRole('group', { name: 'Filtrar caracteres' })).toBeNull();
   expect(screen.getByRole('group', { name: 'Árboles por nivel' }).querySelectorAll('button')).toHaveLength(6);
   fireEvent.click(screen.getByRole('button', { name: 'Ver cifras' }));
   expect(location.pathname).toBe('/progreso/cifras');
@@ -29,7 +34,7 @@ it('opens an empty report from home, preserves its URL and links to the characte
   unmount();
   renderWithStore(() => <App />, store);
   fireEvent.click(await screen.findByRole('button', { name: 'Ver tus caracteres' }, { timeout: 5000 }));
-  expect(await screen.findByRole('heading', { name: 'Tus caracteres' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Caracteres' })).toBeVisible();
   store.close();
 });
 
@@ -81,4 +86,76 @@ it('counts words recalled in a list from a level that is not on the device, and 
     removeLevelWords(3);
     store.close();
   }
+});
+
+function listening(id: string, characters: string, assisted = false): LearningEvent {
+  const event = practice({ id, itemId: wordItemId(characters), occurredAt: at(1) });
+  if (event.type !== 'practice') throw new Error('Expected practice');
+  return {
+    ...event,
+    exercise: {
+      ...event.exercise, cue: 'audio', skill: 'listening',
+      answer: { characters, pinyin: '', meaning: '' },
+    },
+    evidence: [{
+      id, skill: 'listening', recordedAt: at(1), assisted, evaluation: event.evaluation,
+      confusions: [], mistakes: null,
+    }],
+  };
+}
+
+it('compares listening and writing per character and keeps words and assisted answers out of solo counts', async () => {
+  history.replaceState(null, '', '/caracteres');
+  characterStore.selectLevels([1]);
+  localStorage.setItem('hsk-installed-levels', '[1]');
+  const store = testLearningStore();
+  await store.init();
+  const written = characterItemId('爱');
+  const configId = 'scheduler-config:sha256:test';
+  vi.spyOn(store, 'events').mockReturnValue([
+    listening('a', '八'), listening('b', '八'), listening('c', '爱'), listening('d', '你好'),
+    listening('e', '不', true), listening('f', '本'),
+    voided({ id: 'g', itemId: wordItemId('本'), targetEventId: 'f', occurredAt: at(2) }),
+    review({ id: 'h', itemId: written, rating: 'good', occurredAt: at(2), configId }),
+    review({ id: 'i', itemId: characterItemId('爸'), rating: 'good', occurredAt: at(2), configId }),
+    exposure({ id: 'j', itemId: characterItemId('八'), occurredAt: at(0) }),
+  ]);
+  vi.spyOn(store, 'status').mockImplementation(id =>
+    id === written ? 'mastered' : id === characterItemId('爸') || id === characterItemId('八') ? 'learning' : 'new');
+  renderWithStore(() => <App />, store);
+  const filters = within(await screen.findByRole('group', { name: 'Filtrar caracteres' }, { timeout: 5000 }));
+  const grid = within(screen.getByRole('region', { name: 'HSK 1' }));
+  expect(grid.getByRole('button', { name: /^你,.*Reconociste 你好 de oído/ })).toBeVisible();
+  expect(grid.getByRole('button', { name: /^爱,.*Lo reconociste de oído, dominas su escritura/ })).toBeVisible();
+  fireEvent.click(filters.getByRole('button', { name: '1 Dominados' }));
+  expect(screen.queryByRole('button', { name: /^爸,/ })).toBeNull();
+  fireEvent.click(filters.getByRole('button', { name: '2 De memoria' }));
+  expect(screen.getByRole('button', { name: /^爸,/ })).toBeVisible();
+  fireEvent.click(filters.getByRole('button', { name: '1 Solo de oído' }));
+  expect(screen.queryByRole('button', { name: /^爱,/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /^八,.*Lo reconociste de oído/ }));
+  const picked = within(screen.getByRole('group', { name: 'Carácter 八' }));
+  expect(picked.getByRole('button', { name: 'Escuchar 八' })).toBeVisible();
+  fireEvent.click(picked.getByRole('button', { name: 'Ver ficha' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver trazos y escribirlo' }));
+  expect(decodeURIComponent(location.pathname)).toBe('/trazos/八');
+  fireEvent.click(await screen.findByRole('button', { name: 'Volver' }, { timeout: 5000 }));
+  expect(await screen.findByRole('button', { name: '1 Solo de oído', pressed: true })).toBeVisible();
+  store.close();
+});
+
+it('browses whole levels without adding them to the plan', async () => {
+  history.replaceState(null, '', '/caracteres');
+  characterStore.selectLevels([1]);
+  localStorage.setItem('hsk-installed-levels', '[1]');
+  const { store } = renderWithStore(() => <App />);
+  const filters = within(await screen.findByRole('group', { name: 'Filtrar caracteres' }));
+  expect(filters.getByRole('button', { name: '2650 Todos' })).toBeVisible();
+  fireEvent.click(filters.getByRole('button', { name: '0 Solo de oído' }));
+  expect(screen.queryByRole('region', { name: 'HSK 1' })).toBeNull();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Nivel de caracteres' }), { target: { value: '2' } });
+  expect(filters.getByRole('button', { name: '173 Todos', pressed: true })).toBeVisible();
+  expect(within(screen.getByRole('region', { name: 'HSK 2' })).getAllByRole('listitem')).toHaveLength(173);
+  expect(characterStore.state.selectedLevels).toEqual([1]);
+  store.close();
 });

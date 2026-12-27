@@ -10,8 +10,6 @@ interface ResultRowProps {
   /** The level or source. Left out where every row would say the same. */
   badge?: string;
   showChevron?: boolean;
-  /** Outside the levels the learner studies: the badge goes quiet. */
-  outsidePlan?: boolean;
   status?: StudyStatus;
   /** The row is a character, so its status is masculine. */
   character?: boolean;
@@ -61,7 +59,7 @@ const ResultRow: Component<ResultRowProps> = (props) => (
         }}>{statusWord(status(), !props.character)}</span>
       )}</Show>
       <Show when={props.badge}>
-        <span class="tabular-nums" classList={{ 'text-ink-soft': !props.outsidePlan, 'text-ink-faint': props.outsidePlan }}>{props.badge}</span>
+        <span class="tabular-nums text-ink-soft">{props.badge}</span>
       </Show>
     </span>
     <Show when={props.showChevron !== false}><Icon name="next" size={16} class="shrink-0 text-ink-faint" /></Show>
