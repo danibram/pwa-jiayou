@@ -12,7 +12,7 @@ import ToneNeighbors from './ToneNeighbors';
 import { StatusTag, type StudyStatus } from './TopicProgress';
 import { allWords, vocabularyLevels, type VocabularyEntry } from '../data/vocabulary';
 import { levelRank } from '../utils/wordOrder';
-import { charactersWithRadical, indexRowFor, type KnownCharacter } from '../utils/characterSearch';
+import { characterLevelLabel, charactersWithRadical, indexRowFor, type KnownCharacter } from '../utils/characterSearch';
 import { displayGloss, glossHead } from '@jiayou/chinese';
 import { mainMeaning, otherMeanings } from '@jiayou/chinese';
 import { leadSense } from '@jiayou/content';
@@ -22,7 +22,7 @@ import { usingHostedDictionary } from '../utils/hostedDictionary';
 import { characterLevel } from '../data/catalog';
 
 interface CharacterDetailSheetProps {
-  /** Without `hsk_level` the character is outside HSK: no badge, and its strokes load online rather than from a list. */
+  /** A word can supply a temporary character record before the catalog has loaded. */
   character: KnownCharacter;
   /** Undefined until the character is studied; a search result may be unseen. */
   status?: StudyStatus;
@@ -152,9 +152,14 @@ const CharacterDetailSheet: Component<CharacterDetailSheetProps> = (props) => {
           <Show when={more()}>
             <p class="mt-1 text-sm leading-snug text-ink-soft first-letter:uppercase">{more()}</p>
           </Show>
-          <Show when={props.status}>
-            {(status) => <StatusTag status={status()} feminine={false} class="mt-2" />}
-          </Show>
+          <div class="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+            <Show when={characterLevelLabel(char())}>
+              {label => <span class="text-xs font-medium text-ink-soft">{label()}</span>}
+            </Show>
+            <Show when={props.status}>
+              {(status) => <StatusTag status={status()} feminine={false} />}
+            </Show>
+          </div>
           <dl class="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
             <Show when={strokes() > 0}>
               <dt class="text-ink-soft">Trazos</dt>

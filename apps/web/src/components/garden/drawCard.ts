@@ -12,19 +12,20 @@ import second from '../../assets/garden/animals2.webp';
 
 export const backgrounds = [first, second];
 export const animales = [
-  ['Rata', '鼠', 'Shǔ'],
-  ['Buey', '牛', 'Niú'],
-  ['Tigre', '虎', 'Hǔ'],
-  ['Conejo', '兔', 'Tù'],
-  ['Dragón', '龙', 'Lóng'],
-  ['Serpiente', '蛇', 'Shé'],
-  ['Caballo', '马', 'Mǎ'],
-  ['Cabra', '羊', 'Yáng'],
-  ['Mono', '猴', 'Hóu'],
-  ['Gallo', '鸡', 'Jī'],
-  ['Perro', '狗', 'Gǒu'],
-  ['Cerdo', '猪', 'Zhū'],
-];
+  ['Rata', '鼠', 'Shǔ', 'derecha'],
+  ['Buey', '牛', 'Niú', 'izquierda'],
+  ['Tigre', '虎', 'Hǔ', 'derecha'],
+  ['Conejo', '兔', 'Tù', 'derecha'],
+  ['Dragón', '龙', 'Lóng', 'abajo'],
+  ['Serpiente', '蛇', 'Shé', 'izquierda'],
+  ['Caballo', '马', 'Mǎ', 'izquierda'],
+  ['Cabra', '羊', 'Yáng', 'derecha'],
+  ['Mono', '猴', 'Hóu', 'derecha'],
+  ['Gallo', '鸡', 'Jī', 'izquierda'],
+  ['Perro', '狗', 'Gǒu', 'derecha'],
+  ['Cerdo', '猪', 'Zhū', 'izquierda'],
+] as const;
+
 export function dibujarRio(
   destino: HTMLCanvasElement,
   hojas: HTMLImageElement[],
@@ -78,6 +79,7 @@ function especie(
 
 export interface GardenTotals {
   written: number;
+  outsideHsk: number;
   words: number;
 }
 
@@ -97,9 +99,9 @@ export function drawCard(
     rojo = '#9b392b',
     tinta = '#213d39',
     papel = '#f6ead3',
-    linea = '#bba77d';
+    linea = '#98734285';
   const hanzi = '"WenKai General", "WenKai HSK", serif';
-  const [animal, signo, lectura] = animales[elegido];
+  const [animal, signo, , lado] = animales[elegido];
   const alias = name.trim().replace(/\s+/gu, ' ');
   const titulo = alias ? 'El jardín de ' + alias : 'Mi jardín';
   const cuentas = trees.map((t) => t.written);
@@ -134,6 +136,7 @@ export function drawCard(
   const floresTexto = floresTotal + (floresTotal === 1 ? ' flor dorada' : ' flores doradas');
   const unidad = total === 1 ? 'carácter escrito' : 'caracteres escritos';
   const cuenta = total + ' ' + unidad + ' de memoria';
+  const fuera = totals.outsideHsk ? totals.outsideHsk + ' fuera del HSK' : '';
 
   function texto(
     t: string | number,
@@ -154,150 +157,154 @@ export function drawCard(
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   }
-  function sello(x: number, y: number) {
+  function sello() {
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(494, 45);
     ctx.rotate(-0.048);
-    ctx.strokeStyle = rojo;
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = rojo;
     ctx.beginPath();
-    ctx.roundRect(-17, -17, 34, 34, 4);
+    ctx.roundRect(-21, -21, 42, 42, 5);
+    ctx.fill();
+    ctx.strokeStyle = papel;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.roundRect(-18, -18, 36, 36, 3);
     ctx.stroke();
-    texto(signo, 0, 1, '29px ' + hanzi, rojo, 'center');
+    texto(signo, 0, 1, '31px ' + hanzi, papel, 'center');
     ctx.restore();
   }
+
   function barra(item: CardItem, x: number, y: number, w: number) {
     caja(x, y, w, 3, '#dfd2b7');
     caja(x, y, w * item.porcion, 3, item.paso === 7 ? rojo : '#488070');
   }
-  const seda = ctx.createLinearGradient(0, formato === 0 ? 360 : 220, 0, 675);
-  seda.addColorStop(0, papel);
-  seda.addColorStop(0.59, '#fbf2df');
-  seda.addColorStop(1, '#f1e2c6');
-  caja(0, 0, 540, 675, seda);
-  let seed = 5;
-  for (let i = 0; i < 26800; i++) {
-    seed = (seed * 16807) % 2147483647;
-    const x = seed % 540;
-    seed = (seed * 16807) % 2147483647;
-    caja(x, seed % 675, 1.3, 0.65, i % 2 ? '#69461b0e' : '#ffffff41');
+  function paisaje() {
+    dibujarRio(tarjeta, hojas, elegido, 540, 360);
+    const hoja = hojas[1];
+    const w = hoja.naturalWidth / 2;
+    const h = hoja.naturalHeight / 3;
+    // The river to the left of the horse continues behind the trees without repeating the animal.
+    ctx.drawImage(hoja, 4, h * 0.13, w * 0.55, h * 0.48, 0, 360, 540, 315);
+    const seda = ctx.createLinearGradient(0, 275, 0, 675);
+    seda.addColorStop(0, papel + '00');
+    seda.addColorStop(0.16, papel + 'de');
+    seda.addColorStop(0.21, papel);
+    seda.addColorStop(0.22, papel);
+    seda.addColorStop(0.52, '#fff4dcb8');
+    seda.addColorStop(0.86, '#fff4dcc4');
+    seda.addColorStop(1, '#f4e3c9e6');
+    caja(0, 275, 540, 400, seda);
+  }
+
+  function bruma(x: number, y: number, rx: number, ry: number) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const luz = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    luz.addColorStop(0, '#fff6e2f5');
+    luz.addColorStop(0.51, '#fff6e2cc');
+    luz.addColorStop(1, '#fff6e200');
+    caja(-1, -1, 2, 2, luz);
+    ctx.restore();
+  }
+
+  function anchoTexto(value: string, size: number, face: string) {
+    ctx.font = size + 'px ' + face;
+    return ctx.measureText(value).width;
+  }
+
+  function tituloLateral(x: number, face: string) {
+    const ancho = 218;
+    if (anchoTexto(titulo, 29, face) <= ancho) {
+      texto(titulo, x, 94, ctx.font, tinta, 'center');
+      return;
+    }
+    const size = Math.min(26, Math.floor(ancho / anchoTexto(alias, 26, face) * 26));
+    if (size >= 17) {
+      texto('El jardín de', x, 72, 'italic 17px Georgia, serif', tinta, 'center');
+      texto(alias, x, 100, size + 'px ' + face, tinta, 'center', ancho);
+      return;
+    }
+    const letras = Array.from(alias);
+    const mitad = Math.ceil(letras.length / 2);
+    const corte = letras.findIndex((c, i) => c === ' ' && Math.abs(i - mitad) <= 3);
+    const linea = corte < 0 ? mitad : corte;
+    texto('El jardín de', x, 58, 'italic 16px Georgia, serif', tinta, 'center');
+    texto(letras.slice(0, linea).join(''), x, 83, '19px ' + face, tinta, 'center', ancho);
+    texto(letras.slice(linea).join('').trim(), x, 105, '19px ' + face, tinta, 'center', ancho);
+  }
+
+  function encabezado() {
+    const fuente = 'Georgia, ' + hanzi;
+    if (lado === 'abajo') {
+      bruma(165, 269, 245, 104);
+      const size = Math.min(31, Math.floor(392 / anchoTexto(titulo, 31, fuente) * 31));
+      if (size < 20) {
+        texto('El jardín de', 30, 198, 'italic 16px Georgia, serif', tinta);
+        texto(alias, 30, 224, '21px ' + fuente, tinta, 'left', 392);
+      } else {
+        texto(titulo, 30, 222, size + 'px ' + fuente, tinta, 'left', 392);
+      }
+      ctx.font = '59px Georgia, serif';
+      const x = 46 + ctx.measureText(String(total)).width;
+      texto(total, 29, 272, ctx.font);
+      texto(unidad, x, 256, '18px Georgia, serif', tinta);
+      texto('de memoria', x, 277, '18px Georgia, serif', tinta);
+      if (fuera) texto(fuera, x, 299, 'italic 15px Georgia, serif', jade);
+    } else {
+      const x = lado === 'izquierda' ? 130 : 408;
+      bruma(x, 173, 174, 193);
+      tituloLateral(x, fuente);
+      texto(total, x, 159, '68px Georgia, serif', jade, 'center');
+      texto(unidad, x, 211, '19px Georgia, serif', tinta, 'center');
+      texto('de memoria', x, 234, '19px Georgia, serif', tinta, 'center');
+      if (fuera) texto(fuera, x, 261, 'italic 15px Georgia, serif', jade, 'center');
+    }
+    sello();
+    ctx.font = 'italic 17px Georgia, serif';
+    const ancho = 226 - ctx.measureText(logro).width / 2;
+    caja(28, 338, ancho, 0.8, linea);
+    caja(512 - ancho, 338, ancho, 0.8, linea);
+    texto(logro, 270, 338, ctx.font, jade, 'center');
   }
 
   function rio() {
-    dibujarRio(tarjeta, hojas, elegido, 540, 360);
-    const bruma = ctx.createLinearGradient(0, 273, 0, 360);
-    bruma.addColorStop(0, '#f6ead300');
-    bruma.addColorStop(0.48, '#f6ead353');
-    bruma.addColorStop(0.91, papel);
-    caja(0, 273, 540, 88, bruma);
-    texto(
-      titulo,
-      29,
-      351,
-      '33px Georgia, "WenKai General", "WenKai HSK", serif',
-      tinta,
-      'left',
-      310
-    );
-    texto(animal, 464, 343, '18px Georgia, serif', tinta, 'right');
-    texto(lectura, 464, 363, 'italic 14px Georgia, serif', jade, 'right');
-    sello(490, 352);
-    texto(cuenta, 30, 392, '16px Georgia, serif', jade, 'left', 277);
-    texto(logro, 509, 392, 'italic 16px Georgia, serif', jade, 'right', 185);
-    caja(30, 412, 480, 0.8, linea);
-    caja(270, 427, 0.6, 183, '#d7c6a5');
+    caja(270, 369, 0.65, 228, linea);
     items.forEach((item) => {
-      const x = 24 + 251 * (item.i % 2),
-        y = 418 + 67 * Math.floor(item.i / 2);
-      especie(ctx, item, x, y + 1, 79, 61);
-      texto(item.nivel, x + 85, y + 16, '600 13px system-ui');
-      texto(item.cifra, x + 233, y + 16, '13px system-ui', '#495951', 'right');
-      texto(item.etapa, x + 85, y + 37, '17px Georgia, serif', item.color, 'left', 149);
-      barra(item, x + 85, y + 52, 148);
+      const x = 17 + 251 * (item.i % 2);
+      const y = 353 + 87 * Math.floor(item.i / 2);
+      especie(ctx, item, x, y, 87, 79);
+      texto(item.nivel, x + 91, y + 20, '600 13px system-ui');
+      texto(item.cifra, x + 235, y + 20, '13px system-ui', tinta, 'right');
+      texto(item.etapa, x + 91, y + 44, '18px Georgia, serif', item.color, 'left', 144);
+      barra(item, x + 91, y + 61, 144);
     });
   }
 
   function herbario() {
-    ctx.save();
-    ctx.translate(212, 0);
-    dibujarRio(tarjeta, hojas, elegido, 328, 218);
-    const niebla = ctx.createLinearGradient(0, 0, 46, 0);
-    niebla.addColorStop(0, papel);
-    niebla.addColorStop(1, '#f6ead300');
-    caja(0, 0, 46, 218, niebla);
-    const orilla = ctx.createLinearGradient(0, 176, 0, 218);
-    orilla.addColorStop(0, '#f6ead300');
-    orilla.addColorStop(1, papel);
-    caja(0, 176, 328, 43, orilla);
-    ctx.restore();
-    texto(
-      titulo,
-      26,
-      34,
-      '27px Georgia, "WenKai General", "WenKai HSK", serif',
-      tinta,
-      'left',
-      202
-    );
-    texto(total, 24, 90, '54px Georgia, serif', jade, 'left', 184);
-    texto(unidad, 27, 128, '17px Georgia, serif');
-    texto('de memoria', 27, 149, '17px Georgia, serif');
-    sello(45, 192);
-    texto(animal + ' · ' + lectura, 75, 193, 'italic 16px Georgia, serif', tinta, 'left', 141);
-    caja(28, 224, 484, 0.8, linea);
     items.forEach((item) => {
-      const x = 105 + 165 * (item.i % 3),
-        y = 235 + 179 * Math.floor(item.i / 3);
-      especie(ctx, item, x - 72, y, 144, 99);
-      texto(item.etapa, x, y + 115, '18px Georgia, serif', item.color, 'center', 152);
-      texto(item.nivel + '   ·   ' + item.cifra, x, y + 139, '13px system-ui', jade, 'center', 151);
-      barra(item, x - 60, y + 155, 120);
+      const x = 105 + 165 * (item.i % 3);
+      const y = 354 + 133 * Math.floor(item.i / 3);
+      especie(ctx, item, x - 65, y, 130, 70);
+      texto(item.etapa, x, y + 83, '17px Georgia, serif', item.color, 'center', 152);
+      texto(item.nivel + '   ·   ' + item.cifra, x, y + 104, '13px system-ui', jade, 'center', 151);
+      barra(item, x - 54, y + 117, 108);
     });
-    texto(logro, 270, 603, 'italic 18px Georgia, serif', jade, 'center');
   }
 
   function cuaderno() {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(136, 128, 100, 0, Math.PI * 2);
-    ctx.clip();
-    const centro = [0.35, 0.67, 0.34, 0.36, 0.48, 0.67, 0.66, 0.36, 0.36, 0.65, 0.34, 0.67][
-      elegido
-    ];
-    ctx.translate(136 - centro * 303, 27);
-    dibujarRio(tarjeta, hojas, elegido, 303, 202);
-    ctx.restore();
-    ctx.beginPath();
-    ctx.arc(136, 128, 105, 0, Math.PI * 2);
-    ctx.strokeStyle = linea;
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
-    sello(212, 206);
-    texto(
-      titulo,
-      266,
-      52,
-      '27px Georgia, "WenKai General", "WenKai HSK", serif',
-      tinta,
-      'left',
-      249
-    );
-    texto(animal + ' · ' + lectura, 267, 84, 'italic 16px Georgia, serif', rojo);
-    texto(total, 265, 131, '49px Georgia, serif', jade, 'left', 218);
-    texto(unidad + ' de memoria', 267, 171, '16px Georgia, serif', tinta, 'left', 248);
-    texto(logro, 267, 204, 'italic 17px Georgia, serif');
-    caja(31, 250, 478, 0.8, linea);
     items.forEach((item) => {
-      const x = 111,
-        y = 256 + 60 * item.i;
-      especie(ctx, item, 30, y + 1, 69, 55);
-      texto(item.nivel, x, y + 20, '600 14px system-ui');
-      texto(item.etapa, 182, y + 20, '17px Georgia, serif', item.color);
-      texto(item.cifra, 507, y + 20, '14px system-ui', jade, 'right');
-      barra(item, x, y + 39, 396);
+      const y = 357 + 43 * item.i;
+      especie(ctx, item, 28, y, 59, 40);
+      texto(item.nivel, 101, y + 14, '600 14px system-ui');
+      texto(item.etapa, 184, y + 14, '17px Georgia, serif', item.color);
+      texto(item.cifra, 507, y + 14, '14px system-ui', jade, 'right');
+      barra(item, 101, y + 30, 406);
     });
   }
 
+  paisaje();
+  encabezado();
   [rio, herbario, cuaderno][formato]();
   caja(29, 621, 482, 0.7, linea);
   texto(vocab, 29, 647, '15px Georgia, serif', tinta, 'left', 186);
@@ -320,6 +327,6 @@ export function drawCard(
   );
   tarjeta.setAttribute(
     'aria-label',
-    [titulo, animal, cuenta, logro, vocab, floresTexto, ...resumen].join('. ')
+    [titulo, animal, cuenta, fuera, logro, vocab, floresTexto, ...resumen].filter(Boolean).join('. ')
   );
 }

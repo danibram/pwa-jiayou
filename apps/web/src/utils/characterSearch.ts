@@ -1,3 +1,4 @@
+import { characterLevel, otherCharacters } from '../data/catalog';
 import { common, loadCommon } from '../data/common';
 import { ensureCharacterIndex } from './hostedDictionary';
 import { publishedCharacters, searchRow, type SearchIndexRow } from './publishedCharacters';
@@ -8,6 +9,14 @@ import { rankBy } from './searchRank';
 
 export type KnownCharacter = Omit<HSKCharacter, 'hsk_level'> & { hsk_level?: HskLevel };
 export type { SearchIndexRow };
+
+export const outsideHsk = (char: KnownCharacter) => !char.hsk_level && otherCharacters().has(char.character);
+
+export function characterLevelLabel(char: KnownCharacter) {
+  const level = char.hsk_level ?? characterLevel(char.character);
+  if (level) return `HSK ${level}`;
+  return outsideHsk(char) ? 'Fuera de HSK' : undefined;
+}
 
 export async function prepareGlobalSearch() {
   await Promise.all([ensureCharacterIndex(), import.meta.env.VITE_KONAE_MEDIA_ROOT && loadCommon()]);

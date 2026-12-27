@@ -14,7 +14,7 @@ import ResultRow from '../components/ResultRow';
 import { isWordRecalled } from '../utils/progressSummary';
 import { statusWord, TopicBar, topicCountsLine, type StudyStatus, type TopicCounts } from '../components/TopicProgress';
 import { rankBy, searchKey } from '../utils/searchRank';
-import { characterTerms, indexRowFor, prepareGlobalSearch, searchCharacters, type KnownCharacter } from '../utils/characterSearch';
+import { characterLevelLabel, characterTerms, indexRowFor, outsideHsk, prepareGlobalSearch, searchCharacters, type KnownCharacter } from '../utils/characterSearch';
 import { glossHead } from '@jiayou/chinese';
 import { mainMeaning } from '@jiayou/chinese';
 import CharacterDetailSheet from '../components/CharacterDetailSheet';
@@ -171,7 +171,9 @@ const Vocabulario: Component<Props> = (props) => {
   });
   const inPlan = createMemo(() => new Set(vocabularyStore.getSelectedWords().map(w => w.id)));
   const query = createMemo(() => props.browse.query);
+  const outsideOnly = createMemo(() => !topic() && !choosingTopic() && props.browse.outsideHsk === true);
   const placeholder = () => {
+    if (outsideOnly()) return 'Carácter, pinyin o significado';
     if (!topic()) return 'Palabra, pinyin o significado';
     if (catalogLevel()) return `Buscar en HSK ${catalogLevel()}`;
     return 'Buscar aquí';
@@ -183,7 +185,7 @@ const Vocabulario: Component<Props> = (props) => {
     if (!topic()) return words().map(rowFor);
     return words().filter(groupFilter(practiceKey())).map(rowFor);
   });
-  const globalSearch = createMemo(() => browsing() && !!query().trim() && !topic());
+  const globalSearch = createMemo(() => browsing() && !topic() && (outsideOnly() || !!query().trim()));
   const [indexError, setIndexError] = createSignal(false);
   const retryIndex = () => {
     setIndexError(false);
@@ -195,7 +197,8 @@ const Vocabulario: Component<Props> = (props) => {
   });
   const dictionary = createMemo(() => {
     if (!globalSearch()) return [];
-    return source().concat(searchCharacters('', characterStore.state.characters).map(rowFor));
+    const chars = searchCharacters('', characterStore.state.characters);
+    return outsideOnly() ? chars.filter(outsideHsk).map(rowFor) : source().concat(chars.map(rowFor));
   });
   const results = createMemo(() => {
     const shortcuts = new Map<string, FoundRow>();
@@ -217,9 +220,10 @@ const Vocabulario: Component<Props> = (props) => {
   /** Count a word with a character shortcut only once. */
   const resultCount = createMemo(() => {
     const found = results().rows;
-    const chars = found.filter((row) => row.kind === 'char').length;
-    const words = plural(found.length - chars);
-    return chars ? `${words} y ${chars === 1 ? '1 carácter' : `${chars} caracteres`} del diccionario` : words;
+    const chars = outsideOnly() ? found.length : found.filter(row => row.kind === 'char').length;
+    if (!chars && !outsideOnly()) return plural(found.length);
+    const characters = chars === 1 ? '1 carácter' : `${chars} caracteres`;
+    return chars === found.length ? characters : `${plural(found.length - chars)} y ${characters}`;
   });
   const noCounts = () => ({ total: 0, recalled: 0, met: 0 });
   const count = (counts: ReturnType<typeof noCounts>, word: VocabularyEntry) => {
@@ -373,7 +377,7 @@ const Vocabulario: Component<Props> = (props) => {
             onTopic={topic => update({ topic, scroll: 0, query: '' })}>
             {/* Only Buscar takes the focus. In a topic the keyboard would cover the words. */}
             <Show when={!showsCharacters() && searchable()}>
-              <SearchField class="mt-3 min-w-0 flex-1 animate-rise [animation-delay:90ms]" label="Buscar palabra, pinyin o significado"
+              <SearchField class="mt-3 min-w-0 flex-1 animate-rise [animation-delay:90ms]" label={outsideOnly() ? 'Buscar carácter, pinyin o significado' : 'Buscar palabra, pinyin o significado'}
                 placeholder={placeholder()}
                 value={query()} onInput={setQuery} autofocus={!props.browse.topic} />
             </Show>
@@ -383,7 +387,17 @@ const Vocabulario: Component<Props> = (props) => {
           }>
           <Show
             when={chosenTopics().length > 0}
-            fallback={<p class="mt-3 text-xs text-ink-faint tabular-nums animate-rise [animation-delay:120ms]">{resultCount()}</p>}
+            fallback={
+              <div class="mt-1 flex shrink-0 items-center justify-between gap-2 text-xs">
+                <p class="text-ink-soft tabular-nums" aria-live="polite">{resultCount()}</p>
+                <button type="button" class="group flex h-11 shrink-0 items-center" aria-pressed={outsideOnly()}
+                  onClick={() => update({ outsideHsk: outsideOnly() ? undefined : true, scroll: 0 })}>
+                  <span class="flex items-center gap-1 rounded-full border border-line px-3 py-1.5 font-medium text-ink-soft group-aria-pressed:border-jade group-aria-pressed:bg-jade group-aria-pressed:text-paper">
+                    <Icon name={outsideOnly() ? 'check' : 'sliders'} size={14} />Fuera de HSK
+                  </span>
+                </button>
+              </div>
+            }
           >
             <div class="mt-3 animate-rise [animation-delay:120ms]">
               <p class="text-xs text-ink-soft tabular-nums">
@@ -404,9 +418,9 @@ const Vocabulario: Component<Props> = (props) => {
                 <div class="mt-6 text-center">
                   <Show when={emptyList()} fallback={
                     <>
-                      <p class="text-sm font-medium text-ink">{chosenTopics().length ? 'Ninguna palabra coincide.' : 'Ninguna palabra ni carácter coincide.'}</p>
+                      <p class="text-sm font-medium text-ink">{outsideOnly() ? 'Ningún carácter fuera de HSK coincide.' : chosenTopics().length ? 'Ninguna palabra coincide.' : 'Ninguna palabra ni carácter coincide.'}</p>
                       <p class="mt-1 text-sm text-ink-soft">
-                        {chosenTopics().length ? 'Prueba con otros filtros o busca fuera de esta lista.' : 'Revisa la ortografía o prueba con pinyin sin tonos.'}
+                        {outsideOnly() ? 'Quita el filtro para buscar en todo el diccionario.' : chosenTopics().length ? 'Prueba con otros filtros o busca fuera de esta lista.' : 'Revisa la ortografía o prueba con pinyin sin tonos.'}
                       </p>
                     </>
                   }>{list => (
@@ -454,18 +468,18 @@ const Vocabulario: Component<Props> = (props) => {
                 const meaning = mainMeaning(char);
                 const detail = char.hsk_level ? '' : char.definition.split('; ').slice(1).join(' · ');
                 const status = charStatus(char.character);
-                const levelLabel = char.hsk_level !== undefined ? `HSK ${char.hsk_level}` : 'Diccionario';
+                const levelLabel = characterLevelLabel(char);
                 return (
                   <ResultRow
                     class="border-b border-line/80"
                     hanzi={char.character}
                     pinyin={char.pinyin}
                     meaning={meaning}
-                    badge={levelLabel}
+                    badge={outsideOnly() ? undefined : levelLabel}
                     character
-                    detail={detail || 'Carácter'}
+                    detail={detail || (outsideOnly() ? undefined : 'Carácter')}
                     status={status}
-                    label={`Carácter ${char.character}, ${char.pinyin}, ${meaning}, ${detail ? detail + ', ' : ''}${levelLabel}${status ? `, ${statusWord(status, false)}` : ''}`}
+                    label={`Carácter ${char.character}, ${char.pinyin}, ${meaning}${detail ? ', ' + detail : ''}${levelLabel ? ', ' + levelLabel : ''}${status ? `, ${statusWord(status, false)}` : ''}`}
                     onClick={() => setCharOpen(char.character)}
                   />
                 );

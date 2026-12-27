@@ -1,12 +1,10 @@
-import { characterCount, inCharacterCatalog } from '../../data/catalog';
+import { characterCount } from '../../data/catalog';
 import { studyLists } from '../../data/lists';
-import { characterOf } from '@jiayou/learning/items';
-import { writtenFromMemory } from '../../utils/characterProgress';
 import { recalledWords } from '../../utils/progressSummary';
 import { createMemo, createSignal, For, lazy, Show } from 'solid-js';
 import { activityStreak } from '@jiayou/learning/progress';
 import { waters } from '../../data/waters';
-import { createGarden, nextChange } from '../../utils/garden';
+import { createGardenSummary, nextChange } from '../../utils/garden';
 import type { HskLevel } from '../../types';
 import { useLearningStore } from '../LearningStoreContext';
 import Icon from '../Icon';
@@ -22,10 +20,9 @@ export default function GardenProgress(props: {
   onFigures: () => void;
 }) {
   const store = useLearningStore();
-  const trees = createGarden(store);
+  const { trees, writing } = createGardenSummary(store);
   const words = createMemo(() => recalledWords(store).length);
   const wordTotal = createMemo(() => studyLists().reduce((sum, list) => sum + list.total, 0));
-  const written = createMemo(() => [...writtenFromMemory(store)].filter(id => inCharacterCatalog(characterOf(id) ?? '')).length);
   const activity = createMemo(() => store.activityByDay());
   const streak = createMemo(() => activityStreak(activity(), store.today()));
   const [calendar, setCalendar] = createSignal(false);
@@ -43,8 +40,11 @@ export default function GardenProgress(props: {
           </div>
           <div>
             <h2 class="font-semibold">Caracteres</h2>
-            <p class="tabular-nums text-ink-soft"><strong class="font-display text-3xl text-ink">{written()}</strong> de {characterCount()}</p>
+            <p class="tabular-nums text-ink-soft"><strong class="font-display text-3xl text-ink">{writing().written}</strong> de {characterCount()}</p>
             <p class="text-xs text-ink-soft">Escritos de memoria</p>
+            <Show when={writing().outsideHsk}>
+              <p class="mt-0.5 text-xs tabular-nums text-ink-soft">{writing().outsideHsk} fuera del HSK</p>
+            </Show>
           </div>
         </section>
         <div class="tree-scene relative -mx-4 isolate overflow-hidden">
@@ -177,7 +177,7 @@ export default function GardenProgress(props: {
         </Drawer>
       </Show>
       <Show when={sharing()}>
-        <GardenCard trees={trees()} totals={{ written: written(), words: words() }} onClose={() => setSharing(false)} />
+        <GardenCard trees={trees()} totals={{ written: writing().written, outsideHsk: writing().outsideHsk, words: words() }} onClose={() => setSharing(false)} />
       </Show>
     </div>
   );

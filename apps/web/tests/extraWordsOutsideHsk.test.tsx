@@ -61,7 +61,8 @@ describe('a character outside HSK', () => {
     expect(sheet.textContent).toContain('en 咖喱: curry');
     const characterDetails = sheet.cloneNode(true) as HTMLElement;
     characterDetails.querySelector('[aria-label="Misma sílaba, otros tonos"]')?.remove();
-    expect(characterDetails.textContent).not.toMatch(/HSK|Radical|Descargar/);
+    expect(characterDetails.textContent).toContain('Fuera de HSK');
+    expect(characterDetails.textContent).not.toMatch(/HSK [1-6]|Radical|Descargar/);
     expect(sheet.textContent).toContain('Palabras con');
     expect(sheet.textContent).toContain('gel');
     fireEvent.click(screen.getByRole('button', { name: /Ver trazos y escribirlo/ }));

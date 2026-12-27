@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { ItemId } from '@jiayou/learning/types';
 import { characterOf } from '@jiayou/learning/items';
-import { catalogLevel, characterLevel } from '../data/catalog';
+import { catalogLevel, characterLevel, otherCharacters } from '../data/catalog';
 import { waters, type Water } from '../data/waters';
 import type { LearningStore } from '../stores/learningStore';
 import { writtenFromMemory } from './characterProgress';
@@ -72,17 +72,22 @@ export function nextChange(tree: Tree) {
 }
 
 function countByLevel(items: Set<ItemId>) {
-  const counts = waters.map(() => 0);
+  const byLevel = waters.map(() => 0);
+  const outside = otherCharacters();
+  let outsideHsk = 0;
   for (const id of items) {
-    const level = characterLevel(characterOf(id) ?? '');
-    if (level) counts[level - 1]++;
+    const char = characterOf(id) ?? '';
+    const level = characterLevel(char);
+    if (level) byLevel[level - 1]++;
+    else if (outside.has(char)) outsideHsk++;
   }
-  return counts;
+  const written = byLevel.reduce((sum, count) => sum + count, outsideHsk);
+  return { byLevel, written, outsideHsk };
 }
 
 export function writingMilestone(store: LearningStore, sessionId: string) {
-  const before = countByLevel(writtenFromMemory(store, sessionId));
-  const now = countByLevel(writtenFromMemory(store));
+  const before = countByLevel(writtenFromMemory(store, sessionId)).byLevel;
+  const now = countByLevel(writtenFromMemory(store)).byLevel;
   for (const [i, water] of waters.entries()) {
     if (now[i] <= before[i]) continue;
     const mist = levelMist(water.level, store);
@@ -91,10 +96,15 @@ export function writingMilestone(store: LearningStore, sessionId: string) {
   }
 }
 
-export function createGarden(store: LearningStore) {
+export function createGardenSummary(store: LearningStore) {
   loadRecalledLevels(store);
-  const written = createMemo(() => countByLevel(writtenFromMemory(store)));
-  return createMemo(() =>
-    waters.map((water, i) => treeProgress(water, written()[i], levelMist(water.level, store)))
+  const writing = createMemo(() => countByLevel(writtenFromMemory(store)));
+  const trees = createMemo(() =>
+    waters.map((water, i) => treeProgress(water, writing().byLevel[i], levelMist(water.level, store)))
   );
+  return { trees, writing };
+}
+
+export function createGarden(store: LearningStore) {
+  return createGardenSummary(store).trees;
 }

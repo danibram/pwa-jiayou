@@ -30,6 +30,7 @@ export interface VocabularyBrowseState {
   expanded?: string;
   /** A group shows its words or, with this, its characters. */
   characters?: boolean;
+  outsideHsk?: boolean;
 }
 
 export type VocabularyPanel = { kind: 'character' | 'lists'; id: string };
@@ -145,6 +146,7 @@ export const parseScreen = (value: unknown): Screen | undefined => {
       if (isPane(browse.pane)) screen.browse.pane = browse.pane;
       if (typeof browse.expanded === 'string') screen.browse.expanded = browse.expanded;
       if (browse.characters === true) screen.browse.characters = true;
+      if (!browse.topic && !screen.browse.choosingTopic && browse.outsideHsk === true) screen.browse.outsideHsk = true;
       if (Array.isArray(browse.filter)) {
         screen.browse.filter = [...new Set<number>(browse.filter.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))];
       }

@@ -3,6 +3,7 @@ import { sensesText } from '@jiayou/content';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Vocabulario from '../src/pages/Vocabulario';
+import { initialBrowse, parseScreen } from '../src/screen';
 import VocabularyReview from '../src/pages/VocabularyReview';
 import { vocabulary } from './fixtures/levelWords';
 import { vocabularyStore } from '../src/stores/vocabularyStore';
@@ -28,6 +29,36 @@ describe('vocabulary screens', () => {
     search(sensesText(word.senses));
     fireEvent.click(screen.getByText(word.simplified));
     expect(onSelect).toHaveBeenCalledWith(word.id);
+  });
+
+  it('filters characters outside HSK even when a matching word normally owns the row', async () => {
+    const [browse, setBrowse] = createSignal(initialBrowse());
+    render(() => <Vocabulario onBack={() => {}} onStrokes={() => {}} onSelect={() => {}} onWrite={() => {}} onPractice={() => {}} browse={browse()} onBrowse={setBrowse} />);
+    const toggle = screen.getByRole('button', { name: 'Fuera de HSK', pressed: false });
+    setBrowse({ ...browse(), scroll: 760 });
+    fireEvent.click(toggle);
+    expect(screen.getByText('3850 caracteres')).toBeTruthy();
+    expect(browse().scroll).toBe(0);
+    search('氢');
+    expect(screen.getByText('1 carácter')).toBeTruthy();
+    const row = screen.getByRole('button', { name: /^Carácter 氢, .*Fuera de HSK/ });
+    expect(within(row).queryByText('Fuera de HSK')).toBeNull();
+    fireEvent.click(row);
+    const sheet = screen.getByRole('dialog');
+    expect(within(sheet).getByText('Fuera de HSK')).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Cerrar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(parseScreen({ page: 'vocabulario', browse: browse() })).toMatchObject({ browse: { query: '氢', outsideHsk: true } });
+    search('水');
+    expect(screen.getByText('Ningún carácter fuera de HSK coincide.')).toBeTruthy();
+    search('氢');
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText('Ver el carácter 氢')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Carácter 氢,/)).toBeNull();
+    search('荧');
+    const character = screen.getByRole('button', { name: /^Carácter 荧,/ });
+    expect(within(character).getByText('Fuera de HSK')).toBeTruthy();
   });
 
   it('offers the word and character from one result', () => {

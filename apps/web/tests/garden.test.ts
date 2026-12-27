@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createRoot } from 'solid-js';
 import { at, review, voided } from '@jiayou/learning/testing/scheduler';
 import { characterItemId } from '@jiayou/learning/items';
 import { takeGrowth } from '../src/components/garden/treeGrowth';
 import { waters } from '../src/data/waters';
 import { writtenFromMemory } from '../src/utils/characterProgress';
-import { treeProgress, nextChange, writingMilestone } from '../src/utils/garden';
+import { createGardenSummary, treeProgress, nextChange, writingMilestone } from '../src/utils/garden';
 import { testLearningStore } from './fixtures/learningStore';
 
 const mist = { met: 0, recalled: 0, total: 158, downloaded: true };
@@ -96,6 +97,37 @@ describe('garden', () => {
     store.close();
   });
 
+  it('counts unique characters outside HSK without growing a level tree', () => {
+    const store = testLearningStore();
+    const correct = (char: string, id: string) =>
+      review({
+        id,
+        itemId: characterItemId(char),
+        rating: 'good',
+        occurredAt: at(1),
+        configId: 'scheduler-config:sha256:test',
+      });
+    const assisted = correct('氯', 'hint');
+    if (assisted.type !== 'scheduled-review') throw new Error();
+    vi.spyOn(store, 'events').mockReturnValue([
+      correct('一', 'hsk'),
+      correct('氢', 'outside'),
+      correct('氢', 'repeat'),
+      correct('龘', 'unknown'),
+      {
+        ...assisted,
+        actions: [{ type: 'hint', at: at(1), hint: { kind: 'other', revealsAnswer: true } }],
+      },
+    ]);
+    createRoot((dispose) => {
+      const garden = createGardenSummary(store);
+      expect(garden.writing()).toMatchObject({ written: 2, outsideHsk: 1 });
+      expect(garden.trees().map((tree) => tree.written)).toEqual([1, 0, 0, 0, 0, 0]);
+      dispose();
+    });
+    store.close();
+  });
+
   it('ignores hints, duplicates, failed attempts and undone reviews', () => {
     const store = testLearningStore();
     const correct = (char: string, id: string) =>
@@ -131,6 +163,10 @@ describe('garden', () => {
       }),
     ]);
     expect(writtenFromMemory(store)).toEqual(new Set([characterItemId('一')]));
+    createRoot((dispose) => {
+      expect(createGardenSummary(store).writing()).toMatchObject({ written: 1, outsideHsk: 0 });
+      dispose();
+    });
     expect(writingMilestone(store, 'session-1')).toMatchObject({ label: 'Brote', written: 1 });
     expect(writingMilestone(store, 'repeat')).toBeUndefined();
     store.close();
