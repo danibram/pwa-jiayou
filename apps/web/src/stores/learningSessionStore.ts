@@ -3,7 +3,7 @@ import { createStore } from 'solid-js/store';
 import { recordBetaDay } from '../utils/betaReport';
 import { captureStudyCompleted, captureStudyStarted } from '../analytics';
 import { evaluateAttempt, evaluatorVersion as currentEvaluatorVersion, type EvaluationResult } from '@jiayou/learning/evaluation';
-import { exposureCard, seededRandom, selectExercise, type ExerciseContext, type ExercisePrompt, type ExerciseSelection } from '@jiayou/learning/exercises';
+import { exposureCard, pinyinPractice, seededRandom, selectExercise, type ExerciseContext, type ExercisePrompt, type ExerciseSelection } from '@jiayou/learning/exercises';
 import { gradeTypedAnswer, isTypedAnswerExercise, parsePinyinInput, PRODUCTION_ROLES, TYPED_RUBRICS, type ProductionKind, type TypedGrade } from '@jiayou/learning/production';
 import { addLocalDays, effectiveItemEvents, passesPractice, pendingToday } from '@jiayou/learning/scheduler';
 import {
@@ -16,10 +16,12 @@ import {
   isClaimable,
   markAlreadyKnown,
   nextNewItem,
+  pinyinRating,
   practiceRound,
   wordProgress,
   replaceKnown,
   requeueAfterAgain,
+  requeuePinyinRecall,
   seededShuffle,
   summarizeSession,
   type AnswerOutcome,
@@ -75,6 +77,7 @@ export interface LearningSessionFeedback {
   outcome: AnswerOutcome;
   /** The FSRS rating written, only for a scheduled review. */
   rating: Rating | null;
+  pinyinRating?: ReturnType<typeof pinyinRating>;
   recorded: RecordedKind;
 }
 
@@ -409,7 +412,8 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
   const entryAt = (index: number): QueueEntry | null => session?.queue[index] ?? null;
   const current = (): QueueEntry | null => (session ? entryAt(session.position) : null);
 
-  const context = (itemId: ItemId, introduced?: Set<ItemId>): ExerciseContext => ({
+  const historyOf = (itemId: ItemId) => effectiveItemEvents(rt.itemEvents(itemId), itemId);
+  const context = (itemId: ItemId, introduced?: Set<ItemId>, history: readonly (LearningEvent | PendingEvent)[] = historyOf(itemId)): ExerciseContext => ({
     vocabulary: rt.vocabulary(),
     familiar: (contentId) => {
       const id = wordItemId(contentId);
@@ -418,7 +422,8 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       return (state !== undefined && state.state !== 'new') || rt.itemEvents(id).some((event) => event.type === 'exposure');
     },
     speechAvailable: speechOn(),
-    recentEvidence: effectiveItemEvents(rt.itemEvents(itemId), itemId).flatMap((event) => ('evidence' in event ? event.evidence : [])),
+    recentEvidence: history.flatMap((event) => ('evidence' in event ? event.evidence : [])),
+    pinyinPractice: pinyinPractice(history),
     random,
   });
 
@@ -435,6 +440,19 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     return selection.kind === 'exposure'
       ? { ...card, content: selection.content, exercise: null, exposure: selection.card, evaluatorVersion: currentEvaluatorVersion }
       : { ...card, content: selection.content, exercise: selection.exercise, exposure: null, evaluatorVersion: selection.evaluatorVersion };
+  };
+
+  const refreshUpcomingPractice = (queue: SessionState['queue'], position: number, event: PendingEvent) => {
+    if (event.type !== 'practice' && event.type !== 'scheduled-review') return queue;
+    if (event.exercise.skill !== 'meaning' || event.exercise.cue !== 'characters') return queue;
+    const upcoming = (card: QueueEntry, index: number) => index >= position && card.itemId === event.itemId
+      && card.intent === 'practice' && card.reason !== 'pinyin-recall' && card.reason !== 'recall';
+    if (!queue.some(upcoming)) return queue;
+
+    const history = historyOf(event.itemId);
+    const updated = context(event.itemId, undefined, [...history, event]);
+    if (updated.pinyinPractice === pinyinPractice(history)) return queue;
+    return queue.map((card, i) => upcoming(card, i) ? buildEntry(cardOf(card), updated) ?? card : card);
   };
 
   const sessionInput = (pool = rt.pool(scope, mode)): SessionInput => ({
@@ -697,10 +715,11 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       evaluatorVersion: result.evaluatorVersion,
       actions: submitted.actions,
     };
+    const withPinyin = result.kind === 'scheduled-review' ? pinyinRating({ ...base, ...result }) : undefined;
     let event: PendingEvent;
     let nextState: NextState;
     if (result.kind === 'scheduled-review') {
-      const scheduler = rt.scheduler;
+      const scheduler = withPinyin ? rt.pinyinModel(withPinyin) : rt.scheduler;
       const rating = result.rating;
       event =
         result.basis === 'already-known'
@@ -720,9 +739,13 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     // A content change is closed in place: the regenerated card stays at the same position.
     const advance = invalidation ? 0 : 1;
     let queueAfter = session.queue;
-    if (result.kind !== 'invalid-attempt' && failed(result, entry)) {
+    const extraRecall = withPinyin === 'hard';
+    if (result.kind !== 'invalid-attempt' && (extraRecall || failed(result, entry))) {
       const planned = planOf(session);
-      const plan = requeueAfterAgain(planned, session.position, entry.itemId);
+      const missedWithPinyin = event.type === 'scheduled-review' && event.rating === 'again' && pinyinPractice([event]) === 'recognize';
+      const plan = extraRecall
+        ? requeuePinyinRecall(planned, session.position, entry.itemId)
+        : requeueAfterAgain(planned, session.position, entry.itemId, missedWithPinyin);
       if (plan !== planned) queueAfter = remap(session.queue, plan.cards, buildEntry);
     } else if (result.kind === 'scheduled-review' && result.basis === 'already-known') {
       // Written with the check, not with the claim: a failed check brings its word back as a lesson,
@@ -732,6 +755,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
       if (next) queueAfter = remap(session.queue, replaceKnown(plan, session.position, next).cards, buildEntry);
     }
     const position = session.position + advance;
+    queueAfter = refreshUpcomingPractice(queueAfter, position, event);
     const next: SessionState = {
       ...session,
       queue: queueAfter,
@@ -742,6 +766,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
     const feedback: LearningSessionFeedback = {
       outcome: feedbackOutcome(result),
       rating: result.kind === 'scheduled-review' ? result.rating : null,
+      ...(withPinyin && { pinyinRating: withPinyin }),
       recorded: result.kind,
     };
     const shown = before.position;
@@ -870,6 +895,7 @@ export const createLearningSession = (options: LearningSessionOptions): Learning
         return;
       }
       if (shown.grading === 'self-assessment' && text === null) {
+        if (shown.cue === 'characters' && attempt!.actions.some(action => action.type === 'hint' && action.hint.kind === 'pinyin')) return;
         record({ type: 'answer', at, answer: null, selectedOptionId: null, evaluation: { outcome: 'unanswered' } }, true);
       }
     },

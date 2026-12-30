@@ -75,9 +75,11 @@ const OUTCOME_LABEL = {
   invalid: 'No cuenta',
 } as const;
 
-/** The short result pill. A scheduled review names the rating it wrote. */
-export const feedbackLabel = (feedback: NonNullable<LearningSessionView['feedback']>): string =>
-  feedback.recorded === 'scheduled-review' && feedback.rating ? RATING_LABEL[feedback.rating] : OUTCOME_LABEL[feedback.outcome];
+/** The result pill shows the learner's choice when pinyin helped. */
+export const feedbackLabel = (feedback: NonNullable<LearningSessionView['feedback']>): string => {
+  if (feedback.pinyinRating) return `${RATING_LABEL[feedback.pinyinRating]} con pinyin`;
+  return feedback.recorded === 'scheduled-review' && feedback.rating ? RATING_LABEL[feedback.rating] : OUTCOME_LABEL[feedback.outcome];
+};
 
 export type FeedbackTone = 'good' | 'neutral' | 'miss';
 
@@ -95,6 +97,7 @@ export const feedbackTone = (feedback: NonNullable<LearningSessionView['feedback
 export const scheduleNote = (feedback: NonNullable<LearningSessionView['feedback']>, audioCue: boolean, willRepeat = true): string | null => {
   switch (feedback.recorded) {
     case 'scheduled-review':
+      if (feedback.pinyinRating === 'hard' && willRepeat) return 'La practicarás otra vez en esta sesión.';
       return feedback.rating === 'again'
         ? (willRepeat ? 'Cuenta como repaso. La practicarás otra vez en esta sesión.' : 'Cuenta como repaso.')
         : 'Cuenta como repaso y decide cuándo vuelve.';

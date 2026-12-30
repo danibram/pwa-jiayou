@@ -20,7 +20,7 @@ export const observeAttempt = (
       skill: exercise.skill,
       recordedAt: reading.decidedAt,
       evaluation,
-      assisted: writing ? reading.anyHint : reading.revealingHintFirst,
+      assisted: writing ? reading.anyHint : reading.assistance !== 'none',
       confusions: reading.confusions,
       mistakes: reading.firstDrawing?.mistakes ?? null,
     },

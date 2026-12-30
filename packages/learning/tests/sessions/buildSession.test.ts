@@ -6,7 +6,10 @@ import {
   markAlreadyKnown,
   newBudget,
   nextNewItem,
+  pinyinRating,
+  practiceRound,
   replaceKnown,
+  requeuePinyinRecall,
   requeueAfterAgain,
   seededShuffle,
   summarizeSession,
@@ -14,6 +17,12 @@ import {
   type SessionPlan,
   type SessionScope,
 } from '../../src/sessions/index.ts';
+import { evaluateAttempt } from '../../src/evaluation/index.ts';
+import { pinyinPractice, selectExercise, type PlannedCardInput } from '../../src/exercises/index.ts';
+import {
+  answer, attempt, correct, due, hint, incorrect, meaningCard, rate, recognizeCard, reveal, reverseCard,
+  storedPractice, storedReview, WORD,
+} from '../evaluation/fixtures.ts';
 import { effectiveItemEvents, eligibleFromEvents } from '../../src/scheduler/index.ts';
 import { characterItemId } from '../../src/items.ts';
 import { STUDY_RULES, type ItemId, type LearningEvent } from '../../src/types.ts';
@@ -400,6 +409,157 @@ describe('first rating', () => {
     const nextDay = buildSession(input({ pool: poolOf([id]), states, events }));
     expect(nextDay.cards).toEqual([{ itemId: id, intent: 'scheduled', reason: 'first-rating' }]);
     expect(nextDay.today).toBe(TODAY);
+  });
+});
+
+describe('practice after requesting pinyin', () => {
+  const assisted = (rating: 'again' | 'hard' | 'good' | 'easy') =>
+    storedReview([hint(false), reveal(), rate(rating)], rating === 'again' ? 'again' : 'hard');
+  const recognized = storedPractice([answer(correct, 'o1')], correct, { exercise: recognizeCard });
+  const missed = storedPractice([answer(incorrect, 'o2')], incorrect, { exercise: recognizeCard });
+
+  it('distinguishes the self-assessment from the stored Hard', () => {
+    expect(pinyinPractice([assisted('again')])).toBe('recognize');
+    expect(pinyinPractice([assisted('hard')])).toBe('recognize');
+    expect(pinyinPractice([assisted('good')])).toBe('meaning');
+    expect(pinyinPractice([assisted('easy')])).toBe('meaning');
+  });
+
+  it('keeps options until unaided recognition and returns to normal after unaided recall', () => {
+    const picked = storedPractice([hint(false), answer(correct, 'o1')], correct, { exercise: recognizeCard });
+    const recall = storedPractice([reveal(), rate('hard')], correct);
+    expect(pinyinPractice([missed, recognized])).toBeUndefined();
+    expect(pinyinPractice([picked])).toBe('recognize');
+    expect(pinyinPractice([picked, recognized])).toBe('meaning');
+    expect(pinyinPractice([picked, recognized, missed])).toBe('recognize');
+    expect(pinyinPractice([picked, recognized, recall, missed])).toBeUndefined();
+  });
+
+  it('ignores late hints, legacy hints, invalid attempts, revealed answers and unrelated skills', () => {
+    const actions = [hint(false), reveal(), rate('good')];
+    expect(pinyinPractice([storedReview([reveal(), hint(false), rate('good')], 'good')])).toBeUndefined();
+    const legacy = storedReview(actions, 'good', { evaluatorVersion: 'learning-evaluator@4' });
+    expect(pinyinPractice([legacy])).toBeUndefined();
+    expect(pinyinPractice([assisted('hard'), legacy])).toBe('recognize');
+    expect(pinyinPractice([legacy, assisted('good')])).toBe('meaning');
+    const ignored = [
+      storedPractice(actions, correct, { type: 'invalid-attempt', evaluation: { outcome: 'invalid' } }),
+      storedPractice([hint(true), reveal(), rate('good')], correct),
+      storedPractice([reveal(), rate('good')], correct, { exercise: reverseCard }),
+    ];
+    expect(pinyinPractice(ignored)).toBeUndefined();
+    expect(pinyinPractice([assisted('hard'), ...ignored])).toBe('recognize');
+  });
+
+  const entry = { id: WORD.slice('word-meaning:'.length), simplified: '你好', traditional: '你好', pinyin: 'nǐ hǎo', senses: [{ text: 'hola' }] };
+  const words = [
+    entry,
+    { id: 'word-a', simplified: '我', traditional: '我', pinyin: 'wǒ', senses: [{ text: 'yo' }] },
+    { id: 'word-b', simplified: '你', traditional: '你', pinyin: 'nǐ', senses: [{ text: 'tú' }] },
+  ];
+  const choose = (
+    reason: PlannedCardInput['reason'], focus: 'recognize' | 'meaning', intent: PlannedCardInput['intent'] = 'practice',
+    vocabulary = words,
+  ) => selectExercise({ itemId: WORD, intent, reason }, { kind: 'word', word: entry }, {
+    vocabulary, recentEvidence: [], speechAvailable: true, random: () => 0, pinyinPractice: focus, firstPractice: 'pick',
+  });
+
+  it('asks from characters even in the closing and falls back directly to recall when options clash', () => {
+    for (const reason of ['seen', 'weak', 'chosen', 'closing', 'requeue'] as const) {
+      expect(choose(reason, 'recognize')).toMatchObject({ prompt: 'recognize', exercise: { cue: 'characters' } });
+      expect(choose(reason, 'meaning')).toMatchObject({ prompt: 'meaning', exercise: { cue: 'characters', options: [] } });
+    }
+    const ambiguous = [entry, words[1], { ...words[2], senses: entry.senses }];
+    expect(choose('seen', 'recognize', 'practice', ambiguous)).toMatchObject({
+      prompt: 'meaning', skipped: [{ prompt: 'recognize', reason: 'too-few-distractors' }],
+    });
+  });
+
+  it('respects explicit recall, scheduled reviews, known checks and practice after teaching', () => {
+    expect(choose('recall', 'recognize')).toMatchObject({ prompt: 'meaning' });
+    expect(choose('pinyin-recall', 'recognize')).toMatchObject({ prompt: 'recognize' });
+    expect(choose('due-review', 'recognize', 'scheduled')).toMatchObject({ prompt: 'meaning' });
+    expect(choose('claimed-known', 'meaning', 'already-known-check')).toMatchObject({ prompt: 'recognize' });
+    expect(choose('new-practice', 'meaning')).toMatchObject({ prompt: 'recognize' });
+    expect(choose('teach-again', 'meaning')).toMatchObject({ prompt: 'recognize' });
+  });
+});
+
+describe('meaning recalled with pinyin', () => {
+  const planned = (size: number) => {
+    const ids = words(1, size);
+    return buildSession(input({ mode: 'review-all', pool: poolOf(ids), states: statesOf(...ids.map(id => reviewed(id, on(7)))) }));
+  };
+
+  it('keeps the original rating and prioritizes difficult recalls in extra practice', () => {
+    const events = (['good', 'easy', 'hard'] as const).map((rating, i) => {
+      const actions = [hint(false), reveal(), rate(rating)];
+      const { evidence } = evaluateAttempt(attempt(actions), meaningCard, due);
+      return storedReview(actions, 'hard', { evidence, id: String(i), itemId: word(i), sequence: i + 1 });
+    });
+    const { items } = summarizeSession(events, 'session-1', new Map());
+    expect(items.map(item => item.results[0])).toMatchObject([
+      { rating: 'hard', pinyinRating: 'good' },
+      { rating: 'hard', pinyinRating: 'easy' },
+      { rating: 'hard', pinyinRating: 'hard' },
+    ]);
+    const extra = practiceRound(items, { ...DEFAULT_SESSION_SETTINGS, practiceLimit: 1 }, cards => [...cards]);
+    expect(extra.map(card => card.itemId)).toEqual([word(2)]);
+  });
+
+  it('ignores unaided, legacy, failed and revealed answers', () => {
+    const actions = [hint(false), reveal(), rate('hard')];
+    const { evidence } = evaluateAttempt(attempt(actions), meaningCard, due);
+    for (const event of [
+      storedReview([reveal(), rate('hard')], 'hard'),
+      storedReview(actions, 'hard', { evaluatorVersion: 'learning-evaluator@4' }),
+      storedReview([hint(false), reveal(), rate('again')], 'again', { evidence }),
+      storedReview([hint(true), reveal(), rate('good')], 'again', { evidence }),
+    ]) {
+      if (event.type !== 'scheduled-review') throw new Error();
+      expect(pinyinRating(event)).toBeUndefined();
+    }
+  });
+
+  it('asks the meaning again after the gap, at most once per batch, even if missed', () => {
+    const plan = planned(8);
+    const id = plan.cards[0].itemId;
+    const next = requeuePinyinRecall(plan, 0, id);
+    const at = 1 + STUDY_RULES.requeueGap;
+    const card = next.cards[at];
+    expect(card).toEqual({ itemId: id, intent: 'practice', reason: 'pinyin-recall' });
+    expect(next.counts).toMatchObject({ practice: 1, scheduled: 8 });
+    const entry = { id: id.slice('word-meaning:'.length), simplified: '你', traditional: '你', pinyin: 'nǐ', senses: [{ text: 'tú' }] };
+    const selection = selectExercise(card, { kind: 'word', word: entry }, {
+      vocabulary: [entry], recentEvidence: [], speechAvailable: false, random: () => 0,
+    });
+    expect(selection).toMatchObject({
+      prompt: 'meaning', skipped: [{ prompt: 'recognize', reason: 'too-few-distractors' }],
+      exercise: { format: 'free-recall', cue: 'characters', options: [] },
+    });
+    expect(requeuePinyinRecall(next, 1, next.cards[1].itemId)).toBe(next);
+    expect(requeueAfterAgain(next, at, id)).toBe(next);
+  });
+
+  it('shares retry limits and leaves later cards, retries and outside words alone', () => {
+    const plan = planned(2);
+    const [first, second] = plan.cards;
+    plan.limits.requeueLimit = 1;
+    const next = requeuePinyinRecall(plan, 0, first.itemId);
+    expect(next.cards.at(-1)?.reason).toBe('pinyin-recall');
+    expect(requeueAfterAgain(next, 1, second.itemId)).toBe(next);
+    const full = requeueAfterAgain(plan, 0, first.itemId);
+    expect(requeuePinyinRecall(full, 1, second.itemId)).toBe(full);
+    const duplicate = { ...plan, cards: [...plan.cards, first] };
+    expect(requeuePinyinRecall(duplicate, 0, first.itemId)).toBe(duplicate);
+    for (const card of [
+      { ...first, reason: 'requeue' as const }, { ...first, outsidePlan: true as const },
+    ]) {
+      const skipped = { ...plan, cards: [card] };
+      expect(requeuePinyinRecall(skipped, 0, first.itemId)).toBe(skipped);
+    }
+    plan.limits.requeuesPerItem = 0;
+    expect(requeuePinyinRecall(plan, 0, first.itemId)).toBe(plan);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateAttempt, validateAttemptEvent } from '../../src/evaluation/index.ts';
+import { evaluateAttempt, evaluatorVersion, validateAttemptEvent } from '../../src/evaluation/index.ts';
 import type { LearningEvent } from '../../src/types.ts';
 import {
   CHAR,
@@ -28,6 +28,7 @@ describe('coherent events pass', () => {
     ['Again after a revealing hint', storedReview([hint(true), reveal(), rate('good')], 'again', { evaluation: correct })],
     ['already known', storedReview([reveal(), rate('good')], 'good', { basis: 'already-known' })],
     ['already known among options', storedReview([answer(correct, 'o1')], 'good', { basis: 'already-known', exercise: recognizeCard })],
+    ['already known among options under @4', storedReview([answer(correct, 'o1')], 'good', { basis: 'already-known', exercise: recognizeCard, evaluatorVersion: 'learning-evaluator@4' })],
     ['writing with two mistakes', storedReview([draw(2)], 'hard', { itemId: CHAR, exercise: writingFromMemory })],
     ['practice after a miss', storedPractice([answer(incorrect, 'o2'), answer(correct, 'o1')], incorrect, { exercise: recognizeCard })],
     ['an invalid attempt', storedPractice([], correct, { type: 'invalid-attempt', evaluation: { outcome: 'invalid', reason: 'technical-error' } })],
@@ -52,6 +53,35 @@ describe('coherent events pass', () => {
   it('exposures and voids have nothing to check', () => {
     const voided = { ...storedPractice([], correct), type: 'attempt-voided', targetEventId: 'x', reason: 'other' } as unknown as LearningEvent;
     expect(validateAttemptEvent(voided)).toEqual([]);
+  });
+});
+
+describe('pinyin assistance', () => {
+  it('checks both the rating and the evidence of a current review', () => {
+    const actions = [hint(false), reveal(), rate('good')];
+    const { evidence } = evaluateAttempt(attempt(actions), meaningCard, due);
+    expect(codes(storedReview(actions, 'hard', { evidence }))).toEqual([]);
+    expect(codes(storedReview(actions, 'good', { evidence }))).toEqual(['rating-mismatch']);
+  });
+
+  it('rejects a practice event that hides the help', () => {
+    const actions = [hint(false), answer(correct, 'o1')];
+    const { evidence } = evaluateAttempt(attempt(actions), recognizeCard, due);
+    const practice = (rows: typeof evidence, version = evaluatorVersion) =>
+      storedPractice(actions, correct, { exercise: recognizeCard, evidence: rows, evaluatorVersion: version });
+    expect(codes(practice(evidence))).toEqual([]);
+    expect(codes(practice([{ ...evidence[0], skill: 'writing' }]))).toEqual(['invalid-evidence']);
+    expect(codes(practice([]))).toEqual(['invalid-evidence']);
+    const unassisted = [{ ...evidence[0], assisted: false }];
+    expect(codes(practice(unassisted))).toEqual(['invalid-evidence']);
+    expect(codes(practice(unassisted, 'learning-evaluator@4'))).toEqual([]);
+  });
+
+  it.each([1, 2, 3, 4])('preserves the original rating under @%i', (version) => {
+    const actions = [hint(false), reveal(), rate('good')];
+    const evaluatorVersion = `learning-evaluator@${version}`;
+    expect(codes(storedReview(actions, 'good', { evaluatorVersion }))).toEqual([]);
+    expect(codes(storedReview(actions, 'hard', { evaluatorVersion }))).toEqual(['rating-mismatch']);
   });
 });
 

@@ -27,3 +27,4 @@ export {
   type SchedulerRegistry,
 } from './rebuild.ts';
 export { isDue, isFirm, isMastered, isWeak, pendingToday, pendingTomorrow, tomorrowLoad, tomorrowLoadFull } from './rules.ts';
+export { pinyinRetention } from './calibration.ts';

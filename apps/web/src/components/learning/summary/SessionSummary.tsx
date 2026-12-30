@@ -9,7 +9,7 @@ import RecallResult from '../RecallResult';
 import BetaFeedback from '../../BetaFeedback';
 import Icon from '../../Icon';
 import Pinyin from '../../Pinyin';
-import { RATING_LABEL } from '../present';
+import { feedbackLabel, RATING_LABEL } from '../present';
 import { pronoun } from '../../../utils/countNoun';
 import { STEP_LABEL } from '../../../utils/progressSummary';
 import type { Rating } from '@jiayou/learning/types';
@@ -27,6 +27,7 @@ export interface SummaryAnswer {
   outcome: SummaryOutcome;
   /** Set for a scheduled review only. */
   rating: Rating | null;
+  pinyinRating?: Exclude<Rating, 'again'>;
 }
 
 export interface SummaryItemResult {
@@ -123,7 +124,7 @@ export const wordChip = (item: Pick<SummaryItemResult, 'results'>): { text: stri
   if (missed > 0) return { text: plural(missed, 'fallo', 'fallos'), class: 'bg-ink/[0.06] text-ink', dot: true };
   if (counted.length === 0) return item.results.length > 0 ? { text: 'No contó', class: 'bg-ink/[0.05] text-ink-faint' } : null;
   const graded = [...counted].reverse().find((answer) => answer.recorded === 'scheduled-review' && answer.rating);
-  if (graded?.rating) return { text: RATING_LABEL[graded.rating], class: graded.rating === 'hard' ? 'bg-ink/[0.07] text-ink' : 'bg-jade/10 text-jade' };
+  if (graded?.rating) return { text: feedbackLabel(graded), class: graded.rating === 'hard' ? 'bg-ink/[0.07] text-ink' : 'bg-jade/10 text-jade' };
   return { text: counted.some((answer) => answer.outcome === 'partial') ? 'A medias' : 'Bien', class: 'border border-line text-ink-soft' };
 };
 
@@ -184,7 +185,10 @@ const SessionSummary: Component<SessionSummaryProps> = (props) => {
   const ratings = createMemo(() => {
     const counts: Record<Rating, number> = { again: 0, hard: 0, good: 0, easy: 0 };
     for (const item of props.items) {
-      for (const answer of item.results) if (answer.recorded === 'scheduled-review' && answer.rating) counts[answer.rating] += 1;
+      for (const answer of item.results) {
+        const rating = answer.pinyinRating ?? answer.rating;
+        if (answer.recorded === 'scheduled-review' && rating) counts[rating] += 1;
+      }
     }
     return counts;
   });

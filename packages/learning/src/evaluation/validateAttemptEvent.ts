@@ -25,7 +25,7 @@ export type AttemptEventErrorCode =
   /** An "already known" review that is not a clean Good on the meaning task. */
   | 'already-known-not-good'
   | 'unknown-basis'
-  /** Evidence on an invalid attempt, or evidence with an invalid evaluation. */
+  /** The evidence conflicts with the attempt, its evaluation or the help the learner used. */
   | 'invalid-evidence'
   /** A self-assessment before the answer was revealed (from `learning-evaluator@3`). */
   | 'self-assessment-without-reveal';
@@ -84,7 +84,10 @@ export const validateAttemptEvent = (event: LearningEvent): AttemptEventError[] 
     }
   }
 
-  const reading = readAttempt(event.exercise, actions);
+  const reading = readAttempt(event.exercise, actions, event.evaluatorVersion);
+  if (reading.assistance === 'pinyin' && (event.evidence.length !== 1 || event.evidence[0].skill !== event.exercise.skill || event.evidence[0].assisted !== true)) {
+    fail('invalid-evidence', 'A pinyin hint before a meaning answer needs assisted evidence');
+  }
   const outcome = firstOutcome(event.exercise, reading);
   if (!outcome) {
     fail('incomplete-actions', 'The actions decide no result');

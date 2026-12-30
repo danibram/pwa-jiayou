@@ -453,7 +453,7 @@ export const practiceRound = (
   items: readonly SessionItemResult[], settings: SessionSettings, shuffle: <T>(items: readonly T[]) => T[],
 ): PlannedCard[] => {
   const priority = (item: SessionItemResult) =>
-    Number(item.results.some((answer) => answer.outcome === 'incorrect' || answer.outcome === 'partial' || answer.rating === 'again' || answer.rating === 'hard'));
+    Number(item.results.some((answer) => answer.outcome === 'incorrect' || answer.outcome === 'partial' || answer.rating === 'again' || (answer.pinyinRating ?? answer.rating) === 'hard'));
   return shuffle(items)
     // Among the rest, the words asked fewest times: the closing of Hoy already asked its own twice.
     .sort((a, b) => priority(b) - priority(a) || a.results.length - b.results.length)

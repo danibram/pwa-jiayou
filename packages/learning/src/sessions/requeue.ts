@@ -3,13 +3,15 @@ import type { ItemId } from '../types.ts';
 import { summarize } from './counts.ts';
 import type { PlannedCard, SessionPlan } from './types.ts';
 
-/** Cards an Again added for the item: requeued practice and teach-again pairs. */
 const addedFor = (cards: readonly PlannedCard[], itemId?: ItemId) =>
-  cards.filter((card) => (itemId === undefined || card.itemId === itemId) && (card.reason === 'requeue' || card.reason === 'teach-again'));
+  cards.filter((card) => (itemId === undefined || card.itemId === itemId) && (card.reason === 'requeue' || card.reason === 'pinyin-recall' || card.reason === 'teach-again'));
 
 /** Requeues already made for the item: each requeued practice is one, each teach-again pair is one. */
 const requeuesFor = (cards: readonly PlannedCard[], itemId: ItemId) =>
-  addedFor(cards, itemId).filter((card) => card.reason === 'requeue' || card.intent === 'teach').length;
+  addedFor(cards, itemId).filter((card) => card.reason !== 'teach-again' || card.intent === 'teach').length;
+
+const canRequeue = (plan: SessionPlan, itemId: ItemId, adding: number) =>
+  requeuesFor(plan.cards, itemId) < plan.limits.requeuesPerItem && addedFor(plan.cards).length + adding <= plan.limits.requeueLimit;
 
 const insertAt = (cards: readonly PlannedCard[], at: number, card: PlannedCard): PlannedCard[] => {
   const index = Math.min(at, cards.length);
@@ -28,9 +30,18 @@ const cardAt = (plan: SessionPlan, position: number, itemId: ItemId): PlannedCar
   return card;
 };
 
+export const requeuePinyinRecall = (plan: SessionPlan, position: number, itemId: ItemId): SessionPlan => {
+  const card = cardAt(plan, position, itemId);
+  if (card.intent !== 'scheduled' || card.outsidePlan || itemKind(itemId) !== 'word-meaning') return plan;
+  if (card.reason !== 'first-rating' && card.reason !== 'due-review' && card.reason !== 'learning-step') return plan;
+  if (plan.cards.some((other, index) => other.reason === 'pinyin-recall' || (index > position && other.itemId === itemId))) return plan;
+  if (!canRequeue(plan, itemId, 1)) return plan;
+  return withCards(plan, insertAt(plan.cards, position + 1 + plan.limits.requeueGap, { itemId, intent: 'practice', reason: 'pinyin-recall' }));
+};
+
 /**
- * After Again on the card at `position`. The item comes back `requeueGap` cards later: a word
- * scheduled if the failed card was scheduled, anything else as practice.
+ * After Again the item comes back `requeueGap` cards later. Only a scheduled word without
+ * support can return as a scheduled review. Missing a pinyin recall never adds another retry.
  * A failed first practice after teaching (P1) or a failed "Ya la sé" brings a teach card instead,
  * with its practice `requeueGap` cards after it. Insert positions clamp to the end of the plan.
  *
@@ -41,28 +52,24 @@ const cardAt = (plan: SessionPlan, position: number, itemId: ItemId): PlannedCar
  * for the item, or when the cards would pass `requeueLimit` for the session, it adds nothing. A plan
  * with nothing to change comes back as is.
  */
-export const requeueAfterAgain = (planned: SessionPlan, position: number, itemId: ItemId): SessionPlan => {
+export const requeueAfterAgain = (planned: SessionPlan, position: number, itemId: ItemId, supported = false): SessionPlan => {
   const card = cardAt(planned, position, itemId);
   if (card.intent === 'teach') throw new Error('A teach card is not answered');
-  if (card.reason === 'closing') return planned;
+  if (card.reason === 'closing' || card.reason === 'pinyin-recall') return planned;
   const kept = planned.cards.filter((other, index) => index <= position || other.itemId !== itemId || other.reason !== 'closing');
   const plan = kept.length === planned.cards.length ? planned : withCards(planned, kept);
 
-  const { requeueGap, requeueLimit, requeuesPerItem } = plan.limits;
+  const { requeueGap } = plan.limits;
   const reteach =
     (card.intent === 'practice' && (card.reason === 'new-practice' || card.reason === 'teach-again')) ||
     card.intent === 'already-known-check';
-  const adding = reteach ? 2 : 1;
-  if (requeuesFor(plan.cards, itemId) >= requeuesPerItem) return plan;
-  if (addedFor(plan.cards).length + adding > requeueLimit) return plan;
+  if (!canRequeue(plan, itemId, reteach ? 2 : 1)) return plan;
 
   const teachAt = position + 1 + requeueGap;
   const free = card.outsidePlan ? { outsidePlan: true as const } : {};
-  // A scheduled word comes back scheduled: once its learning or relearning step is due, the answer
-  // is its next FSRS rating; before that it is practice, like any card not yet eligible. A character
-  // comes back as tracing, which never rates.
   if (!reteach) {
-    const intent = card.intent === 'scheduled' && itemKind(itemId) === 'word-meaning' ? 'scheduled' : 'practice';
+    const canRate = !supported && card.intent === 'scheduled' && itemKind(itemId) === 'word-meaning';
+    const intent = canRate ? 'scheduled' : 'practice';
     return withCards(plan, insertAt(plan.cards, teachAt, { itemId, intent, reason: 'requeue', ...free }));
   }
   const withTeach = insertAt(plan.cards, teachAt, { itemId, intent: 'teach', reason: 'teach-again', ...free });

@@ -12,6 +12,23 @@ const isTeach = (session: LearningSession) => session.card()?.intent === 'teach'
  * and a timer can race on, so no card is skipped or shown in a step it never reached.
  */
 describe('card flow', () => {
+  it('waits for unaided recognition before scheduling a new word practised with pinyin', async () => {
+    env = environment();
+    const store = env.store({ speechAvailable: () => false });
+    const session = await env.session(store, { mode: 'today' });
+    await advanceTo(session, s => s.view.selection?.kind === 'exercise' && s.view.selection.prompt === 'recognize');
+    const itemId = session.view.selection!.itemId;
+    session.actions.hint({ kind: 'pinyin', revealsAnswer: false });
+    await answerCard(session);
+    expect(store.events().at(-1)).toMatchObject({
+      type: 'practice', evaluation: { outcome: 'correct' }, evidence: [{ assisted: true }],
+    });
+    expect(store.state(itemId)).toMatchObject({ state: 'new', eligibleFrom: null });
+    expect(session.view.willRepeat).toBe(true);
+    await finish(session);
+    expect(store.state(itemId)).toMatchObject({ state: 'new', eligibleFrom: expect.any(String) });
+  });
+
   it('opens the lesson directly and gives another try after a revealing hint', async () => {
     env = environment();
     const store = env.store({ speechAvailable: () => false });

@@ -15,6 +15,7 @@ import {
   createScheduler,
   DEFAULT_SCHEDULER_CONFIG,
   deviceLocalDayRule,
+  pinyinRetention,
   pendingToday as isPendingToday,
   tomorrowLoad as countTomorrowLoad,
   pendingTomorrow as countPendingTomorrow,
@@ -121,6 +122,7 @@ export interface LearningStoreOptions {
 export interface LearningRuntime {
   readonly repo: LearningRepository;
   readonly scheduler: Scheduler;
+  pinyinModel(rating: 'hard' | 'good' | 'easy'): Scheduler;
   readonly dayRule: LocalDayRule;
   readonly settings: SessionSettings;
   clock(): Timestamp;
@@ -297,6 +299,7 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
   const bump = () => setVersion((value) => value + 1);
 
   let scheduler: Scheduler | null = null;
+  const assistedModels = new Map<number, Scheduler>();
   let repo: LearningRepository | null = null;
   let unsubscribe: (() => void) | null = null;
   let starting: Promise<LearningRuntime> | null = null;
@@ -365,6 +368,10 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
         locks: options.locks,
       });
     const opened = options.repository ? options.repository(create) : create();
+    for (const rating of ['hard', 'good'] as const) {
+      const target = pinyinRetention(active.config.desiredRetention, rating);
+      assistedModels.set(target, await opened.forRetention(target));
+    }
     await opened.open();
     repo = opened;
     unsubscribe = opened.onExternalChange(onChange);
@@ -393,6 +400,10 @@ export const createLearningStore = (options: LearningStoreOptions = {}) => {
     get repo() {
       if (!repo) throw new Error('The learning store is not initialized');
       return repo;
+    },
+    pinyinModel(rating) {
+      const base = this.scheduler;
+      return assistedModels.get(pinyinRetention(base.config.desiredRetention, rating)) ?? base;
     },
     get scheduler() {
       if (!scheduler) throw new Error('The learning store is not initialized');

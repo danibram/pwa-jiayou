@@ -71,7 +71,12 @@ const RecallCard: Component<RecallCardProps> = (props) => {
             </Show>
           </>
         }>{(answer) => (
-          <AnswerPanel answer={answer()} audio={props.exercise.audio} speechAvailable={props.view.speechAvailable} />
+          <>
+            <AnswerPanel answer={answer()} audio={props.exercise.audio} speechAvailable={props.view.speechAvailable} />
+            <Show when={!answered() && props.view.scheduled && cue() === 'characters' && hintTaken()}>
+              <p class="mt-2 text-sm text-balance text-ink-soft">¿Cuánto te costó recordar el significado con el pinyin?</p>
+            </Show>
+          </>
         )}</Show>
 
         {/* A word recalled with effort or missed opens its detail; one recalled easily folds it. */}
@@ -82,7 +87,9 @@ const RecallCard: Component<RecallCardProps> = (props) => {
       }>
         <Show when={props.view.revealed} fallback={
           <div class="flex gap-2">
-            <button type="button" class="btn-quiet h-14 px-4" disabled={!open()} onClick={() => props.actions.answer({ answer: null })}>No lo sé</button>
+            <Show when={cue() !== 'characters' || !hintTaken()}>
+              <button type="button" class="btn-quiet h-14 px-4" disabled={!open()} onClick={() => props.actions.answer({ answer: null })}>No lo sé</button>
+            </Show>
             <button type="button" class="btn-ink h-14 flex-1" disabled={!open()} onClick={() => props.actions.reveal()}>Mostrar respuesta</button>
           </div>
         }>

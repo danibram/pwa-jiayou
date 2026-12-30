@@ -8,7 +8,7 @@
  * When bumping, keep the previous version in `SUPPORTED_EVALUATOR_VERSIONS` and keep its rules
  * reachable from `validateAttemptEvent`, so backups written under the old rules still import.
  */
-export const evaluatorVersion = 'learning-evaluator@4';
+export const evaluatorVersion = 'learning-evaluator@5';
 
 /**
  * Versions whose rules `validateAttemptEvent` can check. An event under any other version is rejected.
@@ -19,11 +19,16 @@ export const evaluatorVersion = 'learning-evaluator@4';
  *   rate before revealing, so `@1` and `@2` events it wrote pass either way; they are not checked.
  * - `@4`: the "Ya la sé" check may also be the meaning among options (`recognize`): a first pick
  *   that is right, with no hint, holds the claim.
+ * - `@5` counts requested pinyin as help with meaning and caps a correct recall at Hard.
  */
-export const SUPPORTED_EVALUATOR_VERSIONS: readonly string[] = ['learning-evaluator@1', 'learning-evaluator@2', 'learning-evaluator@3', evaluatorVersion];
+export const SUPPORTED_EVALUATOR_VERSIONS: readonly string[] = [
+  'learning-evaluator@1', 'learning-evaluator@2', 'learning-evaluator@3', 'learning-evaluator@4', evaluatorVersion,
+];
 
 /** Versions that require a reveal before the first self-assessment. */
-export const REVEAL_BEFORE_SELF_ASSESSMENT: readonly string[] = ['learning-evaluator@3', evaluatorVersion];
+export const REVEAL_BEFORE_SELF_ASSESSMENT: readonly string[] = ['learning-evaluator@3', 'learning-evaluator@4', evaluatorVersion];
 
 /** Versions that take the meaning among options as the "Ya la sé" check. */
-export const RECOGNITION_CLAIM_CHECK: readonly string[] = [evaluatorVersion];
+export const RECOGNITION_CLAIM_CHECK: readonly string[] = ['learning-evaluator@4', evaluatorVersion];
+
+export const PINYIN_ASSISTANCE: readonly string[] = [evaluatorVersion];

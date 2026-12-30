@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { evaluatorVersion } from '@jiayou/learning/evaluation';
 import { PRACTICE_LADDER } from '@jiayou/learning/exercises';
 import { createSchedulerRegistry, rebuildItem } from '@jiayou/learning/scheduler';
 import type { LearningEvent } from '@jiayou/learning/types';
@@ -227,7 +228,7 @@ describe('learning session controller', () => {
     session.actions.reveal();
     session.actions.selfAssess('good');
     await session.idle();
-    expect(store.events().at(-1)).toMatchObject({ type: 'scheduled-review', evaluatorVersion: 'learning-evaluator@4' });
+    expect(store.events().at(-1)).toMatchObject({ type: 'scheduled-review', evaluatorVersion });
   });
 
   it('undoes one specific answer, rebuilds the item and asks the card again', async () => {

@@ -8,6 +8,7 @@ import {
   type ValidEvaluation,
 } from '../types.ts';
 import type { Confusion, EvaluableExercise } from './types.ts';
+import { evaluatorVersion, PINYIN_ASSISTANCE } from './version.ts';
 import { itemKind } from '../items.ts';
 
 /**
@@ -56,22 +57,26 @@ export interface AttemptReading {
   /** The first one counts. Rating again on second thought is a retry, not the answer. */
   firstSelfAssessment: SelfAssessment | null;
   /**
-   * A hint that reveals the answer before the first answer, drawing, reveal or self-assessment.
+   * The strongest help before the first answer, drawing, reveal or self-assessment.
    * A hint after that point gives nothing away the learner had not already committed to or seen.
    */
-  revealingHintFirst: boolean;
+  assistance: 'none' | 'pinyin' | 'revealing';
   anyHint: boolean;
   confusions: readonly Confusion[];
   /** When the first deciding action happened. Null when there is none. */
   decidedAt: Timestamp | null;
 }
 
-export const readAttempt = (exercise: EvaluableExercise, actions: readonly AttemptAction[]): AttemptReading => {
+export const readAttempt = (
+  exercise: EvaluableExercise,
+  actions: readonly AttemptAction[],
+  version = evaluatorVersion,
+): AttemptReading => {
   let firstAnswer: ValidAnswer | null = null;
   let firstDrawing: Drawing | null = null;
   let firstSelfAssessment: SelfAssessment | null = null;
   let committed = false;
-  let revealingHintFirst = false;
+  let assistance: AttemptReading['assistance'] = 'none';
   let anyHint = false;
   const confusions: Confusion[] = [];
   const contentOf = new Map(exercise.options.map((option) => [option.id, option.contentId ?? null]));
@@ -80,7 +85,10 @@ export const readAttempt = (exercise: EvaluableExercise, actions: readonly Attem
     switch (action.type) {
       case 'hint':
         anyHint = true;
-        if (!committed && action.hint.revealsAnswer) revealingHintFirst = true;
+        if (committed || assistance === 'revealing') break;
+        if (action.hint.revealsAnswer) assistance = 'revealing';
+        else if (action.hint.kind === 'pinyin' && exercise.skill === 'meaning' && exercise.cue === 'characters'
+          && PINYIN_ASSISTANCE.includes(version)) assistance = 'pinyin';
         break;
       case 'answer': {
         committed = true;
@@ -115,7 +123,7 @@ export const readAttempt = (exercise: EvaluableExercise, actions: readonly Attem
     firstAnswer,
     firstDrawing,
     firstSelfAssessment,
-    revealingHintFirst,
+    assistance,
     anyHint,
     confusions,
     decidedAt: Number.isFinite(decidedAt) ? decidedAt : null,
@@ -164,8 +172,8 @@ const meaningRating = (reading: AttemptReading): Rating | null => {
   if (answer && isFailure(answer.evaluation)) return 'again';
   const selfRating = reading.firstSelfAssessment?.rating ?? null;
   if (!selfRating) return null;
-  // Hard and up need an autonomous correct recall.
-  if (reading.revealingHintFirst) return 'again';
+  if (selfRating === 'again' || reading.assistance === 'revealing') return 'again';
+  if (reading.assistance === 'pinyin') return 'hard';
   return selfRating;
 };
 

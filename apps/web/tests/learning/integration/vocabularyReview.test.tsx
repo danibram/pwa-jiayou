@@ -9,7 +9,7 @@ import { characterStore } from '../../../src/stores/characterStore';
 import { vocabularyStore } from '../../../src/stores/vocabularyStore';
 import { type LearningStore } from '../../../src/stores/learningStore';
 import { characterItemId, characterOf } from '@jiayou/learning/items';
-import { DAY, environment, itemOf, POOL_WORDS, type Env } from '../stores/fixtures';
+import { DAY, environment, finish, itemOf, POOL_WORDS, type Env } from '../stores/fixtures';
 import { answerOnScreen, withStore } from './harness';
 
 let env: Env;
@@ -36,6 +36,80 @@ const finishOnScreen = async (store: LearningStore) => {
 };
 
 describe('the word review page over the learning store', () => {
+  it('leaves pinyin and reveal ungraded until the learner rates the word', async () => {
+    env = environment();
+    const store = env.store({ speechAvailable: () => false });
+    await finish(await env.session(store, { mode: 'today' }));
+    env.clock.advance(DAY);
+    open(store, { resume: false });
+    const before = store.events().length;
+
+    for (const [label, actions] of [['Ver el pinyin', ['hint']], ['Mostrar respuesta', ['hint', 'reveal']]] as const) {
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+      await waitFor(async () => {
+        const draft = (await store.activeSession('today'))?.attempts.find(attempt => attempt.status === 'in-progress');
+        expect(draft?.actions.map(action => action.type)).toEqual(actions);
+      });
+      expect(store.events()).toHaveLength(before);
+      expect(screen.queryByRole('button', { name: 'No lo sé' })).toBeNull();
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /^Olvidada\./ }));
+    await waitFor(() => expect(store.events()).toHaveLength(before + 1));
+    expect(store.events().at(-1)).toMatchObject({
+      type: 'scheduled-review', rating: 'again', evaluation: { outcome: 'incorrect' }, evidence: [{ assisted: true }],
+    });
+  });
+
+  it('keeps the self-assessment but schedules a correct meaning with pinyin as Hard', async () => {
+    env = environment();
+    const store = env.store({ speechAvailable: () => false });
+    await finish(await env.session(store, { mode: 'today' }));
+    env.clock.advance(DAY);
+    open(store, { resume: false });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver el pinyin' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar respuesta' }));
+    expect(await screen.findByText(/recordar el significado con el pinyin/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /^Bien\./ }));
+    await screen.findByRole('button', { name: 'Mostrar respuesta' });
+    expect(store.events().at(-1)).toMatchObject({
+      type: 'scheduled-review', rating: 'hard', evaluation: { outcome: 'correct' },
+      actions: [{ type: 'hint', hint: { kind: 'pinyin' } }, { type: 'reveal' }, { type: 'self-assessment', rating: 'good' }],
+      evidence: [{ skill: 'meaning', assisted: true }],
+    });
+
+    await answerOnScreen(store);
+    expect(store.events().at(-1)).toMatchObject({ type: 'scheduled-review', rating: 'good', evidence: [{ assisted: false }] });
+    expect((await store.activeSession('today'))?.queue.some(card => card.reason === 'pinyin-recall')).toBe(false);
+  });
+
+  it('offers another try for Difícil with pinyin and keeps both choices in the summary', async () => {
+    env = environment();
+    const store = env.store({
+      speechAvailable: () => false,
+      pool: () => POOL_WORDS.slice(0, 2).map(word => ({ itemId: itemOf(word), available: true })),
+    });
+    await finish(await env.session(store, { mode: 'today' }));
+    env.clock.advance(DAY);
+    open(store, { resume: false });
+
+    const rateWithPinyin = async (label: RegExp) => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Ver el pinyin' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Mostrar respuesta' }));
+      fireEvent.click(await screen.findByRole('button', { name: label }));
+    };
+    await rateWithPinyin(/^Bien\./);
+    await rateWithPinyin(/^Difícil\./);
+    expect(await screen.findByText('Difícil con pinyin')).toBeVisible();
+    expect(screen.getByText('La practicarás otra vez en esta sesión.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    const summary = await finishOnScreen(store);
+    expect(summary).toHaveTextContent('Bien con pinyin');
+    expect(summary).toHaveTextContent('Difícil con pinyin');
+    expect(screen.getByTestId('summary-scheduled')).toHaveTextContent('1Bien1Difícil');
+  });
+
   it('counts only words in the summary line for tomorrow, not the characters traced today', async () => {
     env = environment();
     const rows = ['爱', '八'].map((char) => characterStore.state.characters.find((row) => row.character === char)!);

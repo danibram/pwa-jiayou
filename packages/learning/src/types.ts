@@ -246,7 +246,7 @@ export interface SkillEvidence {
   skill: Skill;
   recordedAt: Timestamp;
   evaluation: ValidEvaluation;
-  /** A hint that gave the answer away came before the first answer (any hint, for writing). */
+  /** The learner requested pinyin for meaning or saw an answer hint before answering. Writing counts any hint. */
   assisted: boolean;
   /** Wrong options selected, in order, with the content each showed. */
   confusions: readonly { optionId: string; contentId: string | null }[];
@@ -411,6 +411,8 @@ export type CardReason =
   | 'chosen'
   /** Practice of a list word without reviews, met on another day and not recalled yet: it asks the meaning. */
   | 'recall'
+  /** A difficult recall with pinyin gets one more meaning question as practice. */
+  | 'pinyin-recall'
   /** Practice in another format at the end of Hoy, after the word's own review. A miss does not bring it back. */
   | 'closing'
   /** A character of a list written without its outline, right after tracing it or on a later round. Practice, never a review. */

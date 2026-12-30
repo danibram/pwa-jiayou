@@ -209,10 +209,12 @@ const buildWordExercise = (prompt: LegacyPrompt, word: WordEntry, itemId: ItemId
  * supported rungs above it when the card starts lower. Within a rung the skill observed longest ago
  * goes first, so practice moves between meaning, production, tones and listening; a skill never
  * observed counts as the oldest, and the generator breaks ties. A format that cannot be built
- * gives way to the next one, so a card never takes away more aids than its rung allows. The closing
- * of Hoy is always among options, listening or picking the word first: it is a light end, not a test.
+ * gives way to the next one.
  */
 const practiceOrder = (card: PlannedCardInput, context: ExerciseContext): PracticePrompt[] => {
+  if (context.pinyinPractice) {
+    return context.pinyinPractice === 'recognize' || TEACHING_REASONS.has(card.reason) ? ['recognize'] : [];
+  }
   const rung = practiceRung(card, context.recentEvidence);
   const lastSeen = new Map<Skill, number>();
   for (const evidence of context.recentEvidence) {
@@ -245,7 +247,8 @@ const selectWord = (card: PlannedCardInput, word: WordEntry, context: ExerciseCo
   // A "Ya la sé" check asks the meaning among options: one tap, graded by the app. It falls back
   // to the meaning card when the options cannot be built.
   const order: PracticePrompt[] =
-    card.reason === 'recall' ? [] : card.intent === 'practice' ? practiceOrder(card, context) : card.intent === 'already-known-check' ? ['recognize'] : [];
+    card.reason === 'recall' ? [] : card.reason === 'pinyin-recall' ? ['recognize'] :
+    card.intent === 'practice' ? practiceOrder(card, context) : card.intent === 'already-known-check' ? ['recognize'] : [];
   const skipped: { prompt: ExercisePrompt; reason: SkipReason }[] = [];
   // The meaning card ends every chain: free recall from the characters, with the reading when the
   // characters have two, is never ambiguous.
@@ -294,8 +297,10 @@ const selectCharacter = (card: PlannedCardInput, character: CharacterContent, co
  * - Words. `teach` is an exposure. `scheduled` is the rating task: the characters, free recall and
  *   self-assessment, asking a particle's or classifier's function (P7). `already-known-check` is the
  *   meaning among options (`recognize`), or the rating task when there are too few distractors.
- *   `practice` asks the meaning for `recall`; otherwise it climbs `PRACTICE_LADDER` from the item's evidence (`practiceRung`) and tries the
- *   formats in `practiceOrder`. It skips any that would be ambiguous, need speech that is not
+ *   `recall` asks without options. A `pinyin-recall` offers meanings when distractors are available.
+ *   After pinyin help, practice focuses on meaning until unaided recall succeeds. Otherwise `practiceRung` picks the
+ *   starting rung on `PRACTICE_LADDER` from the item's evidence. The card tries the formats in
+ *   `practiceOrder`. It skips any that would be ambiguous, need speech that is not
  *   available, lack distractors or ask a function word from its gloss; the meaning card closes the
  *   chain, and `skipped` lists what was passed over and why. Typed answers are always practice.
  * - Characters. `teach` is an exposure, where the strokes are watched. `practice` is tracing.

@@ -139,6 +139,7 @@ export interface LearningRepositoryOptions {
 }
 
 export interface LearningRepository {
+  forRetention(target: number): Promise<Scheduler>;
   loadSync(): Promise<SyncCheckpoint | undefined>;
   saveSync(checkpoint: SyncCheckpoint): Promise<void>;
   /** This device's id, read from `meta`. Valid after `open()`. */

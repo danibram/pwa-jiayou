@@ -43,6 +43,10 @@ describe('meaning card on a due word', () => {
     ['incorrect, hint, correct, rated Good', [answer(incorrect), hint(true), answer(correct), reveal(), rate('good')], 'again', 'incorrect'],
     ['a revealing hint before rating Good', [hint(true), reveal(), rate('good')], 'again', 'correct'],
     ['a revealing hint before rating Hard', [hint(true), reveal(), rate('hard')], 'again', 'correct'],
+    ['pinyin before a miss', [hint(false), reveal(), rate('again')], 'again', 'incorrect'],
+    ['pinyin before a failed first answer', [hint(false), answer(incorrect), reveal(), rate('easy')], 'again', 'incorrect'],
+    ['pinyin followed by the answer', [hint(false), hint(true), reveal(), rate('good')], 'again', 'correct'],
+    ['the answer followed by pinyin', [hint(true), hint(false), reveal(), rate('good')], 'again', 'correct'],
     ['a hint that does not reveal the answer', [hint(false, 'length'), reveal(), rate('good')], 'good', 'correct'],
     ['a revealing hint after the reveal', [reveal(), hint(true), rate('good')], 'good', 'correct'],
     ['a revealing hint after a correct answer', [answer(correct), hint(true), rate('good')], 'good', 'correct'],
@@ -53,6 +57,18 @@ describe('meaning card on a due word', () => {
     expect(summary(evaluateAttempt(attempt(actions), meaningCard, due))).toEqual({
       kind: 'scheduled-review', basis: 'due', rating, outcome,
     });
+  });
+
+  it.each(['hard', 'good', 'easy'] as const)('records %s with pinyin as a correct assisted Hard', (rating) => {
+    const result = evaluateAttempt(attempt([hint(false), reveal(), rate(rating)]), meaningCard, due);
+    expect(result).toMatchObject({
+      kind: 'scheduled-review', rating: 'hard', evaluation: correct, evidence: [{ assisted: true, evaluation: correct }],
+    });
+  });
+
+  it('ignores pinyin requested after the reveal', () => {
+    const result = evaluateAttempt(attempt([reveal(), hint(false), rate('good')]), meaningCard, due);
+    expect(result).toMatchObject({ rating: 'good', evidence: [{ assisted: false }] });
   });
 
   it('keeps the partial answer and what it missed', () => {
@@ -136,6 +152,7 @@ describe('"Ya la sé"', () => {
   it.each([
     ['a miss', [reveal(), rate('again')], 'incorrect'],
     ['a hard recall', [reveal(), rate('hard')], 'correct'],
+    ['a recall with pinyin', [hint(false), reveal(), rate('good')], 'correct'],
     ['a revealing hint', [hint(true), reveal(), rate('good')], 'correct'],
   ] as const)('%s is practice and the word follows the normal path', (_name, actions: readonly AttemptAction[], outcome) => {
     expect(summary(evaluateAttempt(attempt(actions), meaningCard, alreadyKnown))).toEqual({
@@ -230,6 +247,13 @@ describe('evidence', () => {
     ]);
     expect(observation.evaluation).toEqual(incorrect);
     expect(observation.recordedAt).toBe(actions[0].at);
+  });
+
+  it('counts pinyin as help only before the first pick', () => {
+    const before = evaluateAttempt(attempt([hint(false), answer(correct, 'o1')]), recognizeCard, due);
+    expect(before).toMatchObject({ kind: 'practice', evaluation: correct, evidence: [{ assisted: true }] });
+    const after = evaluateAttempt(attempt([answer(incorrect, 'o2'), hint(false), answer(correct, 'o1')]), recognizeCard, due);
+    expect(after).toMatchObject({ evaluation: incorrect, evidence: [{ assisted: false }] });
   });
 
   it('a revealing hint before the answer marks practice evidence as assisted', () => {

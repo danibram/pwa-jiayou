@@ -1,3 +1,4 @@
+import { readAttempt } from '../evaluation/rules.ts';
 import { voidedEventIds } from '../scheduler/index.ts';
 import type { ContentReference, ItemId, LearningEvent, Rating, SchedulerState, Timestamp, ValidEvaluation, InvalidEvaluation } from '../types.ts';
 
@@ -10,11 +11,28 @@ export type AnswerOutcome = 'correct' | 'partial' | 'incorrect' | 'invalid';
 export const answerOutcome = (evaluation: ValidEvaluation | InvalidEvaluation): AnswerOutcome =>
   evaluation.outcome === 'unanswered' ? 'incorrect' : evaluation.outcome;
 
+type PinyinRating = Exclude<Rating, 'again'>;
+type Review = Extract<LearningEvent, { type: 'scheduled-review' }>;
+
+export function pinyinRating(event: Pick<Review, 'rating' | 'exercise' | 'actions' | 'evaluatorVersion' | 'evidence'>): PinyinRating | undefined {
+  if (event.rating !== 'hard' || !event.evidence.some(row => row.skill === 'meaning' && row.assisted)) return;
+  const reading = readAttempt(event.exercise, event.actions, event.evaluatorVersion);
+  const rating = reading.firstSelfAssessment?.rating;
+  if (reading.assistance === 'pinyin' && rating !== 'again') return rating;
+}
+
 export interface SessionItemResult {
   itemId: ItemId;
   content: ContentReference;
   /** Answers in the order given; voided ones are left out. */
-  results: readonly { recorded: Exclude<RecordedKind, 'exposure'>; outcome: AnswerOutcome; rating: Rating | null; /** Set when the character was written without tracing it. */ fromMemory?: 'unaided' | 'hinted' }[];
+  results: readonly {
+    recorded: Exclude<RecordedKind, 'exposure'>;
+    outcome: AnswerOutcome;
+    rating: Rating | null;
+    pinyinRating?: PinyinRating;
+    /** Set when the character was written without tracing it. */
+    fromMemory?: 'unaided' | 'hinted';
+  }[];
   /** The item's next due time after the session, or null while it has no rating. */
   dueAt: Timestamp | null;
   /** The session taught it: a lesson, not a "Ya la sé" claim. A lesson shown twice still counts once. */
@@ -74,10 +92,12 @@ export const summarizeSession = (
       consecutive = unaided ? consecutive + 1 : 0;
       bestStreak = Math.max(bestStreak, consecutive);
     }
+    const assisted = event.type === 'scheduled-review' ? pinyinRating(event) : undefined;
     entry.results.push({
       recorded: event.type,
       outcome: answerOutcome(event.evaluation),
       rating: event.type === 'scheduled-review' ? event.rating : null,
+      ...(assisted ? { pinyinRating: assisted } : {}),
       ...(event.exercise.stage === 'memory' ? { fromMemory: event.actions.some((action) => action.type === 'hint') ? 'hinted' as const : 'unaided' as const } : {}),
     });
   }

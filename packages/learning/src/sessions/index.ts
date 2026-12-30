@@ -16,13 +16,14 @@ export type {
 export { wordProgress } from './counts.ts';
 export { newBudget, type NewBudget } from './budget.ts';
 export { buildSession, nextNewItem, practiceRound } from './buildSession.ts';
-export { markAlreadyKnown, replaceKnown, requeueAfterAgain } from './requeue.ts';
+export { markAlreadyKnown, replaceKnown, requeueAfterAgain, requeuePinyinRecall } from './requeue.ts';
 export { canResume } from './resume.ts';
 export { DEFAULT_SESSION_SETTINGS } from './settings.ts';
 export { seededShuffle } from './shuffle.ts';
 export { alreadyKnownClaimsOn, canClaimKnown, isClaimable } from './alreadyKnown.ts';
 export {
   answerOutcome,
+  pinyinRating,
   EMPTY_SESSION_SUMMARY,
   summarizeSession,
   type AnswerOutcome,

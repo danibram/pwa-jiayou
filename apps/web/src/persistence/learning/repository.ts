@@ -2,6 +2,7 @@ import { highestSequence, planMerge, planReplace, type BackupError, type Learnin
 import {
   canonicalJson,
   compareReplayOrder,
+  createScheduler,
   createSchedulerRegistry,
   deviceLocalDayRule,
   rebuildItem,
@@ -234,6 +235,16 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
   };
 
   const repository: LearningRepository = {
+    async forRetention(target) {
+      if (target === scheduler.config.desiredRetention) return scheduler;
+      const config = { ...scheduler.config, desiredRetention: target };
+      for (const known of registry.values()) {
+        if (canonicalJson(known.config) === canonicalJson(config)) return known;
+      }
+      const model = await createScheduler(config);
+      registry.set(model.configId, model);
+      return model;
+    },
     get deviceId() {
       return deviceId;
     },
@@ -304,6 +315,9 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
             sessions: activeBySlot(sessions),
             configs,
           };
+        }).then(async loaded => {
+          await addSchedulers(loaded.configs);
+          return loaded;
         }),
       );
     },
@@ -351,7 +365,7 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
       }
       return write(
         () =>
-          transaction(database(), [STORES.events, STORES.schedulerStates, STORES.sessions, STORES.meta], 'readwrite', async (tx) => {
+          transaction(database(), [STORES.events, STORES.schedulerStates, STORES.sessions, STORES.meta, STORES.configs], 'readwrite', async (tx) => {
             const events = tx.objectStore(STORES.events);
             const states = tx.objectStore(STORES.schedulerStates);
             const stored = (await request(events.get(stamped.id))) as LearningEvent | undefined;
@@ -392,6 +406,11 @@ export const createLearningRepository = (options: LearningRepositoryOptions): Le
             const sequence = await readSequence(meta);
             const event = { ...stamped, sequence } as LearningEvent;
             meta.put(sequence + 1, META.sequence);
+            if (event.type === 'scheduled-review' && event.configId !== scheduler.configId) {
+              const model = registry.get(event.configId);
+              if (!model) throw rejected('invalid-config', 'Unknown scheduler for this review');
+              tx.objectStore(STORES.configs).put({ id: event.configId, config: model.config } satisfies StoredSchedulerConfig);
+            }
             events.add(event);
             const next = typeof nextState === 'function' ? nextState(current) : nextState;
             if (next) {

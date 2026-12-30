@@ -43,7 +43,7 @@ export interface Confusion {
  * it is assignable to `SkillEvidence`, so the event stores the extra fields as they are.
  */
 export interface SkillObservation extends SkillEvidence {
-  /** A hint that gave the answer away (any hint, for writing) came before the first answer. */
+  /** The learner requested pinyin for meaning or saw an answer hint before answering. Writing counts any hint. */
   assisted: boolean;
   /** Wrong options selected, in order. Empty outside multiple choice. */
   confusions: readonly Confusion[];
